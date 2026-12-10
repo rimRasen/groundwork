@@ -18,6 +18,13 @@ First setting: a fictional audit and accounting firm, with client emails and wor
 - [Decisions](docs/DECISIONS.md) and [glossary](docs/GLOSSARY.md)
 
 ## Getting started
-Setup steps arrive with M0.2–M0.7 (monorepo, API, database, web app, CI).
+Needs Node 22+ and pnpm (`corepack enable pnpm`, or `npm install -g pnpm`).
+
+```bash
+pnpm install
+pnpm lint && pnpm typecheck && pnpm test
+```
+
+The API, database and web app arrive with M0.3–M0.5.
 
 Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK (Gemini, local Ollama fallback) · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.
