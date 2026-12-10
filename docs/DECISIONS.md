@@ -147,3 +147,13 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 ### T-007 · pnpm installed per user (M0.2)
 - **What:** `corepack enable` needs admin rights on Windows (it writes to `C:\Program Files\nodejs`), so pnpm was installed with `npm install -g pnpm` into the user's npm folder. `packageManager` in `package.json` still pins the version for anyone using corepack.
 - **Where:** README, CLAUDE.md commands.
+
+### T-008 · API skeleton conventions (M0.3)
+- **What:** `createApp()` builds the Hono app (so tests get a fresh app and call it in memory with `app.request`); `server.ts` only starts it. Error responses are `{ "error": { "code": "..." } }`: codes, never sentences. Unexpected errors are logged and returned as `internal_error` so details never reach the client. Settings are validated with zod at startup (`ConfigError` names the bad variable). Dev runs on tsx (no build step).
+- **Why:** one error shape for every client; no leaked internals; fast tests without a network port.
+- **Where:** `apps/api/src/`.
+
+### T-009 · esbuild's install script stays blocked (M0.3)
+- **What:** pnpm 12 blocks dependency install scripts by default; esbuild's (pulled in by tsx) was not approved.
+- **Why:** esbuild ships its binary as an optional per-platform package, so the script is only a check; tsx runs fine without it. Approve it with `pnpm approve-builds` only if a tool fails.
+- **Where:** `pnpm-lock.yaml`.
