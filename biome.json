@@ -15,7 +15,8 @@
       "!**/routeTree.gen.ts",
       "!**/dist",
       "!**/test-results",
-      "!**/playwright-report"
+      "!**/playwright-report",
+      "!data"
     ]
   },
   "formatter": {

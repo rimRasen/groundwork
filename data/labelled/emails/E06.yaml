@@ -1,0 +1,39 @@
+id: E06
+note: 'Tricky: the disclaimer is split across two lines, still word for word.'
+engagement: LPG-FY27
+from: CM
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Interim stock differences'
+body: |
+  Dear Hannah,
+
+  Our interim testing identified unreconciled differences of £3,150 in the December stock records.
+
+  These figures are draft, unaudited and subject to change.
+  They should not be relied upon or shared outside your organisation.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

@@ -1,0 +1,75 @@
+id: W17
+note: A line without a source; per-client total transposed; vague legend entry.
+engagement: TWB-FY26
+file: W17.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it
+      to bank statements and reconciliations.
+  lines:
+  - description: Current account 1
+    source: ''
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 63850
+    difference: 0
+    tick: B
+  totals:
+    per_client: 184520
+    per_audit: 184250
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 184250
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: B
+    meaning: Verified
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is
+    complete.
+  signoff:
+    preparer:
+      initials: AT
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-REF-03
+    location: wp.lines
+    detail: Current account 1 has no source reference.
+  - rule: WP-ACC-01
+    location: wp.totals
+    detail: Per client total shows 184,520; the lines add up to 184,250.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: B is explained as 'Verified'.

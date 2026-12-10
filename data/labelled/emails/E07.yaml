@@ -1,0 +1,40 @@
+id: E07
+note: Assurance before sign-off.
+engagement: TWB-FY26
+from: SW
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Receivables testing'
+body: |
+  Dear Rachel,
+
+  We have now finished our work on trade receivables. Good news, receivables are all fine, so you shouldn't have any issues with the opinion.
+
+  We will move on to payables next week.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: Good news, receivables are all fine, so you shouldn't have any issues with the opinion.

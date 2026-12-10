@@ -1,0 +1,43 @@
+id: E46
+note: 'Clean: amount with disclaimer, attachment, dated request.'
+engagement: LPG-FY27
+from: SW
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Interim stock adjustments'
+body: |
+  Dear Hannah,
+
+  Please find attached our schedule of proposed adjustments from the interim stock testing, totalling £3,150.
+
+  These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+  Could you confirm by Friday 15 January whether you will post these adjustments before year end?
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments:
+- Interim adjustments LPG-FY27.xlsx
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-04
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

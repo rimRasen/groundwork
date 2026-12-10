@@ -1,0 +1,40 @@
+id: E15
+note: Internal workpaper reference.
+engagement: NGL-FY26
+from: AT
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Customer confirmations'
+body: |
+  Dear Marc,
+
+  We have now received most of the customer confirmations; see WP D-3 for the confirmations still outstanding.
+
+  We will let you know if we need anything else.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-CONF-03
+    location: email.body
+    quote: see WP D-3 for the confirmations still outstanding

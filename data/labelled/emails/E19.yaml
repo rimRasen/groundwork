@@ -1,0 +1,39 @@
+id: E19
+note: Pressure, though the request itself is specific.
+engagement: LPG-FY27
+from: SW
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Sales ledger'
+body: |
+  Dear Hannah,
+
+  For the third time, we need the ledger. Could you send the December 2026 sales ledger report by Friday 15 January?
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: For the third time, we need the ledger.

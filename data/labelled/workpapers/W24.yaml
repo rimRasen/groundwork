@@ -1,0 +1,78 @@
+id: W24
+note: Proposed adjustment not mentioned in the conclusion.
+engagement: TWB-FY26
+file: W24.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: To confirm that trade payables at 31 December 2026 are complete by agreeing the ledger, accruals
+      and goods received not invoiced to supporting records and the trial balance.
+  lines:
+  - description: Purchase ledger
+    source: Purchase ledger report
+    per_client: 96400
+    per_audit: 96400
+    difference: 0
+    tick: ✓
+  - description: Accruals
+    source: Accruals listing
+    per_client: 18750
+    per_audit: 18750
+    difference: 0
+    tick: ✓
+  - description: Goods received not invoiced
+    source: F-2
+    per_client: 4350
+    per_audit: 6450
+    difference: -2100
+    tick: X
+  totals:
+    per_client: 119500
+    per_audit: 121600
+    difference: -2100
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 119500
+    tick: T
+  unreconciled: -2100
+  legend:
+  - symbol: ✓
+    meaning: Agreed to supporting record without exception
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, trade payables of €119,500 at 31 December 2026 are complete.
+  signoff:
+    preparer:
+      initials: AT
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The €2,100 difference on goods received not invoiced (marked X) is not mentioned in the conclusion.

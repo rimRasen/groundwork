@@ -1,0 +1,36 @@
+id: E48
+note: 'Tricky: an invoice number and a date are not monetary amounts.'
+engagement: TWB-FY26
+from: LF
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Invoice 10234'
+body: |
+  Dear Ben,
+
+  Could you send a copy of invoice no. 10234 dated 31 December 2026 by Thursday 14 January? It is one of our cut-off samples.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

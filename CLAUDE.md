@@ -54,6 +54,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Web: `pnpm --filter @groundwork/web dev` → http://localhost:5173 (proxies `/api` to the API) · `pnpm dev` starts API and web together
 - End-to-end: `pnpm test:e2e` (Playwright; needs the database up and migrated; starts API and web itself). First time: `pnpm --filter @groundwork/web exec playwright install chromium`
 - AI: one real call to check provider settings: `LLM_MODE=live pnpm --filter @groundwork/api ai:smoke` (Ollama needs `ollama serve`; Gemini needs `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`)
+- Labelled set: check `pnpm --filter @groundwork/api test:labels` · rebuild workpaper `.xlsx` after changing a spec: `pnpm --filter @groundwork/api build:workpapers`
 - UI components: `cd apps/web && pnpm dlx shadcn@latest add <name>` (components land in `src/components/ui/`)
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 

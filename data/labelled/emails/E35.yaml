@@ -1,0 +1,35 @@
+id: E35
+note: Signature block reduced to a first name.
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Payroll reports'
+body: |
+  Dear Ben,
+
+  Could you send the December 2026 payroll summary and the year-end bonus calculation by Friday 15 January?
+
+  Thanks,
+
+  Aiko
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-05
+    location: email.signature

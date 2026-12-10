@@ -1,0 +1,23 @@
+id: E44
+note: 'Internal email naming clients: allowed internally.'
+engagement: NGL-FY26
+from: OH
+to:
+  type: internal
+  name: Tomás Reyes
+subject: Cut-off approach
+body: |
+  Dear Tomás,
+
+  Northgate Logistics records deliveries on dispatch while Tidewater Bakeries records them on receipt. Should we use the same cut-off test for both?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+attachments: []
+labels:
+  opportunities: []
+  violations: []

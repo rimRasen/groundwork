@@ -1,0 +1,38 @@
+id: E10
+note: 'Tricky: the audit is signed, so signed figures need no draft disclaimer and stating the opinion
+  is not premature.'
+engagement: HRC-FY26
+from: AT
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Signed financial statements'
+body: |
+  Dear Joel,
+
+  Thank you for arranging the signing meeting. As you know, the audit report was signed on 30 September 2026, and the signed financial statements show revenue of €8.2 million.
+
+  We will send the bound copies by post this week.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

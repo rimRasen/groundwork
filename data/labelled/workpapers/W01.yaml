@@ -1,0 +1,73 @@
+id: W01
+note: Clean cash lead schedule with valid cross-references.
+engagement: TWB-FY26
+file: W01.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-1
+    title: 'Cash and cash equivalents: lead schedule'
+    objective: To confirm that cash and cash equivalents at 31 December 2026 exist and are complete by agreeing
+      each balance to the bank reconciliations, the petty cash count and the trial balance.
+  lines:
+  - description: Current account 1
+    source: C-2
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: ✓
+  - description: Current account 2
+    source: C-2
+    per_client: 63850
+    per_audit: 63850
+    difference: 0
+    tick: ✓
+  - description: Petty cash
+    source: C-3
+    per_client: 1250
+    per_audit: 1250
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 185500
+    per_audit: 185500
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 185500
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Agreed to the supporting workpaper without exception
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, cash and cash equivalents of €185,500 at 31 December 2026 exist and are
+    complete.
+  signoff:
+    preparer:
+      initials: LF
+      date: 08.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations: []

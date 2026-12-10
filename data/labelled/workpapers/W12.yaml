@@ -1,0 +1,73 @@
+id: W12
+note: A difference that isn't C − D, left unexplained.
+engagement: TWB-FY26
+file: W12.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it
+      to bank statements and reconciliations.
+  lines:
+  - description: Current account 1
+    source: Bank stmt 31.12.26 p.1
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 63850
+    difference: 500
+    tick: B
+  totals:
+    per_client: 184250
+    per_audit: 184250
+    difference: 500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 184250
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: B
+    meaning: Agreed to bank statement without exception
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is
+    complete.
+  signoff:
+    preparer:
+      initials: SW
+      date: 11.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-ACC-02
+    location: wp.lines
+    detail: 'Current account 2: per client 63,850 − per audit 63,850 is 0, but the difference shows 500.'
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The 500 shown in the difference column is not explained in the conclusion.

@@ -10,7 +10,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "ai:smoke": "tsx --env-file-if-exists=../../.env src/ai/smoke.ts"
+    "ai:smoke": "tsx --env-file-if-exists=../../.env src/ai/smoke.ts",
+    "build:workpapers": "tsx scripts/build-workpapers.ts",
+    "test:labels": "vitest run src/labelled"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.137",
@@ -19,9 +21,11 @@
     "@hono/node-server": "^2.1.11",
     "ai": "^7.1.4",
     "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
     "hono": "^5.0.0",
     "ollama-ai-provider-v2": "^4.1.0",
     "postgres": "^4.3.0",
+    "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

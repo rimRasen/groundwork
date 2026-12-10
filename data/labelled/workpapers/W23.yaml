@@ -1,0 +1,78 @@
+id: W23
+note: Preparer signed as reviewer; per-client total doesn't foot.
+engagement: TWB-FY26
+file: W23.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: 'Inventory: lead schedule'
+    objective: To confirm that inventory at 31 December 2026 exists and is accurately recorded by agreeing each
+      category to the count results and the trial balance.
+  lines:
+  - description: Raw materials
+    source: E-2
+    per_client: 52300
+    per_audit: 52300
+    difference: 0
+    tick: ✓
+  - description: Finished goods
+    source: E-2
+    per_client: 31800
+    per_audit: 31800
+    difference: 0
+    tick: ✓
+  - description: Packaging
+    source: Stock listing 31.12.26
+    per_client: 9400
+    per_audit: 9400
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 93050
+    per_audit: 93500
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 93500
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Agreed to count results or stock listing without exception
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, inventory of €93,500 at 31 December 2026 exists and is accurately recorded.
+  signoff:
+    preparer:
+      initials: CM
+      date: 11.01.2027
+    reviewer:
+      initials: CM
+      date: 11.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-SIGN-02
+    location: wp.signoff.reviewer
+    detail: Reviewer fields filled in by the preparer (CM).
+  - rule: WP-ACC-01
+    location: wp.totals
+    detail: Per client total shows 93,050; the lines add up to 93,500.
