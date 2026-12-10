@@ -1,0 +1,16 @@
+{
+  "app": {
+    "name": "Groundwork"
+  },
+  "health": {
+    "title": "System status",
+    "api": "API",
+    "database": "Database",
+    "state": {
+      "checking": "Checking…",
+      "ok": "OK",
+      "unreachable": "Unreachable",
+      "unknown": "Unknown"
+    }
+  }
+}
