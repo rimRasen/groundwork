@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
 import { api } from "@/api";
 import { type HealthState, HealthStatus } from "@/components/health-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +18,7 @@ async function fetchHealth(): Promise<HealthState> {
 }
 
 function HealthPage() {
+  const { t } = useTranslation();
   const { data } = useQuery({
     queryKey: ["health"],
     queryFn: fetchHealth,
@@ -26,7 +28,7 @@ function HealthPage() {
     <Card className="max-w-sm">
       <CardHeader>
         <CardTitle>
-          <h1>System status</h1>
+          <h1>{t("health.title")}</h1>
         </CardTitle>
       </CardHeader>
       <CardContent>

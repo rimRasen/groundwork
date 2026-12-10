@@ -82,7 +82,7 @@ data/          fictional firm, playbook, labelled work items
 - TypeScript strict everywhere; zod for all data crossing a boundary (API, LLM output, files).
 - `packages/core` has no I/O and no Node-only imports, so it runs in browsers and add-ins.
 - Errors: domain errors in services; HTTP mapping only in the API's error handler.
-- No user-visible text hard-coded: interface text in `apps/web/src/locales/`; the API returns codes plus data.
+- No user-visible text hard-coded: interface text in `apps/web/src/locales/en.json` (English only, D-009), used with `t("key")`; keys are type-checked. The API returns codes plus data.
 - Config from environment variables, validated at startup (`apps/api/src/config.ts`, `.env.example`). Secrets never in code, tests, logs or commits.
 - Tests next to the code (`*.test.ts`) or under `apps/api/test/`. Fictional data only.
 - Branches `m<n>.<k>-short-name`. Commits `M<n>.<k>: <imperative summary>`.

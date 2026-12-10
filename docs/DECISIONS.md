@@ -12,7 +12,7 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 | D-006 | First setting and task types | Proposed | M1.2 |
 | D-007 | Where the mentor runs in the MVP | Proposed | M2.7 |
 | D-008 | Who builds it, and at what pace | Proposed | — |
-| D-009 | Languages | Open | M0.6 |
+| D-009 | Languages | Decided | — |
 | D-010 | Mentor policy: hint ladder and hard rules | Open (contract) | M2.4 |
 | D-011 | Playbook and rule model | Open (contract) | M2.2 |
 | D-012 | Evidence, outcome and skill model | Open (contract) | M2.3 |
@@ -74,7 +74,8 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 - **Proposal:** Solo, self-paced, no deadline, with Claude Code doing much of the implementation. Milestones are ordered by dependencies, not weeks. No team process (claiming, reviews by others), no presentation, no business work.
 
 ### D-009 · Languages
-- **Status:** Open
+- **Status:** Decided (Claude, 2026-12-10, under Rasen's "continue working on the milestones"; took the recommendation, easy to overturn)
+- **Choice:** A. English only, with the translation setup in place (M0.6). Adding French later is a `fr.json` file plus a language switcher.
 - **Options:** A. English only, with the frontend translation setup in place. B. English and French for the interface and content.
 - **Recommendation:** A. Content (playbook, work items, mentor) is single-language per user, never mixed.
 
@@ -184,3 +185,8 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 ### T-012 · TypeScript 7 and tool compatibility (M0.5)
 - **What:** TypeScript 7 removed `baseUrl`; `paths` resolve relative to the tsconfig without it. Biome needs `css.parser.tailwindDirectives` to read Tailwind's `@theme` and `@apply`. Generated files (`routeTree.gen.ts`, build output, Playwright reports) are excluded from Biome.
 - **Where:** `apps/web/tsconfig.json`, `biome.json`.
+
+### T-013 · Translation setup (M0.6)
+- **What:** i18next + react-i18next; text in `apps/web/src/locales/en.json`; keys typed from `en.json` through `CustomTypeOptions`, so `pnpm typecheck` fails when code uses a key that doesn't exist. A test checks that every locale file has exactly the same keys as `en.json` and no empty strings (ready for a second language). `<html lang>` follows the active language.
+- **Why:** a missing key is caught at compile time instead of showing a raw key to users.
+- **Where:** `apps/web/src/i18n.ts`, `src/i18next.d.ts`, `src/locales/`.
