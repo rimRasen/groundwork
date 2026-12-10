@@ -1,6 +1,6 @@
 # Evidence, outcome and skill model (contract, D-012)
 
-How checks and coaching become numbers about a junior's skills. These numbers reach managers and readiness reports, so they must be fair, explainable in one sentence, and hard to game. Changing this document means a new decision in `docs/DECISIONS.md`.
+How checks and coaching become numbers about a junior's skills. These numbers reach managers and readiness reports, so they must be fair, explainable in one sentence, and hard to game. Changing this document means a new decision in the private decisions log.
 
 ## Principles
 
