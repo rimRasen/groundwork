@@ -9,12 +9,17 @@
     "start": "tsx --env-file-if-exists=../../.env src/server.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "ai:smoke": "tsx --env-file-if-exists=../../.env src/ai/smoke.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.137",
+    "@ai-sdk/provider": "4.0.40",
     "@hono/node-server": "^2.1.11",
+    "ai": "^7.1.4",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.0",
+    "ollama-ai-provider-v2": "^4.1.0",
     "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
