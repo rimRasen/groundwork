@@ -190,3 +190,8 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** i18next + react-i18next; text in `apps/web/src/locales/en.json`; keys typed from `en.json` through `CustomTypeOptions`, so `pnpm typecheck` fails when code uses a key that doesn't exist. A test checks that every locale file has exactly the same keys as `en.json` and no empty strings (ready for a second language). `<html lang>` follows the active language.
 - **Why:** a missing key is caught at compile time instead of showing a raw key to users.
 - **Where:** `apps/web/src/i18n.ts`, `src/i18next.d.ts`, `src/locales/`.
+
+### T-014 · CI workflow (M0.7)
+- **What:** one GitHub Actions job: install (pnpm cache) → lint → typecheck → create roles and the test database with the same `docker/db/init/01-roles.sh` Docker uses, pointed at a PostgreSQL 17 service on port 5433 → migrate → unit and integration tests → Playwright with Chromium. The Playwright HTML report is uploaded when it fails. Newer runs on the same branch cancel older ones.
+- **Why:** one script for roles locally and in CI, so the two can't drift; one job keeps the setup simple while the suite is small.
+- **Where:** `.github/workflows/ci.yml`.

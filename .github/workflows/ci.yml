@@ -1,0 +1,85 @@
+# Runs every check on pull requests and on pushes to main (M0.7).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: groundwork
+          POSTGRES_PASSWORD: groundwork
+          POSTGRES_DB: groundwork
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U groundwork"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+
+    env:
+      CI: "true"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Create database roles and the test database
+        # Same script Docker runs locally, pointed at the service container.
+        run: sh docker/db/init/01-roles.sh
+        env:
+          PGHOST: localhost
+          PGPORT: "5433"
+          PGPASSWORD: groundwork
+          POSTGRES_USER: groundwork
+          POSTGRES_DB: groundwork
+          APP_DB_USER: groundwork_app
+          APP_DB_PASSWORD: groundwork_app
+
+      - name: Migrate
+        run: cp .env.example .env && pnpm db:migrate
+
+      - name: Unit and integration tests
+        run: pnpm test
+
+      - name: Install Playwright browser
+        run: pnpm --filter @groundwork/web exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 7
