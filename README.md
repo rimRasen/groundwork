@@ -26,9 +26,8 @@ cp .env.example .env
 docker compose up -d --wait db      # PostgreSQL on port 5433
 pnpm db:migrate
 pnpm lint && pnpm typecheck && pnpm test
-pnpm --filter @groundwork/api dev   # http://localhost:8000/health
+pnpm dev                            # API on :8000, web app on http://localhost:5173
+pnpm test:e2e                       # browser test (first time: pnpm --filter @groundwork/web exec playwright install chromium)
 ```
-
-The web app arrives with M0.5.
 
 Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK (Gemini, local Ollama fallback) · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.

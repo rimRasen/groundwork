@@ -157,6 +157,7 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** pnpm 12 blocks dependency install scripts by default; esbuild's (pulled in by tsx) was not approved.
 - **Why:** esbuild ships its binary as an optional per-platform package, so the script is only a check; tsx runs fine without it. Approve it with `pnpm approve-builds` only if a tool fails.
 - **Where:** `pnpm-lock.yaml`.
+- **Update (M0.5):** superseded by T-011: esbuild is now approved, because the shadcn CLI fails when pnpm reports blocked builds.
 
 ### T-010 · Database setup and test strategy (M0.4)
 - **What:**
@@ -168,3 +169,18 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
   - `createApp()` takes its dependencies (`checkDatabase` now, services later) so tests can pass fakes.
 - **Why:** row-level security needs the app role from the start (T-002); tests must never touch development data; a broken database should show on `/health`, not as a crash.
 - **Where:** `docker-compose.yml`, `docker/db/init/`, `apps/api/src/db/`, `apps/api/test/`.
+
+### T-011 · Web app setup (M0.5)
+- **What:**
+  - React 19 + Vite 8; TanStack Router with file-based routes (`src/routes/`, the generated `src/routeTree.gen.ts` is committed so type checks work on a fresh clone); TanStack Query for server data.
+  - The typed client `hc<AppType>` imports the API's type from `@groundwork/api/app` (a dev dependency, types only).
+  - Vite proxies `/api/*` to the API without the prefix, so the browser never needs CORS in development. Settings come from the root `.env` (`envDir`).
+  - shadcn/ui (Radix base, neutral colours, CSS variables) with card, badge and button. Its `cn` helper now comes from the `cn` package (shadcn's own replacement for clsx + tailwind-merge).
+  - Tests: Vitest with jsdom and Testing Library for components; Playwright for end-to-end, which starts the real API and the Vite dev server.
+  - `pnpm-workspace.yaml` approves esbuild's install script (`allowBuilds`).
+- **Why:** typed routes and typed API calls end to end; shadcn components are copied into the repo, so they can be adjusted freely.
+- **Where:** `apps/web/`.
+
+### T-012 · TypeScript 7 and tool compatibility (M0.5)
+- **What:** TypeScript 7 removed `baseUrl`; `paths` resolve relative to the tsconfig without it. Biome needs `css.parser.tailwindDirectives` to read Tailwind's `@theme` and `@apply`. Generated files (`routeTree.gen.ts`, build output, Playwright reports) are excluded from Biome.
+- **Where:** `apps/web/tsconfig.json`, `biome.json`.
