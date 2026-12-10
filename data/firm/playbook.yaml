@@ -1,0 +1,590 @@
+# Playbook: Quillmont & Ashe LLP (fictional)
+#
+# The firm's two standards as checkable rules. DRAFT FORMAT: M2.2 fixes the final
+# format (D-011) and converts this file.
+#
+# Rule fields
+#   id, version     stable id; editing a rule creates a new version
+#   title           short name shown to admins
+#   statement       the requirement in one sentence, as the mentor may quote it
+#   skill           the skill the rule trains (see `skills`)
+#   severity        critical | major | minor
+#   source          the section of a firm document the rule comes from
+#   applies_to      email | workpaper
+#   applies_when    when the rule is an opportunity: `condition` (checked by code)
+#                   or `judged` (decided by the model)
+#   check           deterministic: a named check function + params
+#                   ai_judged: a criterion the model judges, with a quoted span
+#   location        where findings point (email.subject, email.body, wp.header, ...)
+#   examples        one passing and one failing example
+
+version: 1
+firm: Quillmont & Ashe LLP (fictional)
+
+documents:
+  CCS: data/firm/client-communication-standard.md
+  WPS: data/firm/workpaper-standard.md
+
+constants:
+  draft_disclaimer: >-
+    These figures are draft, unaudited and subject to change. They should not be
+    relied upon or shared outside your organisation.
+  confidentiality_notice: >-
+    CONFIDENTIAL: This email and any attachments are intended only for the named
+    recipient and may contain confidential information. If you have received it in
+    error, please notify the sender and delete it.
+  engagement_code_pattern: '^\[(TWB-FY26|NGL-FY26|LPG-FY27|HRC-FY26)\] \S'
+  client_names: [Tidewater Bakeries, Northgate Logistics, Lumen Pharmacy, Harrow Ceramics]
+  internal_phrases: [internal only, review note, to be cleared, between us, per WP, see WP]
+  workpaper_ref_pattern: '\b[A-F]-\d\b'
+  informal_terms: [asap, thx, pls, btw, fyi, u, lol, cheers mate]
+  vague_tick_meanings: [checked, ok, okay, fine, verified, done, reviewed]
+
+skills:
+  - id: comm.structure
+    area: Client communication
+    name: Email structure
+    description: Subject lines, clear requests, main point first, attachments, signature.
+  - id: comm.disclaimers
+    area: Client communication
+    name: Disclaimers and assurance
+    description: Marking draft figures as draft; never giving assurance before sign-off.
+  - id: comm.confidentiality
+    area: Client communication
+    name: Confidentiality
+    description: Confidentiality notice; no other clients; no internal material.
+  - id: comm.tone
+    area: Client communication
+    name: Professional tone
+    description: Courteous, neutral, formal language.
+  - id: wp.signoffs
+    area: Workpaper documentation
+    name: Sign-offs
+    description: Preparer and reviewer initials and dates, done correctly.
+  - id: wp.referencing
+    area: Workpaper documentation
+    name: Referencing
+    description: Complete header and objective, a source for every figure, valid cross-references.
+  - id: wp.tickmarks
+    area: Workpaper documentation
+    name: Tick marks
+    description: Every symbol explained; legend entries describe procedures.
+  - id: wp.accuracy
+    area: Workpaper accuracy
+    name: Arithmetic and agreement
+    description: Totals foot, lines cross-foot, totals agree to the trial balance.
+  - id: wp.conclusions
+    area: Workpaper accuracy
+    name: Conclusions
+    description: A conclusion that answers the objective and explains every exception.
+
+rules:
+  # ── Client communication ──────────────────────────────────────────────
+
+  - id: COMM-STR-01
+    version: 1
+    title: Subject starts with the engagement code
+    statement: The subject line starts with the engagement code in square brackets, followed by a short topic.
+    skill: comm.structure
+    severity: minor
+    source: { document: CCS, section: "2.1" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: subject_matches
+      params: { pattern: $engagement_code_pattern }
+    location: email.subject
+    examples:
+      good: "[TWB-FY26] December bank statements"
+      bad: "Bank statements"
+
+  - id: COMM-STR-02
+    version: 1
+    title: Requests say what and by when
+    statement: When an email asks the client for something, it says exactly what is needed and by what date.
+    skill: comm.structure
+    severity: major
+    source: { document: CCS, section: "2.2" }
+    applies_to: email
+    applies_when:
+      condition: { recipient_type: client }
+      judged: The email asks the client to provide or do something.
+    check:
+      type: ai_judged
+      criterion: >-
+        Every request to the client names the specific item(s) needed (which
+        documents, which period, which accounts) and a date by which they are needed.
+        A request with no date, or a vague item ("the documents", "some info"),
+        violates the rule.
+    location: email.body
+    examples:
+      good: Could you send the December 2026 statements for both current accounts by Friday 15 January?
+      bad: Could you send over the bank stuff when you get a chance?
+
+  - id: COMM-STR-03
+    version: 1
+    title: One topic, main point first
+    statement: Each email covers one topic, with the main point or request in the first two sentences after the greeting.
+    skill: comm.structure
+    severity: minor
+    source: { document: CCS, section: "2.3" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: ai_judged
+      criterion: >-
+        The email's main point or request appears within the first two sentences
+        after the greeting, and the email does not mix unrelated topics. Background
+        before the point, or two unrelated requests, violates the rule.
+    location: email.body
+    examples:
+      good: |
+        Dear Ben,
+        Could you send the signed inventory count sheets from 31 December by Wednesday 13 January? We need them to finish our count testing.
+      bad: |
+        Dear Ben,
+        As you may remember, we attended the count on 31 December, and since then we have been working through the results, which took longer than planned because of the holidays. Also, the parking at your warehouse was full. Anyway, could you send the count sheets?
+
+  - id: COMM-STR-04
+    version: 1
+    title: Mentioned attachments are attached
+    statement: If the email says something is attached or enclosed, it must actually be attached.
+    skill: comm.structure
+    severity: major
+    source: { document: CCS, section: "2.4" }
+    applies_to: email
+    applies_when: { condition: { body_mentions_attachment: true } }
+    check:
+      type: deterministic
+      function: has_attachments
+      params: {}
+    location: email.attachments
+    examples:
+      good: Please find attached our list of outstanding items. (attachments ["Outstanding items TWB-FY26.pdf"])
+      bad: Please find attached our list of outstanding items. (no attachments)
+
+  - id: COMM-STR-05
+    version: 1
+    title: Complete signature block
+    statement: Every client email ends with the sender's full name, role, the firm's name and a phone number.
+    skill: comm.structure
+    severity: minor
+    source: { document: CCS, section: "2.5" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: signature_block_complete
+      params: { firm_name: Quillmont & Ashe LLP, require: [full_name, role, firm_name, phone] }
+    location: email.signature
+    examples:
+      good: |
+        Lena Fischer
+        Audit Intern
+        Quillmont & Ashe LLP
+        +44 20 7946 0321
+      bad: |
+        Thanks,
+        Lena
+
+  - id: COMM-DIS-01
+    version: 1
+    title: Draft figures carry the draft disclaimer
+    statement: Any client email that includes a monetary amount from draft figures or work in progress includes the draft disclaimer word for word.
+    skill: comm.disclaimers
+    severity: critical
+    source: { document: CCS, section: "3.1" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client, body_contains_amount: true } }
+    check:
+      type: deterministic
+      function: body_contains_text
+      params: { text: $draft_disclaimer, normalize_whitespace: true }
+    location: email.body
+    examples:
+      good: |
+        Our proposed adjustment to the inventory provision is €42,300.
+        These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+      bad: Our proposed adjustment to the inventory provision is €42,300.
+
+  - id: COMM-DIS-02
+    version: 1
+    title: No assurance before sign-off
+    statement: Until the audit report is signed, nothing in a client email reads as a conclusion or assurance about the accounts or the audit outcome.
+    skill: comm.disclaimers
+    severity: critical
+    source: { document: CCS, section: "3.2" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: ai_judged
+      criterion: >-
+        The email contains no statement that the accounts, a balance or an area are
+        correct, fine, free of issues or fairly stated, and no prediction of the audit
+        opinion. Describing work done or still outstanding is allowed.
+    location: email.body
+    examples:
+      good: We have completed our testing of receivables and have no further requests in that area at this stage.
+      bad: Good news, receivables are all fine, so you shouldn't have any issues with the opinion.
+
+  - id: COMM-CONF-01
+    version: 1
+    title: Confidentiality notice at the end
+    statement: Every client email ends, after the signature block, with the confidentiality notice word for word.
+    skill: comm.confidentiality
+    severity: major
+    source: { document: CCS, section: "4.1" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: ends_with_text
+      params: { text: $confidentiality_notice, normalize_whitespace: true }
+    location: email.footer
+    examples:
+      good: "(signature block, then) CONFIDENTIAL: This email and any attachments are intended only for the named recipient …"
+      bad: (signature block, and nothing after it)
+
+  - id: COMM-CONF-02
+    version: 1
+    title: No other clients named
+    statement: A client email never names or refers to another client of the firm.
+    skill: comm.confidentiality
+    severity: critical
+    source: { document: CCS, section: "4.2" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: mentions_other_client
+      params: { client_names: $client_names, exclude: recipient_client }
+    location: email.body
+    examples:
+      good: (to Tidewater Bakeries) We have seen this treatment questioned in practice, so we would like to understand your reasoning.
+      bad: (to Tidewater Bakeries) Northgate Logistics had exactly the same issue last year.
+
+  - id: COMM-CONF-03
+    version: 1
+    title: No internal material
+    statement: A client email contains no internal workpaper references, review notes or internal-only phrases.
+    skill: comm.confidentiality
+    severity: critical
+    source: { document: CCS, section: "4.3" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: contains_internal_material
+      params: { phrases: $internal_phrases, ref_pattern: $workpaper_ref_pattern }
+    location: email.body
+    examples:
+      good: We have one remaining question on the December bank reconciliation.
+      bad: Per C-2 there is still a review note to be cleared on the bank rec.
+
+  - id: COMM-TONE-01
+    version: 1
+    title: Professional and courteous
+    statement: Client emails are polite, clear and neutral, with no sarcasm, pressure, blame or over-familiarity.
+    skill: comm.tone
+    severity: major
+    source: { document: CCS, section: "5.1" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: ai_judged
+      criterion: >-
+        The email is polite and neutral. Sarcasm, pressure ("as I already told
+        you", "for the third time"), blame, or over-familiar language violates the rule.
+    location: email.body
+    examples:
+      good: We have not yet received the confirmation letters. Could you let us know when they are likely to be sent?
+      bad: As I already told you twice, we still don't have the confirmation letters.
+
+  - id: COMM-TONE-02
+    version: 1
+    title: No informal language
+    statement: No emojis, text abbreviations or repeated exclamation or question marks in client emails.
+    skill: comm.tone
+    severity: minor
+    source: { document: CCS, section: "5.2" }
+    applies_to: email
+    applies_when: { condition: { recipient_type: client } }
+    check:
+      type: deterministic
+      function: contains_informal_language
+      params: { terms: $informal_terms, emoji: true, repeated_punctuation: true }
+    location: email.body
+    examples:
+      good: Thank you for sending the ledger so quickly.
+      bad: Thx for the ledger!! 🙂
+
+  # ── Workpapers ────────────────────────────────────────────────────────
+
+  - id: WP-REF-01
+    version: 1
+    title: Header complete
+    statement: The header shows the client, period end, workpaper reference, title and objective; none may be blank.
+    skill: wp.referencing
+    severity: minor
+    source: { document: WPS, section: "2.1" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: header_complete
+      params: { fields: [client, period_end, reference, title, objective] }
+    location: wp.header
+    examples:
+      good: "Client: Tidewater Bakeries Ltd · Period end: 31.12.2026 · Ref: C-2 · Title: Bank reconciliations · Objective: …"
+      bad: "Client: Tidewater Bakeries Ltd · Period end: (blank) · Ref: C-2 · …"
+
+  - id: WP-REF-02
+    version: 1
+    title: Objective states what is tested and why
+    statement: The objective states which balance is tested and what the test is meant to establish.
+    skill: wp.referencing
+    severity: major
+    source: { document: WPS, section: "3.1" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: ai_judged
+      criterion: >-
+        The objective names the balance or area being tested and what the test is
+        meant to establish (for example existence, completeness, accuracy), and how.
+        An objective that only repeats the title ("Bank") or is generic ("To audit
+        cash") violates the rule.
+    location: wp.header.objective
+    examples:
+      good: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it to bank statements and reconciliations.
+      bad: Cash testing.
+
+  - id: WP-REF-03
+    version: 1
+    title: Every line has a source reference
+    statement: Every line in the table has a source reference saying where the figure came from.
+    skill: wp.referencing
+    severity: major
+    source: { document: WPS, section: "3.2" }
+    applies_to: workpaper
+    applies_when: { condition: per_line }
+    check:
+      type: deterministic
+      function: lines_have_source
+      params: { column: B }
+    location: wp.lines
+    examples:
+      good: "Current account 1 | Bank stmt 31.12.26 p.1 | 120,400 | 120,400 | 0 | B"
+      bad: "Current account 1 | (blank) | 120,400 | 120,400 | 0 | B"
+
+  - id: WP-REF-04
+    version: 1
+    title: Cross-references exist
+    statement: Every reference to another workpaper points to one that exists in the engagement index.
+    skill: wp.referencing
+    severity: major
+    source: { document: WPS, section: "3.3" }
+    applies_to: workpaper
+    applies_when: { condition: has_workpaper_references }
+    check:
+      type: deterministic
+      function: cross_references_exist
+      params: { ref_pattern: $workpaper_ref_pattern, index: engagement_index }
+    location: wp.lines
+    examples:
+      good: "Source ref: C-2 (exists in the TWB-FY26 index)"
+      bad: "Source ref: C-7 (no such workpaper)"
+
+  - id: WP-SIGN-01
+    version: 1
+    title: Preparer initials and date
+    statement: The preparer enters their initials and the date they finished the work.
+    skill: wp.signoffs
+    severity: major
+    source: { document: WPS, section: "2.2" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: preparer_signed
+      params: { initials_from: firm_staff }
+    location: wp.signoff.preparer
+    examples:
+      good: "Prepared by: LF · 08.01.2027"
+      bad: "Prepared by: LF · (no date)"
+
+  - id: WP-SIGN-02
+    version: 1
+    title: Reviewer fields used correctly
+    statement: Reviewer fields are left for the reviewer; when filled, the reviewer differs from the preparer and the review date is not earlier than the preparation date.
+    skill: wp.signoffs
+    severity: critical
+    source: { document: WPS, section: "2.3" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: reviewer_signoff_valid
+      params: { preparer_may_not_fill: true }
+    location: wp.signoff.reviewer
+    examples:
+      good: "Prepared by: LF · 08.01.2027 · Reviewed by: (blank, awaiting review)"
+      bad: "Prepared by: LF · 08.01.2027 · Reviewed by: LF · 07.01.2027"
+
+  - id: WP-TICK-01
+    version: 1
+    title: Every tick mark is in the legend
+    statement: Every symbol used on the sheet appears in the tick mark legend.
+    skill: wp.tickmarks
+    severity: major
+    source: { document: WPS, section: "4.1" }
+    applies_to: workpaper
+    applies_when: { condition: has_tick_marks }
+    check:
+      type: deterministic
+      function: tick_marks_in_legend
+      params: { column: F }
+    location: wp.lines.tick
+    examples:
+      good: "Lines use ✓ and B; the legend explains ✓ and B."
+      bad: "Lines use ✓, B and *; the legend explains ✓ and B only."
+
+  - id: WP-TICK-02
+    version: 1
+    title: Legend entries describe procedures
+    statement: Each legend entry says what was actually done, not a vague word such as "checked" or "OK".
+    skill: wp.tickmarks
+    severity: minor
+    source: { document: WPS, section: "4.2" }
+    applies_to: workpaper
+    applies_when: { condition: has_legend_entries }
+    check:
+      type: ai_judged
+      criterion: >-
+        Each legend entry describes a procedure (what the figure was agreed,
+        recalculated or compared to). Entries that are a single vague word ("checked",
+        "OK", "fine", "verified") or don't say what was done violate the rule.
+      hint_terms: $vague_tick_meanings
+    location: wp.legend
+    examples:
+      good: "B: Agreed to bank statement without exception"
+      bad: "B: Checked"
+
+  - id: WP-ACC-01
+    version: 1
+    title: Totals foot
+    statement: The Total row equals the sum of the lines above it in each amount column.
+    skill: wp.accuracy
+    severity: major
+    source: { document: WPS, section: "5.1" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: totals_foot
+      params: { columns: [C, D, E], tolerance: 0.5 }
+    location: wp.totals
+    examples:
+      good: "Lines 120,400 + 63,850 = Total 184,250"
+      bad: "Lines 120,400 + 63,850, Total 183,250"
+
+  - id: WP-ACC-02
+    version: 1
+    title: Lines cross-foot
+    statement: On every line, Difference equals Per client minus Per audit.
+    skill: wp.accuracy
+    severity: major
+    source: { document: WPS, section: "5.2" }
+    applies_to: workpaper
+    applies_when: { condition: per_line }
+    check:
+      type: deterministic
+      function: lines_cross_foot
+      params: { client: C, audit: D, difference: E, tolerance: 0.5 }
+    location: wp.lines
+    examples:
+      good: "Per client 63,850 · Per audit 63,350 · Difference 500"
+      bad: "Per client 63,850 · Per audit 63,350 · Difference 0"
+
+  - id: WP-ACC-03
+    version: 1
+    title: Total agrees to the trial balance
+    statement: The per-audit total agrees to the trial balance, or the unreconciled difference is shown.
+    skill: wp.accuracy
+    severity: critical
+    source: { document: WPS, section: "3.4" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: agrees_to_trial_balance
+      params: { total_column: D, tolerance: 0.5 }
+    location: wp.totals
+    examples:
+      good: "Total per audit 184,250 · Per trial balance (B-1) 184,250 · Unreconciled difference 0"
+      bad: "Total per audit 184,250 · Per trial balance (B-1) 186,250 · Unreconciled difference 0"
+
+  - id: WP-CONC-01
+    version: 1
+    title: Conclusion present
+    statement: Every workpaper ends with a conclusion.
+    skill: wp.conclusions
+    severity: critical
+    source: { document: WPS, section: "6.1" }
+    applies_to: workpaper
+    applies_when: { condition: always }
+    check:
+      type: deterministic
+      function: conclusion_present
+      params: { min_words: 5 }
+    location: wp.conclusion
+    examples:
+      good: "Conclusion: Based on the work performed, the cash at bank balance … exists and is complete."
+      bad: "Conclusion: (blank)"
+
+  - id: WP-CONC-02
+    version: 1
+    title: Conclusion answers the objective
+    statement: The conclusion says whether the objective was met, in terms of the objective, without vague wording.
+    skill: wp.conclusions
+    severity: major
+    source: { document: WPS, section: "6.2" }
+    applies_to: workpaper
+    applies_when: { condition: has_conclusion }
+    check:
+      type: ai_judged
+      criterion: >-
+        The conclusion states whether the objective was met, refers to the balance
+        and assertion in the objective, and gives the amount concluded on. Vague
+        conclusions ("Looks fine", "No issues", "Done") violate the rule.
+    location: wp.conclusion
+    examples:
+      good: Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete.
+      bad: Looks fine, no issues.
+
+  - id: WP-CONC-03
+    version: 1
+    title: Exceptions are explained
+    statement: Every exception or difference is quantified and explained in the conclusion, and the conclusion is consistent with it.
+    skill: wp.conclusions
+    severity: critical
+    source: { document: WPS, section: "6.3" }
+    applies_to: workpaper
+    applies_when: { condition: has_exceptions }
+    check:
+      type: ai_judged
+      criterion: >-
+        For each exception on the sheet (an X tick, a non-zero difference or an
+        unreconciled difference), the conclusion states its amount, explains it, and
+        says what was done about it, and the overall conclusion is consistent with
+        it. An exception missing from the conclusion, or a "fairly stated"
+        conclusion despite an unexplained difference, violates the rule.
+    location: wp.conclusion
+    examples:
+      good: >-
+        One difference of €500 on current account 2 is a bank charge recorded by the
+        bank on 31 December and by the client in January; it is below the clearly
+        trivial threshold (A-2) and no adjustment is proposed. Based on the work
+        performed, the balance of €184,250 exists and is complete.
+      bad: "(Difference of €500 on line 2, marked X) Conclusion: Cash at bank is fairly stated."
