@@ -46,7 +46,9 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Install: `pnpm install` (Node 22+, pnpm 12; if `corepack enable` fails without admin rights on Windows, `npm install -g pnpm`)
 - Lint and format check: `pnpm lint` · fix: `pnpm format`
 - Types: `pnpm typecheck`
-- Tests: `pnpm test` (all packages) · watch: `pnpm test:watch`
+- First time: `cp .env.example .env`
+- Database: `docker compose up -d --wait db` (PostgreSQL 17 on port 5433) · migrate: `pnpm db:migrate` · new migration after changing `apps/api/src/db/schema.ts`: `pnpm db:generate`
+- Tests: `pnpm test` (all packages; the API's tests need the database running and use `groundwork_test`) · watch: `pnpm test:watch`
 - API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health · `pnpm dev` starts every app
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
@@ -84,7 +86,7 @@ data/          fictional firm, playbook, labelled work items
 
 ## Do not touch without asking
 - `.env`, `.env.*` (except `.env.example`); `data/labelled/` (hand-labelled ground truth)
-- Existing migrations (add new ones)
+- Existing migrations in `apps/api/drizzle/` (add new ones)
 - Contracts once `Decided` in `docs/DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status

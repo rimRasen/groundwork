@@ -22,9 +22,13 @@ Needs Node 22+ and pnpm (`corepack enable pnpm`, or `npm install -g pnpm`).
 
 ```bash
 pnpm install
+cp .env.example .env
+docker compose up -d --wait db      # PostgreSQL on port 5433
+pnpm db:migrate
 pnpm lint && pnpm typecheck && pnpm test
+pnpm --filter @groundwork/api dev   # http://localhost:8000/health
 ```
 
-The API, database and web app arrive with M0.3–M0.5.
+The web app arrives with M0.5.
 
 Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK (Gemini, local Ollama fallback) · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.

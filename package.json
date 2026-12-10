@@ -12,7 +12,9 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "dev": "pnpm -r --parallel --if-present dev"
+    "dev": "pnpm -r --parallel --if-present dev",
+    "db:migrate": "pnpm --filter @groundwork/api db:migrate",
+    "db:generate": "pnpm --filter @groundwork/api db:generate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -2,23 +2,31 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 import { AppError } from "./errors.js";
 
+const healthyApp = () => createApp({ checkDatabase: async () => true });
+
 describe("GET /health", () => {
-  it("returns ok", async () => {
-    const res = await createApp().request("/health");
+  it("returns ok when the database answers", async () => {
+    const res = await healthyApp().request("/health");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "ok" });
+    expect(await res.json()).toEqual({ status: "ok", database: "ok" });
+  });
+
+  it("returns 503 when the database doesn't answer", async () => {
+    const res = await createApp({ checkDatabase: async () => false }).request("/health");
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ status: "degraded", database: "unreachable" });
   });
 });
 
 describe("error handling", () => {
   it("answers unknown routes with a not_found code", async () => {
-    const res = await createApp().request("/no-such-route");
+    const res = await healthyApp().request("/no-such-route");
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: { code: "not_found" } });
   });
 
   it("maps domain errors to their status and code", async () => {
-    const app = createApp();
+    const app = healthyApp();
     app.get("/boom", () => {
       throw new AppError("rule_not_found", 404);
     });
@@ -28,7 +36,7 @@ describe("error handling", () => {
   });
 
   it("hides unexpected errors behind internal_error", async () => {
-    const app = createApp();
+    const app = healthyApp();
     app.get("/crash", () => {
       throw new Error("database password is hunter2");
     });
