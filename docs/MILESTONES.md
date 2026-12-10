@@ -28,7 +28,7 @@ Every slice answers five questions:
 - Slice: `### M<n>.<k> · <title>`, then one line of tags: `` `area:…` `size:S|M|L` `depends:…` `` and optionally `` `contract:yes` ``, then the five sections.
 - Areas: infra, backend, frontend, ai, data, eval, research, docs.
 - Size: S = a few hours, M = about a day, L = several days (split it if it grows).
-- `contract:yes` means the slice defines something later slices build on. Change it only through a new decision in DECISIONS.md.
+- `contract:yes` means the slice defines something later slices build on. Change it only through a new decision in the private `DECISIONS.md`.
 
 ---
 
@@ -43,7 +43,7 @@ The repo, an empty backend and frontend, a database and automatic checks.
 
 **Why:** Everything else lands here. Porting SkillGraph's working conventions (commit style, PR template, `.gitignore`, `.env.example`, Claude Code settings) saves re-deciding them.
 
-**Read first:** D-001, D-002, D-005 in `docs/DECISIONS.md`; SkillGraph's `CLAUDE.md`, `.github/` and `.claude/settings.json`.
+**Read first:** D-001, D-002, D-005 in `DECISIONS.md` (private); SkillGraph's `CLAUDE.md`, `.github/` and `.claude/settings.json`.
 
 **Tasks**
 - [ ] Confirm D-005 (name); the repo is public (D-002)

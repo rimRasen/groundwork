@@ -5,7 +5,7 @@ An in-workflow AI coaching platform for junior professionals (interns and first-
 
 A personal, solo, self-paced project (D-008). Not a startup, not a graded project.
 
-Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.md`. Decisions: `docs/DECISIONS.md`. Terms: `docs/GLOSSARY.md`. Read those only when the current slice needs them.
+Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.md`. Decisions: `DECISIONS.md` at the repo root (private: git-ignored, local only, D-017). Terms: `docs/GLOSSARY.md`. Read those only when the current slice needs them.
 
 ## How we work (always follow)
 - **Slices.** A slice is one `M<n>.<k>` entry in `docs/MILESTONES.md`: one branch, one PR (D-001). Several slices per session are fine; suggest a fresh session when the chat gets long.
@@ -13,10 +13,11 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - **Run the checks, don't assume.** Use the commands below and report real output.
 - **Never weaken, skip or delete a test to make it pass.**
 - **No scope creep.** No drive-by refactors, no unrequested dependencies, no work from other slices. Suggestions go in the report.
-- **State choices, don't ask.** Technical judgment calls are yours: decide, record them, report them as "I chose X because Y". Ask only for `Open` items in `docs/DECISIONS.md` and hard-to-reverse choices (schema, library between real alternatives, storage, security), with options, trade-offs and a recommendation.
+- **State choices, don't ask.** Technical judgment calls are yours: decide, record them, report them as "I chose X because Y". Ask only for `Open` items in `DECISIONS.md` and hard-to-reverse choices (schema, library between real alternatives, storage, security), with options, trade-offs and a recommendation.
 - **Wording.** Describe the product in professional terms ("coaching", "guided feedback"). Never "Socratic".
 - **Same approach failed twice → stop**, find the root cause, propose something different.
 - **Say plainly** when something is a workaround, a guess, or untested.
+- **The decisions log is private (D-017).** `DECISIONS.md` is git-ignored: never commit it (no `git add -f`), and in commits, PRs and public docs refer to decisions by id (D-011, T-015) instead of copying entries.
 
 ## House rules (from MILESTONES.md, apply to every slice)
 - **Junior sees it first.** Anything shown to a manager about a junior is shown to the junior too (D-013).
@@ -35,11 +36,11 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 
 **Finishing:**
 1. Run every check that applies and show real output. Go through "Done when" item by item.
-2. Record technical choices (library, layout, pattern, default value, workaround) in the "Technical choices log" in `docs/DECISIONS.md`. Update CLAUDE.md if commands, architecture or conventions changed.
+2. Record technical choices (library, layout, pattern, default value, workaround) in the "Technical choices log" in `DECISIONS.md`. Update CLAUDE.md if commands, architecture or conventions changed.
 3. Commit `M<n>.<k>: <summary>`, push the branch, open a PR with `.github/pull_request_template.md` filled in. Rasen merges.
 4. Report: what changed and why, how the logic works (step by step for checker, mentor and skill-model slices), what's unsure, and the next 1–3 unblocked slices.
 
-**A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `docs/DECISIONS.md`.
+**A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `DECISIONS.md`.
 
 ## Commands
 (M0.2; later M0 slices add to this.)
@@ -91,7 +92,7 @@ data/          fictional firm, playbook, labelled work items
 ## Do not touch without asking
 - `.env`, `.env.*` (except `.env.example`); `data/labelled/` (hand-labelled ground truth)
 - Existing migrations in `apps/api/drizzle/` (add new ones)
-- Contracts once `Decided` in `docs/DECISIONS.md` (playbook model, skill model, mentor policy, schema)
+- Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
 Milestone: M0 (Foundation). M0.1 done: repo created.

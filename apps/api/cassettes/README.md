@@ -6,4 +6,4 @@ Each file is one recorded LLM answer, named by a hash of the request (prompt, ou
 - Only fictional data goes in prompts, so these files are safe to commit.
 - A changed prompt means a new hash: re-record, and delete cassettes nothing uses any more.
 
-See `apps/api/src/ai/` and T-015 in `docs/DECISIONS.md`.
+See `apps/api/src/ai/` and T-015 in the private decisions log.
