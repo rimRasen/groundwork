@@ -123,3 +123,27 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** migrations run as the owner role; the app connects as a restricted role without `BYPASSRLS`.
 - **Why:** row-level security does not apply to table owners or superusers, so the app must never connect as one.
 - **Where:** M0.4 (`docker-compose.yml` init script, `apps/api/src/db/`).
+
+### T-003 · Workspace layout and TypeScript settings (M0.2)
+- **What:** pnpm workspace (`apps/*`, `packages/*`); one `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`, bundler resolution, no emit); each package type-checks itself with `tsc`. `packages/core` exports its TypeScript source directly (no build step), since every consumer is bundled or run by Vite/Vitest.
+- **Why:** catches the most bugs at compile time; no build step to keep in sync while everything is internal.
+- **Where:** root, `packages/core/package.json`.
+
+### T-004 · TypeScript 7 and Node 22 types (M0.2)
+- **What:** the install picked up TypeScript 7.0 (the native compiler); `@types/node` pinned to 22 to match `engines` and `.nvmrc`.
+- **Why:** types for a newer Node would allow APIs that don't exist at runtime.
+- **Where:** root `package.json`.
+
+### T-005 · Biome for code and JSON, not Markdown (M0.2)
+- **What:** Biome lints and formats TypeScript and JSON with 2-space indent and 100-character lines; Markdown is excluded.
+- **Why:** Biome's Markdown formatting adds blank lines after headings and rewrites tables, which breaks the milestone format that SkillGraph's board script parses and churns hand-written docs.
+- **Where:** `biome.json`.
+
+### T-006 · LF line endings in the repo (M0.2)
+- **What:** `.gitattributes` sets `* text=auto eol=lf`.
+- **Why:** on Windows, Git converted files to CRLF, which Biome and CI on Linux would flag as changes.
+- **Where:** `.gitattributes`.
+
+### T-007 · pnpm installed per user (M0.2)
+- **What:** `corepack enable` needs admin rights on Windows (it writes to `C:\Program Files\nodejs`), so pnpm was installed with `npm install -g pnpm` into the user's npm folder. `packageManager` in `package.json` still pins the version for anyone using corepack.
+- **Where:** README, CLAUDE.md commands.

@@ -1,0 +1,10 @@
+{
+  "name": "@groundwork/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The API: auth, validation, permissions and all database writes. Filled in by M0.3.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

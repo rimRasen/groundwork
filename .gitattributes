@@ -1,2 +1,4 @@
-# Shell scripts run inside Linux containers: keep Unix line endings even on Windows.
+# Keep LF line endings in the repo on every OS (Biome and CI expect LF).
+* text=auto eol=lf
+# Shell scripts run inside Linux containers.
 *.sh text eol=lf

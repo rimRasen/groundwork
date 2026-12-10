@@ -42,7 +42,12 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 **A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `docs/DECISIONS.md`.
 
 ## Commands
-(Filled in by M0.2–M0.7.)
+(M0.2; later M0 slices add to this.)
+- Install: `pnpm install` (Node 22+, pnpm 12; if `corepack enable` fails without admin rights on Windows, `npm install -g pnpm`)
+- Lint and format check: `pnpm lint` · fix: `pnpm format`
+- Types: `pnpm typecheck`
+- Tests: `pnpm test` (all packages) · watch: `pnpm test:watch`
+- Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
 ```
