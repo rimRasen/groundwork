@@ -15,7 +15,7 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 | D-009 | Languages | Decided | — |
 | D-010 | Mentor policy: hint ladder and hard rules | Open (contract) | M2.4 |
 | D-011 | Playbook and rule model | Decided (contract) | — |
-| D-012 | Evidence, outcome and skill model | Open (contract) | M2.3 |
+| D-012 | Evidence, outcome and skill model | Decided (contract) | — |
 | D-013 | What managers can see, and data retention | Proposed (contract) | M2.5 |
 | D-014 | "Short on time" policy | Proposed | M5.5 |
 | D-015 | Where it runs | Proposed | M10.1 |
@@ -90,7 +90,9 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 - **Must answer:** rule fields; check types and how each is declared; how a rule declares its opportunities; versioning (findings keep the rule version they were made with); the skill list for the first setting.
 
 ### D-012 · Evidence, outcome and skill model (contract)
-- **Status:** Open. Defined in M2.3, written up in `docs/design/skill-model.md`.
+- **Status:** Decided (proposed by Claude in M2.3; merging its PR is Rasen's approval). Owner: Rasen.
+- **Choice:** `docs/design/skill-model.md`. First-draft problem rate per skill (problems ÷ opportunities) with a 90% Wilson range, no smoothing; nothing shown below 5 opportunities; bands at 10% and 30%; trend = ±10 points month on month; `each_line` rules count once per work item; upheld disputes turn errors into correct; coaching outcomes (hints needed, short on time) shown to the junior only.
+- **Changed from the proposal below:** no smoothed rate. The Wilson range shows uncertainty more honestly and a raw rate is easier to explain.
 - **Must answer:** evidence event fields; outcome types; how first-draft results and coaching outcomes combine; the estimate (proposed: smoothed per-skill rate over a rolling window, with a confidence band and a minimum evidence count); how disputes remove evidence.
 - **Constraint:** any number must be explainable in one sentence.
 
