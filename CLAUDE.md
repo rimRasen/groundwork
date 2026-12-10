@@ -47,6 +47,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Lint and format check: `pnpm lint` · fix: `pnpm format`
 - Types: `pnpm typecheck`
 - Tests: `pnpm test` (all packages) · watch: `pnpm test:watch`
+- API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health · `pnpm dev` starts every app
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
