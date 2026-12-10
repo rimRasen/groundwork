@@ -195,3 +195,13 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** one GitHub Actions job: install (pnpm cache) → lint → typecheck → create roles and the test database with the same `docker/db/init/01-roles.sh` Docker uses, pointed at a PostgreSQL 17 service on port 5433 → migrate → unit and integration tests → Playwright with Chromium. The Playwright HTML report is uploaded when it fails. Newer runs on the same branch cancel older ones.
 - **Why:** one script for roles locally and in CI, so the two can't drift; one job keeps the setup simple while the suite is small.
 - **Where:** `.github/workflows/ci.yml`.
+
+### T-015 · AI client design (M2.8)
+- **What:**
+  - `createAiClient().generate({ purpose, instructions, prompt, schema })` is the one way to call an LLM. It returns a zod-validated object and a call record: who answered (provider and the model that actually answered), input and output tokens, time, and which providers were skipped and why. `onCall` lets callers store the record.
+  - Providers are tried in `LLM_PROVIDERS` order with no retries inside one provider. Fallback happens on 429, 5xx, retryable errors, timeouts, connection failures and missing keys; never on a 400 or an answer that fails the schema (a prompt or schema bug must surface).
+  - Record/replay is AI SDK middleware (`wrapGenerate`). Cassettes are keyed by a hash of the request (prompt, output format, generation settings), not of the provider, and stored as reviewable JSON in `apps/api/cassettes/` (committed: fictional data only). Replay returns who originally answered and never calls a model; a missing cassette is an error. With no provider configured, replay still works (CI has no keys).
+  - Streaming passes through in live mode only; recording streams comes with the mentor (M5).
+  - `OLLAMA_URL` is the server address; the client adds `/api`.
+- **Why:** model-agnostic (D-004), repeatable tests, and an honest record of which model produced each answer.
+- **Where:** `apps/api/src/ai/`.
