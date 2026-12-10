@@ -49,7 +49,10 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - First time: `cp .env.example .env`
 - Database: `docker compose up -d --wait db` (PostgreSQL 17 on port 5433) · migrate: `pnpm db:migrate` · new migration after changing `apps/api/src/db/schema.ts`: `pnpm db:generate`
 - Tests: `pnpm test` (all packages; the API's tests need the database running and use `groundwork_test`) · watch: `pnpm test:watch`
-- API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health · `pnpm dev` starts every app
+- API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health
+- Web: `pnpm --filter @groundwork/web dev` → http://localhost:5173 (proxies `/api` to the API) · `pnpm dev` starts API and web together
+- End-to-end: `pnpm test:e2e` (Playwright; needs the database up and migrated; starts API and web itself). First time: `pnpm --filter @groundwork/web exec playwright install chromium`
+- UI components: `cd apps/web && pnpm dlx shadcn@latest add <name>` (components land in `src/components/ui/`)
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
