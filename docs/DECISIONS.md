@@ -157,3 +157,14 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** pnpm 12 blocks dependency install scripts by default; esbuild's (pulled in by tsx) was not approved.
 - **Why:** esbuild ships its binary as an optional per-platform package, so the script is only a check; tsx runs fine without it. Approve it with `pnpm approve-builds` only if a tool fails.
 - **Where:** `pnpm-lock.yaml`.
+
+### T-010 · Database setup and test strategy (M0.4)
+- **What:**
+  - PostgreSQL 17 in Docker on host port 5433 (5432 is often taken by another local PostgreSQL); Compose project named `groundwork`.
+  - `docker/db/init/01-roles.sh` creates the app role (no superuser, no `BYPASSRLS`), the `groundwork_test` database, and default privileges so the app role can use tables the owner creates.
+  - Drizzle with the postgres.js driver; migrations in `apps/api/drizzle/`, applied by `src/db/migrate.ts` as the owner. `drizzle-kit` only generates them.
+  - API tests: a global setup migrates the test database first (and fails with a clear message if it isn't running); test files run one at a time; `rollbackAfter()` wraps a test's writes in a transaction that is always rolled back.
+  - `/health` returns 200 `{status: ok, database: ok}` or 503 `{status: degraded, database: unreachable}`.
+  - `createApp()` takes its dependencies (`checkDatabase` now, services later) so tests can pass fakes.
+- **Why:** row-level security needs the app role from the start (T-002); tests must never touch development data; a broken database should show on `/health`, not as a crash.
+- **Where:** `docker-compose.yml`, `docker/db/init/`, `apps/api/src/db/`, `apps/api/test/`.

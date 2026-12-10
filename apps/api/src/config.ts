@@ -7,6 +7,8 @@ import { z } from "zod";
 const EnvSchema = z.object({
   APP_ENV: z.enum(["dev", "test", "prod"]).default("dev"),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(8000),
+  /** The restricted app role's connection string (never the owner, T-002). */
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 
 export type Config = z.infer<typeof EnvSchema>;
