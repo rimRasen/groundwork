@@ -14,7 +14,7 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 | D-008 | Who builds it, and at what pace | Proposed | — |
 | D-009 | Languages | Decided | — |
 | D-010 | Mentor policy: hint ladder and hard rules | Open (contract) | M2.4 |
-| D-011 | Playbook and rule model | Open (contract) | M2.2 |
+| D-011 | Playbook and rule model | Decided (contract) | — |
 | D-012 | Evidence, outcome and skill model | Open (contract) | M2.3 |
 | D-013 | What managers can see, and data retention | Proposed (contract) | M2.5 |
 | D-014 | "Short on time" policy | Proposed | M5.5 |
@@ -84,7 +84,9 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 - **Must answer:** the hint levels and what each may and may not contain; when the mentor speaks (on check and on submit only); messages per finding; tone; what counts as a leak; how several findings are handled at once (by severity, at most N open).
 
 ### D-011 · Playbook and rule model (contract)
-- **Status:** Open. Defined in M2.2, written up in `docs/design/playbook.md`.
+- **Status:** Decided (proposed by Claude in M2.2; merging its PR is Rasen's approval). Owner: Rasen.
+- **Choice:** the `groundwork-playbook/1` format in `docs/design/playbook.md`, validated by `packages/core/src/playbook/`. Key points: a fixed vocabulary (conditions, locations, check functions) tied to work types; opportunities defined by `scope` + `when` (+ `judged` for AI rules); versions kept by the database from content changes, not written in the file; unknown fields rejected.
+- **Why:** rules are data that admins and the AI (M8) will write, so mistakes must be caught on load, with every problem listed at once.
 - **Must answer:** rule fields; check types and how each is declared; how a rule declares its opportunities; versioning (findings keep the rule version they were made with); the skill list for the first setting.
 
 ### D-012 · Evidence, outcome and skill model (contract)
@@ -205,3 +207,7 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
   - `OLLAMA_URL` is the server address; the client adds `/api`.
 - **Why:** model-agnostic (D-004), repeatable tests, and an honest record of which model produced each answer.
 - **Where:** `apps/api/src/ai/`.
+
+### T-016 · Playbook validation lives in core (M2.2)
+- **What:** `packages/core` parses and validates playbooks (yaml + zod), so the API loader (M3.3), the admin import (M8) and any script share one validator. `parsePlaybook` reports every problem with its path, then resolves `$constants`. The firm's real playbook is tested in `apps/api/src/playbook/firm-playbook.test.ts` (the test reads files, which core doesn't).
+- **Where:** `packages/core/src/playbook/`.
