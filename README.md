@@ -18,6 +18,6 @@ First setting: a fictional audit and accounting firm, with client emails and wor
 - [Decisions](docs/DECISIONS.md) and [glossary](docs/GLOSSARY.md)
 
 ## Getting started
-Setup steps arrive with M0.2–M0.6 (backend, database, frontend, CI).
+Setup steps arrive with M0.2–M0.7 (monorepo, API, database, web app, CI).
 
-Planned stack: Python 3.12 · FastAPI · PostgreSQL · React + Vite + TypeScript · Gemini with a local Ollama fallback.
+Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK (Gemini, local Ollama fallback) · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.

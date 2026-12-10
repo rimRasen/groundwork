@@ -231,12 +231,17 @@ The backend owns every database write and every permission check. AI components 
 
 ### 9.3 Stack (D-003, D-004)
 
-Reuse the SkillGraph stack and port its proven modules:
-- **Frontend:** React + Vite + TypeScript.
-- **Backend:** Python 3.12, FastAPI, pydantic v2, SQLAlchemy 2 + Alembic, PostgreSQL 16 in Docker Compose; uv, ruff, mypy, pytest.
-- **Spreadsheets:** openpyxl to read workpapers.
-- **LLM:** one provider interface with record/replay (ported from SkillGraph). Gemini first, local Ollama model as fallback; provider and model from configuration only.
-- **Jobs:** monthly snapshots and reports run as scheduled jobs in the backend.
+TypeScript everywhere, in one monorepo, because the later integrations (browser extension, spreadsheet add-in) can only run JavaScript, and the rule model and checks should be written once:
+
+| Part | Choice |
+|---|---|
+| `packages/core` | Rule model, deterministic checks, skill maths, zod schemas. Pure TypeScript; runs on the server, in the browser, the extension and the add-in |
+| `apps/api` | Hono on Node.js; PostgreSQL with Drizzle ORM; Better Auth (organizations, roles, later single sign-on); pg-boss for jobs; ExcelJS for workpapers |
+| `apps/web` | React + Vite, TanStack Router and Query, Tailwind + shadcn/ui, TipTap for the email composer |
+| LLM | Vercel AI SDK: Gemini first, local Ollama as fallback, paid providers possible; structured output, streaming, record/replay for tests |
+| Quality | Vitest, Playwright, Biome |
+
+PostgreSQL's row-level security enforces organization scoping and the visibility rules (managers never see drafts or coaching threads) in the database itself, so a bug in application code can't leak them.
 
 ---
 

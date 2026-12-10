@@ -1,4 +1,4 @@
-# Groundwork — Spec v0.2
+# Groundwork — Spec v0.3
 
 Bump the version and add a line to the changelog at the bottom when this changes.
 
@@ -21,7 +21,8 @@ Groundwork is an in-workflow AI coaching platform for junior professionals (inte
 - Every finding cites its rule and an evidence span. Every number in a report is computed by the backend, never written by the LLM.
 - Error rates are always per opportunity and always shown with how much evidence they rest on.
 - Every table holding a person's data cascades from `users`, so deleting an account removes everything.
-- Every row carries an `organization_id` and every query is scoped by it, so M14 doesn't need a rewrite.
+- Every row carries an `organization_id`, and PostgreSQL row-level security scopes every query by it and enforces manager visibility (D-013), so M14 doesn't need a rewrite.
+- TypeScript everywhere (D-003). Deterministic checks are pure functions in `packages/core`, so the same checks can run in the browser, the extension and the add-in.
 
 ## Interfaces
 | Module | Input | Output |
@@ -43,8 +44,9 @@ Outcome types: `independent` (correct on first draft), `fixed_after_flag`, `fixe
 4. The junior revises, the finding is re-checked, the outcome is recorded, and the junior's progress page updates.
 5. The manager sees a monthly team and individual skill view with confidence and generates a readiness report; the junior sees both and can comment on the report. No per-incident alert exists anywhere.
 6. Checker precision and recall per rule, and the mentor's leak rate and relevance, are measured and written down.
-7. `docker compose up` plus one seed command gives a working demo with months of simulated history.
+7. `docker compose up -d db && pnpm demo` gives a working demo with months of simulated history.
 
 ## Changelog
+- v0.3: TypeScript stack and row-level security (D-003).
 - v0.2: personal, solo, self-paced project; no team, deadline, business or presentation scope.
 - v0.1: first draft from the project report.

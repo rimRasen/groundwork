@@ -6,13 +6,13 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 |---|---|---|---|
 | D-001 | How work is split into slices and PRs | Decided | — |
 | D-002 | Repo: public or private | Decided | — |
-| D-003 | Stack (backend, frontend, tooling) | Proposed | M0.2 |
+| D-003 | Stack (backend, frontend, tooling) | Decided | — |
 | D-004 | LLM provider | Proposed | M2.1 |
 | D-005 | Working name | Proposed | M0.1 |
 | D-006 | First setting and task types | Proposed | M1.2 |
 | D-007 | Where the mentor runs in the MVP | Proposed | M2.7 |
 | D-008 | Who builds it, and at what pace | Proposed | — |
-| D-009 | Languages | Open | M0.5 |
+| D-009 | Languages | Open | M0.6 |
 | D-010 | Mentor policy: hint ladder and hard rules | Open (contract) | M2.4 |
 | D-011 | Playbook and rule model | Open (contract) | M2.2 |
 | D-012 | Evidence, outcome and skill model | Open (contract) | M2.3 |
@@ -31,17 +31,28 @@ One entry per decision. Status is `Open`, `Proposed` (has a recommendation, wait
 ### D-002 · Repo visibility
 - **Status:** Decided (Rasen, 2026-12-10)
 - **Choice:** A. Public repo.
-- **Why:** an interest project and good portfolio material; branch rulesets on `main` are free on public repos, so M0.6 can require green checks.
+- **Why:** an interest project and good portfolio material; branch rulesets on `main` are free on public repos, so M0.7 can require green checks.
 - **Options considered:** A. Public. B. Private (keeps the idea to yourself, but `main` protected by convention only on a free plan).
 
 ### D-003 · Stack
-- **Status:** Proposed
-- **Proposal:** Same as SkillGraph: Python 3.12, uv, FastAPI, pydantic v2, SQLAlchemy 2 + Alembic, PostgreSQL 16 in Docker Compose, pytest, ruff, mypy; React + Vite + TypeScript; openpyxl for workpapers.
-- **Why:** you already know it, and the LLM client, CI and repo conventions can be ported instead of rebuilt.
+- **Status:** Decided (Rasen asked Claude to choose, 2026-12-10). Replaces the first proposal, which copied SkillGraph's Python stack.
+- **Choice:** TypeScript everywhere, in a pnpm monorepo:
+  - `packages/core`: rule model, deterministic checks, skill maths, shared zod schemas. Pure TypeScript, no I/O, runs on the server, in the browser, and later in the extension and add-in.
+  - `apps/api`: Hono on Node.js 22+; PostgreSQL 17 with Drizzle ORM and row-level security; pg-boss for jobs; Better Auth (organization plugin; SSO plugin later); Vercel AI SDK for LLM calls; ExcelJS for workpapers.
+  - `apps/web`: React + Vite, TanStack Router and Query, Tailwind + shadcn/ui, TipTap for the email composer, i18next.
+  - Tooling: zod, Vitest, Playwright, Biome.
+  - Later: WXT for the browser extension (M11), Office.js or Apps Script for the spreadsheet add-in (M12).
+- **Why:**
+  - The later integrations (browser extension, spreadsheet add-in) can only be JavaScript/TypeScript; one language means the rule model and checks are written once and shared.
+  - The product's weight is in the interface (highlights in text and cells, the coaching panel, dashboards), not in data science.
+  - PostgreSQL stays on its own merit: row-level security enforces organization scoping and "managers never see drafts" (D-013) in the database, not only in application code.
+  - Better Auth covers organizations, roles and later single sign-on without a rewrite; the AI SDK covers Gemini, Ollama and paid providers behind one interface with structured output and streaming.
+- **Trade-offs accepted:** no code reuse from SkillGraph; TypeScript instead of the Python Rasen knows better (Claude Code writes most of the code).
+- **Known risk:** ExcelJS has had no release since December 2024. Reading `.xlsx` is stable, so it is acceptable; if it breaks, the parser sits behind one function in `apps/api` and can be swapped.
 
 ### D-004 · LLM provider
 - **Status:** Proposed — confirmed by the M2.1 spike on measured results.
-- **Proposal:** Gemini first, local Ollama model as fallback when the API limit is hit. Provider and model come only from configuration; prompts state rules plainly and don't work around one model's quirks.
+- **Proposal:** Gemini first, local Ollama model as fallback when the API limit is hit, both through the Vercel AI SDK (D-003). Provider and model come only from configuration; prompts state rules plainly and don't work around one model's quirks.
 
 ### D-005 · Working name
 - **Status:** Proposed
@@ -107,3 +118,8 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 - **What:** `CLAUDE.md`, `AGENTS.md`, `.gitignore`, `.gitattributes`, `.env.example`, `.github/pull_request_template.md` and `.claude/settings.json` adapted from SkillGraph, without its team process (board, claiming, teammate review, session hook).
 - **Why:** proven conventions, trimmed to a solo project (D-008).
 - **Where:** repo root.
+
+### T-002 · Two database roles from the start (D-003)
+- **What:** migrations run as the owner role; the app connects as a restricted role without `BYPASSRLS`.
+- **Why:** row-level security does not apply to table owners or superusers, so the app must never connect as one.
+- **Where:** M0.4 (`docker-compose.yml` init script, `apps/api/src/db/`).

@@ -11,7 +11,7 @@ The whole project as a list of small, self-contained pieces of work.
 House rules that apply to every slice:
 - **Junior sees it first.** Any slice that shows data about a junior to a manager shows the same data to the junior (D-013).
 - **No per-incident manager alerts.** No slice may add a notification, feed or view that tells a manager about a single mistake.
-- **Personal data is deleted with the account.** Any new table holding a person's data cascades from `users` and is added to `tests/db/test_delete_user.py` (M3.8).
+- **Personal data is deleted with the account.** Any new table holding a person's data cascades from `users` and is added to `apps/api/test/db/delete-user.test.ts` (M3.8).
 - **Scoped by organization.** Every new table has `organization_id`; every query filters by it.
 - **LLM calls go through the client** (M2.8). Tests use recorded responses, never a live model.
 - **Numbers are computed, never generated.** If an LLM writes text containing a number, the number comes from the backend and is checked after generation.
@@ -56,94 +56,116 @@ The repo, an empty backend and frontend, a database and automatic checks.
 - [ ] The repo is on GitHub with docs, CLAUDE.md and README
 - [ ] A fresh Claude Code session in the repo can say what the project is and what slice comes next
 
-### M0.2 · Backend skeleton
-`area:backend` `size:S` `depends:M0.1`
+### M0.2 · Monorepo and tooling
+`area:infra` `size:S` `depends:M0.1`
 
-**Goal:** A FastAPI app with `GET /health`, settings from environment variables, and ruff, mypy and pytest set up.
+**Goal:** A pnpm workspace with `apps/api`, `apps/web` and `packages/core`, one strict TypeScript config, Biome for lint and format, and Vitest, with one passing test in `packages/core`.
 
-**Why:** Every backend slice builds on it.
+**Why:** Every later slice adds to one of these three places. `packages/core` holds what must run everywhere (rule model, deterministic checks, skill maths), so the browser extension and add-in can reuse it later (D-003).
 
-**Read first:** D-003; SkillGraph's `backend/pyproject.toml`, `app/main.py`, `app/config.py`.
+**Read first:** D-003; pnpm workspaces, Biome and Vitest docs.
 
 **Tasks**
-- [ ] `backend/` as a uv project with `app/main.py`, `app/config.py`, `GET /health` → `{"status": "ok"}`
-- [ ] ruff, mypy (strict) and pytest configured in `pyproject.toml`, copied from SkillGraph
-- [ ] One test for `/health`
+- [ ] Node 22 or later pinned in `.nvmrc` and `engines`; pnpm through corepack (`packageManager` in the root `package.json`)
+- [ ] `pnpm-workspace.yaml`, `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), `biome.json`
+- [ ] Root scripts: `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm test`, `pnpm dev`
+- [ ] `packages/core` with a placeholder export and one test; empty `apps/api` and `apps/web` packages
 
 **Done when**
-- [ ] `uv sync`, `uv run pytest`, `uv run ruff check .` and `uv run mypy .` pass from a fresh clone
+- [ ] From a fresh clone, `pnpm install && pnpm lint && pnpm typecheck && pnpm test` pass
 
-### M0.3 · Database and migrations
+### M0.3 · API skeleton
 `area:backend` `size:S` `depends:M0.2`
 
-**Goal:** PostgreSQL in Docker, SQLAlchemy and Alembic wired in, and tests running on a separate test database.
+**Goal:** A Hono app on Node with `GET /health`, settings read from environment variables and validated with zod, one error handler, and the app's type exported for a typed client.
 
-**Why:** All data lives here. A separate test database means tests never wipe your demo data.
+**Why:** Every backend slice builds on it. The exported type lets the web app, extension and add-in call the API with checked types.
 
-**Read first:** SkillGraph's `docker-compose.yml`, `app/db/`, `tests/conftest.py`.
+**Read first:** D-003; Hono docs (Node adapter, testing with `app.request`, RPC client).
 
 **Tasks**
-- [ ] `docker-compose.yml` with PostgreSQL 16 and a named volume
-- [ ] SQLAlchemy 2 session setup; Alembic with an empty first migration
-- [ ] Test fixture on a separate database that rolls back each test
+- [ ] `apps/api/src/app.ts` (routes) and `src/server.ts` (Node server); `GET /health` → `{ "status": "ok" }`
+- [ ] `src/config.ts`: zod-validated environment; the app refuses to start on a missing or invalid value
+- [ ] Error handler mapping domain errors to HTTP responses in one place
+- [ ] `export type AppType`; one Vitest test for `/health`
+
+**Done when**
+- [ ] `pnpm --filter api dev` serves `/health`; `pnpm test` passes
+
+### M0.4 · Database and migrations
+`area:backend` `size:S` `depends:M0.3`
+
+**Goal:** PostgreSQL in Docker, Drizzle ORM with migrations, two database roles (an owner that runs migrations and a restricted app role that row-level security applies to), and tests on a separate test database.
+
+**Why:** All data lives here. Connecting the app as a restricted role from day one is what lets row-level security (M2.5) enforce organization scoping and manager visibility in the database itself.
+
+**Read first:** Drizzle docs (postgres.js driver, drizzle-kit migrations, `pgPolicy`); PostgreSQL docs on row-level security.
+
+**Tasks**
+- [ ] `docker-compose.yml` with PostgreSQL 17 and a named volume; an init script creating the app role and the test database
+- [ ] Drizzle setup in `apps/api/src/db/`; drizzle-kit config; an empty first migration; `pnpm db:migrate`
+- [ ] Migrations run as the owner; the app connects as the app role (not a superuser, no `BYPASSRLS`)
+- [ ] Test setup on the test database that leaves no data behind between tests
 - [ ] `/health` reports whether the database is reachable
 
 **Done when**
-- [ ] `docker compose up -d db && uv run alembic upgrade head && uv run pytest` passes
+- [ ] `docker compose up -d db && pnpm db:migrate && pnpm test` passes
 - [ ] Running tests leaves the development database untouched
+- [ ] A test proves the app's connection role is not a superuser
 
-### M0.4 · Frontend skeleton
-`area:frontend` `size:S` `depends:M0.1`
+### M0.5 · Web app skeleton
+`area:frontend` `size:S` `depends:M0.3`
 
-**Goal:** A React + Vite + TypeScript app that shows the backend's `/health` result, with lint, type check and tests.
+**Goal:** A React + Vite app with TanStack Router and Query, Tailwind and shadcn/ui, calling the API through the typed Hono client and showing `/health`.
 
 **Why:** Every screen builds on it.
 
-**Read first:** D-003; SkillGraph's `frontend/package.json`, `src/api/`.
+**Read first:** D-003; TanStack Router (file-based routes), TanStack Query, shadcn/ui setup for Vite.
 
 **Tasks**
-- [ ] `frontend/` with `npm run lint`, `npm run check`, `npm test`
-- [ ] One API client module reading the backend URL from the environment; dev proxy to the backend
-- [ ] A page showing `/health`
+- [ ] `apps/web` with Vite, TanStack Router and Query, Tailwind and shadcn/ui
+- [ ] `src/api.ts`: the typed client (`hc<AppType>`); Vite dev proxy to the API
+- [ ] A page showing the health result
+- [ ] One component test (Vitest + Testing Library) and one Playwright smoke test
 
 **Done when**
-- [ ] `npm run dev` shows the backend's health status
-- [ ] lint, check and test pass
+- [ ] `pnpm dev` starts API and web together and the page shows the health status
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass
 
-### M0.5 · Translation setup
-`area:frontend` `size:S` `depends:M0.4`
+### M0.6 · Translation setup
+`area:frontend` `size:S` `depends:M0.5`
 
 **Goal:** All interface text comes from translation files, in the language(s) chosen in D-009.
 
 **Why:** Even with one language, keeping text in one file from the start avoids hunting for strings later, and makes adding French a file instead of a refactor.
 
-**Read first:** D-009; SkillGraph's `frontend/src/locales/` and its missing-key check.
+**Read first:** D-009; i18next and react-i18next docs.
 
 **Tasks**
 - [ ] Decide D-009
-- [ ] Add the translation library and `frontend/src/locales/en.json` (plus `fr.json` if B)
-- [ ] `npm run check` fails on a missing key; translate the health page
+- [ ] i18next with `apps/web/src/locales/en.json` (plus `fr.json` if B); typed keys
+- [ ] `pnpm typecheck` (or a small script in it) fails on a missing key; translate the health page
 
 **Done when**
 - [ ] No hard-coded user-facing text on the health page
-- [ ] Removing a key makes `npm run check` fail
+- [ ] Removing a key makes the check fail
 
-### M0.6 · Continuous integration
-`area:infra` `size:S` `depends:M0.3, M0.4`
+### M0.7 · Continuous integration
+`area:infra` `size:S` `depends:M0.4, M0.5`
 
-**Goal:** GitHub runs every check on every pull request.
+**Goal:** GitHub Actions runs every check on every pull request, and `main` only accepts changes with green checks.
 
 **Why:** Catches breakage before it reaches `main`, especially when Claude Code works through several slices in a row.
 
-**Read first:** SkillGraph's `.github/workflows/ci.yml`.
+**Read first:** GitHub Actions docs for pnpm caching and service containers.
 
 **Tasks**
-- [ ] Backend job (uv, ruff, mypy, pytest with a PostgreSQL service) and frontend job (lint, check, test)
-- [ ] Cache dependencies; run on PRs and pushes to `main`
+- [ ] One workflow: pnpm install with cache, lint, typecheck, unit tests with a PostgreSQL service, Playwright smoke test
+- [ ] Run on PRs and pushes to `main`
 - [ ] Protect `main` with a ruleset requiring green checks (public repo, D-002)
 
 **Done when**
-- [ ] A PR shows both jobs green; a deliberately failing test shows red
+- [ ] A PR shows the checks green; a deliberately failing test shows red
 
 ---
 
@@ -241,10 +263,10 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 
 **Why:** This is the riskiest assumption. If no available model can ask without telling, the mentor needs a different design (for example more templates), and it's better to know now.
 
-**Read first:** D-004; PROJECT_REPORT 5.5; `spikes/llm/` in SkillGraph for the spike format.
+**Read first:** D-004; PROJECT_REPORT 5.5; the AI SDK docs on structured output.
 
 **Tasks**
-- [ ] Throwaway scripts in `spikes/llm/`, no app code
+- [ ] Throwaway TypeScript scripts in `spikes/llm/` using the AI SDK directly, no app code
 - [ ] 10 findings from M1.3 × levels 1 and 2 × Gemini and a local Ollama model; save every output
 - [ ] Label each hint by hand: leaks? on-topic? would it help?
 - [ ] Try one leak-guard prompt on the same outputs; record how often it agrees with your labels
@@ -318,23 +340,25 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 - [ ] D-010 is Decided
 
 ### M2.5 · Database schema v1
-`area:backend` `size:M` `depends:M0.3, M2.2, M2.3` `contract:yes`
+`area:backend` `size:M` `depends:M0.4, M2.2, M2.3` `contract:yes`
 
 **Goal:** `docs/design/schema.md` and the first real migration: organizations, users and roles, manager assignments, skills, rules and versions, work items and revisions, checks, findings, opportunities, mentor threads and messages, evidence events, snapshots, reports.
 
 **Why:** Every feature reads or writes these tables.
 
-**Read first:** D-013; `docs/design/playbook.md`; `docs/design/skill-model.md`; SkillGraph's `docs/design/schema.md` for the format.
+**Read first:** D-013; `docs/design/playbook.md`; `docs/design/skill-model.md`; Drizzle's `pgPolicy` and PostgreSQL row-level security docs.
 
 **Tasks**
 - [ ] Tables and relations; `organization_id` everywhere; cascades from `users`
 - [ ] Work item revisions, so the first draft is kept until the retention period ends (D-013)
 - [ ] Visibility in the data model: what is junior-only, what is shared (D-013); record D-013 as Decided
-- [ ] Migration and models; `tests/db/test_delete_user.py` covering every table
+- [ ] Row-level security policies: every table limited to the current organization; junior-only tables (drafts, threads, short-on-time and dispute events) readable only by their owner and admins. The API sets the current user and organization per request (`set_config` in the transaction)
+- [ ] Drizzle schema and migration; `apps/api/test/db/delete-user.test.ts` covering every table
+- [ ] Tests that query as the app role and prove a manager's connection can't read a junior's drafts, and another organization's rows are invisible
 
 **Done when**
-- [ ] `alembic upgrade head` and `downgrade base` both work
-- [ ] The deletion test passes
+- [ ] `pnpm db:migrate` runs on an empty database
+- [ ] The deletion test and the row-level security tests pass
 
 ### M2.6 · API contract
 `area:backend` `size:M` `depends:M2.5, M2.4`
@@ -371,17 +395,18 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 - [ ] The walkthrough covers check → hint → revision → fixed → progress updates
 
 ### M2.8 · LLM client with record/replay
-`area:ai` `size:S` `depends:M0.2`
+`area:ai` `size:S` `depends:M0.3`
 
-**Goal:** `app/llm/`: one interface for all LLM calls, with Gemini and Ollama providers, fallback, structured output, and record/replay for tests.
+**Goal:** `apps/api/src/ai/`: one client for all LLM calls, built on the Vercel AI SDK, with Gemini and Ollama providers, fallback, structured output validated by zod, and record/replay for tests.
 
 **Why:** Every AI component uses it. Replay makes tests fast and repeatable.
 
-**Read first:** D-004; SkillGraph's `app/llm/`.
+**Read first:** D-004; AI SDK docs (providers, structured output, language model middleware).
 
 **Tasks**
-- [ ] Port SkillGraph's client, providers, fallback chain and recorder
-- [ ] Remove anything SkillGraph-specific; keep provider and model in configuration
+- [ ] Providers and their order from configuration (`LLM_PROVIDERS`); fallback to the next one on quota, timeout or unavailability
+- [ ] Record/replay as AI SDK middleware: `record` saves answers to cassette files, `replay` never touches the network (cassettes of fictional data are committed so CI can replay them)
+- [ ] Every call records which provider and model answered, tokens and time
 - [ ] Tests using replay only
 
 **Done when**
@@ -401,19 +426,19 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Why:** Every screen depends on who is logged in and what they may see.
 
-**Read first:** `docs/design/api.md`; SkillGraph's `app/auth/`.
+**Read first:** `docs/design/api.md`; Better Auth docs (email and password, organization plugin, Hono integration).
 
 **Tasks**
-- [ ] Port SkillGraph's password login and sessions
-- [ ] Role checks as a reusable dependency; every query scoped to the user's organization
+- [ ] Better Auth with email and password and the organization plugin; roles junior, manager, admin as organization roles
+- [ ] Role checks as reusable Hono middleware; each request sets the current user and organization for row-level security
 - [ ] Admin endpoints to create users and assign juniors to managers
-- [ ] `uv run python -m app.seed people` creates an admin, a manager and three juniors
+- [ ] `pnpm seed people` creates an admin, a manager and three juniors
 
 **Done when**
 - [ ] Tests prove a junior can't call manager or admin endpoints, and a manager can't see juniors not assigned to them
 
 ### M3.2 · Login and admin screens
-`area:frontend` `size:M` `depends:M3.1, M2.6, M0.5`
+`area:frontend` `size:M` `depends:M3.1, M2.6, M0.6`
 
 **Goal:** Login page, a layout that changes with the role, and admin screens to add users and assign juniors to managers.
 
@@ -439,7 +464,7 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** `docs/design/playbook.md`.
 
 **Tasks**
-- [ ] `uv run python -m app.seed playbook data/firm/playbook.yaml`; loading twice changes nothing
+- [ ] `pnpm seed playbook data/firm/playbook.yaml`; loading twice changes nothing
 - [ ] Endpoints per `api.md`; editing creates a new version; switching off keeps history
 - [ ] Validation errors that say which field is wrong
 
@@ -487,11 +512,12 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Why:** Second kind of work. Checks run on the parsed structure, not on raw cells.
 
-**Read first:** M1.2's workpaper template; openpyxl docs.
+**Read first:** M1.2's workpaper template; ExcelJS docs.
 
 **Tasks**
 - [ ] Upload endpoint with size and type limits; re-upload makes a new revision
-- [ ] Parser for the template: named regions, cell references, formulas and values
+- [ ] Parser (ExcelJS) for the template: named regions, cell references, formulas and values
+- [ ] The parsed structure's type lives in `packages/core`, so the spreadsheet add-in (M12) can build the same structure
 - [ ] Clear errors when the file doesn't follow the template
 
 **Done when**
@@ -522,11 +548,11 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Why:** Privacy by design is part of the idea, not an afterthought.
 
-**Read first:** D-013; `tests/db/test_delete_user.py`.
+**Read first:** D-013; `apps/api/test/db/delete-user.test.ts`.
 
 **Tasks**
 - [ ] Admin endpoint to delete a user; cascades
-- [ ] Retention job that clears work item text of items closed more than 90 days ago, keeping evidence events
+- [ ] Retention job (pg-boss, daily) that clears work item text of items closed more than 90 days ago, keeping evidence events
 - [ ] Extend the deletion test
 
 **Done when**
@@ -542,7 +568,7 @@ Find the problems in a work item and record every opportunity, measured against 
 ### M4.1 · Checker framework
 `area:backend` `size:M` `depends:M3.3, M3.5`
 
-**Goal:** `app/checker/`: given a work item revision and the active playbook, decide which rules apply (opportunities), run each rule's check, and store findings and opportunities for the check.
+**Goal:** The checker: deterministic checks as pure functions in `packages/core/src/checks/`, and `apps/api/src/checker/` that, given a work item revision and the active playbook, decide which rules apply (opportunities), run each rule's check, and store findings and opportunities for the check.
 
 **Why:** One place where all rules run, deterministic or AI-judged, so the rest of the system only sees findings.
 
@@ -644,7 +670,7 @@ Find the problems in a work item and record every opportunity, measured against 
 ### M4.7 · Checker evaluation script
 `area:eval` `size:M` `depends:M1.3, M4.2, M4.3, M4.4`
 
-**Goal:** `backend/eval/checker.py` runs the checker on every labelled item and reports precision and recall per rule, per rule type and overall.
+**Goal:** `apps/api/eval/checker.ts` (`pnpm eval:checker`) runs the checker on every labelled item and reports precision and recall per rule, per rule type and overall.
 
 **Why:** Shows which rules can be trusted and which need work before the mentor relies on them.
 
@@ -667,7 +693,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.1 · Mentor prompts and examples
 `area:ai` `size:M` `depends:M2.4, M2.8`
 
-**Goal:** `app/mentor/prompts/`: prompts for levels 1 and 2 and for replying to the junior, with example exchanges, following the mentor policy; level 0 and level 3 from templates plus the rule.
+**Goal:** `apps/api/src/mentor/prompts/`: prompts for levels 1 and 2 and for replying to the junior, with example exchanges, following the mentor policy; level 0 and level 3 from templates plus the rule.
 
 **Why:** The mentor's quality is mostly decided here.
 
@@ -685,7 +711,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.2 · Hint ladder engine
 `area:backend` `size:M` `depends:M2.4, M4.5`
 
-**Goal:** `app/mentor/`: a thread per finding that moves through the levels per the policy, stores every message, and decides what happens on each junior action.
+**Goal:** `apps/api/src/mentor/`: a thread per finding that moves through the levels per the policy, stores every message, and decides what happens on each junior action.
 
 **Why:** Keeps the ladder rules in code, not in the prompt.
 
@@ -772,7 +798,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.7 · Mentor evaluation
 `area:eval` `size:M` `depends:M5.3, M1.3`
 
-**Goal:** `backend/eval/mentor.py` generates hints for every labelled finding at levels 1 and 2 and reports leak rate (leak guard plus your own labels on a sample), relevance and the leak guard's catch rate.
+**Goal:** `apps/api/eval/mentor.ts` (`pnpm eval:mentor`) generates hints for every labelled finding at levels 1 and 2 and reports leak rate (leak guard plus your own labels on a sample), relevance and the leak guard's catch rate.
 
 **Why:** Leak rate is the mentor's most important number.
 
@@ -836,8 +862,8 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 **Read first:** `docs/design/skill-model.md`.
 
 **Tasks**
-- [ ] `uv run python -m app.jobs snapshot --month 2026-11`; safe to run twice
-- [ ] Scheduled run at month end
+- [ ] `pnpm job snapshot --month 2026-11`; safe to run twice
+- [ ] A pg-boss schedule runs it at month end
 
 **Done when**
 - [ ] Snapshots for a past month don't change after new evidence arrives
@@ -878,7 +904,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 ### M6.6 · Simulated juniors
 `area:data` `size:M` `depends:M6.1`
 
-**Goal:** `uv run python -m app.seed history` creates several juniors with four to six months of realistic activity: work items from M1.3's templates, findings, threads and outcomes, with different learning curves.
+**Goal:** `pnpm seed history` creates several juniors with four to six months of realistic activity: work items from M1.3's templates, findings, threads and outcomes, with different learning curves.
 
 **Why:** Monthly trends need months of data. Without simulation, the dashboard and reports can't be built or seen.
 
@@ -1106,10 +1132,11 @@ Find out how well it works, honestly.
 
 **Why:** Automated tests don't catch confusing screens.
 
-**Read first:** SkillGraph's `docs/qa/` format.
+**Read first:** `docs/design/screens.md`.
 
 **Tasks**
 - [ ] One script per flow with expected results
+- [ ] Automate the junior coaching flow and the manager report flow as Playwright tests
 - [ ] Run each; file and fix bugs
 
 **Done when**
@@ -1159,14 +1186,14 @@ Make it easy to start, show and come back to.
 ### M10.1 · One-command local demo
 `area:infra` `size:S` `depends:M6.6, M7.6`
 
-**Goal:** `docker compose up` runs everything; `make demo` (or a script) seeds the firm, the playbook and simulated history.
+**Goal:** `docker compose up -d db && pnpm demo` migrates, seeds the firm, the playbook and simulated history, and starts the API and the web app.
 
 **Why:** D-015: it runs locally. It should take one minute to show someone.
 
 **Read first:** D-015.
 
 **Tasks**
-- [ ] Backend and frontend containers alongside the database
+- [ ] Optional: a compose profile that runs the API and web app in containers too
 - [ ] Demo seed script; demo logins listed in README
 - [ ] Works with replayed LLM responses when no API key is set
 
@@ -1197,7 +1224,7 @@ Make it easy to start, show and come back to.
 
 **Why:** So you can come back after months away, and show it to others.
 
-**Read first:** SkillGraph's README and USER_GUIDE.
+**Read first:** M9.3's walkthrough scripts.
 
 **Tasks**
 - [ ] README with a short description, screenshots and run steps
@@ -1239,7 +1266,7 @@ Bring the mentor into the place juniors really write emails.
 **Read first:** the M11.1 decision.
 
 **Tasks**
-- [ ] Project in `extension/` with its own lint and build
+- [ ] `apps/extension/` (WXT for a browser extension), importing `packages/core` so deterministic checks run instantly in the page
 - [ ] Login with a token from the Groundwork backend
 - [ ] Button in the compose window
 
@@ -1326,7 +1353,7 @@ Bring the mentor into the spreadsheet where workpapers are prepared.
 **Read first:** the M12.1 decision.
 
 **Tasks**
-- [ ] Project in `sheets-addin/`; login with a backend token
+- [ ] `apps/sheets-addin/`, importing `packages/core`; login with a backend token
 - [ ] Task pane with a "Check my work" button
 
 **Done when**
@@ -1464,7 +1491,7 @@ What a real firm would need before using it.
 
 **Why:** Firms don't manage separate passwords.
 
-**Read first:** OIDC basics; a free test identity provider.
+**Read first:** Better Auth's SSO plugin docs; a free test identity provider.
 
 **Tasks**
 - [ ] OIDC login per organization; role mapping from claims
@@ -1496,7 +1523,7 @@ What a real firm would need before using it.
 
 **Why:** Real client data can't go to a public API.
 
-**Read first:** D-004; `app/llm/`.
+**Read first:** D-004; `apps/api/src/ai/`.
 
 **Tasks**
 - [ ] Per-organization provider configuration
