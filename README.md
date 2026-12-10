@@ -15,7 +15,7 @@ First setting: a fictional audit and accounting firm, with client emails and wor
 - [Project report](docs/PROJECT_REPORT.md): what it is and why
 - [Spec](docs/SPEC.md): goal, non-goals, constraints, definition of done
 - [Milestones](docs/MILESTONES.md): the plan, as milestones and slices
-- [Decisions](docs/DECISIONS.md) and [glossary](docs/GLOSSARY.md)
+- [Glossary](docs/GLOSSARY.md). Decisions are kept in a private log outside the repo; docs refer to them by id (D-011, T-015).
 
 ## Getting started
 Needs Node 22+ and pnpm (`corepack enable pnpm`, or `npm install -g pnpm`).

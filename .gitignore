@@ -35,3 +35,6 @@ Thumbs.db
 # playwright
 test-results/
 playwright-report/
+
+# private decisions log (D-017): local only, never committed
+/DECISIONS.md

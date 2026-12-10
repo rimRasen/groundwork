@@ -1,6 +1,6 @@
 # Playbook and rule model (contract, D-011)
 
-A playbook is a firm's standards as checkable rules. The checker (M4) runs them, the mentor (M5) teaches them, the skill model (M6) counts them, and admins edit them (M3.4, M8). Everything here is a contract: changing it means a new decision in `docs/DECISIONS.md`.
+A playbook is a firm's standards as checkable rules. The checker (M4) runs them, the mentor (M5) teaches them, the skill model (M6) counts them, and admins edit them (M3.4, M8). Everything here is a contract: changing it means a new decision in the private decisions log.
 
 - **File format:** `groundwork-playbook/1`, YAML. Example: `data/firm/playbook.yaml`.
 - **Code:** `packages/core/src/playbook/` (`vocabulary.ts` fixed words, `schema.ts` shape, `parse.ts` cross-checks and constants).
