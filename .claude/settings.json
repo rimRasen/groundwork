@@ -2,8 +2,8 @@
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./backend/.env)",
-      "Read(./backend/.env.*)",
+      "Read(./apps/api/.env)",
+      "Read(./apps/api/.env.*)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ],
@@ -11,12 +11,11 @@
       "Bash(git status)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
-      "Bash(uv run pytest:*)",
-      "Bash(uv run ruff:*)",
-      "Bash(uv run mypy:*)",
-      "Bash(npm run lint)",
-      "Bash(npm run check)",
-      "Bash(npm test)"
+      "Bash(pnpm lint)",
+      "Bash(pnpm typecheck)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm --filter * test)"
     ]
   }
 }
