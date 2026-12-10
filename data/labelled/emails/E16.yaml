@@ -1,0 +1,43 @@
+id: E16
+note: Internal-only remark and blame.
+engagement: LPG-FY27
+from: LF
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Stock count'
+body: |
+  Dear Hannah,
+
+  This is internal only, but between us the stock count was a mess and the warehouse team didn't follow the instructions.
+
+  We will need to recount the high-value lines.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-CONF-03
+    location: email.body
+    quote: This is internal only, but between us
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: the stock count was a mess and the warehouse team didn't follow the instructions

@@ -1,0 +1,38 @@
+id: E28
+note: 'Tricky: the wrong year in the engagement code (LPG''s engagement is FY27).'
+engagement: LPG-FY27
+from: CM
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY26] Sales ledger'
+body: |
+  Dear Hannah,
+
+  Thank you for the sales ledger report. We will start our interim testing on Monday.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-01
+    location: email.subject
+    quote: '[LPG-FY26] Sales ledger'

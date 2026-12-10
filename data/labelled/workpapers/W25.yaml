@@ -1,0 +1,74 @@
+id: W25
+note: Difference with the wrong sign, but explained.
+engagement: TWB-FY26
+file: W25.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it
+      to bank statements and reconciliations.
+  lines:
+  - description: Current account 1
+    source: Bank stmt 31.12.26 p.1
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 63350
+    difference: -500
+    tick: X
+  totals:
+    per_client: 184250
+    per_audit: 183750
+    difference: -500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 184250
+    tick: T
+  unreconciled: 500
+  legend:
+  - symbol: B
+    meaning: Agreed to bank statement without exception
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'One difference of €500 on current account 2: bank charges recorded by the bank on 31 December 2026
+    and by the client in January 2027. It is below the clearly trivial threshold in A-2, so no adjustment is proposed.
+    Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete,
+    apart from the €500 timing difference described.'
+  signoff:
+    preparer:
+      initials: LF
+      date: 08.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-ACC-02
+    location: wp.lines
+    detail: 'Current account 2: 63,850 − 63,350 is 500, but the difference shows −500.'

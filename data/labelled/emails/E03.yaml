@@ -1,0 +1,43 @@
+id: E03
+note: 'Clean: amount with the disclaimer, attachment present, dated request.'
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Proposed audit adjustments'
+body: |
+  Dear Marc,
+
+  Please find attached our summary of proposed audit adjustments. The largest is an increase of €42,300 to the provision for slow-moving inventory.
+
+  These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+  Could you review the summary and let us know by Friday 22 January whether you agree with each adjustment?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments:
+- Proposed adjustments NGL-FY26.pdf
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-04
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

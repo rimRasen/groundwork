@@ -1,0 +1,39 @@
+id: E25
+note: Repeated question marks in an otherwise specific request.
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Cut-off invoices'
+body: |
+  Dear Ben,
+
+  Can you send the five largest purchase invoices dated after 31 December by Monday 18 January??
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-TONE-02
+    location: email.body
+    quote: by Monday 18 January??

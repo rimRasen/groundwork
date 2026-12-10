@@ -1,0 +1,20 @@
+id: E43
+note: 'Internal email: client rules don''t apply, even with internal references.'
+engagement: TWB-FY26
+from: LF
+to:
+  type: internal
+  name: Maya Okafor
+subject: C-2 review note
+body: |
+  Dear Maya,
+
+  Per C-2 there's a review note to be cleared on the bank rec, thx!! I will clear it tomorrow.
+
+  Thanks,
+
+  Lena
+attachments: []
+labels:
+  opportunities: []
+  violations: []

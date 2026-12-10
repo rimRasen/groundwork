@@ -1,0 +1,41 @@
+id: E12
+note: Names another client as an example.
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Revenue cut-off'
+body: |
+  Dear Marc,
+
+  We would like to understand how deliveries in transit at year end are recorded. At Tidewater Bakeries, for example, deliveries are only recorded on receipt, which caused some confusion.
+
+  Could you send us the January 2027 delivery log by Thursday 14 January?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-CONF-02
+    location: email.body
+    quote: At Tidewater Bakeries, for example, deliveries are only recorded on receipt

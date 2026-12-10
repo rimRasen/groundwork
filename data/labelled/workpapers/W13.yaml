@@ -1,0 +1,89 @@
+id: W13
+note: Title missing; the per-audit total doesn't agree to the trial balance and the difference isn't shown.
+engagement: TWB-FY26
+file: W13.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: ''
+    objective: To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing the ageing
+      to the sales ledger and the trial balance.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Sales ledger report
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: ✓
+  - description: Greenway Stores
+    source: Sales ledger report
+    per_client: 35600
+    per_audit: 35600
+    difference: 0
+    tick: ✓
+  - description: Millbank Cafés
+    source: Sales ledger report
+    per_client: 22900
+    per_audit: 22400
+    difference: 500
+    tick: X
+  - description: Other customers (14)
+    source: Sales ledger report
+    per_client: 41300
+    per_audit: 41300
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 148000
+    per_audit: 147500
+    difference: 500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 148000
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Agreed to the sales ledger report without exception
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'One difference of €500 on Millbank Cafés: a credit note issued on 30 December 2026 was recorded by
+    the client in January. The amount is below the clearly trivial threshold in A-2, so no adjustment is proposed.
+    Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded, apart
+    from the €500 difference described.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-01
+    location: wp.header
+    detail: Title is blank.
+  - rule: WP-ACC-03
+    location: wp.totals
+    detail: Total per audit 147,500 vs trial balance 148,000, but the unreconciled difference shows 0.

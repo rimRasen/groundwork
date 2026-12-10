@@ -1,0 +1,36 @@
+id: E20
+note: 'Near miss: a firm but polite reminder.'
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Confirmation letters'
+body: |
+  Dear Ben,
+
+  We have not yet received the signed confirmation letters for the three largest customers. Could you let us know by Wednesday 13 January when they are likely to be sent?
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

@@ -1,0 +1,82 @@
+id: W18
+note: Review dated before preparation; generic objective.
+engagement: TWB-FY26
+file: W18.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: Receivables ageing
+    objective: To audit receivables.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Sales ledger report
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: ✓
+  - description: Greenway Stores
+    source: Sales ledger report
+    per_client: 35600
+    per_audit: 35600
+    difference: 0
+    tick: ✓
+  - description: Millbank Cafés
+    source: Sales ledger report
+    per_client: 22900
+    per_audit: 22900
+    difference: 0
+    tick: ✓
+  - description: Other customers (14)
+    source: Sales ledger report
+    per_client: 41300
+    per_audit: 41300
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 148000
+    per_audit: 148000
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 148000
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Agreed to the sales ledger report without exception
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded.
+  signoff:
+    preparer:
+      initials: CM
+      date: 11.01.2027
+    reviewer:
+      initials: TR
+      date: 05.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-SIGN-02
+    location: wp.signoff.reviewer
+    detail: Reviewed 05.01.2027, before the preparation date 11.01.2027.
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: The objective is generic.

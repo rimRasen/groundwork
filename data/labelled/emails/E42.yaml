@@ -1,0 +1,43 @@
+id: E42
+note: Long background before the point, and an assurance.
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Payables'
+body: |
+  Dear Marc,
+
+  Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing, and we also had a look at the January payments to check that nothing was missed at year end. So far everything looks correct.
+
+  The reason for this email is that we need the supplier statement from Baltic Freight for December.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Over the last two weeks we have been going through the purchase ledger
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: So far everything looks correct.

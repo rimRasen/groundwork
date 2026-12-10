@@ -1,0 +1,23 @@
+id: E45
+note: 'Internal email with an amount: no disclaimer needed internally.'
+engagement: LPG-FY27
+from: CM
+to:
+  type: internal
+  name: Maya Okafor
+subject: LPG interim differences
+body: |
+  Dear Maya,
+
+  The interim stock differences come to £3,150. I have documented them and will raise them with Hannah next week.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+attachments: []
+labels:
+  opportunities: []
+  violations: []

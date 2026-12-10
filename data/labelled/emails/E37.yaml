@@ -1,0 +1,36 @@
+id: E37
+note: Signature without the firm's name, and no confidentiality notice.
+engagement: LPG-FY27
+from: OH
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Interim visit dates'
+body: |
+  Dear Hannah,
+
+  We plan to be on site for the interim visit from Monday 1 February to Friday 5 February.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  +44 20 7946 0322
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-05
+    location: email.signature
+  - rule: COMM-CONF-01
+    location: email.footer

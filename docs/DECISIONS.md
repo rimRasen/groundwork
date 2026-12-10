@@ -211,3 +211,13 @@ Smaller choices made while building a slice: what, why and where. One `T-` entry
 ### T-016 · Playbook validation lives in core (M2.2)
 - **What:** `packages/core` parses and validates playbooks (yaml + zod), so the API loader (M3.3), the admin import (M8) and any script share one validator. `parsePlaybook` reports every problem with its path, then resolves `$constants`. The firm's real playbook is tested in `apps/api/src/playbook/firm-playbook.test.ts` (the test reads files, which core doesn't).
 - **Where:** `packages/core/src/playbook/`.
+
+### T-017 · Labelled set format (M1.3)
+- **What:** one YAML file per item in `data/labelled/`; labels list `opportunities` (every rule that applied) and `violations` (quote for emails, detail for workpapers). Workpapers are YAML specs rendered to `.xlsx` by `apps/api/scripts/build-workpapers.ts` (ExcelJS), and a test fails if a file no longer matches its spec. Format and loaders in `apps/api/src/labelled/format.ts` for the evaluations to reuse.
+- **Why:** specs are reviewable in a diff, the `.xlsx` files are what the checker reads, and the test keeps the two in sync.
+- **Where:** `data/labelled/`, `apps/api/src/labelled/`, `apps/api/scripts/`.
+
+### T-018 · Biome leaves `data/` alone (M1.3)
+- **What:** Biome 2.6 formats YAML; `data/**` is excluded.
+- **Why:** `data/` holds hand-written standards and ground-truth labels; a formatter must never rewrite them (CLAUDE.md "Do not touch without asking").
+- **Where:** `biome.json`.
