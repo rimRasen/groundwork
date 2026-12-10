@@ -1,0 +1,23 @@
+# Groundwork
+
+**An in-workflow AI coaching platform for junior professionals.**
+
+AI now does much of the entry-level work that used to teach juniors their job, and AI tools that silently fix mistakes leave them with polished output and little understanding. Groundwork reviews junior work against the firm's own standards and guides the junior to correct their own errors with step-by-step feedback, instead of fixing the work automatically. Each review becomes evidence of skill progression.
+
+- **For juniors:** "Check my work" finds problems against the firm's playbook. Feedback goes step by step: where the problem is, a guiding question, the relevant section of the playbook, and only then the fix. A "Short on time" button always shows the fix immediately.
+- **For managers:** monthly skill progression and readiness reports for end-of-internship and hiring decisions. No alerts about individual mistakes, no access to drafts, and juniors see everything their manager sees.
+
+First setting: a fictional audit and accounting firm, with client emails and workpapers.
+
+> Personal project, in early development. Nothing is built yet beyond the plan.
+
+## Documents
+- [Project report](docs/PROJECT_REPORT.md): what it is and why
+- [Spec](docs/SPEC.md): goal, non-goals, constraints, definition of done
+- [Milestones](docs/MILESTONES.md): the plan, as milestones and slices
+- [Decisions](docs/DECISIONS.md) and [glossary](docs/GLOSSARY.md)
+
+## Getting started
+Setup steps arrive with M0.2–M0.6 (backend, database, frontend, CI).
+
+Planned stack: Python 3.12 · FastAPI · PostgreSQL · React + Vite + TypeScript · Gemini with a local Ollama fallback.
