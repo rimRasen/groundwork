@@ -59,24 +59,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
-```
-apps/web   React + Vite, TanStack Router/Query, Tailwind + shadcn/ui, TipTap, i18next
-   │ typed Hono client (hc<AppType>)
-   ▼
-apps/api   Hono on Node: auth (Better Auth), validation (zod), permissions, ALL database writes
-   src/playbook   rules, versions, skills, import
-   src/checker    runs core checks + AI-judged checks → findings, opportunities
-   src/mentor     hint ladder, prompts, leak guard, resolution
-   src/skills     evidence events, estimates, snapshots
-   src/reports    monthly summaries, readiness reports
-   src/jobs       pg-boss jobs (AI checks, snapshots, retention)
-   src/ai         the only LLM client (Vercel AI SDK, provider fallback, record/replay)
-   src/db         Drizzle schema, migrations, row-level security policies
-   eval/          checker and mentor evaluation
-packages/core  pure TypeScript, no I/O: rule model, deterministic checks, skill maths, zod schemas
-               (shared with apps/web, and later apps/extension and the spreadsheet add-in)
-data/          fictional firm, playbook, labelled work items
-```
+- Only `apps/api` writes to the database; `apps/web` talks to it through the typed Hono client.
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
 - Every finding cites its rule (with version) and an evidence span.
 - Visibility (D-013) is enforced twice: in API handlers and by row-level security in PostgreSQL.
