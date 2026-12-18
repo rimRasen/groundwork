@@ -5,7 +5,9 @@
       "Read(./apps/api/.env)",
       "Read(./apps/api/.env.*)",
       "Bash(git push --force:*)",
-      "Bash(git push -f:*)"
+      "Bash(git push -f:*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)"
     ],
     "allow": [
       "Bash(git status)",
