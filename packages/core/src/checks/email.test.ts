@@ -35,7 +35,7 @@ function run(
   // A span must always cut out exactly the quote.
   for (const { span, quote, location: at } of problems) {
     const text = at === "email.subject" ? work.content.subject : work.content.body;
-    expect(span ? text.slice(span.start, span.end) : undefined).toBe(quote);
+    expect(span && "start" in span ? text.slice(span.start, span.end) : undefined).toBe(quote);
   }
   return problems.map((problem) => problem.quote ?? "(missing)");
 }
