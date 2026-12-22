@@ -375,7 +375,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 - [ ] A log of who viewed whose data (M7.7). No reviewer role yet (D-021); roles are stored so that M16 can add one
 - [ ] Tables and relations; `organization_id` everywhere; cascades from `users`
 - [ ] Work item revisions, so the first draft is kept until the retention period ends (D-013)
-- [ ] Visibility in the data model: what is junior-only, what is shared (D-013); record D-013 as Decided
+- [ ] Visibility in the data model: what is junior-only, what is shared (D-013); mark every column that can hold text from a work item, so M3.8 can clear it
 - [ ] Row-level security policies: every table limited to the current organization; junior-only tables (drafts, threads, short-on-time and dispute events) readable only by their owner and admins. The API sets the current user and organization per request (`set_config` in the transaction)
 - [ ] Drizzle schema and migration; `apps/api/test/db/delete-user.test.ts` covering every table
 - [ ] Tests that query as the app role and prove a manager's connection can't read a junior's drafts, and another organization's rows are invisible
@@ -597,12 +597,15 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Tasks**
 - [ ] Admin endpoint to delete a user; cascades
-- [ ] Retention job (pg-boss, daily) that clears work item text of items closed more than 90 days ago, keeping evidence events
+- [ ] Retention job (pg-boss, daily) that clears the text of items closed more than 90 days ago, keeping evidence events
+- [ ] It clears every copy of the text: revisions, uploaded files, quotes in findings, coaching messages, dispute notes and shared examples
+- [ ] Settle what happens to items that are never closed, or their text stays forever (suggested: close them after 90 days without changes)
 - [ ] Extend the deletion test
 
 **Done when**
 - [ ] After deletion, no row in any table refers to the user
 - [ ] The retention job is tested with a fake clock
+- [ ] After it runs, a unique phrase from the work item is found in no table and no stored file (test)
 
 ---
 
