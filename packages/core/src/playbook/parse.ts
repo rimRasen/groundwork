@@ -3,6 +3,7 @@
  * values resolved. Reports every problem at once, each with its path.
  */
 import { parse as parseYaml } from "yaml";
+import { paramsSchema } from "./params.js";
 import { type PlaybookFile, PlaybookFileSchema, type Rule } from "./schema.js";
 import { CHECK_FUNCTIONS, CONDITIONS, LOCATIONS } from "./vocabulary.js";
 
@@ -40,7 +41,23 @@ export function parsePlaybook(raw: unknown): Playbook {
   const playbook = shape.data;
   const issues = crossCheck(playbook);
   if (issues.length > 0) throw new PlaybookError(issues);
-  return resolveConstants(playbook);
+  const resolved = resolveConstants(playbook);
+  const paramIssues = checkParams(resolved);
+  if (paramIssues.length > 0) throw new PlaybookError(paramIssues);
+  return resolved;
+}
+
+/** Each check function gets the params it needs. Runs once the constants are filled in. */
+function checkParams(playbook: Playbook): PlaybookIssue[] {
+  return playbook.rules.flatMap((rule, i) => {
+    if (rule.check.type !== "deterministic") return [];
+    const result = paramsSchema(rule.check.function)?.safeParse(rule.check.params);
+    if (!result || result.success) return [];
+    return result.error.issues.map((issue) => ({
+      path: [`rules.${i}(${rule.id}).check.params`, ...issue.path.map(String)].join("."),
+      message: issue.message,
+    }));
+  });
 }
 
 /** The parts of a playbook a single rule refers to. */

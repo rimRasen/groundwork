@@ -19,13 +19,29 @@ beforeAll(async () => {
   await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
   await loadRegister(firm.owner.db, firm.organizationId, {
     clients: [{ code: "TWB", name: "Tidewater Bakeries Ltd" }],
-    engagements: [{ client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: {} }],
+    engagements: [
+      { client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: {} },
+      {
+        client: "TWB",
+        code: "SIGNED",
+        period_end: "2020-12-31",
+        workpapers: {},
+        audit_report_signed_on: "2021-03-31",
+      },
+      {
+        client: "TWB",
+        code: "PLANNED",
+        period_end: "2098-12-31",
+        workpapers: {},
+        audit_report_signed_on: "2099-03-31",
+      },
+    ],
     staff: {},
   });
 });
 afterAll(() => firm.tearDown());
 
-async function submit(body: string) {
+async function submit(body: string, engagement = "TWB-FY26") {
   const content: EmailContent = {
     to: { type: "client", client: "TWB", name: "Ben Clarke" },
     subject: "",
@@ -34,7 +50,7 @@ async function submit(body: string) {
   };
   const created = await firm.call("junior", "POST", "/work-items", {
     type: "email",
-    engagement: "TWB-FY26",
+    engagement,
     content,
   });
   const { id } = (await created.json()) as { id: string };
@@ -75,6 +91,23 @@ describe("runCheck", () => {
   it("stores nothing when the rule doesn't apply", async () => {
     const checkId = await submit("Dear Ben, thank you for your time today.");
     expect(await stored(checkId)).toEqual({ status: "done", versions: [], found: [] });
+  });
+
+  it("stops asking for the draft disclaimer from the day the audit report is signed", async () => {
+    const signed = await submit("Revenue is €8.2 million.", "SIGNED");
+    expect(await stored(signed)).toEqual({ status: "done", versions: [], found: [] });
+    const planned = await submit("Revenue is €8.2 million.", "PLANNED");
+    expect(await stored(planned)).toEqual({ status: "done", versions: [1], found: [problem] });
+  });
+
+  it("stores where the problem is, using the client and sender from the register", async () => {
+    const checkId = await submit("Tidewater Bakeries is fine.\n\nThx,\njunior");
+    const found = await firm.owner.db
+      .select({ quote: s.findings.quote, span: s.findings.span })
+      .from(s.findings)
+      .where(eq(s.findings.checkId, checkId));
+    expect(found).toContainEqual({ quote: "Thx", span: { start: 29, end: 32 } });
+    expect(found.map((f) => f.quote)).not.toContain("Tidewater Bakeries");
   });
 
   it("adds nothing when it runs twice", async () => {

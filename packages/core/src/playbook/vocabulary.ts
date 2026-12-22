@@ -14,6 +14,7 @@ export type Severity = (typeof SEVERITIES)[number];
 export const CONDITIONS = {
   recipient_is_client: "email",
   body_contains_amount: "email",
+  audit_report_unsigned: "email",
   body_mentions_attachment: "email",
   has_workpaper_references: "workpaper",
   has_tick_marks: "workpaper",

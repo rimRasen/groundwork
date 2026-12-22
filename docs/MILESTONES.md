@@ -643,13 +643,13 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** the email rules in the playbook; M1.3's email labels.
 
 **Tasks**
-- [ ] Add the condition `audit_report_unsigned` to `vocabulary.ts` and to COMM-DIS-01 in `playbook.yaml` (D-022), so labelled email E10, with figures from a signed report, gives no opportunity. Not to COMM-DIS-02: E10 is labelled as following it
-- [ ] Labelled trap E33: "attached to your loan agreement" is not an attachment
-- [ ] One check function per rule, with unit tests from the rule's good and bad examples
-- [ ] Evidence spans point to the exact text
+- [x] Add the condition `audit_report_unsigned` to `vocabulary.ts` and to COMM-DIS-01 in `playbook.yaml` (D-022), so labelled email E10, with figures from a signed report, gives no opportunity. Not to COMM-DIS-02: E10 is labelled as following it
+- [x] Labelled trap E33: "attached to your loan agreement" is not an attachment
+- [x] One check function per rule, with unit tests from the rule's good and bad examples
+- [x] Evidence spans point to the exact text
 
 **Done when**
-- [ ] Every deterministic email rule matches all its labelled examples in M1.3
+- [x] Every deterministic email rule matches all its labelled examples in M1.3
 
 ### M4.3 · Deterministic workpaper checks
 `area:backend` `size:M` `depends:M4.1, M3.6`
