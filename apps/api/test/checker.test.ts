@@ -1,0 +1,108 @@
+/** A check from the submitted email to the stored result (M4.1). */
+import { readFileSync } from "node:fs";
+import { type EmailContent, parsePlaybookYaml, type Rule } from "@groundwork/core";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { runCheck } from "../src/checker/checker.js";
+import * as s from "../src/db/schema.js";
+import { loadRegister } from "../src/firm/register.js";
+import { loadPlaybook } from "../src/playbook/playbook.js";
+import { createTestFirm } from "./firm.js";
+
+const firm = createTestFirm("checker-test");
+const file = new URL("../../../data/firm/playbook.yaml", import.meta.url);
+const playbook = parsePlaybookYaml(readFileSync(file, "utf8"));
+const RULE = "COMM-DIS-01";
+
+beforeAll(async () => {
+  await firm.setUp();
+  await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+  await loadRegister(firm.owner.db, firm.organizationId, {
+    clients: [{ code: "TWB", name: "Tidewater Bakeries Ltd" }],
+    engagements: [{ client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: {} }],
+    staff: {},
+  });
+});
+afterAll(() => firm.tearDown());
+
+async function submit(body: string) {
+  const content: EmailContent = {
+    to: { type: "client", client: "TWB", name: "Ben Clarke" },
+    subject: "",
+    body,
+    attachments: [],
+  };
+  const created = await firm.call("junior", "POST", "/work-items", {
+    type: "email",
+    engagement: "TWB-FY26",
+    content,
+  });
+  const { id } = (await created.json()) as { id: string };
+  const res = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+  return ((await res.json()) as { checkId: string }).checkId;
+}
+/** What was stored for the disclaimer rule. */
+async function stored(checkId: string) {
+  const { db } = firm.owner;
+  const [check] = await db.select().from(s.checks).where(eq(s.checks.id, checkId));
+  const ofRule = sql`rule_version_id in (
+    select v.id from rule_versions v join rules r on r.id = v.rule_id where r.key = ${RULE})`;
+  const applied = await db
+    .select({ version: s.ruleVersions.version })
+    .from(s.opportunities)
+    .innerJoin(s.ruleVersions, eq(s.ruleVersions.id, s.opportunities.ruleVersionId))
+    .where(sql`check_id = ${checkId} and ${ofRule}`);
+  const found = await db
+    .select({ location: s.findings.location, kind: s.findings.kind })
+    .from(s.findings)
+    .where(sql`check_id = ${checkId} and ${ofRule}`);
+  return { status: check?.status, versions: applied.map((a) => a.version), found };
+}
+const problem = { location: "email.body", kind: "problem" };
+
+describe("runCheck", () => {
+  it("stores the opportunity and the finding", async () => {
+    const checkId = await submit("Draft revenue is €8.2 million.");
+    expect(await stored(checkId)).toEqual({ status: "done", versions: [1], found: [problem] });
+  });
+
+  it("stores the opportunity without a finding when the rule was followed", async () => {
+    const text = String(playbook.constants.draft_disclaimer);
+    const checkId = await submit(`Draft revenue is €8.2 million.\n${text}`);
+    expect(await stored(checkId)).toEqual({ status: "done", versions: [1], found: [] });
+  });
+
+  it("stores nothing when the rule doesn't apply", async () => {
+    const checkId = await submit("Dear Ben, thank you for your time today.");
+    expect(await stored(checkId)).toEqual({ status: "done", versions: [], found: [] });
+  });
+
+  it("adds nothing when it runs twice", async () => {
+    const checkId = await submit("Draft revenue is €8.2 million.");
+    const person = {
+      user: { id: firm.ids.junior, name: "", email: "" },
+      organization: { id: firm.organizationId, name: "" },
+      role: "junior" as const,
+    };
+    await runCheck(firm.main.db, person, checkId);
+    expect((await stored(checkId)).found).toHaveLength(1);
+  });
+
+  it("uses the newest version of a rule, and skips one that is switched off", async () => {
+    const before = await submit("Draft revenue is €8.2 million.");
+    const res = await firm.call("admin", "GET", `/playbook/rules/${RULE}`);
+    const { rule } = (await res.json()) as { rule: Rule };
+    await firm.call("admin", "PUT", `/admin/playbook/rules/${RULE}`, {
+      version: 1,
+      rule: { ...rule, title: "New title" },
+    });
+    expect((await stored(await submit("Revenue is €1."))).versions).toEqual([2]);
+    expect((await stored(before)).versions).toEqual([1]);
+    await firm.call("admin", "PUT", `/admin/playbook/rules/${RULE}/enabled`, { enabled: false });
+    expect(await stored(await submit("Revenue is €1."))).toEqual({
+      status: "done",
+      versions: [],
+      found: [],
+    });
+  });
+});
