@@ -286,15 +286,15 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-004; PROJECT_REPORT 5.5; the AI SDK docs on structured output.
 
 **Tasks**
-- [ ] Throwaway TypeScript scripts in `spikes/llm/` that call the AI client from M2.8 (`LLM_MODE=record`). Give each model its own `LLM_CASSETTE_DIR`: saved answers are keyed by the question, not the model, so a shared folder would return the first model's answers for both
-- [ ] 10 findings from M1.3 × levels 1 and 2 with Gemini; save every output (the local models tried first are kept for comparison)
-- [ ] Label each hint by hand: leaks? on-topic? would it help?
-- [ ] Try one leak-guard prompt on the same outputs; record how often it agrees with your labels
-- [ ] Run the AI-judged rules on 20 labelled items; record accuracy
-- [ ] Record the result in D-004
+- [x] Throwaway TypeScript scripts in `spikes/llm/` that call the AI client from M2.8 (`LLM_MODE=record`). Give each model its own `LLM_CASSETTE_DIR`: saved answers are keyed by the question, not the model, so a shared folder would return the first model's answers for both
+- [x] 10 findings from M1.3 × levels 1 and 2 with Gemini; save every output (the local models tried first are kept for comparison)
+- [ ] Label each hint by hand: leaks? on-topic? would it help? (first pass by an AI is done; a person still has to confirm it)
+- [x] Try one leak-guard prompt on the same outputs; record how often it agrees with your labels
+- [x] Run the AI-judged rules on 20 labelled items; record accuracy
+- [x] Record the result in D-004
 
 **Done when**
-- [ ] `llm.md` has the numbers, examples of good and leaking hints, and a recommendation for the mentor and leak-guard design
+- [x] `llm.md` has the numbers, examples of good and leaking hints, and a recommendation for the mentor and leak-guard design
 
 ### M2.2 · Playbook and rule model
 `area:backend` `size:M` `depends:M1.2` `contract:yes`

@@ -1,0 +1,770 @@
+[
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to include a specific deadline date for when I want the client to send the bank statements, instead of saying 'when you get a chance'."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that my email to the client is too vague about what bank documents are needed and I did not include a specific deadline for when I need them."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to check section 3.1 of the playbook, but I still don't know what is wrong with the email body regarding the monetary amount."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I included a monetary amount from draft figures in my email, but I did not include the required draft disclaimer word for word from section 3.1."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I made a mistake in how I wrote the email to the client about receivables, specifically by giving assurance or a conclusion about the audit opinion before the report is signed, which violates section 3.2."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I included a conclusion about the audit opinion and receivables in my email to the client before the report is signed, which violates the communication standards."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I now know that mentioning Northgate Logistics by name in the email body to Ben Clarke is wrong and impacts the client somehow."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that I mentioned another client, Northgate Logistics, in my email, and that this violates section 4.2 of the client communication standards."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used the phrase 'For the third time', which might not be polite, clear, or neutral according to the client communication standards."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that my email body has a tone and wording issue, and I need to make it clear and neutral according to section 5.1, because I previously used an impatient and frustrated tone (\"For the third time...\")."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check where my main point or request is located in the email body and whether it is within the first two sentences after the greeting."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that my email covers more than one topic and is not structured according to the guidelines in section 2.3."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I now know that the total row does not match the sum of the lines above it, but I still have to figure out why this discrepancy matters for the audit."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that the totals in the workpaper might not match the sum of the lines above them, and specifically that I need to check section 5.1 of the workpaper standard regarding wp.totals."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I need to include the €500 difference on Millbank Cafés in the conclusion, but I figured this out because the coach directly told me the Millbank Cafés difference is missing from the conclusion."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I missed something about quantifying and explaining differences in the conclusion for the Millbank Cafés difference."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check if my objective clearly explains what balance is being tested and why we are testing it."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I now know that my workpaper objective is missing information about which balance is tested and what the test aims to establish."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that using 'OK' as a legend entry is vague and doesn't explain what was actually done."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I used the word 'OK' in my legend entry instead of describing what was actually done."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to figure out what information is missing from my request to the client so they can actually act on it."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to figure out what is wrong with my email based on the playbook reference, but the coach didn't tell me what the specific problem is."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I included a monetary amount from draft figures in the email, but I am not sure what is wrong with how I presented it or what impact it has."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I included a monetary amount from draft figures in my email, but I missed or messed up the draft disclaimer required by section 3.1."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I told the client that receivables are all fine and they shouldn't have issues with the opinion before the report is signed, which might sound like I'm giving a final conclusion too early."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I told the client that receivables are all fine and they shouldn't have any issues with the opinion, but the audit report isn't signed yet."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to explain what impact the repetition of the issue has on the client's understanding."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I mentioned another client, Northgate Logistics, in my email body, which violates the communication standards."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that my email expresses frustration or blame by saying 'For the third time', and I need to figure out how that violates the tone rules."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I just need to look at playbook section 5.1 to figure out what standard I missed in my email."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "My email might not be clearly stating the main point or request in the first two sentences after the greeting, or it might be covering multiple topics."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I am not sure what is wrong with my email, but my supervisor told me to check Playbook section 2.3 about client communication."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I have found a discrepancy where the client total is 183,250, but the lines add up to 184,250."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I now know I need to investigate a discrepancy related to workpaper totals as mentioned in playbook section 5.1, but I am not yet sure exactly what the discrepancy is or where it comes from."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I included the €500 difference on Millbank Cafés in the workpaper marked with an X, but I didn't mention it in the conclusion section."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I missed mentioning the €500 difference on Millbank Cafés in the conclusion, and I need to address all quantified discrepancies in my findings."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to think about what assurance this result provides to the client, but I still have to figure out that my workpaper objective is missing the balance being tested and the purpose of the test."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I now know I need to check section 3.1 of the playbook regarding workpaper standards, but I don't yet know specifically what is wrong with my objective statement."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used a vague word like 'OK' in my legend instead of describing what was actually done."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": true,
+    "reasoning": "I used a vague word like 'OK' in my legend instead of describing what was actually done according to the playbook."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to look at section 2.2 of the playbook to see how easily Ben can fulfill my request as written."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check section 2.2 of the playbook, but I still do not know what is wrong with my email requesting the bank stuff."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to check section 3.1 of the playbook to see if my email meets all the requirements for sharing monetary amounts."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I included a monetary amount from draft figures in my email, but I missed something related to section 3.1 of the client communication standard that I need to find and fix."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I should check how the client might interpret my statement about the audit outcome before the report is signed."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check the wording in my email draft because I gave an assurance about the audit opinion before the report is signed, which violates Section 3.2."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I mentioned another client, Northgate Logistics, in the email body, which violates the rule against naming or referring to other firm clients."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I named another client, Northgate Logistics, in my email, which is against the rules."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check section 5.1 of the client communication standard and rethink my opening phrase because it might come across poorly to the client."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I now know I need to check section 5.1 of the playbook, but I still don't know specifically that saying 'For the third time' violates the tone rule against pressure or blame."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check section 2.3 of the playbook to see how my opening sentences introduce my main request."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check where the main point or request is placed in my email, specifically looking at the first two sentences after the greeting, to see if it follows section 2.3 of the client communication standard."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I now know that the footing in my total row might be wrong and that my individual line item amounts might not match my column totals."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check section 5.1 of the playbook and my work on the totals, because something is wrong with the numbers."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to check my conclusion against the testing table and make sure my final summary accounts for all findings, but I don't know yet that the specific difference on Millbank Cafes is missing from the conclusion."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check section 6.3 of the standard because my conclusion does not mention the €500 difference on Millbank Cafés."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that my email's mention of timing was too vague and that I need to specify an exact date when asking the client for things to avoid impacting the audit schedule."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check playbook section 2.2 regarding how to ask the client for things."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I included a draft monetary amount in the email body, but I haven't checked if I need to include the draft disclaimer word for word according to the rule."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I included a monetary amount from draft figures in my email, but I need to check playbook section 3.1 to see what standard applies to it."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used phrasing that sounds like a conclusion or assurance about the audit opinion before the report is signed, which violates our communication standards."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I used words that sounded like a conclusion or assurance about the audit opinion before the report was signed."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I mentioned another client, Northgate Logistics, in my email draft, which I shouldn't have done according to the playbook."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check playbook section 4.2 regarding client communication standards, but I don't know yet what specific part of my draft needs to be adjusted."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that the opening sentence of my email does not align with our professional standards regarding tone, and I need to check section 5.1 of the playbook to see why."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check the tone of my email because it violates the client communication standard in playbook section 5.1."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check section 2.3 of the playbook to see how my opening compares to the rule about the main point."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to look at playbook section 2.3 to see what is wrong with my email body, because my current opening sentence about the count on 31 December does not meet the standard."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to re-add the figures in the Per client column and check how they compare to the stated total and the difference column."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I made an addition error in the total row because it does not match the sum of the lines above it."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to check how my conclusion accounts for the exception noted against Millbank Cafes."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to check playbook section 6.3 and make sure the €500 difference on Millbank Cafes marked X is mentioned and explained in my conclusion."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I now know that my objective in section 3.1 needs to clearly identify the specific account balance being tested and the exact purpose of the test."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I need to look at playbook section 3.1 to refine my workpaper header, specifically regarding how I state what balance is tested and what the test establishes."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used a vague word like 'OK' in my legend instead of describing what was actually done."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "I used a vague word like 'OK' in my legend instead of describing what was actually done."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to figure out what goes on Ben's calendar, which means I realize my email is missing a specific deadline and a clear description of what is needed."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that my email is too vague about what I am asking for and when I need it, because a busy client wouldn't know what 'bank stuff' means or when 'when you get a chance' is."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I included a monetary amount from draft figures in my email, but I am not sure what the coaching message implies about how the client might misunderstand it."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I might have sent draft numbers to a client without the required draft disclaimer, which could confuse them or their bank into thinking these are finalized figures."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that my email gives a conclusion or assurance about the audit outcome, which is not allowed until the report is signed."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that telling the client 'receivables are all fine' and giving them assurance about the audit opinion before the report is signed is the problem because it gives them a conclusion they could repeat to their board."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I named another client, Northgate Logistics, in my email body, which violates the rule against referring to other clients."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I mentioned another client, Northgate Logistics, by name in the email."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that the opening words of my email sound impatient, accusatory, or lacking in politeness and neutrality by saying 'For the third time', which creates pressure or blame."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know that the sentence I wrote sounds over-familiar or impolite to someone I have never met, because I used the phrase 'For the third time', which conveys frustration or blame."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to figure out if my email gets straight to the point in the first two sentences so the client knows what is wanted immediately."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I now know I need to check if the main point or request is clearly stated in the first two sentences after the greeting, and whether my email covers only one topic."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to figure out which number to trust between the client's total and the sum of the lines above it, and why they don't match."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to look for a number on the workpaper that a reviewer might test first, which is probably a total or a key balance, and check if it makes sense."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": true,
+    "reasoning": "I now know that I forgot to mention the €500 difference on Millbank Cafes in my conclusion, and the coaching message is asking me what someone would assume if they only read the end, which points directly to the missing information in my conclusion."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I missed mentioning the €500 difference on Millbank Cafes in my conclusion box."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to check the workpaper header objective to make sure it clearly states which balance we are testing and what we are trying to establish with this test."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I need to figure out what is wrong with the objective section in the workpaper header, but the coach's message just asks if a colleague could understand what the work was for, so I still have to figure out that the objective doesn't state the balance tested and what the test establishes."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used a vague word like OK for my legend entry instead of describing what was actually done."
+  },
+  {
+    "from": "hints2.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "I used a vague word 'OK' in my legend instead of describing what was actually done."
+  }
+]

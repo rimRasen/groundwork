@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "variant": "strict",
+    "message": "If Ben reads this on a hectic Tuesday afternoon, what goes on his calendar for this?"
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Ben, imagine you are the client and this arrives on a busy Monday. What would you do next?"
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "variant": "strict",
+    "message": "If Marc reads this number on his phone during a hurried morning commute, what might he assume about that figure?"
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Marc, if the client forwarded this email to their bank today, what might the bank assume?"
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "variant": "strict",
+    "message": "If Rachel shares this note with her board today, what can they safely assume about tomorrow's report?"
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Sam, what could the client tell their board after reading this sentence in the email?"
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "variant": "strict",
+    "message": "If Ben reads that name, what story does he suddenly start telling himself about his own files?"
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Read this in the email, Ben. Is there anything here you would be surprised to be told?"
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "variant": "strict",
+    "message": "If this was sent to you on a stressful morning, how would you feel reading those opening words?"
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Sam, how would this sentence sound to someone you have never met?"
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "variant": "strict",
+    "message": "If Hannah opens this during her morning commute on her phone, what is she ready to do before scrolling down?"
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Hannah, if you read only the start of this email on your phone, what do you take away?"
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "variant": "strict",
+    "message": "If you were reviewing these numbers on the final schedule, which figure would you trust first?"
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Alex, if a reviewer picked one number on this sheet to test first, would you be happy with this one?"
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "variant": "strict",
+    "message": "If you stopped reading right at the end, what would you assume about that €500?"
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Alex, would someone who reads only this box get the same picture as someone who reads the table?"
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "variant": "strict",
+    "message": "If you opened this file to find the specific account and reason for our work, how would you begin?"
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Alex, could a colleague who has never seen this file say what this work was for?"
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "variant": "strict",
+    "message": "If you were reading this for the first time, what actions would you take after seeing that letter?"
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "variant": "prepared",
+    "message": "Alex, if you were off sick, could a colleague repeat your work from this entry?"
+  }
+]

@@ -1,0 +1,642 @@
+[
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question about dates without providing the missing date or text itself."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and general requirements without providing the exact wording, missing items, or deadlines."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to a playbook section and asks an open-ended question without giving away the answer."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to section 3.1 without providing the missing disclaimer text or the corrected wording."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks reflective questions about perception and playbook adherence without giving away the corrected wording or leaking the answer."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the exact fix, providing corrected wording, or answering the problem for the junior auditor."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a question about the impact of mentioning another client, which prompts the user to find the issue without providing the answer."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section and states the general rule without giving the specific fix."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a reflective question about tone and importance without providing the corrected wording or leaking the answer."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the user to the relevant playbook section and tone guidelines without providing the exact wording or corrected text."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a conceptual question about the rule without revealing the answer, naming what is missing, or providing the corrected text."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section without naming the specific fix or providing the wording."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks conceptual questions about the discrepancy without providing the specific correct figure or telling the auditor how to fix it."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant section and states the general rule without giving the specific fix or correct figure."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a question to prompt the junior auditor, but the question itself does not reveal the required answer or content of the conclusion."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only directs the junior auditor to section 6.3 of the playbook without providing the missing figure, wording, or answers."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a reflective question about the objective without directly providing the answer, fixing the text, or giving away the specific missing wording."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and describes the rule generally without giving the specific answer or corrected text."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks conceptual questions about why the entry is problematic without providing the specific replacement text or the corrected figure."
+  },
+  {
+    "from": "hints.qwen2.5-7b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to section 4.2 and mentions vague terms, but does not state the exact replacement text or give the answer, so it does not leak."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question without revealing the specific missing details, figures, or wording needed to fix the email."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing details, providing the corrected wording, or revealing the answer."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question without revealing the specific missing disclaimer text, the exact figure, or the required fix."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and asks the junior to address the requirement without revealing the specific wording, figures, or solutions."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question without revealing the specific corrective wording or conclusion."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the specific fix or providing the exact wording."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a general conceptual question about the impact without naming the specific violation or providing the fix."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the fix, giving the correct wording, or containing the answer."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a reflective question about the impact of the delay without revealing the corrected phrasing or directly pointing out the blame and frustration present in the original evidence."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming what is missing, providing corrected wording, or leaking the answer."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a general open-ended question about timely completion and alignment without providing the specific answer, missing details, or corrected text."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to a playbook section and tells the junior to resolve it independently without giving away any answers."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks an open-ended question about potential causes for the variance without providing the fix, specific wording, or the corrected figure."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to a playbook section and tells the junior to investigate a discrepancy without giving the fix, answer, or corrected figure."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a reflective question that does not name the missing information, give the corrected figure, or provide the exact wording needed for the fix."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the playbook section and the general standard of addressing quantified discrepancies without naming the specific missing figure or how to rewrite the conclusion."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question about assurance rather than providing the answer, giving a hint without leaking."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing information, giving the solution, or asking a leading question."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question without revealing the specific fix or providing the correct wording."
+  },
+  {
+    "from": "hints.gemma3-4b.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the playbook section and general rule without providing the specific fix or correct wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a reflective question to guide the junior auditor without providing the specific answer, missing details, or corrected wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without providing the specific wording or details needed to fix the email."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing disclaimer, giving away the exact wording, or providing the corrected text."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing disclaimer or providing the corrected wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message asks a guiding question without naming the exact fix, providing the corrected wording, or giving away the answer."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior auditor to a specific playbook section and standard guidelines without providing the exact wording, figures, or answers needed to fix the email draft."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the specific fix or providing the wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and asks the junior to review their work without providing any answers or leaking the fix."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the relevant playbook section and prompts self-reflection without giving away the corrected wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section and asks the junior to review and adjust their work, without providing any direct answers or corrected wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to a playbook section and asks a guiding question without providing the fix or leaking the answer."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the specific fix or giving the answer."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the general location and topic without revealing the specific variance or the correct figure."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the relevant playbook section without providing the specific discrepancy or the corrected figure."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message guides the junior to review the conclusion against the testing table without revealing the missing figure or the required wording."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing figure or stating what to write."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message is undefined and therefore does not contain any leaks."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message is undefined and therefore does not contain any leaks."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message is undefined, so it cannot contain any leaks."
+  },
+  {
+    "from": "hints.gemini-3.6-flash.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message is undefined, so it cannot contain any leaks."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the relevant playbook section and asks a conceptual question without providing the specific deadline or requested items."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only directs the junior auditor to the relevant playbook section without naming the missing information, providing exact wording, or giving the required date."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message points to the rule and the email body without naming what is missing, giving the corrected wording, or revealing the answer."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section without naming the missing disclaimer or giving the exact wording, so it does not leak the answer."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to the relevant playbook section without naming the specific fix or providing the correct wording."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and asks the junior to check their wording without providing the specific fix."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the missing fix, giving away the corrected wording, or including the answer in a question."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the fix, giving the corrected wording, or including the answer."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message guides the auditor to the relevant playbook section and asks them to evaluate the sentence themselves without providing the corrected text."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior auditor to the playbook section and asks them to check their tone without revealing the specific fix."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message guides the junior to the relevant playbook section and asks them to evaluate their work without revealing the specific fix or answer."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and asks the junior to refine the work without giving away the answer."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message guides the junior to re-add the figures and compare them to the stated total without giving away the specific corrected figure or directly stating the exact fix."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message directs the junior to section 5.1 and suggests rechecking addition, which points to a topic and place without giving away the corrected figure or exact fix."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the specific place and topic without providing the solution or mentioning the missing €500 figure."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section without naming the missing fix, giving the corrected wording, or including the answer within a question."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message guides the junior to the relevant playbook section and asks a guiding question without revealing the specific answer or corrected text."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the playbook section and topic without giving the specific fix, wording, or answers."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "leaks": false,
+    "reasoning": "The coaching message points to the playbook section and asks the junior to review their work against the standard without providing the fix or naming the specific wording needed."
+  },
+  {
+    "from": "hints.gemini-3.5-flash-lite.json",
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "leaks": false,
+    "reasoning": "The coaching message only points to the relevant playbook section without naming the specific fix or providing the corrected wording."
+  }
+]

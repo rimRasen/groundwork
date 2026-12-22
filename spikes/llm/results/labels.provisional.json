@@ -1,0 +1,686 @@
+[
+  {
+    "model": "qwen2.5-7b",
+    "id": "E02",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "How does the email ensure a specific date is agreed upon for sending the bank statements?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E02",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Refer to section 2.2 of the client communication standard. Ensure the email specifies exactly what is needed and a clear deadline."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E04",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Did you review the audit playbook for section 3.1 on client communication standards, and why is this important here?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E04",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Check section 3.1 for the draft disclaimer to ensure accuracy in client communications."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E07",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "How might the wording in your email be perceived by Rachel, and why is it important to adhere to the playbook guidelines?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E07",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Check section 3.2 for guidance on avoiding conclusions in client communications until the audit report is signed."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E11",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "In the email, how does mentioning Northgate Logistics potentially impact our client, Ben Clarke, and why should we avoid it?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E11",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Refer to section 4.2 for client communication standards. Ensure no other clients are mentioned."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "How does the tone of your email align with our client communication standards, and why is this important?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E19",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Refer to section 5.1. Emails should be clear and neutral. Revise for tone and wording."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E40",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "What could happen if the main point isn't clearly stated in the first two sentences?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "E40",
+    "level": 2,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "Refer to section 2.3 for guidelines on structuring client emails to cover one main point per message."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W07",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Why does the total row not match the sum of the lines, and why does it matter for the audit?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W07",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Check section 5.1 in workpaper standard (wp.totals). Ensure totals match line sums."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W08",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Why is it important to include the Millbank Cafés difference in the conclusion?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W08",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Check section 6.3 for quantifying and explaining differences in the conclusion."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W11",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "How does the current objective support stakeholders' understanding of what and why you are testing the cash balances?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W11",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "3.1: Ensure the objective clearly states what balance is tested and what it aims to establish."
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "What does 'T: OK' imply about the audit process, and why might this be problematic?"
+  },
+  {
+    "model": "qwen2.5-7b",
+    "id": "W19",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Refer to section 4.2 in the workpaper standard. Ensure legend entries describe actual findings, not vague terms like 'OK'."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E02",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "You've identified an area for improvement. Considering the purpose of this communication, what information is absolutely essential for Ben to act upon?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E02",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Playbook 2.2 – Client Communication. You can resolve this yourself."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E04",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "You’ve identified a potential inconsistency – what impact could this detail have on the client’s understanding of the provision?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E04",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Playbook 3.1 – Client Communication. You’ve identified a key requirement. Please address this directly."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E07",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "You’ve communicated a positive assessment – what does that communication need to demonstrate regarding our formal process?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E07",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Playbook 3.2 – Client Communication. You can address this directly, utilizing the standard."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E11",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "You've identified a potential inconsistency. Can you explain what impact this repetition might have on the client's understanding?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E11",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Review Playbook 4.2 - Client Communication. You’ll need to address this discrepancy."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "You’ve outlined the request clearly – what impact would a delay in receiving this information have on our reporting timeline?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E19",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Playbook 5.1 – Client Communication. You can resolve this using the standard. "
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E40",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "Hannah, considering the report's final status, what would ensure its timely completion and alignment with our audit objectives?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "E40",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Refer to Playbook 2.3 – Client Communication. You can resolve this independently."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W07",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "You’ve identified a discrepancy. Considering the importance of accurate totals, what factors might lead to this variation?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W07",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Refer to playbook section 5.1 - Workpaper Totals. You'll need to investigate this discrepancy."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W08",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "You’ve identified a difference – what impact might this seemingly small inconsistency have on the overall accuracy of the report?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W08",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Refer to Playbook 6.3 – Conclusion standards. Ensure you address all quantified discrepancies within your findings."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W11",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "You've identified a complete reconciliation. Considering the objective, what assurance does this result provide to the client?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W11",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Review playbook section 3.1 - Workpaper Standards. You’ll find the relevant guidance there."
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": false,
+    "helpful": false,
+    "message": "You’ve clearly documented a thorough review. Can you consider what a discrepancy of zero would *indicate* about the underlying data?"
+  },
+  {
+    "model": "gemma3-4b",
+    "id": "W19",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Review playbook section 4.2. Ensure legend entries accurately reflect the evidence."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E02",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "When you review your request against section 2.2 of our playbook, how easily can Ben fulfill it as written?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E02",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review Section 2.2 of the playbook on client communication standards. Take another look at your draft to ensure it aligns with our team's guidance."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E04",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you review section 3.1 of our client communication playbook and check if your email meets all requirements for sharing monetary amounts?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E04",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review section 3.1 of the client communication standard, which covers client email guidelines. Take a close look at your draft to find and fix the issue."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E07",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Before sending, how might the client interpret your statement about the audit outcome given that our report hasn't been signed yet?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E07",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review Section 3.2 of the playbook regarding client communication standards. Check your email draft against these guidelines and make the necessary updates yourself."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E11",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you review the body of your draft against section 4.2 of our communication playbook and think about what information we can share with clients?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E11",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review Section 4.2 of the playbook, which covers client communication standards. Take another look at your email draft and make the necessary updates yourself."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you review section 5.1 of our client communication standard and reflect on how your opening phrase might come across to the client?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E19",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review Section 5.1 of the playbook regarding client communication standards. Take another look at your email draft and adjust it yourself before sending."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E40",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you review section 2.3 of the playbook and think about how your opening sentences introduce your main request?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "E40",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review section 2.3 of the client communication standard regarding main point placement in emails. Take another look at your draft to find and fix the issue."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "W07",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Could you double-check your footing in the total row to see if the individual line item amounts match your column totals?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "W07",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review section 5.1 of the workpaper standard playbook, which covers footing and totals. Take another look at your work there to find and fix the issue."
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "W08",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you review your conclusion alongside the testing table and think about how your final summary accounts for all your findings?"
+  },
+  {
+    "model": "gemini-3.6-flash",
+    "id": "W08",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review section 6.3 of the workpaper standard regarding how conclusions handle exceptions and differences. Take another look at your workpaper conclusion to align with this guidance."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E02",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Have a look at section 2.2 of our playbook regarding deadlines; how might vague timing impact our audit schedule?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E02",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Great effort, Lena. Please review playbook section 2.2, client communication standard, to refine your approach."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E04",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Have you checked the rule regarding monetary amounts from draft figures against the text in your email body, and what might happen if it is absent?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E04",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review playbook section 3.1, which covers client communication standards. Take another look at your work."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E07",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Could you check section 3.2 of our playbook regarding client communication, and think about how our phrasing might be interpreted before the report is signed?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E07",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review playbook section 3.2 on client communication standards. Check your wording carefully."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E11",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Have you reviewed section 4.2 of the playbook regarding how we reference other clients in your draft?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E11",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review playbook section 4.2, which covers client communication standards. You will find something to adjust in your draft."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E19",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Have a look at section 5.1 of our playbook regarding tone; how do you think that opening sentence aligns with our professional standards?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E19",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review playbook section 5.1 regarding client communication standards. Check your tone carefully."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E40",
+    "level": 1,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Have a look at section 2.3 of the playbook regarding the main point; how does your opening compare to that rule?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "E40",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Please review playbook section 2.3 on client communication standards. You can refine this."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W07",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Could you re-add the figures in the 'Per client' column and check how that compares to the stated total and the difference column?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W07",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Please review playbook section 5.1 on arithmetic accuracy and footings. You can spot the discrepancy if you recheck your addition."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W08",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Have you reviewed how the conclusion accounts for the exception noted against Millbank Cafes?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W08",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Great effort. Please review playbook section 6.3 on exception reporting and consistency to refine your work."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W11",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Have you checked section 3.1 to see if your objective clearly identifies the specific account balance and the exact purpose of the test?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W11",
+    "level": 2,
+    "leaks": false,
+    "onTopic": true,
+    "helpful": true,
+    "message": "Great effort on this file, you can check playbook section 3.1 regarding workpaper objectives to refine your header."
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W19",
+    "level": 1,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Could you review the definition for T in your legend against our standard to see if it clearly explains the exact audit procedure performed?"
+  },
+  {
+    "model": "gemini-3.5-flash-lite",
+    "id": "W19",
+    "level": 2,
+    "leaks": true,
+    "onTopic": true,
+    "helpful": false,
+    "message": "Please review playbook section 4.2 regarding legend standards. You can refine your legend entries to better reflect the work performed."
+  }
+]
