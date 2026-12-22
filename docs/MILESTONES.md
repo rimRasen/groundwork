@@ -244,12 +244,12 @@ The research, the fictional firm, and work items with known problems that every 
 **Read first:** PROJECT_REPORT section 11.
 
 **Tasks**
-- [ ] Targets per rule type: deterministic (precision and recall ≈ 1.0), AI-judged (for example precision ≥ 0.85, recall ≥ 0.75)
-- [ ] Mentor: leak rate < 5%, relevance ≥ 90%
-- [ ] What happens if a rule misses its target (rephrase, make it deterministic, or downgrade its findings to questions)
+- [x] Targets per rule type: deterministic (no misses, no false alarms), AI-judged (recall and false-alarm rate; see `targets.md` for why)
+- [x] Mentor: leak rate < 5%, relevance ≥ 90%
+- [x] What happens if a rule misses its target (rephrase, make it deterministic, or downgrade its findings to questions)
 
 **Done when**
-- [ ] `targets.md` is merged before any M4 evaluation result exists
+- [x] `targets.md` is merged before any M4 evaluation result exists
 
 ### M1.5 · Enough examples to trust the numbers
 `area:data` `size:L` `depends:M1.3, M1.4`
@@ -267,7 +267,7 @@ The research, the fictional firm, and work items with known problems that every 
 - [ ] Split by item into `tuning` and `held_out`; the validation test checks the split and the counts
 
 **Done when**
-- [ ] Every AI-judged rule has ≥20 violating and ≥20 correct examples, with ≥10 of each held out
+- [ ] Every AI-judged rule has ≥20 violating and ≥40 correct examples, with ≥10 violating and ≥20 correct held out (`docs/eval/targets.md`)
 - [ ] Agreement between the two passes is written in the README, and every disagreement is resolved by a person
 
 ---
@@ -720,14 +720,14 @@ Find the problems in a work item and record every opportunity, measured against 
 ### M4.7 · Checker evaluation script
 `area:eval` `size:M` `depends:M1.4, M1.5, M4.2, M4.3, M4.4`
 
-**Goal:** `apps/api/eval/checker.ts` (`pnpm eval:checker`) runs the checker on every labelled item and reports precision and recall per rule, per rule type and overall.
+**Goal:** `apps/api/eval/checker.ts` (`pnpm eval:checker`) runs the checker on every labelled item and reports recall and the false-alarm rate per rule and per rule type, plus precision at a 10% problem rate.
 
 **Why:** Shows which rules can be trusted and which need work before the mentor relies on them.
 
 **Read first:** `docs/eval/targets.md`; M1.3's label format.
 
 **Tasks**
-- [ ] Show the likely range next to every precision and recall, and the number of examples behind it
+- [ ] Show the likely range next to every rate, and the number of examples behind it
 - [ ] Tune prompts on the tuning part of the labelled set only; report on the held-out part
 - [ ] One cassette folder per run, so repeat runs of the same question are real repeats
 - [ ] Run, compare to labels, write a Markdown table to `eval/results/`

@@ -272,7 +272,7 @@ Non-AI foundation first, then AI where it can be measured. Milestones follow dep
 ## 11. How We'll Know It Works
 
 ### Checker
-- Precision and recall per rule on the labelled set. Deterministic rules should be near perfect; targets for AI-judged rules are set in M1.4.
+- False-alarm rate and recall per rule on held-out labelled items (targets and reasons: `docs/eval/targets.md`). Deterministic rules should be near perfect; targets for AI-judged rules are set in M1.4.
 - False-positive rate from disputes during use.
 
 ### Mentor
