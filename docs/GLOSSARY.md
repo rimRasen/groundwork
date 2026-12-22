@@ -55,3 +55,10 @@ Words this project uses with a specific meaning.
 **Labelled set.** Work items with known, agreed problems, used to measure the checker (M1.3).
 
 **Record/replay.** Saving LLM responses so tests and evaluations can run again without calling the model.
+
+## Added with spec v0.4
+- **Likely range:** the values the true rate could reasonably have, given how little or much evidence there is.
+- **Held-out part:** labelled examples never used while tuning, so the final score is honest.
+- **Fading:** giving less help as someone gets better.
+- **Planted problem:** a known mistake put into an exercise, so a miss can be measured.
+- **False alarm:** something marked as a problem that is fine.

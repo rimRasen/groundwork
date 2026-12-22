@@ -5,7 +5,8 @@ The whole project as a list of small, self-contained pieces of work.
 - A **milestone** is a stage of the project that ends with something you can try.
 - A **slice** is one piece of work: one branch, one pull request (and one GitHub issue if you use a board). Take any slice whose `depends` are done.
 - **No weeks.** This is a personal, self-paced project (D-008). `depends` give the order; numbers are ids.
-- **M0–M10 are the MVP** (SPEC "Definition of done"). **M11–M14 are optional** and can be done in any order once the MVP works. Nothing in M0–M10 depends on them.
+- **M0–M10 are the MVP** (SPEC "Definition of done"). **M11–M16 come after it.** Do M15 first: it is where the idea is worth most. The others can be done in any order. Nothing in M0–M10 depends on them.
+- **Ticked boxes** are done and merged. Tick a slice's boxes in its own pull request.
 - Unfamiliar word? See [GLOSSARY.md](GLOSSARY.md).
 
 House rules that apply to every slice:
@@ -46,15 +47,15 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** D-001, D-002, D-005 in `DECISIONS.md` (private); SkillGraph's `CLAUDE.md`, `.github/` and `.claude/settings.json`.
 
 **Tasks**
-- [ ] Confirm D-005 (name); the repo is public (D-002)
-- [ ] `git init`, move these docs in, create the GitHub repo, push `main`
-- [ ] Write `CLAUDE.md` (project summary, commands, architecture, the house rules above, "Working on a slice") adapted from SkillGraph
-- [ ] Copy and adapt `.gitignore`, `.env.example`, `.github/pull_request_template.md`, `.claude/settings.json`
-- [ ] Optional: a GitHub board with one issue per slice using SkillGraph's `scripts/github_setup.py`
+- [x] Confirm D-005 (name); the repo is public (D-002)
+- [x] `git init`, move these docs in, create the GitHub repo, push `main`
+- [x] Write `CLAUDE.md` (project summary, commands, architecture, the house rules above, "Working on a slice") adapted from SkillGraph
+- [x] Copy and adapt `.gitignore`, `.env.example`, `.github/pull_request_template.md`, `.claude/settings.json`
+- [x] Optional: a GitHub board with one issue per slice using SkillGraph's `scripts/github_setup.py`
 
 **Done when**
-- [ ] The repo is on GitHub with docs, CLAUDE.md and README
-- [ ] A fresh Claude Code session in the repo can say what the project is and what slice comes next
+- [x] The repo is on GitHub with docs, CLAUDE.md and README
+- [x] A fresh Claude Code session in the repo can say what the project is and what slice comes next
 
 ### M0.2 · Monorepo and tooling
 `area:infra` `size:S` `depends:M0.1`
@@ -66,13 +67,13 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** D-003; pnpm workspaces, Biome and Vitest docs.
 
 **Tasks**
-- [ ] Node 22 or later pinned in `.nvmrc` and `engines`; pnpm through corepack (`packageManager` in the root `package.json`)
-- [ ] `pnpm-workspace.yaml`, `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), `biome.json`
-- [ ] Root scripts: `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm test`, `pnpm dev`
-- [ ] `packages/core` with a placeholder export and one test; empty `apps/api` and `apps/web` packages
+- [x] Node 22 or later pinned in `.nvmrc` and `engines`; pnpm through corepack (`packageManager` in the root `package.json`)
+- [x] `pnpm-workspace.yaml`, `tsconfig.base.json` (strict, `noUncheckedIndexedAccess`), `biome.json`
+- [x] Root scripts: `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm test`, `pnpm dev`
+- [x] `packages/core` with a placeholder export and one test; empty `apps/api` and `apps/web` packages
 
 **Done when**
-- [ ] From a fresh clone, `pnpm install && pnpm lint && pnpm typecheck && pnpm test` pass
+- [x] From a fresh clone, `pnpm install && pnpm lint && pnpm typecheck && pnpm test` pass
 
 ### M0.3 · API skeleton
 `area:backend` `size:S` `depends:M0.2`
@@ -84,13 +85,13 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** D-003; Hono docs (Node adapter, testing with `app.request`, RPC client).
 
 **Tasks**
-- [ ] `apps/api/src/app.ts` (routes) and `src/server.ts` (Node server); `GET /health` → `{ "status": "ok" }`
-- [ ] `src/config.ts`: zod-validated environment; the app refuses to start on a missing or invalid value
-- [ ] Error handler mapping domain errors to HTTP responses in one place
-- [ ] `export type AppType`; one Vitest test for `/health`
+- [x] `apps/api/src/app.ts` (routes) and `src/server.ts` (Node server); `GET /health` → `{ "status": "ok" }`
+- [x] `src/config.ts`: zod-validated environment; the app refuses to start on a missing or invalid value
+- [x] Error handler mapping domain errors to HTTP responses in one place
+- [x] `export type AppType`; one Vitest test for `/health`
 
 **Done when**
-- [ ] `pnpm --filter api dev` serves `/health`; `pnpm test` passes
+- [x] `pnpm --filter api dev` serves `/health`; `pnpm test` passes
 
 ### M0.4 · Database and migrations
 `area:backend` `size:S` `depends:M0.3`
@@ -102,16 +103,16 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** Drizzle docs (postgres.js driver, drizzle-kit migrations, `pgPolicy`); PostgreSQL docs on row-level security.
 
 **Tasks**
-- [ ] `docker-compose.yml` with PostgreSQL 17 and a named volume; an init script creating the app role and the test database
-- [ ] Drizzle setup in `apps/api/src/db/`; drizzle-kit config; an empty first migration; `pnpm db:migrate`
-- [ ] Migrations run as the owner; the app connects as the app role (not a superuser, no `BYPASSRLS`)
-- [ ] Test setup on the test database that leaves no data behind between tests
-- [ ] `/health` reports whether the database is reachable
+- [x] `docker-compose.yml` with PostgreSQL 17 and a named volume; an init script creating the app role and the test database
+- [x] Drizzle setup in `apps/api/src/db/`; drizzle-kit config; an empty first migration; `pnpm db:migrate`
+- [x] Migrations run as the owner; the app connects as the app role (not a superuser, no `BYPASSRLS`)
+- [x] Test setup on the test database that leaves no data behind between tests
+- [x] `/health` reports whether the database is reachable
 
 **Done when**
-- [ ] `docker compose up -d db && pnpm db:migrate && pnpm test` passes
-- [ ] Running tests leaves the development database untouched
-- [ ] A test proves the app's connection role is not a superuser
+- [x] `docker compose up -d db && pnpm db:migrate && pnpm test` passes
+- [x] Running tests leaves the development database untouched
+- [x] A test proves the app's connection role is not a superuser
 
 ### M0.5 · Web app skeleton
 `area:frontend` `size:S` `depends:M0.3`
@@ -123,14 +124,14 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** D-003; TanStack Router (file-based routes), TanStack Query, shadcn/ui setup for Vite.
 
 **Tasks**
-- [ ] `apps/web` with Vite, TanStack Router and Query, Tailwind and shadcn/ui
-- [ ] `src/api.ts`: the typed client (`hc<AppType>`); Vite dev proxy to the API
-- [ ] A page showing the health result
-- [ ] One component test (Vitest + Testing Library) and one Playwright smoke test
+- [x] `apps/web` with Vite, TanStack Router and Query, Tailwind and shadcn/ui
+- [x] `src/api.ts`: the typed client (`hc<AppType>`); Vite dev proxy to the API
+- [x] A page showing the health result
+- [x] One component test (Vitest + Testing Library) and one Playwright smoke test
 
 **Done when**
-- [ ] `pnpm dev` starts API and web together and the page shows the health status
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass
+- [x] `pnpm dev` starts API and web together and the page shows the health status
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm test:e2e` pass
 
 ### M0.6 · Translation setup
 `area:frontend` `size:S` `depends:M0.5`
@@ -142,13 +143,13 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** D-009; i18next and react-i18next docs.
 
 **Tasks**
-- [ ] Decide D-009
-- [ ] i18next with `apps/web/src/locales/en.json` (plus `fr.json` if B); typed keys
-- [ ] `pnpm typecheck` (or a small script in it) fails on a missing key; translate the health page
+- [x] Decide D-009
+- [x] i18next with `apps/web/src/locales/en.json` (plus `fr.json` if B); typed keys
+- [x] `pnpm typecheck` (or a small script in it) fails on a missing key; translate the health page
 
 **Done when**
-- [ ] No hard-coded user-facing text on the health page
-- [ ] Removing a key makes the check fail
+- [x] No hard-coded user-facing text on the health page
+- [x] Removing a key makes the check fail
 
 ### M0.7 · Continuous integration
 `area:infra` `size:S` `depends:M0.4, M0.5`
@@ -160,12 +161,12 @@ The repo, an empty backend and frontend, a database and automatic checks.
 **Read first:** GitHub Actions docs for pnpm caching and service containers.
 
 **Tasks**
-- [ ] One workflow: pnpm install with cache, lint, typecheck, unit tests with a PostgreSQL service, Playwright smoke test
-- [ ] Run on PRs and pushes to `main`
-- [ ] Protect `main` with a ruleset requiring green checks (public repo, D-002)
+- [x] One workflow: pnpm install with cache, lint, typecheck, unit tests with a PostgreSQL service, Playwright smoke test
+- [x] Run on PRs and pushes to `main`
+- [x] Protect `main` with a ruleset requiring green checks (public repo, D-002)
 
 **Done when**
-- [ ] A PR shows the checks green; a deliberately failing test shows red
+- [x] A PR shows the checks green; a deliberately failing test shows red
 
 ---
 
@@ -203,15 +204,15 @@ The research, the fictional firm, and work items with known problems that every 
 **Read first:** D-006; public guidance on audit documentation (ISA 230 is a good starting point) and professional email.
 
 **Tasks**
-- [ ] Invent the firm (name, a few clients, an engagement) with no resemblance to a real firm
-- [ ] Write the client communication template (greeting, disclaimers, confidentiality, sign-off, what never goes in an email)
-- [ ] Write the workpaper template and checklist (header, preparer and reviewer sign-off, references, tick marks and legend, totals, conclusion)
-- [ ] Write the rules in a draft YAML: statement, source section, skill, severity, deterministic or AI-judged, one good and one bad example
-- [ ] Group rules into ≥6 skills, for example: client communication (disclaimers, tone, confidentiality), workpaper documentation (sign-offs, referencing, tick marks), arithmetic accuracy, conclusions
+- [x] Invent the firm (name, a few clients, an engagement) with no resemblance to a real firm
+- [x] Write the client communication template (greeting, disclaimers, confidentiality, sign-off, what never goes in an email)
+- [x] Write the workpaper template and checklist (header, preparer and reviewer sign-off, references, tick marks and legend, totals, conclusion)
+- [x] Write the rules in a draft YAML: statement, source section, skill, severity, deterministic or AI-judged, one good and one bad example
+- [x] Group rules into ≥6 skills, for example: client communication (disclaimers, tone, confidentiality), workpaper documentation (sign-offs, referencing, tick marks), arithmetic accuracy, conclusions
 
 **Done when**
-- [ ] ≥20 rules across ≥6 skills; at least a third deterministic and at least a quarter AI-judged
-- [ ] Every rule points to a section of a firm document
+- [x] ≥20 rules across ≥6 skills; at least a third deterministic and at least a quarter AI-judged
+- [x] Every rule points to a section of a firm document
 
 ### M1.3 · Labelled work items
 `area:data` `size:L` `depends:M1.2`
@@ -223,15 +224,15 @@ The research, the fictional firm, and work items with known problems that every 
 **Read first:** M1.2's playbook.
 
 **Tasks**
-- [ ] Write a clean version of each item, then make variants with 0–4 injected problems
-- [ ] Label each item: violated rules with location, and applicable rules followed correctly (opportunities)
-- [ ] Include tricky cases: rules that don't apply, near-misses, problems that look like violations but aren't
-- [ ] Write `data/labelled/README.md` with the label format
-- [ ] Label every item twice, a few days apart, and fix disagreements
+- [x] Write a clean version of each item, then make variants with 0–4 injected problems
+- [x] Label each item: violated rules with location, and applicable rules followed correctly (opportunities)
+- [x] Include tricky cases: rules that don't apply, near-misses, problems that look like violations but aren't
+- [x] Write `data/labelled/README.md` with the label format
+- [ ] Label every item twice, a few days apart, and fix disagreements (one pass done; the second is part of M1.5)
 
 **Done when**
-- [ ] Every rule has ≥3 violating and ≥3 correct examples across the set
-- [ ] A script validates every label file against the format
+- [x] Every rule has ≥3 violating and ≥3 correct examples across the set
+- [x] A script validates every label file against the format
 
 ### M1.4 · What "good enough" means
 `area:eval` `size:S` `depends:M1.3`
@@ -250,6 +251,25 @@ The research, the fictional firm, and work items with known problems that every 
 **Done when**
 - [ ] `targets.md` is merged before any M4 evaluation result exists
 
+### M1.5 · Enough examples to trust the numbers
+`area:data` `size:L` `depends:M1.3, M1.4`
+
+**Goal:** At least 20 violating examples for each AI-judged rule, split into a tuning part and a held-out part, plus the second labelling pass from M1.3.
+
+**Why:** Each of the 8 AI-judged rules has only 3 violating examples. If the checker finds all 3, its true recall could still be anywhere from about 53% to 100%, so the targets in M1.4 can't be tested. With 20 examples and 16 found, the range is 62–91%: wide, but it can fail.
+
+**Read first:** `data/labelled/README.md`; M1.4's targets.
+
+**Tasks**
+- [ ] Decide which rules need more examples first: confidentiality, assurance and conclusions before tone
+- [ ] Write new items, including near-misses and items with several problems; use a different model from the one being tested if drafts are generated
+- [ ] A person labels every AI-judged item without seeing the first labels; record how often the two passes agree
+- [ ] Split by item into `tuning` and `held_out`; the validation test checks the split and the counts
+
+**Done when**
+- [ ] Every AI-judged rule has ≥20 violating and ≥20 correct examples, with ≥10 of each held out
+- [ ] Agreement between the two passes is written in the README, and every disagreement is resolved by a person
+
 ---
 
 ## M2 · Contracts and the risky spike
@@ -257,7 +277,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Try it:** read the spike result and the design docs and see that they agree with each other.
 
 ### M2.1 · LLM spike: guiding questions without leaks
-`area:ai` `size:M` `depends:M1.2`
+`area:ai` `size:M` `depends:M1.3, M2.8`
 
 **Goal:** `docs/spikes/llm.md` answering: can the chosen LLMs (a) judge the AI-judged rules, and (b) write level 1 and level 2 hints that don't give away the fix?
 
@@ -266,7 +286,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-004; PROJECT_REPORT 5.5; the AI SDK docs on structured output.
 
 **Tasks**
-- [ ] Throwaway TypeScript scripts in `spikes/llm/` using the AI SDK directly, no app code
+- [ ] Throwaway TypeScript scripts in `spikes/llm/` that call the AI client from M2.8 (`LLM_MODE=record`). Give each model its own `LLM_CASSETTE_DIR`: saved answers are keyed by the question, not the model, so a shared folder would return the first model's answers for both
 - [ ] 10 findings from M1.3 × levels 1 and 2 × Gemini and a local Ollama model; save every output
 - [ ] Label each hint by hand: leaks? on-topic? would it help?
 - [ ] Try one leak-guard prompt on the same outputs; record how often it agrees with your labels
@@ -286,16 +306,16 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-011; the draft rules from M1.2.
 
 **Tasks**
-- [ ] Rule fields, including id, version, skill, severity, check type, `applies_when` (what makes it an opportunity), location type, playbook reference, examples
-- [ ] How deterministic checks are declared (a named check function plus parameters)
-- [ ] How AI-judged checks are declared (criterion text plus examples)
-- [ ] Versioning: editing a rule creates a new version; findings keep the version they were made with
-- [ ] The skill list and how skills group into areas
-- [ ] Convert M1.2's rules to the final format; record D-011
+- [x] Rule fields, including id, version, skill, severity, check type, `applies_when` (what makes it an opportunity), location type, playbook reference, examples
+- [x] How deterministic checks are declared (a named check function plus parameters)
+- [x] How AI-judged checks are declared (criterion text plus examples)
+- [x] Versioning: editing a rule creates a new version; findings keep the version they were made with
+- [x] The skill list and how skills group into areas
+- [x] Convert M1.2's rules to the final format; record D-011
 
 **Done when**
-- [ ] Every M1.2 rule is valid in the final format
-- [ ] D-011 is Decided
+- [x] Every M1.2 rule is valid in the final format
+- [x] D-011 is Decided
 
 ### M2.3 · Evidence, outcome and skill model
 `area:backend` `size:M` `depends:M2.2` `contract:yes`
@@ -307,19 +327,19 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-012; PROJECT_REPORT section 7; M1.1's notes on knowledge tracing.
 
 **Tasks**
-- [ ] Evidence event fields: junior, skill, rule and version, work item, first-draft result, outcome, timestamps
-- [ ] Outcome types (SPEC list) and how each counts
-- [ ] The estimate: smoothed first-draft error rate per skill over a rolling window; confidence band; minimum evidence before showing a number; trend over months
-- [ ] How upheld disputes remove evidence; how a rule's own difficulty is shown
-- [ ] A one-sentence explanation for each number, as it will appear in the interface
-- [ ] Worked examples with real numbers; record D-012
+- [x] Evidence event fields: junior, skill, rule and version, work item, first-draft result, outcome, timestamps
+- [x] Outcome types (SPEC list) and how each counts
+- [x] The estimate: smoothed first-draft error rate per skill over a rolling window; confidence band; minimum evidence before showing a number; trend over months
+- [x] How upheld disputes remove evidence; how a rule's own difficulty is shown
+- [x] A one-sentence explanation for each number, as it will appear in the interface
+- [x] Worked examples with real numbers; record D-012
 
 **Done when**
-- [ ] Three worked examples in the doc can be checked by hand
-- [ ] D-012 is Decided
+- [x] Three worked examples in the doc can be checked by hand
+- [x] D-012 is Decided
 
 ### M2.4 · Mentor policy
-`area:ai` `size:M` `depends:M2.1` `contract:yes`
+`area:ai` `size:M` `depends:M2.1, M2.9` `contract:yes`
 
 **Goal:** `docs/design/mentor-policy.md` (D-010): exactly what the mentor may say, when, and how leaks are defined and caught.
 
@@ -349,6 +369,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-013; `docs/design/playbook.md`; `docs/design/skill-model.md`; Drizzle's `pgPolicy` and PostgreSQL row-level security docs.
 
 **Tasks**
+- [ ] First settle D-018 to D-022, or leave room for either answer: rules that are coached but not counted, what the junior marked before the check, who reviews submitted work, whether the engagement is signed, and a log of who viewed whose data
 - [ ] Tables and relations; `organization_id` everywhere; cascades from `users`
 - [ ] Work item revisions, so the first draft is kept until the retention period ends (D-013)
 - [ ] Visibility in the data model: what is junior-only, what is shared (D-013); record D-013 as Decided
@@ -404,14 +425,33 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-004; AI SDK docs (providers, structured output, language model middleware).
 
 **Tasks**
-- [ ] Providers and their order from configuration (`LLM_PROVIDERS`); fallback to the next one on quota, timeout or unavailability
-- [ ] Record/replay as AI SDK middleware: `record` saves answers to cassette files, `replay` never touches the network (cassettes of fictional data are committed so CI can replay them)
-- [ ] Every call records which provider and model answered, tokens and time
-- [ ] Tests using replay only
+- [x] Providers and their order from configuration (`LLM_PROVIDERS`); fallback to the next one on quota, timeout or unavailability
+- [x] Record/replay as AI SDK middleware: `record` saves answers to cassette files, `replay` never touches the network (cassettes of fictional data are committed so CI can replay them)
+- [x] Every call records which provider and model answered, tokens and time
+- [x] Tests using replay only
 
 **Done when**
-- [ ] A test calls the client in replay mode with no network
-- [ ] Switching provider is a configuration change only
+- [x] A test calls the client in replay mode with no network
+- [x] Switching provider is a configuration change only
+
+### M2.9 · Try the coaching before building it
+`area:research` `size:M` `depends:M2.1`
+
+**Goal:** A throwaway page where 3 to 5 people get coached through three flawed emails, and `docs/spikes/coaching-tryout.md` with what happened and a go, change or stop.
+
+**Why:** As planned, nobody uses the coaching until M5.6, after accounts, screens and the checker are built. M2.1 shows whether hints leak; it doesn't show whether people find them useful or annoying. This is the cheapest moment to find out.
+
+**Read first:** `docs/spikes/llm.md`; PROJECT_REPORT 2.2.
+
+**Tasks**
+- [ ] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
+- [ ] Half the emails coached, half simply corrected, in mixed order
+- [ ] Afterwards: which hints helped, where they gave up, and whether they would use it under a deadline
+- [ ] No names or personal data; a participant code only
+
+**Done when**
+- [ ] The write-up lists what to change in the mentor policy (M2.4) before it is decided
+- [ ] A clear go, change or stop, with the reason
 
 ---
 
@@ -593,6 +633,7 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** the email rules in the playbook; M1.3's email labels.
 
 **Tasks**
+- [ ] Two labelled traps to handle: E10 (figures from a signed report need no draft disclaimer, but `body_contains_amount` alone can't know that: D-022) and E33 ("attached to your loan agreement" is not an attachment)
 - [ ] One check function per rule, with unit tests from the rule's good and bad examples
 - [ ] Evidence spans point to the exact text
 
@@ -668,7 +709,7 @@ Find the problems in a work item and record every opportunity, measured against 
 - [ ] A labelled flawed email shows highlights in the right places and no rule text
 
 ### M4.7 · Checker evaluation script
-`area:eval` `size:M` `depends:M1.3, M4.2, M4.3, M4.4`
+`area:eval` `size:M` `depends:M1.4, M1.5, M4.2, M4.3, M4.4`
 
 **Goal:** `apps/api/eval/checker.ts` (`pnpm eval:checker`) runs the checker on every labelled item and reports precision and recall per rule, per rule type and overall.
 
@@ -677,6 +718,9 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** `docs/eval/targets.md`; M1.3's label format.
 
 **Tasks**
+- [ ] Show the likely range next to every precision and recall, and the number of examples behind it
+- [ ] Tune prompts on the tuning part of the labelled set only; report on the held-out part
+- [ ] One cassette folder per run, so repeat runs of the same question are real repeats
 - [ ] Run, compare to labels, write a Markdown table to `eval/results/`
 - [ ] Record mode for AI-judged rules, then replay for repeat runs; report which provider and model answered
 - [ ] List every rule below target
@@ -754,7 +798,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 
 **Tasks**
 - [ ] Match findings across revisions (same rule, overlapping location)
-- [ ] Outcome on close: independent, fixed after flag, question or pointer, revealed
+- [ ] Outcome on close, as listed in `skill-model.md`: fixed after flag, question or pointer, revealed, short on time, overridden, disputed
 - [ ] The mentor confirms a fix in one short line
 
 **Done when**
@@ -796,7 +840,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 - [ ] You can fix a three-problem email entirely through the panel, one problem with each path (hints, short on time, dispute)
 
 ### M5.7 · Mentor evaluation
-`area:eval` `size:M` `depends:M5.3, M1.3`
+`area:eval` `size:M` `depends:M5.3, M1.3, M1.4`
 
 **Goal:** `apps/api/eval/mentor.ts` (`pnpm eval:mentor`) generates hints for every labelled finding at levels 1 and 2 and reports leak rate (leak guard plus your own labels on a sample), relevance and the leak guard's catch rate.
 
@@ -812,6 +856,25 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 **Done when**
 - [ ] One command produces the table, and the hand-labelled sample is saved with it
 
+### M5.8 · Look before you check
+`area:frontend` `size:M` `depends:M5.6, M6.1`
+
+**Goal:** Before the first check of a work item, the junior can mark what they think is wrong or tick "I think it's clean". The result then says "you spotted 2 of 3".
+
+**Why:** Without this, Groundwork can become the crutch it was built against: write carelessly, press the button, fix what lights up. Checking your own work is the skill that remains when the tool is gone.
+
+**Read first:** `mentor-policy.md`; `skill-model.md`.
+
+**Tasks**
+- [ ] Optional marks on text or cells, or "I think it's clean"; one click to skip
+- [ ] Compare marks with findings; show spotted, missed and marked-but-fine
+- [ ] Coach the missed ones first
+- [ ] Stored for the junior only; never in a manager query (test)
+
+**Done when**
+- [ ] A three-problem email with two marked shows "you spotted 2 of 3" and opens the third
+- [ ] Skipping costs one click and is not recorded as a failure
+
 ---
 
 ## M6 · Skills and progression
@@ -819,7 +882,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 **Try it:** after a few work items, open your progress page and see your skills change.
 
 ### M6.1 · Evidence events
-`area:backend` `size:M` `depends:M2.3, M5.4`
+`area:backend` `size:M` `depends:M2.3, M5.4, M5.5`
 
 **Goal:** Every check's opportunities and every closed thread create evidence events, exactly as defined in `skill-model.md`.
 
@@ -845,11 +908,14 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 **Read first:** `docs/design/skill-model.md`.
 
 **Tasks**
-- [ ] Smoothed rate over a rolling window; confidence band; "not enough evidence" below the minimum
+- [ ] Raw rate over the window with its 90% Wilson range (D-012); "not enough evidence" below the minimum
+- [ ] Trend and band as settled in D-018 (see `docs/spikes/skill-signal.md`)
+- [ ] Only rules allowed to count do (D-019); the others are coached, not scored
 - [ ] Rule difficulty across juniors, to flag playbook or training problems
 - [ ] Explanation strings from translation keys plus numbers
 
 **Done when**
+- [ ] With a junior whose true rate never changes, a trend is shown in at most about 1 month in 10 (test, exact calculation)
 - [ ] The worked examples in `skill-model.md` produce their listed numbers
 
 ### M6.3 · Monthly snapshots
@@ -916,7 +982,45 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 - [ ] Mark the data as simulated
 
 **Done when**
+- [ ] Because each profile's true rate is known, a test compares it with what the skill model reports
 - [ ] Each profile's trend is visibly different on the progress page
+
+### M6.7 · Help that fades
+`area:backend` `size:M` `depends:M6.2, M5.8`
+
+**Goal:** As a junior gets reliable at a skill, the mentor gives less: first the highlight, then only "there are 2 problems here", then nothing until submit.
+
+**Why:** Help that never shrinks teaches people to wait for it. Fading is what turns coaching into independence.
+
+**Read first:** `mentor-policy.md`; M1.1's notes on the assistance dilemma.
+
+**Tasks**
+- [ ] Fading steps per skill, driven by clear evidence (D-018), never by one good week
+- [ ] Critical rules are always flagged at submit, whatever the step
+- [ ] The junior sees their step, why, and can ask for more help at any time
+
+**Done when**
+- [ ] A simulated fast learner reaches the last step, and one who plateaus doesn't
+- [ ] A critical problem is never hidden by fading (test)
+
+### M6.8 · Does the coaching stick?
+`area:eval` `size:M` `depends:M6.6`
+
+**Goal:** For every coached rule: how often the same junior breaks it again at the next opportunity, and after 2 and 6 weeks, compared by how the problem was closed. Practice (M6.5) comes back at those moments.
+
+**Why:** The real question is not "was it fixed?" but "did it stay fixed?". This answers it from normal use, without a trial, and tells you which hint levels teach.
+
+**Read first:** `skill-model.md`; M1.1's notes on spaced practice.
+
+**Tasks**
+- [ ] Repeat rate per rule and per outcome, always with counts and ranges
+- [ ] Practice items scheduled 2 and 6 weeks after a problem
+- [ ] A junior view: "3 things you've made stick"
+- [ ] Say plainly that comparing outcomes doesn't prove cause: people who ask for the answer may differ from those who don't
+
+**Done when**
+- [ ] On simulated juniors with a known forgetting rate, the report recovers it within its range
+- [ ] `docs/eval/` explains what the number can and can't show
 
 ---
 
@@ -1027,6 +1131,24 @@ Monthly progression and readiness reports, with the "no snitch" rules enforced i
 **Done when**
 - [ ] A report goes from draft to final with a junior comment, and the PDF shows the comment
 
+### M7.7 · Who looked at my data
+`area:backend` `size:S` `depends:M7.3, M7.6`
+
+**Goal:** Juniors see when a manager opened their page or report, and can question any number with one click.
+
+**Why:** Juniors already see what managers see. Seeing when they looked, and having a way to object, is what makes that promise believable.
+
+**Read first:** D-013.
+
+**Tasks**
+- [ ] Append-only view log; the app's database role can add rows but not change or delete them (deleting the account still removes them)
+- [ ] A "seen by" line on the junior's page
+- [ ] "Question this number" opens a note the manager must answer before a report becomes final
+
+**Done when**
+- [ ] Opening a junior's page adds one entry the junior can see
+- [ ] A report with an unanswered question can't be made final
+
 ---
 
 ## M8 · Playbook import and rule health
@@ -1084,6 +1206,24 @@ Let the AI propose rules from a firm's documents, and keep rules honest with dis
 
 **Done when**
 - [ ] Upholding a dispute changes the junior's estimate and the rule's false-positive rate
+
+### M8.4 · Problems the checker missed
+`area:backend` `size:S` `depends:M8.3`
+
+**Goal:** Anyone who may see a piece of work can report a problem Groundwork missed. An admin turns it into a labelled example, a better rule, or a new rule.
+
+**Why:** Disputes only catch false alarms. Without this route, missed problems stay invisible and a junior's score looks better than their work.
+
+**Read first:** M1.5; `docs/design/playbook.md`.
+
+**Tasks**
+- [ ] Report: rule if known, location, short note
+- [ ] It never changes the junior's past evidence
+- [ ] Accepted reports become fictional examples: rewritten, never copied from the work item
+- [ ] Missed count per rule in rule health, next to false alarms
+
+**Done when**
+- [ ] An accepted report adds an example that the current checker fails
 
 ---
 
@@ -1152,6 +1292,8 @@ Find out how well it works, honestly.
 **Read first:** PROJECT_REPORT section 11; M1.1's notes on Bastani et al.
 
 **Tasks**
+- [ ] Write down the measure and the analysis before the first participant starts
+- [ ] An unaided task before as well as after, and one again two weeks later
 - [ ] An "auto-fix and explain" mode behind a flag, for the comparison group
 - [ ] Task sequence from M1.3 items; a final unaided task
 - [ ] A short consent note; no personal data beyond a participant code
@@ -1548,3 +1690,117 @@ What a real firm would need before using it.
 
 **Done when**
 - [ ] Every claim in the notes matches the code (checked against M10.2's results)
+
+---
+
+## M15 · Judging the AI's work (first after the MVP)
+Juniors will write fewer first drafts and check more of the AI's. Train and measure that skill directly.
+**Try it:** get a polished AI-written email with two hidden problems, and find out what you missed.
+
+### M15.1 · AI drafts with known problems
+`area:ai` `size:M` `depends:M4.7, M6.5`
+
+**Goal:** Realistic AI-written emails and workpapers with 0 to 3 planted problems, each tied to a rule.
+
+**Why:** Knowing exactly what is wrong makes a missed problem measurable. Real work never tells you what you missed.
+
+**Read first:** M6.5; M1.5.
+
+**Tasks**
+- [ ] Plant problems by editing a clean draft through a known change, so the answer is certain
+- [ ] Include drafts with nothing wrong, or people learn to always find something
+- [ ] Mix obvious and subtle: a wrong total, a confident claim with no support, a reference that doesn't exist
+- [ ] Label every draft as an exercise
+
+**Done when**
+- [ ] The checker or a person confirms every planted problem, and that nothing else is wrong
+
+### M15.2 · Review the draft
+`area:frontend` `size:M` `depends:M15.1, M5.8`
+
+**Goal:** The junior reviews the draft, marks problems, says how sure they are, and decides: send, fix or reject.
+
+**Why:** This is the job the project report describes: reviewing work they never learned to do.
+
+**Read first:** `docs/design/screens.md`.
+
+**Tasks**
+- [ ] Mark, explain in a few words, rate certainty
+- [ ] Missed problems are coached with the same hint ladder
+- [ ] Real consequences explained: what happens if this reaches the client
+
+**Done when**
+- [ ] A draft can be reviewed, coached and closed without leaving the page
+
+### M15.3 · Judgment as a skill
+`area:backend` `size:M` `depends:M15.2, M6.2`
+
+**Goal:** Three numbers for the junior: problems caught, false alarms, and whether being sure means being right.
+
+**Why:** Someone who flags everything catches everything. Only the three together show judgment.
+
+**Read first:** `skill-model.md`; a new decision is needed before managers see any of it.
+
+**Tasks**
+- [ ] Caught and false-alarm rates with ranges
+- [ ] Certainty compared with results, in one plain sentence
+- [ ] Compare writing and reviewing for the same rule: who can do it but not spot it?
+
+**Done when**
+- [ ] "Flag everything" and "flag nothing" both score badly (test)
+
+### M15.4 · A second look at AI drafts in real work
+`area:ai` `size:M` `depends:M15.3`
+
+**Goal:** A junior can mark a real work item as AI-drafted. The mentor then asks one checking question before the first check: "Where does this figure come from?"
+
+**Why:** It makes using AI open and normal, and keeps the junior responsible for what is sent.
+
+**Read first:** D-020.
+
+**Tasks**
+- [ ] Optional mark; never shown to managers
+- [ ] One question chosen from the rules most at risk in that draft
+
+**Done when**
+- [ ] Marking an item as AI-drafted never lowers any score (test)
+
+---
+
+## M16 · The firm learns too (optional)
+Turn what seniors already write in review notes into better rules.
+**Try it:** a senior returns a workpaper with three notes, and one becomes a proposed rule.
+
+### M16.1 · Senior review
+`area:backend` `size:L` `depends:M7.1, M8.4`
+
+**Goal:** A reviewer, separate from the manager view, sees only submitted work assigned to them and returns it with notes.
+
+**Why:** The plan never says where submitted work goes. In a real firm a senior reviews it, and that feedback is the best teaching there is.
+
+**Read first:** D-013, D-021.
+
+**Tasks**
+- [ ] Reviewer access to the submitted version only: no drafts, check results or coaching
+- [ ] Notes come back to the junior in the same panel
+- [ ] Row-level security tests for the new role
+
+**Done when**
+- [ ] A reviewer can't reach a draft, a finding or a skill number by any endpoint
+
+### M16.2 · From review notes to rules
+`area:ai` `size:M` `depends:M16.1, M8.2`
+
+**Goal:** Repeated review notes are grouped and proposed as rules, with the notes as the source.
+
+**Why:** Much of a firm's standard is in seniors' heads. This writes it down.
+
+**Read first:** M8.1.
+
+**Tasks**
+- [ ] Group similar notes; propose a rule only after several, from more than one reviewer
+- [ ] No names of juniors in a proposal
+- [ ] Approval through M8.2's screen
+
+**Done when**
+- [ ] Three similar notes produce one proposed rule that cites them
