@@ -10,7 +10,7 @@ For each request the API opens a transaction and sets two values with `set_confi
 - `app.user_id`: the signed-in user
 - `app.organization_id`: their organization
 
-The policies look the role up in `members` through `app_role()`. The role is never taken from the request. Background jobs set `app.actor` to `system` and one organization at a time.
+The policies look the role up in `members` through `app_role()`. The role is never taken from the request. Background jobs set `app.actor` to `system` and one organization at a time. The sign-in library has its own connection with `app.actor` set to `auth`.
 
 | Tables | Junior (their own) | Their manager | Admin | Other juniors and managers |
 |---|---|---|---|---|
@@ -54,6 +54,8 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.
 - **Work text:** `WORK_TEXT_COLUMNS` in `schema.ts` lists every column that can hold words from someone's work. The retention job (M3.8) clears those. A test fails when a new text column is in neither that list nor `NOT_WORK_TEXT`.
 
+## Signing in (M3.1)
+`sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
+
 ## Not here yet
-- Sign-in tables (sessions, passwords): M3.1, with Better Auth.
 - Uploaded files: M3.6. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).

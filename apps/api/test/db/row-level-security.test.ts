@@ -46,7 +46,7 @@ const expectAll = (seen: Record<string, number>, visibleRows: boolean) => {
 };
 
 describe("every table", () => {
-  it("has row-level security, and an organization unless it is one or is a person", async () => {
+  it("has row-level security, and an organization unless it is one or belongs to a person", async () => {
     const rows = await ownerDb.sql<{ name: string; rls: boolean; org: boolean }[]>`
       select c.relname as name, c.relrowsecurity as rls,
         exists (select 1 from pg_attribute a where a.attrelid = c.oid
@@ -59,7 +59,7 @@ describe("every table", () => {
         .filter((r) => !r.org)
         .map((r) => r.name)
         .sort(),
-    ).toEqual(["organizations", "users"]);
+    ).toEqual(["accounts", "organizations", "sessions", "users", "verifications"]);
   });
 });
 

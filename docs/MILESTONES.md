@@ -472,13 +472,13 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** `docs/design/api.md`; Better Auth docs (email and password, organization plugin, Hono integration).
 
 **Tasks**
-- [ ] Better Auth with email and password and the organization plugin; roles junior, manager, admin as organization roles
-- [ ] Role checks as reusable Hono middleware; each request sets the current user and organization for row-level security
-- [ ] Admin endpoints to create users and assign juniors to managers
-- [ ] `pnpm seed people` creates an admin, a manager and three juniors
+- [x] Better Auth with email and password; organization and role come from our own `members` table, so its organization plugin is not used; no public sign-up
+- [x] Role checks as reusable Hono middleware; each request sets the current user and organization for row-level security
+- [x] Admin endpoints to create users and assign juniors to managers
+- [x] `pnpm seed people` creates an admin, a manager and three juniors
 
 **Done when**
-- [ ] Tests prove a junior can't call manager or admin endpoints, and a manager can't see juniors not assigned to them
+- [x] Tests prove a junior can't call manager or admin endpoints, and a manager can't see juniors not assigned to them
 
 ### M3.2 · Login and admin screens
 `area:frontend` `size:M` `depends:M3.1, M2.6, M0.6`

@@ -75,6 +75,10 @@ export async function seed(tx: Tx) {
     await tx.insert(s.members).values({ organizationId, userId: user.id, role });
     return user.id;
   };
+  const signIn = async (userId: string) => {
+    await tx.insert(s.sessions).values({ userId, token: userId, expiresAt: new Date() });
+    await tx.insert(s.accounts).values({ userId, accountId: userId, providerId: "credential" });
+  };
   const people = {
     junior: await person("junior", org.id, "junior"),
     otherJunior: await person("other-junior", org.id, "junior"),
@@ -83,6 +87,7 @@ export async function seed(tx: Tx) {
     admin: await person("admin", org.id, "admin"),
     outsider: await person("outsider", otherOrg.id, "admin"),
   };
+  await signIn(people.junior);
   const organizationId = org.id;
   const juniorId = people.junior;
   const mine = { organizationId, juniorId };

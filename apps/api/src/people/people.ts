@@ -1,0 +1,97 @@
+/** People in an organization: adding them, listing them, and who manages whom (M3.1). */
+import { randomUUID } from "node:crypto";
+import { hashPassword } from "better-auth/crypto";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Person } from "../auth/auth.js";
+import type { Database } from "../db/client.js";
+import { asPerson, type Transaction } from "../db/request.js";
+import { accounts, managerAssignments, members, role, users } from "../db/schema.js";
+import { AppError } from "../errors.js";
+
+export const NewPerson = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.email().trim().toLowerCase(),
+  password: z.string().min(12).max(128),
+  role: z.enum(role.enumValues),
+});
+export type NewPerson = z.infer<typeof NewPerson>;
+
+export const Assignment = z.object({ managerId: z.uuid(), juniorId: z.uuid() });
+export type Assignment = z.infer<typeof Assignment>;
+
+/** Adds the user, their membership and their password. Returns the new id. */
+export async function insertPerson(tx: Transaction, organizationId: string, person: NewPerson) {
+  // Made here instead of by the database: the row can't be read back until the
+  // membership exists, because nobody may see people outside their organization.
+  const id = randomUUID();
+  await tx.insert(users).values({ id, name: person.name, email: person.email });
+  await tx.insert(members).values({ organizationId, userId: id, role: person.role });
+  const password = await hashPassword(person.password);
+  await tx.execute(sql`select set_config('app.actor', 'auth', true)`);
+  await tx
+    .insert(accounts)
+    .values({ userId: id, accountId: id, providerId: "credential", password });
+  await tx.execute(sql`select set_config('app.actor', '', true)`);
+  return id;
+}
+
+export async function addPerson(db: Database, admin: Person, person: NewPerson) {
+  try {
+    const id = await asPerson(db, admin, (tx) => insertPerson(tx, admin.organization.id, person));
+    return { id };
+  } catch (error) {
+    const cause = (error as { cause?: { code?: string } }).cause;
+    if (cause?.code === "23505") throw new AppError("email_taken", 409);
+    throw error;
+  }
+}
+
+export function listPeople(db: Database, admin: Person) {
+  return asPerson(db, admin, async (tx) => {
+    const people = await tx
+      .select({ id: users.id, name: users.name, email: users.email, role: members.role })
+      .from(members)
+      .innerJoin(users, eq(users.id, members.userId))
+      .orderBy(asc(users.name));
+    const assigned = await tx.select().from(managerAssignments);
+    return people.map((person) => ({
+      ...person,
+      managerIds: assigned.filter((a) => a.juniorId === person.id).map((a) => a.managerId),
+    }));
+  });
+}
+
+export function assignJunior(db: Database, admin: Person, { managerId, juniorId }: Assignment) {
+  return asPerson(db, admin, async (tx) => {
+    const found = await tx
+      .select({ userId: members.userId, role: members.role })
+      .from(members)
+      .where(inArray(members.userId, [managerId, juniorId]));
+    const hasRole = (id: string, wanted: string) =>
+      found.some((m) => m.userId === id && m.role === wanted);
+    if (!hasRole(managerId, "manager") || !hasRole(juniorId, "junior")) {
+      throw new AppError("invalid_assignment", 422);
+    }
+    await tx
+      .insert(managerAssignments)
+      .values({ organizationId: admin.organization.id, managerId, juniorId })
+      .onConflictDoNothing();
+  });
+}
+
+export function listMyJuniors(db: Database, manager: Person) {
+  return asPerson(db, manager, (tx) =>
+    tx
+      .select({ id: users.id, name: users.name })
+      .from(managerAssignments)
+      .innerJoin(users, eq(users.id, managerAssignments.juniorId))
+      .where(
+        and(
+          eq(managerAssignments.managerId, manager.user.id),
+          eq(managerAssignments.organizationId, manager.organization.id),
+        ),
+      )
+      .orderBy(asc(users.name)),
+  );
+}

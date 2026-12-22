@@ -5,7 +5,21 @@ const DATABASE_URL = "postgres://app:secret@localhost:5433/groundwork";
 
 describe("loadConfig", () => {
   it("uses defaults for optional settings", () => {
-    expect(loadConfig({ DATABASE_URL })).toEqual({ APP_ENV: "dev", API_PORT: 8000, DATABASE_URL });
+    expect(loadConfig({ DATABASE_URL })).toEqual({
+      APP_ENV: "dev",
+      API_PORT: 8000,
+      DATABASE_URL,
+      WEB_ORIGIN: "http://localhost:5173",
+      AUTH_SECRET: expect.any(String),
+    });
+  });
+
+  it("refuses to sign production sessions with the development secret", () => {
+    expect(() => loadConfig({ APP_ENV: "prod", DATABASE_URL })).toThrow(/AUTH_SECRET/);
+    const AUTH_SECRET = "a-long-secret-made-for-this-test-only";
+    expect(loadConfig({ APP_ENV: "prod", DATABASE_URL, AUTH_SECRET }).AUTH_SECRET).toBe(
+      AUTH_SECRET,
+    );
   });
 
   it("reads and converts values", () => {

@@ -6,13 +6,19 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema.js";
 
-export type DatabaseOptions = { maxConnections?: number; connectTimeoutSeconds?: number };
+export type DatabaseOptions = {
+  maxConnections?: number;
+  connectTimeoutSeconds?: number;
+  /** PostgreSQL settings that hold for every query on these connections. */
+  settings?: Record<string, string>;
+};
 
 export function createDatabase(url: string, options: DatabaseOptions = {}) {
   const sql = postgres(url, {
     max: options.maxConnections ?? 10,
     connect_timeout: options.connectTimeoutSeconds ?? 10,
     onnotice: () => {},
+    ...(options.settings ? { connection: options.settings } : {}),
   });
   const db = drizzle({ client: sql, schema, casing: "snake_case" });
   return { db, sql, close: () => sql.end({ timeout: 5 }) };
