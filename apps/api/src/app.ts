@@ -17,6 +17,7 @@ import {
   NewPerson,
 } from "./people/people.js";
 import { playbookRoutes } from "./playbook/routes.js";
+import { workRoutes } from "./work/routes.js";
 
 export type AppDeps = {
   /** Resolves true when the database answers. */
@@ -49,7 +50,8 @@ export function createApp(deps: AppDeps) {
     .get("/team/juniors", signedIn(auth, "manager"), async (c) =>
       c.json({ juniors: await listMyJuniors(db, c.var.person) }),
     )
-    .route("/", playbookRoutes(db, auth));
+    .route("/", playbookRoutes(db, auth))
+    .route("/", workRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 

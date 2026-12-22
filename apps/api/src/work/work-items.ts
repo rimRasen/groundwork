@@ -1,0 +1,237 @@
+/**
+ * A junior's work items (M3.5). Saving changes the current revision until a check runs on
+ * it. After that the revision is frozen, and the next save starts a new one, so findings
+ * always point at the text they were made on. The first checked revision is the first
+ * draft: the skill signal (docs/design/skill-model.md).
+ */
+import { isDeepStrictEqual } from "node:util";
+import type { EmailContent } from "@groundwork/core";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { Person } from "../auth/auth.js";
+import type { Database } from "../db/client.js";
+import { asPerson, type Transaction } from "../db/request.js";
+import { checks, clients, engagements, workItemRevisions, workItems } from "../db/schema.js";
+import { AppError } from "../errors.js";
+
+type WorkItem = typeof workItems.$inferSelect;
+
+/** Written out in full: in a one-table query Drizzle would shorten the last column to "id",
+ * which PostgreSQL then reads as the check's own id. */
+const isChecked = sql<boolean>`exists (
+  select 1 from checks c where c.revision_id = work_item_revisions.id)`;
+
+async function currentRevision(tx: Transaction, workItemId: string) {
+  const [revision] = await tx
+    .select({
+      id: workItemRevisions.id,
+      number: workItemRevisions.number,
+      content: workItemRevisions.content,
+      checked: isChecked,
+    })
+    .from(workItemRevisions)
+    .where(eq(workItemRevisions.workItemId, workItemId))
+    .orderBy(desc(workItemRevisions.number))
+    .limit(1);
+  if (!revision) throw new Error(`work item ${workItemId} has no revision`);
+  return revision;
+}
+
+/** Finds the item and locks it, so two requests can't change it at the same time. */
+async function lockDraft(tx: Transaction, id: string): Promise<WorkItem> {
+  if (!z.uuid().safeParse(id).success) throw new AppError("work_item_not_found", 404);
+  const [item] = await tx.select().from(workItems).where(eq(workItems.id, id)).for("update");
+  if (!item) throw new AppError("work_item_not_found", 404);
+  if (item.status !== "draft") throw new AppError("already_submitted", 409);
+  return item;
+}
+
+const invalid = (field: string) => new AppError("invalid_input", 422, undefined, [field]);
+
+async function checkClient(tx: Transaction, { to }: EmailContent) {
+  if (to.type !== "client") return;
+  const [client] = await tx
+    .select({ id: clients.id })
+    .from(clients)
+    .where(eq(clients.code, to.client));
+  if (!client) throw invalid("content.to.client");
+}
+
+export type NewEmail = {
+  engagement: string;
+  content: EmailContent;
+  aiAssisted?: boolean | undefined;
+};
+
+export function createEmail(db: Database, junior: Person, input: NewEmail) {
+  return asPerson(db, junior, async (tx) => {
+    const [engagement] = await tx
+      .select({ id: engagements.id })
+      .from(engagements)
+      .where(eq(engagements.code, input.engagement));
+    if (!engagement) throw invalid("engagement");
+    await checkClient(tx, input.content);
+    const owner = { organizationId: junior.organization.id, juniorId: junior.user.id };
+    const [item] = await tx
+      .insert(workItems)
+      .values({
+        ...owner,
+        engagementId: engagement.id,
+        type: "email",
+        aiAssisted: input.aiAssisted,
+      })
+      .returning({ id: workItems.id });
+    if (!item) throw new Error("the work item was not created");
+    await tx
+      .insert(workItemRevisions)
+      .values({ ...owner, workItemId: item.id, number: 1, content: input.content });
+    return { id: item.id };
+  });
+}
+
+export type EmailChange = { content: EmailContent; aiAssisted?: boolean | undefined };
+
+export function saveEmail(db: Database, junior: Person, id: string, change: EmailChange) {
+  return asPerson(db, junior, async (tx) => {
+    const item = await lockDraft(tx, id);
+    if (item.type !== "email") throw new AppError("not_an_email", 409);
+    await checkClient(tx, change.content);
+    await tx
+      .update(workItems)
+      .set({ aiAssisted: change.aiAssisted, updatedAt: sql`now()` })
+      .where(eq(workItems.id, id));
+    return { revision: await saveContent(tx, item, change.content) };
+  });
+}
+
+/** Writes to the current revision, or to a new one if that was already checked. */
+export async function saveContent(
+  tx: Transaction,
+  item: WorkItem,
+  content: unknown,
+): Promise<number> {
+  const current = await currentRevision(tx, item.id);
+  if (isDeepStrictEqual(current.content, content)) return current.number;
+  if (!current.checked) {
+    await tx.update(workItemRevisions).set({ content }).where(eq(workItemRevisions.id, current.id));
+    return current.number;
+  }
+  const number = current.number + 1;
+  await tx.insert(workItemRevisions).values({
+    organizationId: item.organizationId,
+    juniorId: item.juniorId,
+    workItemId: item.id,
+    number,
+    content,
+  });
+  return number;
+}
+
+/**
+ * Freezes the current revision and opens a check on it. The checker (M4.1) then runs it.
+ * Submitting is a check too, after which the item can't be changed.
+ */
+export function startCheck(
+  db: Database,
+  junior: Person,
+  id: string,
+  trigger: "check" | "submit",
+): Promise<{ checkId: string; revision: number }> {
+  return asPerson(db, junior, async (tx) => {
+    const item = await lockDraft(tx, id);
+    const current = await currentRevision(tx, id);
+    const [earlier] = await tx
+      .select({ id: workItemRevisions.id })
+      .from(workItemRevisions)
+      .where(and(eq(workItemRevisions.workItemId, id), eq(workItemRevisions.isFirstDraft, true)));
+    if (!earlier) {
+      await tx
+        .update(workItemRevisions)
+        .set({ isFirstDraft: true })
+        .where(eq(workItemRevisions.id, current.id));
+    }
+    const [check] = await tx
+      .insert(checks)
+      .values({
+        organizationId: item.organizationId,
+        juniorId: item.juniorId,
+        revisionId: current.id,
+        trigger,
+      })
+      .returning({ id: checks.id });
+    if (!check) throw new Error("the check was not created");
+    if (trigger === "submit") {
+      await tx
+        .update(workItems)
+        .set({ status: "submitted", submittedAt: sql`now()`, updatedAt: sql`now()` })
+        .where(eq(workItems.id, id));
+    }
+    return { checkId: check.id, revision: current.number };
+  });
+}
+
+/** What the junior sees: a draft that has been checked shows as "checked". */
+const stateOf = (status: WorkItem["status"], checked: boolean) =>
+  status === "draft" && checked ? ("checked" as const) : status;
+
+export function listWorkItems(db: Database, junior: Person) {
+  return asPerson(db, junior, async (tx) => {
+    const latest = await tx
+      .selectDistinctOn([workItems.id], {
+        id: workItems.id,
+        type: workItems.type,
+        status: workItems.status,
+        engagement: engagements.code,
+        /** An email's subject or a workpaper's title. */
+        title: sql<string | null>`coalesce(
+          ${workItemRevisions.content} ->> 'subject',
+          ${workItemRevisions.content} -> 'header' ->> 'title')`,
+        updatedAt: workItems.updatedAt,
+        checked: isChecked,
+      })
+      .from(workItems)
+      .innerJoin(engagements, eq(engagements.id, workItems.engagementId))
+      .innerJoin(workItemRevisions, eq(workItemRevisions.workItemId, workItems.id))
+      .orderBy(asc(workItems.id), desc(workItemRevisions.number));
+    return latest
+      .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+      .map(({ status, checked, ...item }) => ({ ...item, state: stateOf(status, checked) }));
+  });
+}
+
+export function readWorkItem(db: Database, junior: Person, id: string) {
+  return asPerson(db, junior, async (tx) => {
+    if (!z.uuid().safeParse(id).success) throw new AppError("work_item_not_found", 404);
+    const [found] = await tx
+      .select({ item: workItems, engagement: engagements.code, client: clients.code })
+      .from(workItems)
+      .innerJoin(engagements, eq(engagements.id, workItems.engagementId))
+      .innerJoin(clients, eq(clients.id, engagements.clientId))
+      .where(eq(workItems.id, id));
+    if (!found) throw new AppError("work_item_not_found", 404);
+    const current = await currentRevision(tx, id);
+    return {
+      id,
+      type: found.item.type,
+      state: stateOf(found.item.status, current.checked),
+      engagement: { code: found.engagement, client: found.client },
+      aiAssisted: found.item.aiAssisted,
+      revision: current.number,
+      // Written by this service only, always from a checked EmailContent.
+      content: current.content as EmailContent | null,
+      updatedAt: found.item.updatedAt,
+      submittedAt: found.item.submittedAt,
+    };
+  });
+}
+
+/** The engagements a work item can belong to, for the composer. */
+export function listEngagements(db: Database, person: Person) {
+  return asPerson(db, person, (tx) =>
+    tx
+      .select({ code: engagements.code, client: clients.code, clientName: clients.name })
+      .from(engagements)
+      .innerJoin(clients, eq(clients.id, engagements.clientId))
+      .orderBy(asc(engagements.code)),
+  );
+}

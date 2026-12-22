@@ -545,12 +545,12 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** `docs/design/schema.md` (work items and revisions).
 
 **Tasks**
-- [ ] Endpoints to create, update, list, get and submit email work items
-- [ ] A revision is stored at each check and on submit; the first-checked revision is marked as the first draft
-- [ ] Juniors only see their own work items
+- [x] Endpoints to create, update, list, get and submit email work items
+- [x] A revision is stored at each check and on submit; the first-checked revision is marked as the first draft
+- [x] Juniors only see their own work items
 
 **Done when**
-- [ ] Tests cover revisions and the first-draft mark
+- [x] Tests cover revisions and the first-draft mark
 
 ### M3.6 · Workpaper upload and parsing
 `area:backend` `size:M` `depends:M2.5, M3.1`
