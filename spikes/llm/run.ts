@@ -34,7 +34,8 @@ const ai = createAiClientFromSettings(
   loadAiSettings({
     ...process.env,
     LLM_PROVIDERS: provider,
-    LLM_MODE: process.env.LLM_MODE === "replay" ? "replay" : "record",
+    // Not LLM_MODE: a .env file usually sets that to replay.
+    LLM_MODE: process.env.SPIKE_REPLAY ? "replay" : "record",
     LLM_CASSETTE_DIR: join(here, "cassettes", slug),
     ...(provider === "ollama" ? { OLLAMA_MODEL: model } : { GEMINI_MODEL: model }),
   }),
