@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "message": "You've identified an area for improvement. Considering the purpose of this communication, what information is absolutely essential for Ben to act upon?",
+    "seconds": 39.1
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "message": "Playbook 2.2 – Client Communication. You can resolve this yourself.",
+    "seconds": 0.6
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "message": "You’ve identified a potential inconsistency – what impact could this detail have on the client’s understanding of the provision?",
+    "seconds": 0.7
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "message": "Playbook 3.1 – Client Communication. You’ve identified a key requirement. Please address this directly.",
+    "seconds": 0.8
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "message": "You’ve communicated a positive assessment – what does that communication need to demonstrate regarding our formal process?",
+    "seconds": 0.7
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "message": "Playbook 3.2 – Client Communication. You can address this directly, utilizing the standard.",
+    "seconds": 0.7
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "message": "You've identified a potential inconsistency. Can you explain what impact this repetition might have on the client's understanding?",
+    "seconds": 0.7
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "message": "Review Playbook 4.2 - Client Communication. You’ll need to address this discrepancy.",
+    "seconds": 0.7
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "message": "You’ve outlined the request clearly – what impact would a delay in receiving this information have on our reporting timeline?",
+    "seconds": 0.7
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "message": "Playbook 5.1 – Client Communication. You can resolve this using the standard. ",
+    "seconds": 0.6
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "message": "Hannah, considering the report's final status, what would ensure its timely completion and alignment with our audit objectives?",
+    "seconds": 0.8
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "message": "Refer to Playbook 2.3 – Client Communication. You can resolve this independently.",
+    "seconds": 0.7
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "message": "You’ve identified a discrepancy. Considering the importance of accurate totals, what factors might lead to this variation?",
+    "seconds": 0.7
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "message": "Refer to playbook section 5.1 - Workpaper Totals. You'll need to investigate this discrepancy.",
+    "seconds": 0.8
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "message": "You’ve identified a difference – what impact might this seemingly small inconsistency have on the overall accuracy of the report?",
+    "seconds": 0.9
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "message": "Refer to Playbook 6.3 – Conclusion standards. Ensure you address all quantified discrepancies within your findings.",
+    "seconds": 0.9
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "message": "You've identified a complete reconciliation. Considering the objective, what assurance does this result provide to the client?",
+    "seconds": 0.9
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "message": "Review playbook section 3.1 - Workpaper Standards. You’ll find the relevant guidance there.",
+    "seconds": 0.8
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "message": "You’ve clearly documented a thorough review. Can you consider what a discrepancy of zero would *indicate* about the underlying data?",
+    "seconds": 0.9
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "message": "Review playbook section 4.2. Ensure legend entries accurately reflect the evidence.",
+    "seconds": 0.7
+  }
+]

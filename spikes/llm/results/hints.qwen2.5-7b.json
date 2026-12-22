@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "message": "How does the email ensure a specific date is agreed upon for sending the bank statements?",
+    "seconds": 1.6
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "message": "Refer to section 2.2 of the client communication standard. Ensure the email specifies exactly what is needed and a clear deadline.",
+    "seconds": 1.7
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "message": "Did you review the audit playbook for section 3.1 on client communication standards, and why is this important here?",
+    "seconds": 1.5
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "message": "Check section 3.1 for the draft disclaimer to ensure accuracy in client communications.",
+    "seconds": 1.3
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "message": "How might the wording in your email be perceived by Rachel, and why is it important to adhere to the playbook guidelines?",
+    "seconds": 1.6
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "message": "Check section 3.2 for guidance on avoiding conclusions in client communications until the audit report is signed.",
+    "seconds": 1.4
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "message": "In the email, how does mentioning Northgate Logistics potentially impact our client, Ben Clarke, and why should we avoid it?",
+    "seconds": 1.5
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "message": "Refer to section 4.2 for client communication standards. Ensure no other clients are mentioned.",
+    "seconds": 1.3
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "message": "How does the tone of your email align with our client communication standards, and why is this important?",
+    "seconds": 1.2
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "message": "Refer to section 5.1. Emails should be clear and neutral. Revise for tone and wording.",
+    "seconds": 1.4
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "message": "What could happen if the main point isn't clearly stated in the first two sentences?",
+    "seconds": 1.1
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "message": "Refer to section 2.3 for guidelines on structuring client emails to cover one main point per message.",
+    "seconds": 1.4
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "message": "Why does the total row not match the sum of the lines, and why does it matter for the audit?",
+    "seconds": 1.4
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "message": "Check section 5.1 in workpaper standard (wp.totals). Ensure totals match line sums.",
+    "seconds": 1.5
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "message": "Why is it important to include the Millbank Cafés difference in the conclusion?",
+    "seconds": 1.2
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "message": "Check section 6.3 for quantifying and explaining differences in the conclusion.",
+    "seconds": 1.3
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "message": "How does the current objective support stakeholders' understanding of what and why you are testing the cash balances?",
+    "seconds": 1.4
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "message": "3.1: Ensure the objective clearly states what balance is tested and what it aims to establish.",
+    "seconds": 1.4
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "message": "What does 'T: OK' imply about the audit process, and why might this be problematic?",
+    "seconds": 1.4
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "message": "Refer to section 4.2 in the workpaper standard. Ensure legend entries describe actual findings, not vague terms like 'OK'.",
+    "seconds": 1.7
+  }
+]
