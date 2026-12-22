@@ -162,6 +162,20 @@ describe("createAiClient: record and replay", () => {
     });
   });
 
+  it("record doesn't save an answer that fails the schema, so the next run asks again", async () => {
+    const store = new MemoryCassetteStore();
+    const bad = new MockLanguageModelV4({ doGenerate: answer({ wrong: "shape" }) });
+    await expect(
+      client("record", [provider("gemini", bad)], store).generate(request),
+    ).rejects.toThrow();
+    expect(store.cassettes.size).toBe(0);
+
+    const good = new MockLanguageModelV4({ doGenerate: answer(verdict) });
+    const result = await client("record", [provider("gemini", good)], store).generate(request);
+    expect(result.output).toEqual(verdict);
+    expect(store.cassettes.size).toBe(1);
+  });
+
   it("replay answers from the cassette without calling any provider", async () => {
     const store = new MemoryCassetteStore();
     const recorder = new MockLanguageModelV4({
