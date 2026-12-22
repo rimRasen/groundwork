@@ -1,4 +1,4 @@
-# Playbook and rule model (contract, D-011)
+# Playbook and rule model (contract, D-011, amended by D-022)
 
 A playbook is a firm's standards as checkable rules. The checker (M4) runs them, the mentor (M5) teaches them, the skill model (M6) counts them, and admins edit them (M3.4, M8). Everything here is a contract: changing it means a new decision in the private decisions log.
 
@@ -47,6 +47,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 |---|---|---|
 | `recipient_is_client` | email | the email goes to a client (not internal) |
 | `body_contains_amount` | email | the body contains a monetary amount |
+| `audit_report_unsigned` | email | the engagement's audit report has no signing date, or it is after the check (D-022; added to the code in M4.2) |
 | `body_mentions_attachment` | email | the body says something is attached or enclosed |
 | `has_workpaper_references` | workpaper | a source reference points to another workpaper |
 | `has_tick_marks` | workpaper | any tick mark is used |
@@ -58,7 +59,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 
 ### How a rule is checked: `check`
 
-**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type; M4.2 and M4.3 implement them. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials).
+**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type; M4.2 and M4.3 implement them. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
 
 **AI-judged.** `{ type: ai_judged, criterion, hints }`. The model gets the rule's `statement`, `criterion`, `examples`, any `hints`, and the work item, and must return whether the rule is broken plus an exact quote from the work as evidence. A finding whose quote isn't in the work is rejected (M4.4).
 
@@ -71,7 +72,7 @@ A finding refines this with a precise span (text offsets for emails, cell refere
 
 ## Versions
 
-The file has no version numbers. When a playbook is loaded (M3.3) or a rule is edited (M3.4), the database compares each rule's content with its latest version and stores a new version if anything changed. Findings and opportunities keep the version they were made with, so editing a rule never rewrites history. A rule is never deleted, only switched off.
+The file has no version numbers. When a playbook is loaded (M3.3) or a rule is edited (M3.4), the database compares each rule's content with its latest version and stores a new version if anything changed. Findings and opportunities keep the version they were made with, so editing a rule never rewrites history. Whether a version is scored or only coached is stored with it (D-019, `skill-model.md`). A rule is never deleted, only switched off.
 
 ## Rules of thumb for writing rules
 

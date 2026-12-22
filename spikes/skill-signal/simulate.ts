@@ -103,3 +103,36 @@ for (const p of [0.05, 0.2, 0.4])
       pct(binomial(n, p).reduce((sum, x, k) => (band(k / n) === band(p) ? sum : sum + x), 0)),
     ),
   ]);
+
+console.log("\nD. What the band label says: one band only / one or two bands");
+const bandsCovered = (k: number, n: number) => {
+  const names = ["strong", "developing", "needs work"];
+  const [low, high] = wilson(k, n);
+  return names.slice(names.indexOf(band(low)), names.indexOf(band(high)) + 1);
+};
+row(["true rate (band)", ...sizes.map((n) => `n = ${n}`)]);
+for (const p of [0.05, 0.2, 0.4, 0.6])
+  row([
+    `${pct(p)} (${band(p)})`,
+    ...sizes.map((n) =>
+      [1, 2]
+        .map((most) =>
+          pct(
+            binomial(n, p).reduce(
+              (sum, x, k) => (bandsCovered(k, n).length <= most ? sum + x : sum),
+              0,
+            ),
+          ),
+        )
+        .join(" / "),
+    ),
+  ]);
+
+console.log("\nFewest checks at which each label can appear");
+const fewest = new Map<string, string>();
+for (let n = 5; n <= 100; n++)
+  for (let k = 0; k <= n; k++) {
+    const label = bandsCovered(k, n).join(" or ");
+    if (!fewest.has(label)) fewest.set(label, `${k} of ${n}`);
+  }
+for (const [label, evidence] of fewest) row([label, evidence]);

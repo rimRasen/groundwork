@@ -1,4 +1,4 @@
-# Groundwork — Spec v0.4
+# Groundwork — Spec v0.5
 
 Bump the version and add a line to the changelog at the bottom when this changes.
 
@@ -7,6 +7,8 @@ Groundwork is an in-workflow AI coaching platform for junior professionals (inte
 
 ## Non-goals (MVP)
 - No auto-fixing. The mentor never edits the junior's work.
+- No senior review of submitted work in the MVP (D-021; planned in M16).
+- No detection of AI-written text (D-020).
 - No per-incident manager alerts, live activity feeds or manager access to raw drafts (D-013).
 - No overall "employability" score and no hire / no-hire recommendation (D-016).
 - No email or spreadsheet integrations (M11, M12). Work happens in Groundwork's own workspace (D-007).
@@ -32,7 +34,7 @@ Groundwork is an in-workflow AI coaching platform for junior professionals (inte
 | Mentor | finding + thread so far + target hint level | one `MentorMessage` (level, text, playbook reference) |
 | Leak guard | mentor message + expected fix | pass / fail with reason |
 | Resolution classifier | finding + revised work item | `fixed` / `still_wrong` / `new_problem`, and on close an `Outcome` |
-| Skill model | `EvidenceEvent`s | per junior per skill: rate, evidence count, confidence band, trend |
+| Skill model | `EvidenceEvent`s | per junior per skill: rate, evidence count, likely range, trend |
 | Reporting | skill snapshots | `MonthlySummary`, `ReadinessReport` (numbers computed, LLM phrases only) |
 
 A rule followed on the first draft is a `first_draft: correct` event, not an outcome. Coaching outcomes (`docs/design/skill-model.md`): `fixed_after_flag`, `fixed_after_question`, `fixed_after_pointer`, `revealed`, `short_on_time`, `overridden`, `disputed_upheld`, `disputed_rejected`.
@@ -49,6 +51,7 @@ A rule followed on the first draft is a `first_draft: correct` event, not an out
 7. `docker compose up -d db && pnpm demo` gives a working demo with months of simulated history.
 
 ## Changelog
+- v0.5: trends only on clear evidence, unreliable rules coached but not scored, no claim of unaided work, no senior review in the MVP (D-018 to D-021); engagements record when the audit report was signed (D-022).
 - v0.4: early tryout, self-review, fading help, repeat-problem measure, enough labelled examples; M15 and M16 added; outcome list matches the skill model.
 - v0.3: TypeScript stack and row-level security (D-003).
 - v0.2: personal, solo, self-paced project; no team, deadline, business or presentation scope.

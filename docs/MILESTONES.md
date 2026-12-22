@@ -369,7 +369,10 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-013; `docs/design/playbook.md`; `docs/design/skill-model.md`; Drizzle's `pgPolicy` and PostgreSQL row-level security docs.
 
 **Tasks**
-- [ ] First settle D-018 to D-022, or leave room for either answer: rules that are coached but not counted, what the junior marked before the check, who reviews submitted work, whether the engagement is signed, and a log of who viewed whose data
+- [ ] Clients, engagements (with the date the audit report was signed, D-022), each engagement's workpaper index, and firm staff: the deterministic checks read these
+- [ ] Scored or only coached, per rule version (D-019); evidence events can be `not_scored`
+- [ ] Junior-only: the AI-assisted mark (D-020) and what the junior marked before the check (M5.8)
+- [ ] A log of who viewed whose data (M7.7). No reviewer role yet (D-021); roles are stored so that M16 can add one
 - [ ] Tables and relations; `organization_id` everywhere; cascades from `users`
 - [ ] Work item revisions, so the first draft is kept until the retention period ends (D-013)
 - [ ] Visibility in the data model: what is junior-only, what is shared (D-013); record D-013 as Decided
@@ -505,6 +508,8 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Tasks**
 - [ ] `pnpm seed playbook data/firm/playbook.yaml`; loading twice changes nothing
+- [ ] Seed the fictional firm's clients, engagements, workpaper indexes and staff from `data/firm/`; HRC-FY26 is signed
+- [ ] Every new rule version starts unscored (D-019)
 - [ ] Endpoints per `api.md`; editing creates a new version; switching off keeps history
 - [ ] Validation errors that say which field is wrong
 
@@ -633,7 +638,8 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** the email rules in the playbook; M1.3's email labels.
 
 **Tasks**
-- [ ] Two labelled traps to handle: E10 (figures from a signed report need no draft disclaimer, but `body_contains_amount` alone can't know that: D-022) and E33 ("attached to your loan agreement" is not an attachment)
+- [ ] Add the condition `audit_report_unsigned` to `vocabulary.ts` and to COMM-DIS-01 in `playbook.yaml` (D-022), so labelled email E10, with figures from a signed report, gives no opportunity. Not to COMM-DIS-02: E10 is labelled as following it
+- [ ] Labelled trap E33: "attached to your loan agreement" is not an attachment
 - [ ] One check function per rule, with unit tests from the rule's good and bad examples
 - [ ] Evidence spans point to the exact text
 
@@ -723,7 +729,7 @@ Find the problems in a work item and record every opportunity, measured against 
 - [ ] One cassette folder per run, so repeat runs of the same question are real repeats
 - [ ] Run, compare to labels, write a Markdown table to `eval/results/`
 - [ ] Record mode for AI-judged rules, then replay for repeat runs; report which provider and model answered
-- [ ] List every rule below target
+- [ ] List every rule below target; only rules that meet it are scored (D-019)
 
 **Done when**
 - [ ] One command produces the table; repeat runs in replay mode give identical numbers
@@ -891,8 +897,8 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 **Read first:** `docs/design/skill-model.md`.
 
 **Tasks**
-- [ ] Events from the first-draft check (independent or finding) and from thread outcomes
-- [ ] Upheld disputes mark their events as excluded
+- [ ] Events from the first-draft check (`correct` or `error`) and from thread outcomes; `not_scored` for unscored rules and "question" findings (D-019)
+- [ ] An upheld dispute turns its event into `correct` with status `corrected`
 - [ ] Idempotent: re-running doesn't double-count
 
 **Done when**
@@ -901,7 +907,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 ### M6.2 · Skill estimates
 `area:backend` `size:M` `depends:M6.1`
 
-**Goal:** Per junior per skill: first-draft error rate, evidence count, confidence band, trend, and the one-sentence explanation.
+**Goal:** Per junior per skill: first-draft error rate, evidence count, likely range, trend, and the one-sentence explanation.
 
 **Why:** What both the junior and the manager see.
 
@@ -909,8 +915,9 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 
 **Tasks**
 - [ ] Raw rate over the window with its 90% Wilson range (D-012); "not enough evidence" below the minimum
-- [ ] Trend and band as settled in D-018 (see `docs/spikes/skill-signal.md`)
-- [ ] Only rules allowed to count do (D-019); the others are coached, not scored
+- [ ] Settle the band problem first (`docs/spikes/skill-signal.md`, table D)
+- [ ] Trend with the guard from D-018, months or 3-month periods as in `skill-model.md`
+- [ ] Leave `not_scored` events out of every rate (D-019)
 - [ ] Rule difficulty across juniors, to flag playbook or training problems
 - [ ] Explanation strings from translation keys plus numbers
 
@@ -937,7 +944,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 ### M6.4 · Junior progress page
 `area:frontend` `size:M` `depends:M6.2`
 
-**Goal:** Juniors see their skills: improving, steady, needs work, not enough evidence yet, each with its explanation and trend.
+**Goal:** Juniors see their skills: improving, slipping, no clear change yet, or not enough evidence yet, each with its explanation and trend.
 
 **Why:** The junior sees their data first (D-013). It is also the motivating part.
 
@@ -1093,6 +1100,7 @@ Monthly progression and readiness reports, with the "no snitch" rules enforced i
 - [ ] Report built from snapshots, rule-based selection of strengths and areas
 - [ ] States: draft, shared with junior, junior commented, final; final is read-only
 - [ ] No score, no recommendation field anywhere in the model (test)
+- [ ] Says that other tools may have been used, and never claims unaided work (D-020)
 
 **Done when**
 - [ ] A report for each simulated junior lists strengths and areas that match their profile
@@ -1197,10 +1205,10 @@ Let the AI propose rules from a firm's documents, and keep rules honest with dis
 
 **Why:** A rule with many upheld disputes is wrong, not the juniors. Upheld disputes also clean the skill data.
 
-**Read first:** `skill-model.md` (excluded evidence).
+**Read first:** `skill-model.md` (disputes).
 
 **Tasks**
-- [ ] Dispute queue endpoints and screen; upholding excludes the evidence and recomputes estimates
+- [ ] Dispute queue endpoints and screen; upholding turns the result into `correct` and recomputes estimates
 - [ ] Rule health endpoint and a table in the playbook admin
 - [ ] Switching off a rule from the health table
 

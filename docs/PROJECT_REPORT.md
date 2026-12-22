@@ -135,12 +135,12 @@ Hard rules:
 
 Always visible:
 - **Short on time — show me the fix.** Jumps to level 3. Counted as "not fixed independently", never shown to managers as an event.
-- **I think this is wrong.** Disputes the finding. An admin reviews it; upheld disputes remove the evidence and count against the rule.
+- **I think this is wrong.** Disputes the finding. An admin reviews it; an upheld dispute turns the result into "correct" and counts against the rule.
 
 ### 5.6 Skills and progression
 - Each finding and each opportunity becomes an **evidence event** for the rule's skill.
 - Main signal: was the rule followed on the **first draft**? Secondary: which hint level the junior needed.
-- Per skill: a rate, the evidence count, a confidence band and a trend. "Not enough evidence yet" instead of a confident number when evidence is thin.
+- Per skill: a rate, the evidence count, a likely range and a trend. "Not enough evidence yet" instead of a confident number when evidence is thin.
 - A progress page for the junior, with short practice exercises for their weakest rules.
 
 ### 5.7 Manager dashboard
@@ -172,7 +172,7 @@ For an end-of-internship or hiring decision: skill progression over the period, 
 - **First draft is the main signal.** It shows the work before Groundwork's help. It can't show whether another AI wrote it (D-020).
 - **No trend without clear evidence.** With a few checks a month, a simple 10-point rule reports a change more than half the time when nothing changed (`docs/spikes/skill-signal.md`).
 - **Confidence always shown**, with a minimum amount of evidence before any number appears.
-- **Rule quality is separate from junior skill.** Upheld disputes are removed from the junior's record and counted against the rule.
+- **Rule quality is separate from junior skill.** An upheld dispute turns the junior's result into "correct" and counts against the rule. Rules that miss their accuracy target are coached but not scored (D-019).
 - **Difficulty is visible.** A rule most juniors fail is flagged as a playbook or training problem, not an individual weakness.
 - **Explainable method** (D-012). Every number can be explained in one sentence. It uses the raw rate per skill with its likely range; model-based methods such as Bayesian Knowledge Tracing only if they stay explainable.
 
