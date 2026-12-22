@@ -145,6 +145,60 @@ describe("createAiClient: fallback", () => {
   });
 });
 
+describe("createAiClient: retries", () => {
+  const retrying = (providers: ConfiguredProvider[]) =>
+    createAiClient({
+      providers,
+      mode: "live",
+      store: new MemoryCassetteStore(),
+      timeoutMs: 5_000,
+      retryDelaysMs: [1, 1],
+    });
+  /** Fails with each error in turn, then answers. */
+  const flaky = (...errors: Error[]) =>
+    new MockLanguageModelV4({
+      doGenerate: async () => {
+        const error = errors.shift();
+        if (error) throw error;
+        return answer(verdict);
+      },
+    });
+
+  it("asks the last provider again when it is briefly overloaded or rate limited", async () => {
+    const model = flaky(apiError(503), apiError(429));
+    const result = await retrying([provider("gemini", model)]).generate(request);
+    expect(result.output).toEqual(verdict);
+    expect(model.doGenerateCalls).toHaveLength(3);
+    expect(result.call.fallbacks.map((f) => f.reason)).toEqual([
+      "provider error (503)",
+      "rate limited (429)",
+    ]);
+  });
+
+  it("gives up after the last delay", async () => {
+    const model = flaky(apiError(503), apiError(503), apiError(503));
+    await expect(retrying([provider("gemini", model)]).generate(request)).rejects.toThrow(
+      AiUnavailableError,
+    );
+    expect(model.doGenerateCalls).toHaveLength(3);
+  });
+
+  it("moves to the next provider at once instead of waiting for the first", async () => {
+    const first = flaky(apiError(503));
+    await retrying([
+      provider("gemini", first),
+      provider("ollama", new MockLanguageModelV4({ doGenerate: answer(verdict) })),
+    ]).generate(request);
+    expect(first.doGenerateCalls).toHaveLength(1);
+  });
+
+  it("does not retry a bad request", async () => {
+    const model = flaky(apiError(400));
+    await expect(retrying([provider("gemini", model)]).generate(request)).rejects.toThrow();
+    expect(model.doGenerateCalls).toHaveLength(1);
+  });
+});
+
 describe("createAiClient: record and replay", () => {
   it("record saves the answer once and reuses it", async () => {
     const store = new MemoryCassetteStore();
