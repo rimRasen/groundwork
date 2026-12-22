@@ -1,0 +1,239 @@
+/**
+ * A small organization with one row in every table, plus a second organization, for the
+ * database tests. Rows are inserted as the owner inside a transaction; `as` then switches
+ * to the app role with a user and organization set, exactly like an API request.
+ */
+import { sql } from "drizzle-orm";
+import { createDatabase, type Database } from "../../src/db/client.js";
+import * as s from "../../src/db/schema.js";
+import { testDatabaseOwnerUrl, testDatabaseUrl } from "../env.js";
+
+export const ownerDb = createDatabase(testDatabaseOwnerUrl, { maxConnections: 1 });
+export type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+const appRole = new URL(testDatabaseUrl).username;
+class Rollback extends Error {}
+
+/** Runs `fn` in an owner transaction that is always rolled back. */
+export async function inRollback(fn: (tx: Tx) => Promise<void>): Promise<void> {
+  try {
+    await ownerDb.db.transaction(async (tx) => {
+      await fn(tx);
+      throw new Rollback();
+    });
+  } catch (error) {
+    if (!(error instanceof Rollback)) throw error;
+  }
+}
+
+type Actor = { userId?: string; organizationId?: string; actor?: "system" };
+
+/** Runs `fn` as the app role with this request context, then switches back to the owner. */
+export async function as<T>(tx: Tx, actor: Actor, fn: () => Promise<T>): Promise<T> {
+  await tx.execute(sql`select set_config('app.user_id', ${actor.userId ?? ""}, true),
+    set_config('app.organization_id', ${actor.organizationId ?? ""}, true),
+    set_config('app.actor', ${actor.actor ?? ""}, true)`);
+  await tx.execute(sql`set local role ${sql.identifier(appRole)}`);
+  const result = await fn();
+  await tx.execute(sql`reset role`);
+  return result;
+}
+
+/** Like `as`, for a statement the database must refuse. Returns the database's message. */
+export async function refused(tx: Tx, actor: Actor, fn: (inner: Tx) => Promise<unknown>) {
+  try {
+    await tx.transaction(async (inner) => {
+      await as(inner, actor, () => fn(inner));
+    });
+  } catch (error) {
+    const cause = (error as { cause?: unknown }).cause;
+    return cause instanceof Error ? cause.message : String(error);
+  }
+  return undefined;
+}
+
+const one = <T>(rows: T[]): T => {
+  const [row] = rows;
+  if (!row) throw new Error("insert returned nothing");
+  return row;
+};
+
+export async function seed(tx: Tx) {
+  const org = one(
+    await tx.insert(s.organizations).values({ name: "Firm A", slug: "test-firm-a" }).returning(),
+  );
+  const otherOrg = one(
+    await tx.insert(s.organizations).values({ name: "Firm B", slug: "test-firm-b" }).returning(),
+  );
+  const person = async (name: string, organizationId: string, role: s.Role) => {
+    const user = one(
+      await tx
+        .insert(s.users)
+        .values({ name, email: `${name}@example.test` })
+        .returning(),
+    );
+    await tx.insert(s.members).values({ organizationId, userId: user.id, role });
+    return user.id;
+  };
+  const people = {
+    junior: await person("junior", org.id, "junior"),
+    otherJunior: await person("other-junior", org.id, "junior"),
+    manager: await person("manager", org.id, "manager"),
+    otherManager: await person("other-manager", org.id, "manager"),
+    admin: await person("admin", org.id, "admin"),
+    outsider: await person("outsider", otherOrg.id, "admin"),
+  };
+  const organizationId = org.id;
+  const juniorId = people.junior;
+  const mine = { organizationId, juniorId };
+
+  await tx
+    .insert(s.managerAssignments)
+    .values({ organizationId, managerId: people.manager, juniorId });
+  const client = one(
+    await tx.insert(s.clients).values({ organizationId, code: "TWB", name: "Bakery" }).returning(),
+  );
+  const engagement = one(
+    await tx
+      .insert(s.engagements)
+      .values({ organizationId, clientId: client.id, code: "TWB-FY26", periodEnd: "2026-12-31" })
+      .returning(),
+  );
+  await tx
+    .insert(s.engagementWorkpapers)
+    .values({ organizationId, engagementId: engagement.id, reference: "C-1", title: "Cash" });
+  await tx
+    .insert(s.firmStaff)
+    .values({ organizationId, name: "Junior", initials: "JJ", userId: juniorId });
+  await tx
+    .insert(s.playbookDocuments)
+    .values({ organizationId, key: "CCS", path: "data/firm/ccs.md" });
+  const skill = one(
+    await tx
+      .insert(s.skills)
+      .values({
+        organizationId,
+        key: "comm.disclaimers",
+        area: "Communication",
+        name: "Disclaimers",
+        description: "Uses disclaimers",
+      })
+      .returning(),
+  );
+  const rule = one(
+    await tx.insert(s.rules).values({ organizationId, key: "COMM-DIS-01" }).returning(),
+  );
+  const version = one(
+    await tx
+      .insert(s.ruleVersions)
+      .values({
+        organizationId,
+        ruleId: rule.id,
+        version: 1,
+        skillId: skill.id,
+        content: {} as never,
+        createdBy: people.admin,
+      })
+      .returning(),
+  );
+
+  const workItem = one(
+    await tx
+      .insert(s.workItems)
+      .values({ ...mine, engagementId: engagement.id, type: "email", aiAssisted: true })
+      .returning(),
+  );
+  const revision = one(
+    await tx
+      .insert(s.workItemRevisions)
+      .values({
+        ...mine,
+        workItemId: workItem.id,
+        number: 1,
+        content: { body: "secret draft" },
+        isFirstDraft: true,
+      })
+      .returning(),
+  );
+  await tx
+    .insert(s.selfReviews)
+    .values({ ...mine, workItemId: workItem.id, looksClean: false, marks: [{ quote: "secret" }] });
+  const check = one(
+    await tx
+      .insert(s.checks)
+      .values({ ...mine, revisionId: revision.id, trigger: "check" })
+      .returning(),
+  );
+  const about = { ...mine, checkId: check.id, ruleVersionId: version.id };
+  await tx.insert(s.opportunities).values(about);
+  const finding = one(
+    await tx
+      .insert(s.findings)
+      .values({ ...about, kind: "problem", location: "email.body", quote: "secret" })
+      .returning(),
+  );
+  const thread = one(
+    await tx
+      .insert(s.mentorThreads)
+      .values({ ...mine, workItemId: workItem.id, findingId: finding.id })
+      .returning(),
+  );
+  await tx.insert(s.mentorMessages).values({
+    ...mine,
+    threadId: thread.id,
+    author: "mentor",
+    level: 1,
+    source: "template",
+    body: "secret hint",
+  });
+  const event = {
+    ...mine,
+    skillId: skill.id,
+    ruleId: rule.id,
+    ruleVersionId: version.id,
+    workItemId: workItem.id,
+    checkId: check.id,
+    occurredAt: new Date(),
+  };
+  await tx.insert(s.evidenceEvents).values([
+    { ...event, kind: "first_draft", result: "error" },
+    { ...event, kind: "coaching", outcome: "short_on_time", threadId: thread.id },
+  ]);
+  await tx.insert(s.skillSnapshots).values({
+    ...mine,
+    skillId: skill.id,
+    month: "2026-12-01",
+    opportunities: 5,
+    problems: 1,
+    trend: "not_enough_evidence",
+  });
+  const report = one(
+    await tx
+      .insert(s.readinessReports)
+      .values({
+        ...mine,
+        managerId: people.manager,
+        periodStart: "2026-07-01",
+        periodEnd: "2026-12-31",
+        content: {},
+      })
+      .returning(),
+  );
+  await tx
+    .insert(s.viewLog)
+    .values({ ...mine, viewerId: people.manager, viewed: "report", reportId: report.id });
+
+  return { org, otherOrg, people, workItem, revision, finding, thread, version, event, report };
+}
+
+export type Seeded = Awaited<ReturnType<typeof seed>>;
+
+/** Adds a dispute by the junior on the seeded finding. */
+export const dispute = (tx: Tx, f: Seeded) =>
+  tx.insert(s.disputes).values({
+    organizationId: f.org.id,
+    juniorId: f.people.junior,
+    findingId: f.finding.id,
+    reason: "secret reason",
+    decidedBy: f.people.admin,
+  });

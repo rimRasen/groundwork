@@ -61,7 +61,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Only `apps/api` writes to the database; `apps/web` talks to it through the typed Hono client.
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
 - Every finding cites its rule (with version) and an evidence span.
-- Visibility (D-013) is enforced twice: in API handlers and by row-level security in PostgreSQL.
+- Visibility (D-013) is enforced twice: in API handlers and by row-level security in PostgreSQL. The tables and who sees what: `docs/design/schema.md`. A new table needs policies, a place in `test/db/fixture.ts`, and its text columns in `WORK_TEXT_COLUMNS` or `NOT_WORK_TEXT`.
 
 ## Conventions
 - TypeScript strict everywhere; zod for all data crossing a boundary (API, LLM output, files).
@@ -78,4 +78,4 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.2, M1.3, M1.4, M2.2, M2.3, M2.8. Still open in M1 and M2: M1.1, M1.5, M2.1, M2.4–M2.7, M2.9. D-013 and D-018 to D-022 are Decided, so no open decision blocks M2.5. M3 and later not started.
+M0 (Foundation) done. Also done: M1.2, M1.3, M1.4, M2.2, M2.3, M2.5, M2.8. Still open in M1 and M2: M1.1, M1.5, M2.1, M2.4, M2.6, M2.7, M2.9. Finished slices wait in stacked pull requests until Rasen merges them. M3 and later not started.

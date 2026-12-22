@@ -1,0 +1,59 @@
+# Database schema (contract, M2.5)
+
+The tables are defined in `apps/api/src/db/schema.ts`; this page explains them and the rules they enforce. A change needs a new migration and an update here.
+
+## Who can see what
+The database decides, not the API. PostgreSQL's **row-level security** adds a condition to every query, so a mistake in the API can't show a manager a draft.
+
+For each request the API opens a transaction and sets two values with `set_config(..., true)`:
+
+- `app.user_id`: the signed-in user
+- `app.organization_id`: their organization
+
+The policies look the role up in `members` through `app_role()`. The role is never taken from the request. Background jobs set `app.actor` to `system` and one organization at a time.
+
+| Tables | Junior (their own) | Their manager | Admin | Other juniors and managers |
+|---|---|---|---|---|
+| `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
+| `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
+| `disputes` | read, write | no | read, decide | no |
+| `skill_snapshots` | read | read | no | no |
+| `readiness_reports` | read, once it leaves `draft` | read, write | no | no |
+| `view_log` | read | add; read own entries | no | no |
+| `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
+| `users` | read colleagues | read colleagues | read, delete | read colleagues |
+
+- **Another organization** sees nothing in any table.
+- **Managers can't read `evidence_events`**, because each row is a single mistake. They read month totals in `skill_snapshots`.
+- **`skill_snapshots` holds nothing about coaching.** Hints needed and "short on time" are for the junior, who gets them from their own events.
+- **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
+- **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
+- **`view_log` can only be added to.** It has no update or delete policy. Rows go only when the junior's account does.
+
+## How the tables connect
+```
+organizations ─ members ─ users ─ manager_assignments
+clients ─ engagements ─ engagement_workpapers        firm_staff
+skills ─┐
+rules ──┴─ rule_versions
+                 │
+work_items ─ work_item_revisions ─ checks ─┬─ opportunities
+     │                                     └─ findings ─┬─ mentor_threads ─ mentor_messages
+     └─ self_reviews                                    └─ disputes
+evidence_events ─► skill_snapshots ─► readiness_reports        view_log
+```
+
+- **First draft:** the revision of the first check has `is_first_draft`; the database allows one per work item.
+- **Rule versions:** opportunities, findings and events point at the version they were made with. `scored` says whether its results count (D-019).
+- **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.
+- **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
+- **Signed reports:** `engagements.audit_report_signed_on` (D-022).
+- **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
+
+## Deleting
+- **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.
+- **Work text:** `WORK_TEXT_COLUMNS` in `schema.ts` lists every column that can hold words from someone's work. The retention job (M3.8) clears those. A test fails when a new text column is in neither that list nor `NOT_WORK_TEXT`.
+
+## Not here yet
+- Sign-in tables (sessions, passwords): M3.1, with Better Auth.
+- Uploaded files: M3.6. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).
