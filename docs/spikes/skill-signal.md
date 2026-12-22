@@ -2,7 +2,7 @@
 
 **Question:** do the trend and band labels in [skill-model.md](../design/skill-model.md) say true things about a junior at the amounts of evidence a month really gives?
 
-**Answer:** the rates and likely ranges are fine. The **trend label is not**, and the **band** is weak below about 20 checks. D-018 adopted the guarded trend below. Its band rule turned out to have a flaw (table D), still to be settled before M6.2.
+**Answer:** the rates and likely ranges are fine. The **trend label is not**, and the **band** is weak below about 20 checks. D-018 adopted the guarded trend below. Its first band rule, one band only, had a flaw (table D), so the label now names up to two neighbouring bands.
 
 **Method:** exact binomial sums, no random numbers: `pnpm --filter @groundwork/api exec tsx ../../spikes/skill-signal/simulate.ts`. `n` is the number of checks of one skill in each month. It assumes checks are independent; real work is lumpier, so real results would be somewhat worse.
 
@@ -35,8 +35,8 @@ The guard has a price: small real changes go unlabelled until there is more evid
 | 20% (developing) | 59% | 50% | 29% | 12% |
 | 40% (needs work) | 34% | 38% | 25% | 13% |
 
-## D. What the band label says under D-018
-Chance that a single band is shown → chance if up to two neighbouring bands could be named ("Strong or Developing").
+## D. How often a band label is shown
+One band only (first version) → up to two neighbouring bands, such as "Strong or Developing" (adopted).
 
 | True rate (band) | n = 5 | n = 10 | n = 20 | n = 40 |
 |---|---|---|---|---|
@@ -45,12 +45,12 @@ Chance that a single band is shown → chance if up to two neighbouring bands co
 | 40% (needs work) | 9% → 66% | 17% → 84% | 24% → 95% | 43% → 100% |
 | 60% (needs work) | 34% → 91% | 63% → 99% | 87% → 100% | 99% → 100% |
 
-"Needs work" can appear from 5 checks, "Strong" only from 25 and "Developing" only from 44. In a normal month the only label anyone would see is the negative one. Naming up to two bands fixes that: "Strong or Developing" can appear from 7 clean checks, and "early signal" is kept for ranges that touch all three.
+"Needs work" can appear from 5 checks, "Strong" only from 25 and "Developing" only from 44. In a normal month the only label anyone would see is the negative one. Naming up to two bands is fairer: "Strong or Developing" can appear from 7 clean checks, and "early signal" is kept for ranges that touch all three.
 
 ## Recommendation (D-018)
 1. **Guarded trend:** say "improving" or "slipping" only when the rate moved at least 10 points **and** the 90% range of the change (Newcombe's method, built from the two Wilson ranges) excludes zero. Otherwise: "no clear change yet".
 2. **Compare longer periods** when months are thin: the last 3 months against the 3 before.
-3. **Bands only when the evidence supports one:** if the likely range covers more than one band, show the range and "early signal", not a band. Table D shows why this needs a fix.
+3. **Bands only when the evidence supports one:** name the band or two neighbouring bands the likely range touches; if it touches all three, show "early signal".
 4. The minimum of 5 stays for showing a rate with its range.
 
 ## Limits

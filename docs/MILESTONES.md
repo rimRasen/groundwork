@@ -915,7 +915,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 
 **Tasks**
 - [ ] Raw rate over the window with its 90% Wilson range (D-012); "not enough evidence" below the minimum
-- [ ] Settle the band problem first (`docs/spikes/skill-signal.md`, table D)
+- [ ] Band label: one band, two neighbouring bands, or "early signal" (D-018)
 - [ ] Trend with the guard from D-018, months or 3-month periods as in `skill-model.md`
 - [ ] Leave `not_scored` events out of every rate (D-019)
 - [ ] Rule difficulty across juniors, to flag playbook or training problems

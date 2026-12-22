@@ -87,9 +87,15 @@ No prior or smoothing: the range already shows how sure the number is, and a raw
 | Developing | more than 10%, up to 30% |
 | Needs work | more than 30% |
 
-A band is shown only when the whole likely range falls inside it (D-018). Otherwise the rate and its range are shown with "early signal" and no band.
+The label names the bands the likely range touches (D-018):
 
-**Known problem:** at 20 checks or fewer, the only band that realistically appears is "Needs work". "Strong" needs at least 25 checks and "Developing" at least 44 (`docs/spikes/skill-signal.md`, table D). Settle this before M6.2 is built.
+| The range touches | Label |
+|---|---|
+| one band | that band, for example "Needs work" |
+| two neighbouring bands | both, for example "Strong or Developing" |
+| all three | "Early signal", no band |
+
+A range touches a band if any part of it falls inside. Naming only single bands would be unfair: with 20 checks or fewer, "Needs work" is the only one that realistically appears (`docs/spikes/skill-signal.md`, table D).
 
 ### Trend
 
@@ -122,6 +128,7 @@ Every number has a one-sentence explanation, the same for juniors and managers:
 - Rate: "On first drafts, **3 of 20** checks for *Disclaimers and assurance* found a problem (**15%**). Likely between 6% and 32%."
 - Not enough evidence: "Only **3** checks so far; a rate is shown from 5."
 - Trend: "Improving: down from 50% in October." or "No clear change yet."
+- Two bands: "Strong or Developing: more checks will narrow this down."
 - No band: "Early signal: more checks are needed to say how strong this is."
 - Beside every first-draft rate, for juniors and managers: "Measured before Groundwork's help. Other tools may have been used."
 - Coaching (junior only): "You fixed **6 of 8** problems yourself this month."
@@ -154,9 +161,9 @@ One `first_draft` event: `error`, `lines_total: 10`, `lines_failed: 2`. In Novem
 
 ### 3. A dispute upheld
 
-Chloe's skill `wp.tickmarks` in November: 6 opportunities, 2 errors → 33% (range 12–65%), **early signal**.
+Chloe's skill `wp.tickmarks` in November: 6 opportunities, 2 errors → 33% (range 12–65%), **Developing or Needs work**.
 
-One of the errors was WP-TICK-02 on the legend entry "B: Agreed to bank statement without exception". Chloe disputes it ("this does describe the procedure"); the admin upholds it. That event becomes `correct` (status `corrected`): `n = 6`, `k = 1` → **17%** (range 4–50%), still **early signal**. WP-TICK-02's false-positive count goes up by one.
+One of the errors was WP-TICK-02 on the legend entry "B: Agreed to bank statement without exception". Chloe disputes it ("this does describe the procedure"); the admin upholds it. That event becomes `correct` (status `corrected`): `n = 6`, `k = 1` → **17%** (range 4–50%). The range now touches all three bands → **early signal**. WP-TICK-02's false-positive count goes up by one.
 
 ### 4. Not enough evidence
 
