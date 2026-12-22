@@ -30,4 +30,4 @@ pnpm dev                            # API on :8000, web app on http://localhost:
 pnpm test:e2e                       # browser test (first time: pnpm --filter @groundwork/web exec playwright install chromium)
 ```
 
-Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK (Gemini, local Ollama fallback) · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.
+Stack (D-003): TypeScript monorepo · Hono · PostgreSQL + Drizzle (row-level security) · Better Auth · Vercel AI SDK with Gemini · React + Vite + TanStack · Tailwind + shadcn/ui · Vitest · Playwright · Biome.

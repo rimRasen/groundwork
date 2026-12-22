@@ -242,7 +242,7 @@ TypeScript everywhere, in one monorepo, because the later integrations (browser 
 | `packages/core` | Rule model, deterministic checks, skill maths, zod schemas. Pure TypeScript; runs on the server, in the browser, the extension and the add-in |
 | `apps/api` | Hono on Node.js; PostgreSQL with Drizzle ORM; Better Auth (organizations, roles, later single sign-on); pg-boss for jobs; ExcelJS for workpapers |
 | `apps/web` | React + Vite, TanStack Router and Query, Tailwind + shadcn/ui, TipTap for the email composer |
-| LLM | Vercel AI SDK: Gemini first, local Ollama as fallback, paid providers possible; structured output, streaming, record/replay for tests |
+| LLM | Vercel AI SDK with Gemini; other providers possible, a local Ollama model only if configured; structured output, streaming, record/replay for tests |
 | Quality | Vitest, Playwright, Biome |
 
 PostgreSQL's row-level security enforces organization scoping and the visibility rules (managers never see drafts or coaching threads) in the database itself, so a bug in application code can't leak them.

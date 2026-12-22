@@ -3,10 +3,10 @@ import { buildProviders, ollamaApiUrl } from "./providers.js";
 import { loadAiSettings } from "./settings.js";
 
 describe("loadAiSettings", () => {
-  it("defaults to replay with Gemini then Ollama", () => {
+  it("defaults to replay, with Gemini as the only provider", () => {
     const settings = loadAiSettings({});
     expect(settings.LLM_MODE).toBe("replay");
-    expect(settings.LLM_PROVIDERS).toEqual(["gemini", "ollama"]);
+    expect(settings.LLM_PROVIDERS).toEqual(["gemini"]);
   });
 
   it("treats empty values from .env as unset", () => {
