@@ -509,14 +509,14 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** `docs/design/playbook.md`.
 
 **Tasks**
-- [ ] `pnpm seed playbook data/firm/playbook.yaml`; loading twice changes nothing
-- [ ] Seed the fictional firm's clients, engagements, workpaper indexes and staff from `data/firm/`; HRC-FY26 is signed
-- [ ] Every new rule version starts unscored (D-019)
-- [ ] Endpoints per `api.md`; editing creates a new version; switching off keeps history
-- [ ] Validation errors that say which field is wrong
+- [x] `pnpm seed playbook data/firm/playbook.yaml`; loading twice changes nothing
+- [x] Seed the fictional firm's clients, engagements, workpaper indexes and staff from `data/firm/`; HRC-FY26 is signed
+- [x] A new rule starts unscored; an edited rule stays scored only if nothing but its title, severity or source changed (D-019)
+- [x] Endpoints per `api.md`; editing creates a new version; switching off keeps history
+- [x] Validation errors that say which field is wrong
 
 **Done when**
-- [ ] All M1.2 rules load; editing one creates version 2 and keeps version 1
+- [x] All M1.2 rules load; editing one creates version 2 and keeps version 1
 
 ### M3.4 · Playbook admin screens
 `area:frontend` `size:M` `depends:M3.3, M3.2`

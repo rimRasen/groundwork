@@ -3,13 +3,11 @@
  * Dependencies (database checks, later services) are passed in, so tests can build
  * the app with fakes. `AppType` is exported so clients get typed calls.
  */
-import { Hono, type MiddlewareHandler } from "hono";
-import { validator } from "hono/validator";
-import type { z } from "zod";
-import type { Auth, Person } from "./auth/auth.js";
+import { Hono } from "hono";
+import type { Auth } from "./auth/auth.js";
 import type { Database } from "./db/client.js";
-import type { Role } from "./db/schema.js";
 import { AppError, type ErrorBody } from "./errors.js";
+import { body, type SignedIn, signedIn } from "./http.js";
 import {
   Assignment,
   addPerson,
@@ -18,6 +16,7 @@ import {
   listPeople,
   NewPerson,
 } from "./people/people.js";
+import { playbookRoutes } from "./playbook/routes.js";
 
 export type AppDeps = {
   /** Resolves true when the database answers. */
@@ -25,28 +24,6 @@ export type AppDeps = {
   db: Database;
   auth: Auth;
 };
-
-type SignedIn = { Variables: { person: Person } };
-
-/** Lets only signed-in people through, and only these roles when any are named. */
-function signedIn(auth: Auth, ...roles: Role[]): MiddlewareHandler<SignedIn> {
-  return async (c, next) => {
-    const person = await auth.whoIs(c.req.raw.headers);
-    if (!person) throw new AppError("not_signed_in", 401);
-    if (roles.length > 0 && !roles.includes(person.role)) throw new AppError("forbidden", 403);
-    c.set("person", person);
-    await next();
-  };
-}
-
-/** Checks a JSON body. The names of the wrong fields go back with the error code. */
-const body = <T>(schema: z.ZodType<T>) =>
-  validator("json", (value) => {
-    const result = schema.safeParse(value);
-    if (result.success) return result.data;
-    const fields = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
-    throw new AppError("invalid_input", 422, undefined, fields);
-  });
 
 export function createApp(deps: AppDeps) {
   const { db, auth } = deps;
@@ -71,7 +48,8 @@ export function createApp(deps: AppDeps) {
     })
     .get("/team/juniors", signedIn(auth, "manager"), async (c) =>
       c.json({ juniors: await listMyJuniors(db, c.var.person) }),
-    );
+    )
+    .route("/", playbookRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 

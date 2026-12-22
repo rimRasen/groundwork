@@ -1,0 +1,42 @@
+# The fictional firm's clients, engagements, workpaper index and staff, for `pnpm seed firm`.
+# The same facts as README.md, in a form the app can load. Everything here is invented.
+
+clients:
+  - { code: TWB, name: Tidewater Bakeries Ltd }
+  - { code: NGL, name: Northgate Logistics SA }
+  - { code: LPG, name: Lumen Pharmacy Group }
+  - { code: HRC, name: Harrow Ceramics Ltd }
+
+engagements:
+  - client: TWB
+    code: TWB-FY26
+    period_end: 2026-12-31
+    workpapers:
+      A-1: Planning memorandum
+      A-2: Materiality
+      B-1: Trial balance
+      C-1: "Cash and cash equivalents: lead schedule"
+      C-2: Bank reconciliations
+      C-3: Petty cash
+      D-1: "Trade receivables: lead schedule"
+      D-2: Receivables ageing
+      D-3: Receivables confirmations
+      E-1: "Inventory: lead schedule"
+      E-2: Inventory count attendance
+      F-1: "Trade payables: lead schedule"
+      F-2: Search for unrecorded liabilities
+  - { client: NGL, code: NGL-FY26, period_end: 2026-12-31 }
+  - { client: LPG, code: LPG-FY27, period_end: 2027-03-31 }
+  # Signed, so its figures are no longer draft (D-022).
+  - { client: HRC, code: HRC-FY26, period_end: 2026-06-30, audit_report_signed_on: 2026-09-30 }
+
+staff:
+  DA: Daniel Ashe
+  MO: Maya Okafor
+  TR: Tomás Reyes
+  PN: Priya Nair
+  LF: Lena Fischer
+  OH: Omar Haddad
+  CM: Chloe Martin
+  SW: Sam Whitfield
+  AT: Aiko Tanaka

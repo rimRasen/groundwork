@@ -48,7 +48,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Types: `pnpm typecheck`
 - First time: `cp .env.example .env`
 - Database: `docker compose up -d --wait db` (PostgreSQL 17 on port 5433) · migrate: `pnpm db:migrate` · new migration after changing `apps/api/src/db/schema.ts`: `pnpm db:generate`
-- Demo people: `pnpm seed people` (safe to run again; sign-in emails and the demo password are in `apps/api/scripts/seed.ts`)
+- Demo firm: `pnpm seed firm` (people, clients, playbook; safe to run again; sign-in emails and the demo password are in `apps/api/scripts/seed.ts`) · one part: `pnpm seed people`, `register` or `playbook [file]`
 - Tests: `pnpm test` (all packages; the API's tests need the database running and use `groundwork_test`) · watch: `pnpm test:watch`
 - API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health
 - Web: `pnpm --filter @groundwork/web dev` → http://localhost:5173 (proxies `/api` to the API) · `pnpm dev` starts API and web together
@@ -59,7 +59,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
-- Sign-in: Better Auth, on its own database connection (`apps/api/src/auth/auth.ts`). Every other query for a signed-in person goes through `asPerson` (`apps/api/src/db/request.ts`), which sets the user and organization that row-level security reads. Routes name the allowed roles with `signedIn(auth, ...roles)`.
+- Sign-in: Better Auth, on its own database connection (`apps/api/src/auth/auth.ts`). Every other query for a signed-in person goes through `asPerson` (`apps/api/src/db/request.ts`), which sets the user and organization that row-level security reads. Routes name the allowed roles with `signedIn(auth, ...roles)` (`apps/api/src/http.ts`).
 - Only `apps/api` writes to the database; `apps/web` talks to it through the typed Hono client.
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
 - Every finding cites its rule (with version) and an evidence span.
@@ -80,4 +80,4 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.5, M2.8, M3.1. Still open in M1 and M2: M1.5, M2.1, M2.4, M2.6, M2.7, M2.9. Finished slices wait in stacked pull requests until Rasen merges them. The rest of M3 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.5, M2.8, M3.1, M3.3. Still open in M1 and M2: M1.5, M2.1, M2.4, M2.6, M2.7, M2.9. Finished slices wait in stacked pull requests until Rasen merges them. The rest of M3 and later not started.
