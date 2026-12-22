@@ -1,5 +1,6 @@
 /** What route files share: who may call an endpoint, and checking what they send. */
 import type { MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { validator } from "hono/validator";
 import type { z } from "zod";
 import type { Auth, Person } from "./auth/auth.js";
@@ -19,11 +20,25 @@ export function signedIn(auth: Auth, ...roles: Role[]): MiddlewareHandler<Signed
   };
 }
 
-/** Checks a JSON body. The names of the wrong fields go back with the error code. */
-export const body = <T>(schema: z.ZodType<T>) =>
-  validator("json", (value) => {
-    const result = schema.safeParse(value);
-    if (result.success) return result.data;
-    const fields = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
-    throw new AppError("invalid_input", 422, undefined, fields);
+/** The names of the wrong fields go back with the error code. */
+function check<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  const fields = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
+  throw new AppError("invalid_input", 422, undefined, { fields });
+}
+
+/** Checks a JSON body. */
+export const body = <T>(schema: z.ZodType<T>) => validator("json", (value) => check(schema, value));
+
+/** Checks a form with a file. */
+export const form = <T>(schema: z.ZodType<T>) => validator("form", (value) => check(schema, value));
+
+/** Refuses a large request before it is read into memory. */
+export const maxSize = (bytes: number) =>
+  bodyLimit({
+    maxSize: bytes,
+    onError: () => {
+      throw new AppError("file_too_large", 413);
+    },
   });

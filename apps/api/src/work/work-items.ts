@@ -5,7 +5,7 @@
  * draft: the skill signal (docs/design/skill-model.md).
  */
 import { isDeepStrictEqual } from "node:util";
-import type { EmailContent } from "@groundwork/core";
+import type { EmailContent, WorkpaperContent } from "@groundwork/core";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Person } from "../auth/auth.js";
@@ -46,7 +46,8 @@ async function lockDraft(tx: Transaction, id: string): Promise<WorkItem> {
   return item;
 }
 
-const invalid = (field: string) => new AppError("invalid_input", 422, undefined, [field]);
+const invalid = (field: string) =>
+  new AppError("invalid_input", 422, undefined, { fields: [field] });
 
 async function checkClient(tx: Transaction, { to }: EmailContent) {
   if (to.type !== "client") return;
@@ -65,28 +66,57 @@ export type NewEmail = {
 
 export function createEmail(db: Database, junior: Person, input: NewEmail) {
   return asPerson(db, junior, async (tx) => {
-    const [engagement] = await tx
-      .select({ id: engagements.id })
-      .from(engagements)
-      .where(eq(engagements.code, input.engagement));
-    if (!engagement) throw invalid("engagement");
+    const engagementId = await findEngagement(tx, input.engagement);
     await checkClient(tx, input.content);
-    const owner = { organizationId: junior.organization.id, juniorId: junior.user.id };
-    const [item] = await tx
-      .insert(workItems)
-      .values({
-        ...owner,
-        engagementId: engagement.id,
-        type: "email",
-        aiAssisted: input.aiAssisted,
-      })
-      .returning({ id: workItems.id });
-    if (!item) throw new Error("the work item was not created");
-    await tx
-      .insert(workItemRevisions)
-      .values({ ...owner, workItemId: item.id, number: 1, content: input.content });
-    return { id: item.id };
+    return createItem(tx, junior, { ...input, type: "email", engagementId });
   });
+}
+
+export type NewWorkpaper = {
+  engagement: string;
+  content: WorkpaperContent;
+  aiAssisted?: boolean | undefined;
+};
+
+export function createWorkpaper(db: Database, junior: Person, input: NewWorkpaper) {
+  return asPerson(db, junior, async (tx) => {
+    const engagementId = await findEngagement(tx, input.engagement);
+    return createItem(tx, junior, { ...input, type: "workpaper", engagementId });
+  });
+}
+
+async function findEngagement(tx: Transaction, code: string): Promise<string> {
+  const [engagement] = await tx
+    .select({ id: engagements.id })
+    .from(engagements)
+    .where(eq(engagements.code, code));
+  if (!engagement) throw invalid("engagement");
+  return engagement.id;
+}
+
+async function createItem(
+  tx: Transaction,
+  junior: Person,
+  item: Pick<WorkItem, "type" | "engagementId"> & {
+    content: unknown;
+    aiAssisted?: boolean | undefined;
+  },
+): Promise<{ id: string }> {
+  const owner = { organizationId: junior.organization.id, juniorId: junior.user.id };
+  const [created] = await tx
+    .insert(workItems)
+    .values({
+      ...owner,
+      engagementId: item.engagementId,
+      type: item.type,
+      aiAssisted: item.aiAssisted,
+    })
+    .returning({ id: workItems.id });
+  if (!created) throw new Error("the work item was not created");
+  await tx
+    .insert(workItemRevisions)
+    .values({ ...owner, workItemId: created.id, number: 1, content: item.content });
+  return created;
 }
 
 export type EmailChange = { content: EmailContent; aiAssisted?: boolean | undefined };
@@ -101,6 +131,21 @@ export function saveEmail(db: Database, junior: Person, id: string, change: Emai
       .set({ aiAssisted: change.aiAssisted, updatedAt: sql`now()` })
       .where(eq(workItems.id, id));
     return { revision: await saveContent(tx, item, change.content) };
+  });
+}
+
+/** Uploading the file again: a new revision once the last one was checked. */
+export function replaceWorkpaper(
+  db: Database,
+  junior: Person,
+  id: string,
+  content: WorkpaperContent,
+) {
+  return asPerson(db, junior, async (tx) => {
+    const item = await lockDraft(tx, id);
+    if (item.type !== "workpaper") throw new AppError("not_a_workpaper", 409);
+    await tx.update(workItems).set({ updatedAt: sql`now()` }).where(eq(workItems.id, id));
+    return { revision: await saveContent(tx, item, content) };
   });
 }
 
@@ -210,15 +255,18 @@ export function readWorkItem(db: Database, junior: Person, id: string) {
       .where(eq(workItems.id, id));
     if (!found) throw new AppError("work_item_not_found", 404);
     const current = await currentRevision(tx, id);
+    // Written by this service only, always from checked content of the item's type.
+    const work =
+      found.item.type === "email"
+        ? { type: "email" as const, content: current.content as EmailContent | null }
+        : { type: "workpaper" as const, content: current.content as WorkpaperContent | null };
     return {
       id,
-      type: found.item.type,
+      ...work,
       state: stateOf(found.item.status, current.checked),
       engagement: { code: found.engagement, client: found.client },
       aiAssisted: found.item.aiAssisted,
       revision: current.number,
-      // Written by this service only, always from a checked EmailContent.
-      content: current.content as EmailContent | null,
       updatedAt: found.item.updatedAt,
       submittedAt: found.item.submittedAt,
     };

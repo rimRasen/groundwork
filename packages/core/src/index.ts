@@ -8,3 +8,4 @@ export * from "./checks/index.js";
 export * from "./playbook/index.js";
 export * from "./text.js";
 export * from "./work/email.js";
+export * from "./work/workpaper.js";
