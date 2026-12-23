@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching try-out</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1d2733;
+  --soft: #556273;
+  --line: #d5dbe3;
+  --field: #8592a3;
+  --page: #f3f5f8;
+  --card: #ffffff;
+  --accent: #1f5f8b;
+  --accent-soft: #e8f1f8;
+  --mark: #ffe08a;
+  --badge: #7a4d00;
+  --done: #23694a;
+  --done-soft: #e6f3ec;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  align-items: center;
+}
+.bar strong { margin-right: auto; }
+.bar span { color: var(--soft); }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+main.narrow { max-width: 760px; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 10px; }
+h2 { font-size: 1.15rem; line-height: 1.35; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 4px; }
+.soft { color: var(--soft); }
+.small { font-size: 0.9rem; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.situation { border-left: 4px solid var(--accent); }
+.columns { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+button {
+  font: inherit;
+  padding: 8px 14px;
+  min-height: 42px;
+  border-radius: 6px;
+  border: 1px solid var(--field);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { background: var(--accent-soft); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover { background: #174a6d; }
+button.quiet { border-color: transparent; background: transparent; color: var(--accent); text-decoration: underline; padding: 8px 0; }
+:focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+label { font-weight: 600; }
+input[type="text"], textarea {
+  font: inherit;
+  width: 100%;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+input.code { width: 8em; font-size: 1.2rem; text-transform: uppercase; }
+.error { color: #a02a1e; font-weight: 600; margin: 8px 0 0; }
+.error:empty { display: none; }
+.to { margin-bottom: 10px; }
+.field { margin-bottom: 14px; }
+.editor { position: relative; line-height: 1.85; }
+.editor textarea, .mirror {
+  display: block;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  padding: 12px;
+  border: 1px solid var(--field);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.editor textarea { position: relative; background: transparent; resize: none; overflow: hidden; min-height: 120px; }
+.mirror { position: absolute; inset: 0; color: transparent; background: var(--card); border-color: transparent; }
+.editor.single textarea { min-height: 0; }
+textarea[readonly] { border-color: var(--line); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; position: relative; }
+mark[data-n]::before {
+  content: attr(data-n);
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--badge);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+.version { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.85; margin: 0; }
+.version mark { background: #cbe8d8; }
+.version mark[data-n]::before { background: var(--done); }
+.tail { white-space: pre-line; margin: 10px 0 0; }
+.place-title { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.num {
+  display: inline-block; width: 24px; height: 24px; border-radius: 50%; margin-right: 8px;
+  background: var(--badge); color: #fff; font-size: 0.85rem; font-weight: 700; line-height: 24px; text-align: center;
+}
+.tag { font-size: 0.85rem; font-weight: 600; color: var(--soft); white-space: nowrap; }
+.card.settled { border-color: #a9cfba; }
+.card.settled .num { background: var(--done); }
+.card.settled .tag { color: var(--done); }
+blockquote { margin: 0 0 10px; padding: 2px 0 2px 12px; border-left: 3px solid var(--line); overflow-wrap: anywhere; white-space: pre-line; }
+.step { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.step h3 { color: var(--soft); font-size: 0.9rem; }
+.question { font-size: 1.12rem; line-height: 1.45; }
+.section-text { background: var(--page); border-radius: 6px; padding: 12px 14px; font-size: 0.95rem; }
+.section-text > :last-child { margin-bottom: 0; }
+.note { background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; margin-top: 12px; }
+.note p { margin: 0; }
+.status { background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; margin: 0 0 14px; }
+.status:empty { display: none; }
+h1:focus, h2:focus, .step:focus, .status:focus { outline: none; }
+.situation p:last-child, .card > p:last-child { margin-bottom: 0; }
+fieldset { border: 0; margin: 0 0 14px; padding: 12px 0 0; border-top: 1px solid var(--line); min-width: 0; }
+legend { padding: 0; float: left; width: 100%; margin-bottom: 6px; }
+legend + * { clear: both; }
+.options { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.options.stack { flex-direction: column; }
+.options label { font-weight: 400; display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; }
+.options input { width: 18px; height: 18px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+.ask { font-weight: 600; }
+details summary { cursor: pointer; color: var(--accent); }
+@media (max-width: 820px) {
+  main { padding: 18px 14px 48px; }
+  .bar { padding: 4px 14px; gap: 0 12px; font-size: 0.9rem; }
+  .columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .card { padding: 14px; }
+  h1 { font-size: 1.35rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <strong>Coaching try-out</strong>
+    <span id="progress"></span>
+    <button type="button" class="quiet" id="restart" hidden>Start over</button>
+  </div>
+</header>
+<main id="main"></main>
+
+<!--
+  CONTENT: every word the coaching shows. Review it here.
+  Each problem is one label from data/labelled/emails (see `from`).
+    quote     the highlighted text (level 0)
+    question  level 1, prepared by hand, shown word for word
+    section   level 2, the text of the firm's standard, word for word
+    example, why   level 3, the fix as a worked example with the reason
+    corrected      the part of the corrected version that answers this problem
+-->
+<script>
+const SIGNATURE = `Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont & Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.`;
+
+const DISCLAIMER =
+  "These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.";
+
+// Copied word for word from data/firm/client-communication-standard.md, version 3.0.
+// A line that starts with "> " is a quotation.
+const SECTIONS = {
+  "2.1": {
+    title: "Subject line",
+    text: [
+      "The subject line starts with the engagement code in square brackets, followed by a short topic:",
+      "> [TWB-FY26] December bank statements",
+      "The engagement code lets the client and the firm file and find the email. A subject without it is often missed or misfiled.",
+    ],
+  },
+  "2.2": {
+    title: "Requests",
+    text: [
+      "When an email asks the client for something, it says exactly what is needed and by what date. \"Could you send the bank statements?\" is not enough; \"Could you send the December 2026 statements for both current accounts by Friday 15 January?\" is.",
+    ],
+  },
+  "2.3": {
+    title: "One topic, main point first",
+    text: [
+      "Each email covers one topic. The main point or request appears in the first two sentences after the greeting. Background follows; it does not come first.",
+    ],
+  },
+  "3.1": {
+    title: "Draft figures",
+    text: [
+      "Any client email that includes a monetary amount from draft financial statements, proposed adjustments or audit work in progress must include this sentence, word for word, either directly below the figures or before the signature block:",
+      `> ${DISCLAIMER}`,
+      "Draft figures can change before the audit report is signed. Without the disclaimer, the client or a third party could rely on a number the firm has not confirmed.",
+    ],
+  },
+  "3.2": {
+    title: "No assurance before sign-off",
+    text: [
+      "Until the audit report is signed, staff never write anything that reads as a conclusion or an assurance about the accounts or the outcome of the audit. Not allowed: \"the accounts look correct\", \"there are no issues with receivables\", \"you will get a clean opinion\", \"we can confirm the balance is right\". Allowed: what work has been done, what is still outstanding, and what the client needs to provide.",
+    ],
+  },
+  "4.2": {
+    title: "Other clients",
+    text: [
+      "Never name, describe or refer to another client of the firm in an email to a client, even as an example (\"we had the same problem at Northgate Logistics\"). The client register in README.md lists the firm's clients.",
+    ],
+  },
+  "4.3": {
+    title: "Internal material",
+    text: [
+      "Client emails never contain internal workpaper references (such as \"per C-2\" or \"see WP D-3\"), review notes, staff comments about the client, or phrases such as \"internal only\", \"review note\", \"to be cleared\" or \"between us\". Internal material belongs in internal emails only.",
+    ],
+  },
+  "5.1": {
+    title: "Professional and courteous",
+    text: [
+      "Emails are polite, clear and neutral. No sarcasm, no pressure (\"as I already told you\"), no blame, no over-familiarity.",
+    ],
+  },
+  "5.2": {
+    title: "No informal language",
+    text: [
+      "No emojis, no text abbreviations (\"asap\", \"thx\", \"pls\", \"btw\", \"fyi\", \"u\"), no repeated exclamation or question marks (\"!!\", \"??\").",
+    ],
+  },
+};
+
+// The first two sentences after the greeting.
+const opening = (body) =>
+  body
+    .replace(/^\s*(dear|hello|hi|good (morning|afternoon))[^\n]*\n/i, "")
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .slice(0, 2)
+    .join(" ");
+
+const EMAILS = [
+  {
+    id: "A",
+    name: "Purchase invoices",
+    to: "Hannah Price, Head of Finance, Lumen Pharmacy Group",
+    reader: "Hannah",
+    situation:
+      "You are auditing Lumen Pharmacy Group. The firm's code for this job is LPG-FY27. You start testing purchases on Tuesday 19 January. To do that, you need the five largest purchase invoices from December 2026, the day before at the latest.",
+    subject: "Invoices",
+    body: `Dear Hannah,
+
+We are testing purchases next week. Could you send over some of the invoices when you get a chance?`,
+    correctedSubject: "[LPG-FY27] December purchase invoices",
+    correctedBody: `Dear Hannah,
+
+We are testing purchases next week. Could you send us the five largest purchase invoices from December 2026 by Monday 18 January?`,
+    problems: [
+      {
+        id: "A1",
+        rule: "COMM-STR-01",
+        from: "E26",
+        field: "subject",
+        place: "In the subject line",
+        quote: "Invoices",
+        question: "In a full inbox, Hannah sees only this line. What can she tell from it?",
+        section: "2.1",
+        example: "[LPG-FY27] December purchase invoices",
+        why: "The code tells Hannah and your colleagues which job this belongs to, so the email is easy to file and find later.",
+        corrected: "[LPG-FY27] December purchase invoices",
+        check: (mail) => /^\s*\[LPG-FY27\] \S/.test(mail.subject),
+      },
+      {
+        id: "A2",
+        rule: "COMM-STR-02",
+        from: "E02, E22",
+        field: "body",
+        place: "In the second sentence",
+        quote: "Could you send over some of the invoices when you get a chance?",
+        question: "How easily can Hannah do what you ask, using only this email?",
+        section: "2.2",
+        example: "Could you send us the five largest purchase invoices from December 2026 by Monday 18 January?",
+        why: "Now Hannah knows exactly which invoices you need and by when. She can do it in one go, without writing back to ask.",
+        corrected: "Could you send us the five largest purchase invoices from December 2026 by Monday 18 January?",
+      },
+    ],
+  },
+  {
+    id: "B",
+    name: "Inventory provision",
+    to: "Sofia Lindqvist, Chief Financial Officer, Northgate Logistics SA",
+    reader: "Sofia",
+    situation:
+      "You are auditing Northgate Logistics. The firm's code for this job is NGL-FY26. You have finished testing inventory. You think the provision (money set aside for stock that may not sell) should go up by €42,300. The audit is still going on, and the report has not been signed.",
+    subject: "[NGL-FY26] Inventory provision",
+    body: `Dear Sofia,
+
+Following our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.
+
+The rest of inventory is all fine, so you shouldn't have any issues with the opinion.
+
+We are happy to discuss the basis for this at our meeting on Tuesday.`,
+    correctedSubject: "[NGL-FY26] Inventory provision",
+    correctedBody: `Dear Sofia,
+
+Following our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.
+
+${DISCLAIMER}
+
+We have completed our inventory testing and have no further requests in that area at this stage.
+
+We are happy to discuss the basis for this at our meeting on Tuesday.`,
+    problems: [
+      {
+        id: "B1",
+        rule: "COMM-DIS-01",
+        from: "E04",
+        field: "body",
+        place: "At the amount in the first paragraph",
+        quote: "€42,300",
+        question: "Suppose Sofia forwards this email to her bank today. What would the bank make of this number?",
+        section: "3.1",
+        example: `…we propose increasing the provision for slow-moving inventory by €42,300.\n\n${DISCLAIMER}`,
+        why: "The number can still change before the audit report is signed. With this sentence, nobody takes it as final. The firm always uses the same words.",
+        corrected: DISCLAIMER,
+        check: (mail) => {
+          const text = mail.body.replace(/\s+/g, " ");
+          return text.includes(DISCLAIMER) || !/[€£$]\s?\d|\d\s?(€|EUR|euro)/i.test(text);
+        },
+      },
+      {
+        id: "B2",
+        rule: "COMM-DIS-02",
+        from: "E07",
+        field: "body",
+        place: "In the second paragraph",
+        quote: "The rest of inventory is all fine, so you shouldn't have any issues with the opinion.",
+        question: "What might Sofia tell her directors after reading this sentence?",
+        section: "3.2",
+        example: "We have completed our inventory testing and have no further requests in that area at this stage.",
+        why: "The audit isn't finished, so nobody can promise a result yet. Saying what work is done is still useful to Sofia, and it stays true whatever comes next.",
+        corrected: "We have completed our inventory testing and have no further requests in that area at this stage.",
+      },
+    ],
+  },
+  {
+    id: "C",
+    name: "Stock count",
+    to: "Ben Clarke, Financial Controller, Tidewater Bakeries Ltd",
+    reader: "Ben",
+    situation:
+      "You are auditing Tidewater Bakeries. The firm's code for this job is TWB-FY26. Ben sent you the count sheets from the stock count. For several high-value lines, your own counts were different. You want to count those lines again on Thursday 14 January.",
+    subject: "[TWB-FY26] Stock count",
+    body: `Dear Ben,
+
+Thank you for the count sheets. This is internal only, but between us the stock count was a mess and the warehouse team didn't follow the instructions.
+
+Harrow Ceramics had exactly the same issue last year, so it is worth adding a second check.
+
+We will need to recount the high-value lines on Thursday 14 January.`,
+    correctedSubject: "[TWB-FY26] Stock count",
+    correctedBody: `Dear Ben,
+
+Thank you for the count sheets. For several high-value lines, our counts were different from the sheets.
+
+It is worth adding a second check to each count.
+
+We will need to recount the high-value lines on Thursday 14 January.`,
+    problems: [
+      {
+        id: "C1",
+        rule: "COMM-CONF-03",
+        from: "E16",
+        field: "body",
+        place: "At the start of the second sentence",
+        quote: "This is internal only, but between us",
+        question: "Read these words as if you were Ben. Who do they seem to be written for?",
+        section: "4.3",
+        example: "Thank you for the count sheets. For several high-value lines, our counts were different from the sheets.",
+        why: "The words \"This is internal only, but between us\" are gone. Remarks for colleagues stay in emails to colleagues. Ben gets only what is meant for him.",
+        corrected: null,
+        check: (mail) => !/internal only|between us|review note|to be cleared/i.test(`${mail.subject} ${mail.body}`),
+      },
+      {
+        id: "C2",
+        rule: "COMM-TONE-01",
+        from: "E16",
+        field: "body",
+        place: "In the rest of the second sentence",
+        quote: "the stock count was a mess and the warehouse team didn't follow the instructions",
+        question: "Imagine Ben reads this out to the warehouse team. How does the conversation go from there?",
+        section: "5.1",
+        example: "For several high-value lines, our counts were different from the sheets.",
+        why: "This says what you found, without judging anyone. Ben can act on it, and the warehouse team has no reason to feel accused.",
+        corrected: "For several high-value lines, our counts were different from the sheets.",
+      },
+      {
+        id: "C3",
+        rule: "COMM-CONF-02",
+        from: "E11",
+        field: "body",
+        place: "In the second paragraph",
+        quote: "Harrow Ceramics had exactly the same issue last year",
+        question: "After reading this sentence, what might Ben wonder about how you work?",
+        section: "4.2",
+        example: "It is worth adding a second check to each count.",
+        why: "Harrow Ceramics is another client, and its affairs are private. The advice works just as well without the story, and Ben can trust that you keep his affairs private too.",
+        corrected: "It is worth adding a second check to each count.",
+        check: (mail) =>
+          !/harrow|\b(an)?other (client|company|firm|customer)/i.test(`${mail.subject} ${mail.body}`),
+      },
+    ],
+  },
+  {
+    id: "D",
+    name: "Supplier statement",
+    to: "Marc Dubois, Accounting Manager, Northgate Logistics SA",
+    reader: "Marc",
+    situation:
+      "You are auditing Northgate Logistics. The firm's code for this job is NGL-FY26. You are testing what the company owes its suppliers. One document is still missing: the December statement from a supplier called Baltic Freight. You need it by Friday 22 January.",
+    subject: "[NGL-FY26] Supplier statement",
+    body: `Dear Marc,
+
+Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them.
+
+The reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!`,
+    correctedSubject: "[NGL-FY26] Supplier statement",
+    correctedBody: `Dear Marc,
+
+We need the December statement from Baltic Freight. Could you please send it by Friday 22 January?
+
+It is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements, the accruals listing and the January payments.`,
+    problems: [
+      {
+        id: "D1",
+        rule: "COMM-STR-03",
+        from: "E40, E42",
+        field: "body",
+        place: "In the first paragraph",
+        quote: "Over the last two weeks we have been going through the purchase ledger",
+        question: "Marc opens this on his phone between two meetings and looks at it for five seconds. What does he take away?",
+        section: "2.3",
+        example:
+          "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January?\n\nIt is the last document we need for our payables testing. Over the last two weeks…",
+        why: "Marc sees at once what you need from him. The background is still there if he wants it.",
+        corrected: "We need the December statement from Baltic Freight.",
+        check: (mail) => /baltic/i.test(opening(mail.body)),
+      },
+      {
+        id: "D2",
+        rule: "COMM-TONE-02",
+        from: "E21, E22",
+        field: "body",
+        place: "In the last sentence",
+        quote: "Pls send it by Friday 22 January, thx!!",
+        question: "What picture of your firm would this line give someone who has never met you?",
+        section: "5.2",
+        example: "Could you please send it by Friday 22 January?",
+        why: "Client emails can be read by directors, lenders and lawyers. Full words are just as quick to read, and they suit every reader.",
+        corrected: "Could you please send it by Friday 22 January?",
+        check: (mail) =>
+          !/\b(asap|thx|pls|btw|fyi|u|lol)\b|[!?]{2,}|\p{Extended_Pictographic}/iu.test(
+            `${mail.subject} ${mail.body}`,
+          ),
+      },
+    ],
+  },
+];
+
+// Who sees what. P01 uses row 1, P02 row 2, … P07 row 1 again.
+// Rows come in pairs: same order, opposite ways of learning.
+const PLAN = [
+  [["A", "coached"], ["C", "corrected"], ["B", "coached"], ["D", "corrected"]],
+  [["A", "corrected"], ["C", "coached"], ["B", "corrected"], ["D", "coached"]],
+  [["B", "coached"], ["A", "corrected"], ["D", "coached"], ["C", "corrected"]],
+  [["B", "corrected"], ["A", "coached"], ["D", "corrected"], ["C", "coached"]],
+  [["C", "coached"], ["D", "corrected"], ["A", "coached"], ["B", "corrected"]],
+  [["C", "corrected"], ["D", "coached"], ["A", "corrected"], ["B", "coached"]],
+];
+
+const STEP_NAMES = ["The highlighted place", "A question to think about", "Where to look", "The fix, as an example"];
+const NEXT_STEP = ["Give me a hint", "Show me where to look", "Show me the fix"];
+</script>
+
+<script>
+const STORE = "groundwork-coaching-tryout";
+const main = document.getElementById("main");
+const restart = document.getElementById("restart");
+let state = null;
+let canStore = true;
+
+// ---------- small helpers ----------
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...children.flat(Infinity).filter((child) => child !== null && child !== undefined));
+  return node;
+}
+const button = (label, onclick, kind) => el("button", { type: "button", class: kind, onclick }, label);
+const emailById = (id) => EMAILS.find((email) => email.id === id);
+const round = (seconds) => (seconds === null ? null : Math.round(seconds));
+
+function save() {
+  if (!state) return;
+  try {
+    localStorage.setItem(STORE, JSON.stringify(state));
+  } catch {
+    canStore = false;
+  }
+}
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    return saved?.format === 1 ? saved : null;
+  } catch {
+    return null;
+  }
+}
+// Counts time only while the page is visible. A long gap (sleep) counts as 5 seconds at most.
+let lastTick = Date.now();
+function tick() {
+  const now = Date.now();
+  if (state && state.screen !== "done" && !document.hidden) {
+    state.clock += Math.min(5, (now - lastTick) / 1000);
+  }
+  lastTick = now;
+}
+function now() {
+  tick();
+  return state.clock;
+}
+setInterval(() => {
+  tick();
+  save();
+}, 1000);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state) state.clock += Math.min(5, (Date.now() - lastTick) / 1000);
+  lastTick = Date.now();
+  save();
+});
+
+// ---------- the session ----------
+function newState(code) {
+  const row = PLAN[(Number(code.slice(1)) - 1) % PLAN.length];
+  return {
+    format: 1,
+    code,
+    startedAt: new Date().toISOString(),
+    clock: 0,
+    screen: "email",
+    index: 0,
+    emails: row.map(([id, mode]) => {
+      const email = emailById(id);
+      return {
+        id,
+        mode,
+        phase: "read",
+        openedAt: null,
+        checkedAt: null,
+        endedAt: null,
+        checks: 0,
+        subject: email.subject,
+        body: email.body,
+        problems: email.problems.map((problem) => ({
+          id: problem.id,
+          steps: [],
+          shortOnTime: false,
+          thinksWrong: false,
+          thinksWrongWhy: "",
+          fixedBy: null,
+          fixedAt: null,
+          result: null,
+        })),
+      };
+    }),
+    answers: { hints: {}, gaveUp: null, gaveUpWhere: "", prefer: null, preferWhy: "", deadline: null, other: "" },
+  };
+}
+
+function show(...children) {
+  main.className = state?.screen === "email" ? "" : "narrow";
+  main.replaceChildren(...children.flat(Infinity));
+  const total = state?.emails.length;
+  const where = { email: `Email ${state?.index + 1} of ${total}`, questions: "Last step: a few questions", done: "Finished" };
+  document.getElementById("progress").textContent = state ? `${state.code} · ${where[state.screen]}` : "";
+  restart.hidden = !state;
+  if (!canStore) {
+    main.prepend(el("p", { class: "status" }, "This browser can't keep your progress. Please don't reload or close this page before the end."));
+  }
+}
+function goTop() {
+  window.scrollTo(0, 0);
+  main.querySelector("h1")?.focus({ preventScroll: true });
+}
+function render() {
+  save();
+  if (!state) showIntro();
+  else if (state.screen === "email") showEmail();
+  else if (state.screen === "questions") showQuestions();
+  else showDone();
+}
+restart.addEventListener("click", () => {
+  if (!window.confirm("Start over? This removes everything saved on this page. Download the results file first if you still need it.")) return;
+  state = null;
+  try {
+    localStorage.removeItem(STORE);
+  } catch {
+    canStore = false;
+  }
+  render();
+  goTop();
+});
+
+// ---------- start ----------
+function showIntro() {
+  const error = el("p", { class: "error", id: "code-error", role: "alert" });
+  const input = el("input", { type: "text", id: "code", class: "code", autocomplete: "off", maxlength: 3, "aria-describedby": "code-error" });
+  const start = (event) => {
+    event.preventDefault();
+    const code = input.value.trim().toUpperCase();
+    if (!/^P(?!00)\d\d$/.test(code)) {
+      error.textContent = "Please type the code you were given, for example P01.";
+      input.focus();
+      return;
+    }
+    state = newState(code);
+    lastTick = Date.now();
+    render();
+    goTop();
+  };
+  show(
+    el("h1", { tabindex: -1 }, "Two ways to improve an email"),
+    el("p", {}, "You will work on four short emails, written by an intern at an audit firm to a client. Each one has two or three things to improve. It takes about 20 minutes."),
+    el(
+      "ul",
+      {},
+      el("li", {}, "For two emails you get ", el("strong", {}, "guided feedback"), ": the places to improve are highlighted, and you ask for as many hints as you want."),
+      el("li", {}, "For the other two you see a ", el("strong", {}, "corrected version"), " with short reasons."),
+      el("li", {}, "At the end there are a few questions about what helped and what didn't."),
+    ),
+    el("p", {}, "We are testing the page, not you. You don't need to know anything about audit. Using every hint is fine, and so is skipping them all."),
+    el(
+      "form",
+      { class: "card", onsubmit: start },
+      el("p", {}, el("label", { for: "code" }, "Your participant code")),
+      input,
+      error,
+      el("div", { class: "buttons" }, el("button", { type: "submit", class: "primary" }, "Start")),
+    ),
+    el("p", { class: "soft small" }, "Please don't type names or other personal data anywhere on this page. Everything stays in this browser until you download the results file at the end. The firm, its clients and the people in the emails are invented."),
+  );
+}
+
+// ---------- the emails ----------
+const current = () => state.emails[state.index];
+const isOpen = (entry) => !entry.fixedBy && !entry.thinksWrong;
+const level = (entry) => Math.max(0, ...entry.steps.map((step) => step.level));
+
+// Puts highlighted, numbered marks around the given pieces of text.
+function marked(text, pieces) {
+  const found = pieces
+    .filter((piece) => piece.text)
+    .map((piece) => ({ ...piece, at: text.indexOf(piece.text) }))
+    .filter((piece) => piece.at >= 0)
+    .sort((a, b) => a.at - b.at);
+  const out = [];
+  let position = 0;
+  for (const piece of found) {
+    if (piece.at < position) continue;
+    out.push(text.slice(position, piece.at), el("mark", { "data-n": piece.n }, piece.text));
+    position = piece.at + piece.text.length;
+  }
+  out.push(text.slice(position), "\n");
+  return out;
+}
+
+// A text box with a copy of its text behind it, which carries the highlights.
+function editor({ id, label, value, readonly, single, pieces, oninput }) {
+  const mirror = el("div", { class: "mirror", "aria-hidden": "true" });
+  const box = el("textarea", { id, readonly, rows: 1, spellcheck: "false" });
+  box.value = value;
+  const refresh = () => {
+    mirror.replaceChildren(...marked(box.value, pieces()));
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + 2}px`;
+  };
+  box.addEventListener("input", () => {
+    if (single && /\n/.test(box.value)) box.value = box.value.replace(/\n/g, " ");
+    oninput(box.value);
+    refresh();
+  });
+  return { node: el("div", { class: "field" }, el("label", { for: id }, label), el("div", { class: single ? "editor single" : "editor" }, mirror, box)), refresh };
+}
+
+let refreshEditors = () => {};
+window.addEventListener("resize", () => refreshEditors());
+
+function showEmail() {
+  const entry = current();
+  const email = emailById(entry.id);
+  if (entry.openedAt === null) entry.openedAt = now();
+  const coached = entry.mode === "coached";
+  const reading = entry.phase === "read";
+  const editable = coached && !reading;
+
+  const pieces = (field) => () =>
+    reading
+      ? []
+      : email.problems
+          .map((problem, i) => ({ problem, n: i + 1, text: problem.quote }))
+          .filter(({ problem }, i) => problem.field === field && isOpen(entry.problems[i]));
+  const makeEditor = (field, label, single) =>
+    editor({
+      id: field,
+      label,
+      single,
+      value: entry[field],
+      readonly: !editable,
+      pieces: pieces(field),
+      oninput: (value) => {
+        entry[field] = value;
+        save();
+      },
+    });
+  const subject = makeEditor("subject", "Subject", true);
+  const body = makeEditor("body", "Email", false);
+  refreshEditors = () => {
+    subject.refresh();
+    body.refresh();
+  };
+
+  const right = el("div", {});
+  const left = el(
+    "section",
+    { "aria-label": "The email" },
+    el(
+      "div",
+      { class: "card" },
+      el("p", { class: "to" }, el("strong", {}, "To: "), email.to),
+      subject.node,
+      body.node,
+      el("p", { class: "tail soft small" }, SIGNATURE),
+      editable ? el("div", { class: "buttons" }, button("Check again", () => checkAgain(right), "primary")) : null,
+    ),
+  );
+  show(
+    el("h1", { tabindex: -1 }, `Email ${state.index + 1}: ${email.name}`),
+    el("div", { class: "card situation" }, el("h2", {}, "Your situation"), el("p", {}, email.situation)),
+    el("div", { class: "columns" }, left, right),
+  );
+  if (reading) fillReading(right);
+  else if (coached) fillCoaching(right);
+  else fillCorrected(right);
+  refreshEditors();
+  save();
+}
+
+function fillReading(right) {
+  const coached = current().mode === "coached";
+  right.replaceChildren(
+    el(
+      "section",
+      { class: "card", "aria-label": "What to do" },
+      el("h2", {}, coached ? "This time: guided feedback" : "This time: a corrected version"),
+      el("p", {}, "Read the email first. Pretend you wrote it and are about to send it."),
+      el(
+        "p",
+        {},
+        coached
+          ? "Then press the button. The page highlights the places to improve, and you change the email yourself."
+          : "Then press the button. The page shows a corrected version, with a reason for each change. You don't need to edit anything.",
+      ),
+      el(
+        "div",
+        { class: "buttons" },
+        button(
+          "Check my email",
+          () => {
+            current().phase = "feedback";
+            current().checkedAt = now();
+            render();
+            main.querySelector("#feedback-title").focus();
+          },
+          "primary",
+        ),
+      ),
+    ),
+  );
+}
+
+// Re-draws the coaching side only, so the text box keeps its cursor and undo history.
+function fillCoaching(right, message) {
+  const entry = current();
+  const email = emailById(entry.id);
+  const open = entry.problems.filter(isOpen).length;
+  const status = el("p", { class: "status", role: "status", tabindex: -1 });
+  right.replaceChildren(
+    el(
+      "section",
+      { "aria-label": "Guided feedback" },
+      el("h2", { id: "feedback-title", tabindex: -1 }, `${email.problems.length} places to look at again`),
+      el("p", {}, "Change the email yourself, then press “Check again”. Take the hints in any order, or none."),
+      status,
+      email.problems.map((problem, i) => problemCard(right, problem, entry.problems[i], i + 1)),
+      nextCard(open),
+    ),
+  );
+  // Set after the element is on the page, so screen readers announce it.
+  if (message) status.textContent = message;
+  refreshEditors();
+  save();
+}
+
+function problemCard(right, problem, entry, n) {
+  const redraw = (focus) => {
+    fillCoaching(right);
+    right.querySelector(focus)?.focus();
+  };
+  const take = (to, shortOnTime) => {
+    entry.steps.push({ level: to, at: now(), via: shortOnTime ? "short_on_time" : "asked" });
+    if (shortOnTime) entry.shortOnTime = true;
+    redraw(`#${problem.id}-step${to}`);
+  };
+  const settle = () => {
+    entry.fixedBy = "own_judgement";
+    entry.fixedAt = now();
+    entry.result = null;
+    redraw(`#${problem.id}`);
+  };
+  const seen = (step) => entry.steps.some((taken) => taken.level === step);
+  const reached = level(entry);
+  const open = isOpen(entry);
+  const tag = entry.fixedBy ? "✓ Fixed" : entry.thinksWrong ? "Left as it is" : "Open";
+
+  return el(
+    "article",
+    { class: open ? "card" : "card settled", "aria-labelledby": problem.id },
+    el(
+      "div",
+      { class: "place-title" },
+      el("h3", { id: problem.id, tabindex: -1 }, el("span", { class: "num" }, String(n)), problem.place),
+      el("span", { class: "tag" }, tag),
+    ),
+    el("blockquote", {}, problem.quote),
+    [1, 2, 3].filter(seen).map((step) => stepBlock(problem, step)),
+    entry.result && open ? resultNote(entry.result, settle, () => {
+      entry.result = null;
+      redraw(`#${problem.id}`);
+    }) : null,
+    open
+      ? [
+          el(
+            "div",
+            { class: "buttons" },
+            reached < 3 ? button(NEXT_STEP[reached], () => take(reached + 1, false)) : null,
+            reached < 2 ? button("Short on time: show me the fix", () => take(3, true)) : null,
+            button(
+              "I think this is wrong",
+              () => {
+                entry.thinksWrong = true;
+                redraw(`#${problem.id}-why`);
+              },
+              "quiet",
+            ),
+          ),
+          el("p", { class: "soft small", style: "margin: 10px 0 0" }, problem.check ? "“Check again” can check this one." : "The page can't judge this one. You decide when it is fixed."),
+        ]
+      : null,
+    entry.thinksWrong ? wrongBlock(problem, entry, () => redraw(`#${problem.id}`)) : null,
+  );
+}
+
+function resultNote(result, settle, notYet) {
+  const text = {
+    same: "This text is still the same.",
+    judge: "You changed this text. The page can't judge it. Does it work now?",
+    open: "The page still sees something to improve here. It only does a simple check, so it can be mistaken.",
+  }[result];
+  return el(
+    "div",
+    { class: "note" },
+    el("p", {}, text),
+    result === "same"
+      ? null
+      : el(
+          "div",
+          { class: "buttons" },
+          button(result === "judge" ? "Yes, it's fixed" : "I think it's fixed", settle),
+          result === "judge" ? button("Not yet", notYet) : null,
+        ),
+  );
+}
+
+function wrongBlock(problem, entry, redraw) {
+  const why = el("input", { type: "text", id: `${problem.id}-why` });
+  why.value = entry.thinksWrongWhy;
+  why.addEventListener("input", () => {
+    entry.thinksWrongWhy = why.value;
+    save();
+  });
+  return el(
+    "div",
+    { class: "note" },
+    el("p", {}, "Noted, thank you. You can leave this part as it is."),
+    el("p", { style: "margin-top: 8px" }, el("label", { for: why.id }, "Why do you think so? (optional)")),
+    why,
+    current().mode === "coached"
+      ? el(
+          "div",
+          { class: "buttons" },
+          button("Undo", () => {
+            entry.thinksWrong = false;
+            redraw();
+          }),
+        )
+      : null,
+  );
+}
+
+function sectionText(number) {
+  return el(
+    "div",
+    { class: "section-text" },
+    SECTIONS[number].text.map((line) => (line.startsWith("> ") ? el("blockquote", {}, line.slice(2)) : el("p", {}, line))),
+  );
+}
+
+function stepBlock(problem, step) {
+  const content = {
+    1: () => [el("p", { class: "question" }, problem.question)],
+    2: () => [
+      el("p", {}, `Section ${problem.section} of the firm's Client Communication Standard, “${SECTIONS[problem.section].title}”, covers this. Read it, then take another look.`),
+      sectionText(problem.section),
+    ],
+    3: () => [
+      el("p", {}, "You could write:"),
+      el("blockquote", {}, problem.example),
+      el("p", {}, el("strong", {}, "Why: "), problem.why),
+    ],
+  }[step]();
+  return el("div", { class: "step", id: `${problem.id}-step${step}`, tabindex: -1 }, el("h3", {}, STEP_NAMES[step]), content);
+}
+
+// Simple checks in the page, not a real checker. `leaving` runs them once more, silently.
+function runChecks(leaving) {
+  const entry = current();
+  const email = emailById(entry.id);
+  email.problems.forEach((problem, i) => {
+    const item = entry.problems[i];
+    if (item.thinksWrong || item.fixedBy === "own_judgement") return;
+    if (problem.check) {
+      const passes = problem.check(entry);
+      if (passes && !item.fixedBy) {
+        item.fixedBy = "page_check";
+        item.fixedAt = now();
+      } else if (!passes) {
+        item.fixedBy = null;
+        item.fixedAt = null;
+      }
+      item.result = passes ? null : entry[problem.field] === email[problem.field] ? "same" : "open";
+    } else if (!leaving) {
+      item.result = entry[problem.field].includes(problem.quote) ? "same" : "judge";
+    }
+  });
+}
+
+function checkAgain(right) {
+  const entry = current();
+  entry.checks += 1;
+  runChecks(false);
+  const open = entry.problems.filter(isOpen);
+  const toJudge = open.filter((item) => item.result === "judge").length;
+  const message =
+    open.length === 0
+      ? "Checked. Nothing is open any more. You can move on when you are ready."
+      : `Checked. ${open.length === 1 ? "1 place is" : `${open.length} places are`} still open.${toJudge ? " The page needs your own judgement below." : ""}`;
+  fillCoaching(right, message);
+  right.querySelector(".status").focus();
+}
+
+function nextCard(open) {
+  const last = state.index === state.emails.length - 1;
+  const label = last ? "Go to the questions" : "Next email";
+  const slot = el("div", { class: "buttons" });
+  const go = () => {
+    const entry = current();
+    if (entry.mode === "coached") runChecks(true);
+    entry.endedAt = now();
+    if (last) state.screen = "questions";
+    else state.index += 1;
+    render();
+    goTop();
+  };
+  slot.append(
+    button(
+      label,
+      () => {
+        if (!open || !current().problems.some(isOpen)) return go();
+        const sure = button("Move on", go, "primary");
+        slot.replaceChildren(
+          el("p", { style: "margin: 0; width: 100%" }, `${open === 1 ? "1 place is" : `${open} places are`} still open. That's fine. You can keep working or move on.`),
+          sure,
+        );
+        sure.focus();
+      },
+      open ? null : "primary",
+    ),
+  );
+  return slot;
+}
+
+function fillCorrected(right) {
+  const entry = current();
+  const email = emailById(entry.id);
+  const pieces = (field) =>
+    email.problems.map((problem, i) => ({ n: i + 1, text: problem.field === field ? problem.corrected : null }));
+  right.replaceChildren(
+    el(
+      "section",
+      { "aria-label": "Corrected version" },
+      el("h2", { id: "feedback-title", tabindex: -1 }, "Corrected version"),
+      el(
+        "div",
+        { class: "card" },
+        el("p", { class: "version" }, el("strong", {}, "Subject: "), marked(email.correctedSubject, pieces("subject")).slice(0, -1)),
+        el("p", { class: "version", style: "margin-top: 12px" }, marked(email.correctedBody, pieces("body")).slice(0, -1)),
+      ),
+      el("h2", {}, "What changed, and why"),
+      email.problems.map((problem, i) => {
+        const item = entry.problems[i];
+        const slot = el("div", {});
+        const draw = () => {
+          slot.replaceChildren(
+            item.thinksWrong
+              ? wrongBlock(problem, item, draw)
+              : button(
+                  "I think this is wrong",
+                  () => {
+                    item.thinksWrong = true;
+                    draw();
+                    slot.querySelector("input").focus();
+                    save();
+                  },
+                  "quiet",
+                ),
+          );
+        };
+        draw();
+        return el(
+          "article",
+          { class: "card settled" },
+          el("h3", {}, el("span", { class: "num" }, String(i + 1)), problem.place),
+          el("p", {}, problem.why),
+          slot,
+        );
+      }),
+      nextCard(0),
+    ),
+  );
+}
+
+// ---------- questions ----------
+function choice(name, question, options, value, onpick, stacked) {
+  return el(
+    "fieldset",
+    {},
+    el("legend", {}, question),
+    el(
+      "div",
+      { class: stacked ? "options stack" : "options" },
+      options.map(([key, label]) => {
+        const input = el("input", {
+          type: "radio",
+          name,
+          value: key,
+          onchange: () => {
+            onpick(key);
+            save();
+          },
+        });
+        input.checked = value === key;
+        return el("label", {}, input, label);
+      }),
+    ),
+  );
+}
+function freeText(key, label) {
+  const box = el("textarea", { id: key, rows: 3 });
+  box.value = state.answers[key];
+  box.addEventListener("input", () => {
+    state.answers[key] = box.value;
+    save();
+  });
+  return el("p", {}, el("label", { for: key }, label), box);
+}
+const RATINGS = [
+  ["helped", "Helped"],
+  ["didnt_help", "Didn't help"],
+  ["annoyed", "Annoyed me"],
+];
+// Everything the person saw: the highlight and each hint taken, or the correction.
+function shownHints(entry) {
+  return emailById(entry.id).problems.map((problem, i) => ({
+    problem,
+    hints:
+      entry.mode === "corrected"
+        ? [{ key: `${problem.id}.corrected`, name: "Corrected version", text: problem.why }]
+        : [0, 1, 2, 3]
+            .filter((step) => step === 0 || entry.problems[i].steps.some((taken) => taken.level === step))
+            .map((step) => ({
+              key: `${problem.id}.${step}`,
+              name: STEP_NAMES[step],
+              text: [problem.quote, problem.question, `Section ${problem.section}, ${SECTIONS[problem.section].title}`, problem.example][step],
+            })),
+  }));
+}
+
+function showQuestions() {
+  const answers = state.answers;
+  const pick = (key) => (value) => {
+    answers[key] = value;
+  };
+  const ask = (text) => el("span", { class: "ask" }, text);
+  show(
+    el("h1", { tabindex: -1 }, "What helped, and what didn't?"),
+    el("p", {}, "There are no right answers. Honest criticism is the most useful thing you can give us. You can skip a question."),
+    state.emails.map((entry) =>
+      el(
+        "section",
+        { class: "card" },
+        el("h2", {}, `${emailById(entry.id).name} (${entry.mode === "coached" ? "guided feedback" : "corrected version"})`),
+        shownHints(entry).map(({ problem, hints }) => [
+          el("h3", { style: "margin-top: 16px" }, problem.place),
+          hints.map((hint) =>
+            choice(
+              hint.key,
+              [ask(hint.name), el("br"), el("span", { class: "soft small" }, hint.text)],
+              RATINGS,
+              answers.hints[hint.key],
+              (value) => {
+                answers.hints[hint.key] = value;
+              },
+            ),
+          ),
+        ]),
+      ),
+    ),
+    el(
+      "section",
+      { class: "card" },
+      el("h2", {}, "The whole session"),
+      choice(
+        "gaveUp",
+        ask("With the guided feedback, was there a point where you stopped trying and just wanted the answer?"),
+        [
+          ["never", "No, I didn't have that"],
+          ["highlight", "Yes, when I saw only the highlighted place"],
+          ["question", "Yes, after the question"],
+          ["section", "Yes, after the section of the standard"],
+          ["example", "Yes, even after the example"],
+        ],
+        answers.gaveUp,
+        pick("gaveUp"),
+        true,
+      ),
+      freeText("gaveUpWhere", "If yes, where was it, and what was going on?"),
+      choice(
+        "prefer",
+        ask("Which way would you rather learn?"),
+        [
+          ["hints", "Guided feedback, one hint at a time"],
+          ["corrected", "A corrected version with reasons"],
+          ["depends", "It depends on the mistake"],
+          ["neither", "Neither"],
+        ],
+        answers.prefer,
+        pick("prefer"),
+        true,
+      ),
+      freeText("preferWhy", "Why?"),
+      choice(
+        "deadline",
+        ask("You have to send an email in ten minutes. Would you use the guided feedback?"),
+        [
+          ["yes_hints", "Yes, with the hints"],
+          ["yes_fix", "Yes, but I would go straight to the fix"],
+          ["no", "No"],
+        ],
+        answers.deadline,
+        pick("deadline"),
+        true,
+      ),
+      freeText("other", "Anything else you want to tell us?"),
+      el("p", { class: "soft small" }, "Please don't write names or other personal data."),
+    ),
+    el(
+      "div",
+      { class: "buttons" },
+      button(
+        "Finish",
+        () => {
+          tick();
+          state.screen = "done";
+          state.finishedAt = new Date().toISOString();
+          render();
+          goTop();
+        },
+        "primary",
+      ),
+    ),
+  );
+}
+
+// ---------- results ----------
+function results() {
+  return {
+    format: "groundwork-coaching-tryout/1",
+    participant: state.code,
+    planRow: ((Number(state.code.slice(1)) - 1) % PLAN.length) + 1,
+    startedAt: state.startedAt,
+    finishedAt: state.finishedAt,
+    activeSeconds: round(state.clock),
+    notes: "Seconds count only while the page is visible. For each problem, seconds run from the moment the feedback appeared.",
+    emails: state.emails.map((entry, index) => {
+      const email = emailById(entry.id);
+      const since = (at) => (at === null ? null : round(at - entry.checkedAt));
+      return {
+        position: index + 1,
+        email: entry.id,
+        mode: entry.mode,
+        secondsReading: round(entry.checkedAt - entry.openedAt),
+        secondsWithFeedback: round(entry.endedAt - entry.checkedAt),
+        timesChecked: entry.checks,
+        problems: email.problems.map((problem, i) => {
+          const item = entry.problems[i];
+          const base = { problem: problem.id, rule: problem.rule, labelledEmail: problem.from };
+          const wrong = { thinksWrong: item.thinksWrong, thinksWrongWhy: item.thinksWrongWhy };
+          if (entry.mode === "corrected") return { ...base, ...wrong };
+          return {
+            ...base,
+            highestLevel: level(item),
+            stepsUsed: item.steps.map((step) => ({ level: step.level, via: step.via, atSeconds: since(step.at) })),
+            shortOnTime: item.shortOnTime,
+            ...wrong,
+            fixed: item.fixedBy !== null,
+            fixedAccordingTo: item.fixedBy,
+            secondsToFixed: since(item.fixedAt),
+          };
+        }),
+        finalText: entry.mode === "coached" ? { subject: entry.subject, body: entry.body } : null,
+      };
+    }),
+    questions: {
+      hints: state.emails.flatMap((entry) =>
+        shownHints(entry).flatMap(({ problem, hints }) =>
+          hints.map((hint) => ({
+            problem: problem.id,
+            shown: entry.mode === "corrected" ? "corrected_version" : `level_${hint.key.split(".")[1]}`,
+            answer: state.answers.hints[hint.key] ?? null,
+          })),
+        ),
+      ),
+      gaveUp: state.answers.gaveUp,
+      gaveUpWhere: state.answers.gaveUpWhere,
+      prefer: state.answers.prefer,
+      preferWhy: state.answers.preferWhy,
+      deadline: state.answers.deadline,
+      other: state.answers.other,
+    },
+  };
+}
+
+function showDone() {
+  const text = JSON.stringify(results(), null, 2);
+  const file = `coaching-tryout-${state.code}.json`;
+  const said = el("p", { role: "status", style: "margin: 12px 0 0" });
+  const copy = el("textarea", { readonly: true, rows: 10, "aria-label": "Results as text" });
+  copy.value = text;
+  show(
+    el("h1", { tabindex: -1 }, "Thank you. That's everything."),
+    el("p", {}, "One last step: download your results file and give it to the person running the session. It holds your code, your answers and what you did on the page."),
+    el(
+      "div",
+      { class: "card" },
+      button(
+        "Download the results file",
+        () => {
+          const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+          el("a", { href: url, download: file }).click();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          said.textContent = `Look for ${file} in your downloads folder.`;
+        },
+        "primary",
+      ),
+      said,
+    ),
+    el("details", {}, el("summary", {}, "See what is in the file, or copy it if the download doesn't work"), el("p", { style: "margin-top: 10px" }, copy)),
+    el("p", {}, button("Back to the questions", () => {
+      state.screen = "questions";
+      lastTick = Date.now();
+      render();
+      goTop();
+    }, "quiet")),
+  );
+}
+
+state = load();
+render();
+</script>
+</body>
+</html>

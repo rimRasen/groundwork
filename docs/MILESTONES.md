@@ -442,17 +442,17 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 ### M2.9 · Try the coaching before building it
 `area:research` `size:M` `depends:M2.1`
 
-**Goal:** A throwaway page where 3 to 5 people get coached through three flawed emails, and `docs/spikes/coaching-tryout.md` with what happened and a go, change or stop.
+**Goal:** A throwaway page where 3 to 5 people work through four flawed emails (two coached, two corrected), and `docs/spikes/coaching-tryout.md` with what happened and a go, change or stop.
 
 **Why:** As planned, nobody uses the coaching until M5.6, after accounts, screens and the checker are built. M2.1 shows whether hints leak; it doesn't show whether people find them useful or annoying. This is the cheapest moment to find out.
 
 **Read first:** `docs/spikes/llm.md`; `docs/research/background.md` (short version); PROJECT_REPORT 2.2.
 
 **Tasks**
-- [ ] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
-- [ ] Half the emails coached, half corrected with a short reason, in mixed order (for writing, seeing a corrected version is the method to beat: Lira et al., M1.1)
+- [x] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
+- [x] Half the emails coached, half corrected with a short reason, in mixed order (for writing, seeing a corrected version is the method to beat: Lira et al., M1.1)
 - [ ] Afterwards: which hints helped, where they gave up, and whether they would use it under a deadline
-- [ ] No names or personal data; a participant code only
+- [x] No names or personal data; a participant code only
 
 **Done when**
 - [ ] The write-up lists what to change in the mentor policy (M2.4) before it is decided
