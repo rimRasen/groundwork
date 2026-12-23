@@ -46,16 +46,19 @@ Groundwork reverses the default: the AI's job is to make the junior able to do t
 
 ## 2. Is This a Real Pain Point?
 
-Short answer: yes. The problem is real and studied, and the core idea (hints instead of answers) has evidence behind it. What's new is applying it inside real work, with a firm's own rules, rather than in a classroom.
+Short answer: probably. The risk is real and studied: open access to AI can raise results today and lower learning. Hints instead of answers can prevent that harm, but have not been shown to beat learning without AI. For professional writing, some evidence favours showing a good example.
+
+Coaching software for jobs is not new. What we have not found is coaching on a junior's real work, against the firm's own rules.
 
 ### 2.1 Evidence
 
-Worth reading in full during M1.1:
+Checked in M1.1. Sources, numbers and limits: `docs/research/background.md`.
 
-- **AI help can raise practice performance and lower learning.** In a field experiment with high-school maths students (Bastani et al., "Generative AI can harm learning"), students with unrestricted GPT-4 access did much better on practice problems but worse on a later exam without it than students who never had access. A tutor version, which gave hints instead of answers, largely removed that harm. This is the closest existing evidence for Groundwork's core idea.
-- **Relying on AI reduces critical thinking at work.** A 2025 Microsoft Research and Carnegie Mellon survey of knowledge workers (Lee et al., CHI 2025) found that higher confidence in generative AI went with less critical thinking effort, and that workers shifted from doing tasks to overseeing AI output.
-- **Entry-level roles are hit first.** Labour-market studies from 2025 (for example Stanford's Digital Economy Lab, "Canaries in the Coal Mine") reported falling employment for early-career workers in the occupations most exposed to AI. Fewer junior seats means each junior has to become useful faster.
-- **The learning science already exists.** Intelligent tutoring systems have used hint ladders and "ask, don't tell" for decades (Cognitive Tutors; the "assistance dilemma" described by Koedinger and Aleven).
+- **AI help can raise practice performance and lower learning.** In a field experiment with high-school maths students (Bastani et al., "Generative AI without guardrails can harm learning", PNAS 2025), students with open GPT-4 access did 48% better on practice problems and 17% worse on a later exam without it than students who never had access. A tutor version largely removed that harm. It gave hints instead of answers, and it was supplied with teacher-written solutions, common mistakes and hints for each problem. Its students did no better on the exam than students without AI. This is the closest evidence for hints.
+- **For writing, showing a good example may teach more.** Closer to our tasks, a study of cover letters (Lira et al., 2026, not peer reviewed) found that people learned more from seeing an AI-improved version than from practising alone. Groundwork has to show it can do better than that (M9.4).
+- **People who trust AI more report thinking less critically.** A 2025 Microsoft Research and Carnegie Mellon survey of knowledge workers (Lee et al., CHI 2025) found that higher confidence in generative AI went with less critical thinking effort, and that workers shifted from doing tasks to overseeing AI output. These are people's own reports at one moment, so they do not show cause.
+- **Entry-level hiring has weakened in AI-exposed jobs in the US.** Stanford's Digital Economy Lab ("Canaries in the Coal Mine?", updated August 2026) finds employment of 22 to 25-year-olds in these jobs 19% below where it would be had it kept pace with less-exposed jobs. The authors do not claim AI is the cause, and others point to interest rates. If firms hire fewer juniors, each one may be expected to become useful faster. That last step is our assumption.
+- **The learning science is older than AI, and not settled.** Tutoring systems have used step-by-step hints for decades (Cognitive Tutors). When to help and when to hold back is still an open question, which Koedinger and Aleven call the "assistance dilemma".
 
 ### 2.2 Where the idea could fail
 
@@ -63,15 +66,15 @@ These are design problems to solve, and the design below answers each one:
 
 | Risk | Why it matters | Design answer |
 |---|---|---|
-| Juniors find it annoying | A tool that slows people down loses to one that doesn't | Coaching runs only when the junior asks for a check or submits; "short on time" reveals the fix at once |
-| It feels like surveillance | Juniors hide mistakes; managers misuse the data | No per-incident alerts; juniors see everything managers see; trends, not tallies |
-| The numbers are unfair | Harder tasks produce more errors | Error rates per opportunity (per time a rule applied), with confidence shown |
-| Juniors game the metric | The number improves, the skill doesn't | The skill signal is the first draft before any hint, which can't be changed afterwards |
-| The checker is wrong | False alarms destroy trust | "I think this is wrong" on every finding; false-positive rate tracked per rule |
-| Juniors come to depend on Groundwork instead | Write carelessly, press "Check", fix what lights up | Juniors look for problems themselves first (M5.8); help fades as they improve (M6.7); repeat problems are measured (M6.8) |
+| Juniors find it annoying | A tool that slows people down may not be used | Coaching runs only when the junior asks for a check or submits; "short on time" reveals the fix at once |
+| It feels like surveillance | Juniors may hide mistakes; managers may misuse the data | No per-incident alerts; juniors see everything managers see; trends, not tallies |
+| The numbers are unfair | Harder tasks produce more errors | Error rates per opportunity (per time a rule applied), with a range. This corrects for how many checks there were, not for how hard they were |
+| Juniors game the metric | The number improves, the skill doesn't | The skill signal is the first draft before any Groundwork hint. It can't be changed afterwards, but it can be improved with outside help, so it is never proof of unaided skill (D-020) |
+| The checker is wrong | False alarms can destroy trust | "I think this is wrong" on every finding; false-positive rate tracked per rule |
+| Juniors come to depend on Groundwork instead | Write carelessly, press "Check", fix what lights up | Juniors look for problems themselves first (M5.8); practice comes back later and repeat problems are measured (M6.8); help fades as they improve (M6.7, to be tested) |
 | The first draft was written by another AI | Then it shows the tool's skill, not the junior's | Never call it proof of unaided skill (D-020); train and measure reviewing AI work directly (M15) |
 | A trend is only chance | A manager reads "slipping" into one unlucky email | Trends only on clear evidence (D-018, `docs/spikes/skill-signal.md`) |
-| The mentor leaks the answer | Then it's just a slower auto-fix | A leak guard checks every message; leak rate is the mentor's main metric |
+| The mentor leaks the answer | Then the junior may copy without thinking | A leak guard checks every message; leak rate is the mentor's main metric |
 
 ---
 
@@ -185,7 +188,7 @@ Even as a personal project, the design should be one a real firm could use, beca
 - **No snitching.** No per-incident manager notifications, live feeds or raw drafts on the manager side. This is part of the data model (D-013), not a setting.
 - **Symmetric visibility.** Juniors see everything managers see about them.
 - **Humans decide.** Readiness reports contain evidence, not verdicts.
-- **Regulation as a design check.** In the EU, AI used to evaluate workers' performance or inform hiring and promotion is classed as high-risk under the AI Act (transparency, human oversight, logging), and employee monitoring falls under GDPR and, in countries like France and Germany, works council consultation. The choices above are what would make a real deployment possible.
+- **Regulation as a design check.** In the EU, AI used to evaluate workers' performance or inform hiring and promotion is classed as high-risk under the AI Act (transparency, human oversight, logging), and employee monitoring falls under GDPR and, in countries like France and Germany, works council consultation. The manager views and readiness reports would very probably count as high-risk, even without a hire recommendation, with duties from 2 December 2027. Coaching that only the junior sees probably would not, so it must stay usable without the manager side. The choices above help, but do not meet those duties by themselves (not legal advice; `docs/research/background.md`).
 - **Data minimization.** Work item text is deleted after a retention period; the skill record keeps outcomes and rule ids, not documents.
 - **Fictional data only.** The project uses a fictional firm, so no real client or employee data is involved.
 
@@ -335,4 +338,4 @@ Not in the MVP: email and spreadsheet integrations, single sign-on, real data, v
 
 ## 16. Conclusion
 
-AI made juniors faster and, quietly, less skilled. Groundwork keeps the speed where it matters and puts the learning back: it notices the mistake, asks the question a good senior would ask, and turns the answer into evidence the junior and the firm can both trust.
+AI can make juniors faster while quietly costing them practice. Groundwork keeps the speed where it matters and puts the learning back: it notices the mistake, asks the question a good senior would ask, and turns the answer into evidence the junior and the firm can both trust.

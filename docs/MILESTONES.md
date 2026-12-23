@@ -184,15 +184,15 @@ The research, the fictional firm, and work items with known problems that every 
 **Read first:** PROJECT_REPORT sections 2, 7, 8 and 12.
 
 **Tasks**
-- [ ] Read and summarize Bastani et al. ("Generative AI can harm learning"): what the tutor version did differently, and the effect sizes
-- [ ] Read Lee et al. (CHI 2025) on generative AI and critical thinking
-- [ ] Read about hint ladders and the assistance dilemma (Koedinger and Aleven) and Bayesian Knowledge Tracing
+- [x] Read and summarize Bastani et al. ("Generative AI can harm learning"): what the tutor version did differently, and the effect sizes
+- [x] Read Lee et al. (CHI 2025) on generative AI and critical thinking
+- [x] Read about hint ladders and the assistance dilemma (Koedinger and Aleven) and Bayesian Knowledge Tracing
 - [ ] Try ChatGPT study mode and Claude's learning mode on a junior-style task; note what they do well and what Groundwork does differently
-- [ ] Skim the EU AI Act's high-risk employment category and note anything that changes the design
-- [ ] Update PROJECT_REPORT if a claim turns out wrong
+- [x] Skim the EU AI Act's high-risk employment category and note anything that changes the design
+- [x] Update PROJECT_REPORT if a claim turns out wrong
 
 **Done when**
-- [ ] Every claim in PROJECT_REPORT section 2 has a source in `background.md`, or has been corrected
+- [x] Every claim in PROJECT_REPORT section 2 has a source in `background.md`, or has been corrected
 
 ### M1.2 · The fictional firm and its playbook
 `area:data` `size:M` `depends:—`
@@ -351,6 +351,8 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 - [ ] Each level: allowed content, forbidden content, maximum length, a template fallback
 - [ ] Leak definition with examples (quotes the fix, names the missing element too directly, gives the exact wording)
 - [ ] When the mentor speaks (on check and submit only); several findings at once (by severity, at most N open)
+- [ ] One guiding question per finding: if it doesn't help, address the mistake instead of asking a second question (M1.1)
+- [ ] Level 3 as a worked example: the corrected version, why, and a next case to try alone. Reaching it is not worded as failure (M1.1)
 - [ ] Junior replies: what the mentor does with an answer, a wrong answer, "I don't know", off-topic text
 - [ ] "Short on time" and "I think this is wrong" behaviour (D-014)
 - [ ] Tone rules; record D-010 and D-014
@@ -444,11 +446,11 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 
 **Why:** As planned, nobody uses the coaching until M5.6, after accounts, screens and the checker are built. M2.1 shows whether hints leak; it doesn't show whether people find them useful or annoying. This is the cheapest moment to find out.
 
-**Read first:** `docs/spikes/llm.md`; PROJECT_REPORT 2.2.
+**Read first:** `docs/spikes/llm.md`; `docs/research/background.md` (short version); PROJECT_REPORT 2.2.
 
 **Tasks**
 - [ ] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
-- [ ] Half the emails coached, half simply corrected, in mixed order
+- [ ] Half the emails coached, half corrected with a short reason, in mixed order (for writing, seeing a corrected version is the method to beat: Lira et al., M1.1)
 - [ ] Afterwards: which hints helped, where they gave up, and whether they would use it under a deadline
 - [ ] No names or personal data; a participant code only
 
@@ -1000,7 +1002,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 
 **Goal:** As a junior gets reliable at a skill, the mentor gives less: first the highlight, then only "there are 2 problems here", then nothing until submit.
 
-**Why:** Help that never shrinks teaches people to wait for it. Fading is what turns coaching into independence.
+**Why:** Help that never shrinks may teach people to wait for it. The evidence for fading is mixed (M1.1), so this is a guess to test. Spaced practice (M6.5, M6.8) has stronger evidence and comes first.
 
 **Read first:** `mentor-policy.md`; M1.1's notes on the assistance dilemma.
 
@@ -1300,7 +1302,7 @@ Find out how well it works, honestly.
 
 **Why:** It is the one test of the core idea itself: does coaching leave people better at the work than auto-fix? A handful of people shows a direction at most.
 
-**Read first:** PROJECT_REPORT section 11; M1.1's notes on Bastani et al.
+**Read first:** PROJECT_REPORT section 11; M1.1's notes on Bastani et al. and Lira et al. (seeing a corrected version taught writing better than practising alone, so the comparison group is a serious rival).
 
 **Tasks**
 - [ ] Write down the measure and the analysis before the first participant starts
