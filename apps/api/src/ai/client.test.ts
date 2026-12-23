@@ -109,6 +109,21 @@ describe("createAiClient: fallback", () => {
     expect(result.call.fallbacks).toEqual([{ provider: "ollama", reason: "not reachable" }]);
   });
 
+  it("asks nobody else once the caller has stopped the call", async () => {
+    const caller = new AbortController();
+    const first = new MockLanguageModelV4({
+      doGenerate: ({ abortSignal }) => {
+        caller.abort();
+        return Promise.reject(abortSignal?.reason);
+      },
+    });
+    const second = new MockLanguageModelV4({ doGenerate: answer(verdict) });
+    const ai = client("live", [provider("gemini", first), provider("ollama", second)]);
+    await expect(ai.generate({ ...request, signal: caller.signal })).rejects.toThrow();
+    expect(first.doGenerateCalls).toHaveLength(1);
+    expect(second.doGenerateCalls).toHaveLength(0);
+  });
+
   it("does not fall back on a bad request: that's our bug, not an outage", async () => {
     const first = new MockLanguageModelV4({ doGenerate: () => Promise.reject(apiError(400)) });
     const second = new MockLanguageModelV4({ doGenerate: answer(verdict) });

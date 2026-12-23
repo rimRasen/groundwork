@@ -74,6 +74,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Web pages for signed-in people live under `apps/web/src/routes/_signed-in/`. `apps/web/src/session.ts` holds each role's navigation; a page names its roles with `onlyFor`. Requests go through `answer()` (`apps/web/src/api.ts`), and a `not_signed_in` answer anywhere leads back to login. `/status` shows whether the API and database are up.
 - Only `apps/api` writes to the database; `apps/web` talks to it through the typed Hono client.
 - Background jobs run inside the API with pg-boss (`apps/api/src/jobs`). A job is a plain function that takes the current time and uses `asSystem` (`apps/api/src/db/request.ts`), one organization at a time. The daily retention job clears old work text (`docs/design/schema.md`).
+- Work that outlives its request (the model's part of a check) runs in the API process through `apps/api/src/background.ts`, which logs errors and is waited for at shutdown.
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
 - The mentor's words are content, not labels: every fixed sentence is in `apps/api/src/mentor/words.ts`, prepared questions are in the playbook. The API sends them as text.
 - Every finding cites its rule (with version) and an evidence span.
@@ -94,4 +95,4 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.2, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3, M4.4. M5.1 is done except that a person must review the 36 draft questions (`docs/review/prepared-questions.md`). M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.2, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3, M4.4, M4.5. M5.1 is done except that a person must review the 36 draft questions (`docs/review/prepared-questions.md`). M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.

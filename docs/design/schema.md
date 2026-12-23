@@ -44,6 +44,7 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 ```
 
 - **Revisions:** saving changes the newest revision until a check runs on it. Then it is frozen, and the next save starts a new one. Submitting is a check too, and locks the item.
+- **Checks:** `started_at` is set when a check starts and again when a failed one is retried. One that is still `running` after two minutes counts as failed (`apps/api/src/checker/check-view.ts`); the row itself keeps `running` until a retry.
 - **First draft:** the revision of the first check has `is_first_draft`; the database allows one per work item.
 - **Rule versions:** opportunities, findings and events point at the version they were made with. `scored` says whether its results count (D-019).
 - **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.

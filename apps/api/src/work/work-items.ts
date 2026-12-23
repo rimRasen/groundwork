@@ -9,6 +9,7 @@ import type { EmailContent, WorkpaperContent } from "@groundwork/core";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Person } from "../auth/auth.js";
+import { statusNow } from "../checker/check-view.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { checks, clients, engagements, workItemRevisions, workItems } from "../db/schema.js";
@@ -38,11 +39,16 @@ async function currentRevision(tx: Transaction, workItemId: string) {
 }
 
 /** Finds the item and locks it, so two requests can't change it at the same time. */
-async function lockDraft(tx: Transaction, id: string): Promise<WorkItem> {
+async function lockItem(tx: Transaction, id: string): Promise<WorkItem> {
   if (!z.uuid().safeParse(id).success) throw new AppError("work_item_not_found", 404);
   const [item] = await tx.select().from(workItems).where(eq(workItems.id, id)).for("update");
   if (!item) throw new AppError("work_item_not_found", 404);
   if (item.status === "closed") throw new AppError("work_item_closed", 409);
+  return item;
+}
+
+async function lockDraft(tx: Transaction, id: string): Promise<WorkItem> {
+  const item = await lockItem(tx, id);
   if (item.status !== "draft") throw new AppError("already_submitted", 409);
   return item;
 }
@@ -174,18 +180,41 @@ export async function saveContent(
 }
 
 /**
- * Freezes the current revision and opens a check on it. The checker (M4.1) then runs it.
- * Submitting is a check too, after which the item can't be changed.
+ * Freezes the current revision and opens a check on it, which the caller then runs if
+ * `started`. Submitting always opens a new check, after which the item can't be changed.
+ * Checking the same text again gives the check it already has; a failed one is started
+ * again, also when the item is submitted. The item stays locked while this is decided, so
+ * a double click gives one check.
  */
 export function startCheck(
   db: Database,
   junior: Person,
   id: string,
   trigger: "check" | "submit",
-): Promise<{ checkId: string; revision: number }> {
+): Promise<{ checkId: string; revision: number; started: boolean }> {
   return asPerson(db, junior, async (tx) => {
-    const item = await lockDraft(tx, id);
+    const item = trigger === "submit" ? await lockDraft(tx, id) : await lockItem(tx, id);
     const current = await currentRevision(tx, id);
+    if (trigger === "check") {
+      // Locked too: an older run may be storing its results right now.
+      const [newest] = await tx
+        .select({ id: checks.id, status: statusNow })
+        .from(checks)
+        .where(eq(checks.revisionId, current.id))
+        .orderBy(desc(checks.createdAt))
+        .limit(1)
+        .for("update");
+      if (newest) {
+        const started = newest.status === "failed";
+        if (started) {
+          await tx
+            .update(checks)
+            .set({ status: "running", startedAt: rightNow, finishedAt: null })
+            .where(eq(checks.id, newest.id));
+        }
+        return { checkId: newest.id, revision: current.number, started };
+      }
+    }
     const [earlier] = await tx
       .select({ id: workItemRevisions.id })
       .from(workItemRevisions)
@@ -203,6 +232,8 @@ export function startCheck(
         juniorId: item.juniorId,
         revisionId: current.id,
         trigger,
+        createdAt: rightNow,
+        startedAt: rightNow,
       })
       .returning({ id: checks.id });
     if (!check) throw new Error("the check was not created");
@@ -212,9 +243,13 @@ export function startCheck(
         .set({ status: "submitted", submittedAt: sql`now()`, updatedAt: sql`now()` })
         .where(eq(workItems.id, id));
     }
-    return { checkId: check.id, revision: current.number };
+    return { checkId: check.id, revision: current.number, started: true };
   });
 }
+
+/** Not `now()`, the start of the transaction: one that waited for the lock would seem older
+ * than the one it waited for. */
+const rightNow = sql`clock_timestamp()`;
 
 /** What the junior sees: a draft that has been checked shows as "checked". */
 const stateOf = (status: WorkItem["status"], checked: boolean) =>

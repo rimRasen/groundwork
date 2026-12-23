@@ -33,6 +33,8 @@ export type GenerateRequest<T> = {
   schema: z.ZodType<T>;
   temperature?: number;
   maxOutputTokens?: number;
+  /** Stops the call. Then no other provider is asked and nothing is tried again. */
+  signal?: AbortSignal | undefined;
 };
 
 export type CallRecord = {
@@ -103,6 +105,7 @@ export function createAiClient(options: AiClientOptions): AiClient {
             output: Output.object({ schema: request.schema }),
             maxRetries: 0, // retries and fallback are decided below, so they are recorded
             timeout: options.timeoutMs,
+            ...(request.signal ? { abortSignal: request.signal } : {}),
             ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
             ...(request.maxOutputTokens === undefined
               ? {}
@@ -122,12 +125,13 @@ export function createAiClient(options: AiClientOptions): AiClient {
           options.onCall?.(call);
           return { output: result.output as T, call };
         } catch (error) {
+          if (request.signal?.aborted) throw error;
           const reason = fallbackReason(error);
           if (reason === undefined) throw error;
           fallbacks.push({ provider: candidate.name, reason });
           const wait = candidate === last && isBusy(error) ? waits.shift() : undefined;
           if (wait !== undefined) {
-            await sleep(wait);
+            await sleep(wait, undefined, { signal: request.signal });
             queue.push(candidate);
           }
         }

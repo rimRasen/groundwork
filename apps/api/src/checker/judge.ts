@@ -42,7 +42,12 @@ const SECOND_QUESTION =
   "\n\nYou answered this before and called the rule violated, but your quote was not found word for word in the work. Judge again. Either copy the exact words that break the rule from the work, or say that the rule is followed.";
 
 /** The caller has already checked the rule's named conditions (`ruleApplies`). */
-export async function judge(ai: AiClient, rule: Rule, work: Work): Promise<Judgment> {
+export async function judge(
+  ai: AiClient,
+  rule: Rule,
+  work: Work,
+  signal?: AbortSignal,
+): Promise<Judgment> {
   if (rule.check.type !== "ai_judged") throw new Error(`${rule.id} is not an AI-judged rule`);
   const { criterion, hints } = rule.check;
   const { judged } = rule.applies_when;
@@ -66,6 +71,7 @@ export async function judge(ai: AiClient, rule: Rule, work: Work): Promise<Judgm
       schema: VerdictSchema,
       temperature: 0,
       maxOutputTokens: 2000,
+      signal,
     });
     if (judged && !output.applies) return { kind: "not_applicable" };
     if (!output.violated) return { kind: "followed" };
