@@ -18,6 +18,8 @@
 #                   ai_judged: a criterion the model judges, with a quoted span; optional hints
 #   location        where findings point (email.subject, wp.totals, ...)
 #   examples        one passing and one failing example
+#   questions       optional: one or two guiding questions, shown word for word at hint level 1.
+#                   A person reviews each one first (docs/review/prepared-questions.md)
 #   enabled         default true
 # A param or hint written as "$name" is replaced by the constant `name`.
 
@@ -100,6 +102,9 @@ rules:
     examples:
       good: "[TWB-FY26] December bank statements"
       bad: "Bank statements"
+    questions:
+      - If the client searched for this email in three months, how quickly would they find it?
+      - What can the client tell about this email before opening it?
 
   - id: COMM-STR-02
     title: Requests say what and by when
@@ -122,6 +127,9 @@ rules:
     examples:
       good: Could you send the December 2026 statements for both current accounts by Friday 15 January?
       bad: Could you send over the bank stuff when you get a chance?
+    questions:
+      - How easily can the client do what you ask, using only this email?
+      - What would the client do first after reading this on a busy Monday?
 
   - id: COMM-STR-03
     title: One topic, main point first
@@ -145,6 +153,9 @@ rules:
       bad: |
         Dear Ben,
         As you may remember, we attended the count on 31 December, and since then we have been working through the results, which took longer than planned because of the holidays. Also, the parking at your warehouse was full. Anyway, could you send the count sheets?
+    questions:
+      - What would a busy client remember of this email an hour later?
+      - If the client had ten seconds for this email, what would they know at the end of them?
 
   - id: COMM-STR-04
     title: Mentioned attachments are attached
@@ -162,6 +173,8 @@ rules:
     examples:
       good: Please find attached our list of outstanding items. (attachments ["Outstanding items TWB-FY26.pdf"])
       bad: Please find attached our list of outstanding items. (no attachments)
+    questions:
+      - What will the client do right after reading this sentence?
 
   - id: COMM-STR-05
     title: Complete signature block
@@ -185,6 +198,8 @@ rules:
       bad: |
         Thanks,
         Lena
+    questions:
+      - What would somebody at the client who has never met you make of this email?
 
   - id: COMM-DIS-01
     title: Draft figures carry the draft disclaimer
@@ -204,6 +219,9 @@ rules:
         Our proposed adjustment to the inventory provision is €42,300.
         These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
       bad: Our proposed adjustment to the inventory provision is €42,300.
+    questions:
+      - If this email were forwarded outside the client's company, what might a reader do with what it says?
+      - What might someone decide after reading this email?
 
   - id: COMM-DIS-02
     title: No assurance before sign-off
@@ -223,6 +241,9 @@ rules:
     examples:
       good: We have completed our testing of receivables and have no further requests in that area at this stage.
       bad: Good news, receivables are all fine, so you shouldn't have any issues with the opinion.
+    questions:
+      - What could the client tell their board after reading this sentence?
+      - If this sentence were read out at the client's bank, what would people take from it?
 
   - id: COMM-CONF-01
     title: Confidentiality notice at the end
@@ -257,6 +278,9 @@ rules:
     examples:
       good: (to Tidewater Bakeries) We have seen this treatment questioned in practice, so we would like to understand your reasoning.
       bad: (to Tidewater Bakeries) Northgate Logistics had exactly the same issue last year.
+    questions:
+      - What could a competitor learn from this email?
+      - Which part of this email would surprise the client most?
 
   - id: COMM-CONF-03
     title: No internal material
@@ -274,6 +298,9 @@ rules:
     examples:
       good: We have one remaining question on the December bank reconciliation.
       bad: Per C-2 there is still a review note to be cleared on the bank rec.
+    questions:
+      - What would the client understand from this sentence?
+      - What questions might the client ask you after reading this?
 
   - id: COMM-TONE-01
     title: Professional and courteous
@@ -292,6 +319,9 @@ rules:
     examples:
       good: We have not yet received the confirmation letters. Could you let us know when they are likely to be sent?
       bad: As I already told you twice, we still don't have the confirmation letters.
+    questions:
+      - How would the client feel after reading this sentence?
+      - How would this sound if the client read it aloud to a colleague?
 
   - id: COMM-TONE-02
     title: No informal language
@@ -309,6 +339,9 @@ rules:
     examples:
       good: Thank you for sending the ledger so quickly.
       bad: Thx for the ledger!! 🙂
+    questions:
+      - What impression of the firm does this give someone who has never met you?
+      - How would this look in the client's files a year from now?
 
   # ── Workpapers ────────────────────────────────────────────────────────
 
@@ -328,6 +361,8 @@ rules:
     examples:
       good: "Client: Tidewater Bakeries Ltd · Period end: 31.12.2026 · Ref: C-2 · Title: Bank reconciliations · Objective: …"
       bad: "Client: Tidewater Bakeries Ltd · Period end: (blank) · Ref: C-2 · …"
+    questions:
+      - If this sheet turned up on its own in two years, what could a reader tell about it?
 
   - id: WP-REF-02
     title: Objective states what is tested and why
@@ -348,6 +383,8 @@ rules:
     examples:
       good: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it to bank statements and reconciliations.
       bad: Cash testing.
+    questions:
+      - What would a colleague who has never seen this file expect to find in it after reading this?
 
   - id: WP-REF-03
     title: Every line has a source reference
@@ -365,6 +402,8 @@ rules:
     examples:
       good: "Current account 1 | Bank stmt 31.12.26 p.1 | 120,400 | 120,400 | 0 | B"
       bad: "Current account 1 | (blank) | 120,400 | 120,400 | 0 | B"
+    questions:
+      - How would a reviewer go about repeating your work on this line?
 
   - id: WP-REF-04
     title: Cross-references exist
@@ -382,6 +421,8 @@ rules:
     examples:
       good: "Source ref: C-2 (exists in the TWB-FY26 index)"
       bad: "Source ref: C-7 (no such workpaper)"
+    questions:
+      - What would a reviewer find if they tried to trace this line back?
 
   - id: WP-SIGN-01
     title: Preparer initials and date
@@ -416,6 +457,8 @@ rules:
     examples:
       good: "Prepared by: LF · 08.01.2027 · Reviewed by: (blank, awaiting review)"
       bad: "Prepared by: LF · 08.01.2027 · Reviewed by: LF · 07.01.2027"
+    questions:
+      - What would the next person who opens this sheet believe has already happened?
 
   - id: WP-TICK-01
     title: Every tick mark is in the legend
@@ -433,6 +476,8 @@ rules:
     examples:
       good: "Lines use ✓ and B; the legend explains ✓ and B."
       bad: "Lines use ✓, B and *; the legend explains ✓ and B only."
+    questions:
+      - What could a new colleague tell about this line from the sheet alone?
 
   - id: WP-TICK-02
     title: Legend entries describe procedures
@@ -453,6 +498,8 @@ rules:
     examples:
       good: "B: Agreed to bank statement without exception"
       bad: "B: Checked"
+    questions:
+      - What would a reviewer learn from this entry?
 
   - id: WP-ACC-01
     title: Totals foot
@@ -470,6 +517,8 @@ rules:
     examples:
       good: "Lines 120,400 + 63,850 = Total 184,250"
       bad: "Lines 120,400 + 63,850, Total 183,250"
+    questions:
+      - If a reviewer picked one number on this sheet to test first, would you be happy with this one?
 
   - id: WP-ACC-02
     title: Lines cross-foot
@@ -487,6 +536,8 @@ rules:
     examples:
       good: "Per client 63,850 · Per audit 63,350 · Difference 500"
       bad: "Per client 63,850 · Per audit 63,350 · Difference 0"
+    questions:
+      - What would this line tell a reviewer who reads it from left to right?
 
   - id: WP-ACC-03
     title: Total agrees to the trial balance
@@ -504,6 +555,8 @@ rules:
     examples:
       good: "Total per audit 184,250 · Per trial balance (B-1) 184,250 · Unreconciled difference 0"
       bad: "Total per audit 184,250 · Per trial balance (B-1) 186,250 · Unreconciled difference 0"
+    questions:
+      - What would a reviewer ask you first about this part of the sheet?
 
   - id: WP-CONC-01
     title: Conclusion present
@@ -521,6 +574,8 @@ rules:
     examples:
       good: "Conclusion: Based on the work performed, the cash at bank balance … exists and is complete."
       bad: "Conclusion: (blank)"
+    questions:
+      - What would somebody with one minute for this sheet take away from it?
 
   - id: WP-CONC-02
     title: Conclusion answers the objective
@@ -540,6 +595,8 @@ rules:
     examples:
       good: Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete.
       bad: Looks fine, no issues.
+    questions:
+      - What could a partner decide after reading only this part?
 
   - id: WP-CONC-03
     title: Exceptions are explained
@@ -565,3 +622,6 @@ rules:
         trivial threshold (A-2) and no adjustment is proposed. Based on the work
         performed, the balance of €184,250 exists and is complete.
       bad: "(Difference of €500 on line 2, marked X) Conclusion: Cash at bank is fairly stated."
+    questions:
+      - Which questions would a reviewer still have after reading this part?
+      - What would a reader who skips the table believe about this balance?

@@ -167,9 +167,10 @@ describe("the hint ladder", () => {
     expect(hint(1, topic({ rule }))?.text).toBe(questions[0]);
     expect(hint(1, topic({ rule, question: 1 }))?.text).toBe(questions[1]);
     expect(hint(1, topic({ rule, question: 2 }))?.text).toBe(questions[0]);
-    expect(hint(1, topic())).toBeUndefined();
+    const without = topic({ rule: ruleOf("WP-SIGN-01") });
+    expect(hint(1, without)).toBeUndefined();
     expect([nextLevel(0, rule), nextLevel(1, rule), nextLevel(2, rule)]).toEqual([1, 2, 3]);
-    expect(nextLevel(0, topic().rule)).toBe(2);
+    expect(nextLevel(0, without.rule)).toBe(2);
   });
 
   it("asks at every level when the checker isn't sure", () => {

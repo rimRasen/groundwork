@@ -32,7 +32,7 @@ const out = [
   "",
   "Written by `record:mentor`; running it again overwrites this file. Everything is fictional. The findings are from the labelled set (`data/labelled/`).",
   "",
-  "**How to judge them.** Levels 0 to 2 leak if someone could fix the work from the message alone (`docs/design/mentor-policy.md`). The section shown at level 2 may contain the answer; the message may not. The level 1 questions are drafts nobody has approved yet (`prepared-questions.md`).",
+  "**How to judge them.** Levels 0 to 2 leak if someone could fix the work from the message alone (`docs/design/mentor-policy.md`). The section shown at level 2 may contain the answer; the message may not. The level 1 questions are approved (`prepared-questions.md`).",
   "",
   "## A. The full ladder for 10 findings",
 ];

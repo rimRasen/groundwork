@@ -16,8 +16,8 @@ import { readSection } from "../src/mentor/section.js";
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), "utf8");
 
 /**
- * The drafts of 2026-12-23 from docs/review/prepared-questions.md, copied so that a changed
- * draft doesn't break the recordings. No playbook has them until a person approves them.
+ * The questions of 2026-12-23 from docs/review/prepared-questions.md, copied so that changing
+ * one in the playbook doesn't break the recordings.
  */
 const DRAFTS: Record<string, string> = {
   "COMM-STR-02": "How easily can the client do what you ask, using only this email?",
