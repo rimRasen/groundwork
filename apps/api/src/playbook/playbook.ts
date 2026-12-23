@@ -172,7 +172,7 @@ async function checkRule(tx: Transaction, raw: unknown, key?: string): Promise<R
   } catch (error) {
     if (!(error instanceof PlaybookError)) throw error;
     const fields = [...new Set(error.issues.map((issue) => issue.path))];
-    throw new AppError("invalid_input", 422, undefined, fields);
+    throw new AppError("invalid_input", 422, undefined, { fields });
   }
 }
 

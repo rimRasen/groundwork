@@ -5,12 +5,15 @@ import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import { runCheck } from "../checker/checker.js";
 import type { Database } from "../db/client.js";
-import { body, type SignedIn, signedIn } from "../http.js";
+import { body, form, maxSize, type SignedIn, signedIn } from "../http.js";
+import { MAX_FILE_BYTES, readWorkpaper } from "./excel.js";
 import {
   createEmail,
+  createWorkpaper,
   listEngagements,
   listWorkItems,
   readWorkItem,
+  replaceWorkpaper,
   saveEmail,
   startCheck,
 } from "./work-items.js";
@@ -26,8 +29,19 @@ const EmailChange = z.object({
   aiAssisted: z.boolean().optional(),
 });
 
+const file = z.file();
+const NewWorkpaper = z.object({
+  engagement: z.string(),
+  file,
+  aiAssisted: z.stringbool().optional(),
+});
+const WorkpaperChange = z.object({ file });
+const read = async (upload: File) => readWorkpaper(new Uint8Array(await upload.arrayBuffer()));
+
 export function workRoutes(db: Database, auth: Auth) {
   const junior = signedIn(auth, "junior");
+  // Some room for the other fields; the file itself is measured when it is read.
+  const uploadLimit = maxSize(MAX_FILE_BYTES + 10_000);
   return new Hono<SignedIn>()
     .get("/engagements", signedIn(auth), async (c) =>
       c.json({ engagements: await listEngagements(db, c.var.person) }),
@@ -38,6 +52,15 @@ export function workRoutes(db: Database, auth: Auth) {
     .post("/work-items", junior, body(NewEmail), async (c) =>
       c.json(await createEmail(db, c.var.person, c.req.valid("json")), 201),
     )
+    .post("/work-items/workpaper", junior, uploadLimit, form(NewWorkpaper), async (c) => {
+      const { file, ...item } = c.req.valid("form");
+      const content = await read(file);
+      return c.json(await createWorkpaper(db, c.var.person, { ...item, content }), 201);
+    })
+    .put("/work-items/:id/workpaper", junior, uploadLimit, form(WorkpaperChange), async (c) => {
+      const content = await read(c.req.valid("form").file);
+      return c.json(await replaceWorkpaper(db, c.var.person, c.req.param("id"), content));
+    })
     .get("/work-items/:id", junior, async (c) =>
       c.json(await readWorkItem(db, c.var.person, c.req.param("id"))),
     )

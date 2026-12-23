@@ -57,10 +57,7 @@ export function createApp(deps: AppDeps) {
 
   app.onError((err, c) => {
     if (err instanceof AppError) {
-      return c.json<ErrorBody>(
-        { error: { code: err.code, ...(err.fields ? { fields: err.fields } : {}) } },
-        err.status,
-      );
+      return c.json<ErrorBody>({ error: { code: err.code, ...err.details } }, err.status);
     }
     console.error(err);
     return c.json<ErrorBody>({ error: { code: "internal_error" } }, 500);

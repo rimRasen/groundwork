@@ -59,4 +59,4 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
 
 ## Not here yet
-- Uploaded files: M3.6. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).
+- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).

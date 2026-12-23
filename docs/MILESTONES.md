@@ -562,13 +562,13 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** M1.2's workpaper template; ExcelJS docs.
 
 **Tasks**
-- [ ] Upload endpoint with size and type limits; re-upload makes a new revision
-- [ ] Parser (ExcelJS) for the template: named regions, cell references, formulas and values
-- [ ] The parsed structure's type lives in `packages/core`, so the spreadsheet add-in (M12) can build the same structure
-- [ ] Clear errors when the file doesn't follow the template
+- [x] Upload endpoint with size and type limits; re-upload makes a new revision
+- [x] Parser (ExcelJS) for the template: named regions, cell references, formulas and values
+- [x] The parsed structure's type lives in `packages/core`, so the spreadsheet add-in (M12) can build the same structure
+- [x] Clear errors when the file doesn't follow the template
 
 **Done when**
-- [ ] Every M1.3 workpaper parses; a non-template file gets a helpful error
+- [x] Every M1.3 workpaper parses; a non-template file gets a helpful error
 
 ### M3.7 · Junior workspace
 `area:frontend` `size:M` `depends:M3.5, M3.6, M3.2`
