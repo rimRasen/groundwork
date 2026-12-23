@@ -3,6 +3,7 @@ import { EmailContentSchema } from "@groundwork/core";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
+import { runCheck } from "../checker/checker.js";
 import type { Database } from "../db/client.js";
 import { body, type SignedIn, signedIn } from "../http.js";
 import {
@@ -43,7 +44,9 @@ export function workRoutes(db: Database, auth: Auth) {
     .put("/work-items/:id", junior, body(EmailChange), async (c) =>
       c.json(await saveEmail(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
-    .post("/work-items/:id/submit", junior, async (c) =>
-      c.json(await startCheck(db, c.var.person, c.req.param("id"), "submit")),
-    );
+    .post("/work-items/:id/submit", junior, async (c) => {
+      const started = await startCheck(db, c.var.person, c.req.param("id"), "submit");
+      await runCheck(db, c.var.person, started.checkId);
+      return c.json(started);
+    });
 }

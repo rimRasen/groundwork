@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import type { Rule } from "../playbook/index.js";
+import type { EmailContent } from "../work/email.js";
+import { runRule } from "./run.js";
+import type { EmailWork } from "./types.js";
+
+const rule = (change: Partial<Rule> = {}): Rule => ({
+  id: "COMM-DIS-01",
+  title: "Draft disclaimer",
+  statement: "Draft figures carry the disclaimer.",
+  skill: "comm.disclaimers",
+  severity: "critical",
+  source: { document: "CCS", section: "3.1" },
+  applies_to: "email",
+  applies_when: { scope: "item", when: ["recipient_is_client", "body_contains_amount"] },
+  check: {
+    type: "deterministic",
+    function: "body_contains_text",
+    params: { text: "These figures are draft." },
+  },
+  location: "email.body",
+  examples: { good: "good", bad: "bad" },
+  enabled: true,
+  ...change,
+});
+const email = (
+  body: string,
+  to: EmailContent["to"] = { type: "client", client: "TWB", name: "" },
+): EmailWork => ({ type: "email", content: { to, subject: "", body, attachments: [] } });
+
+describe("runRule", () => {
+  it("finds a missing text, and points at the place without a quote", () => {
+    expect(runRule(rule(), email("Revenue is €8.2 million."))).toEqual({
+      kind: "applied",
+      problems: [{ location: "email.body" }],
+    });
+  });
+
+  it("counts a followed rule as applied, whatever the line breaks", () => {
+    const work = email("Revenue is €8.2 million. These figures\n  are draft.");
+    expect(runRule(rule(), work)).toEqual({ kind: "applied", problems: [] });
+  });
+
+  it("doesn't apply unless every condition holds", () => {
+    expect(runRule(rule(), email("Hello"))).toEqual({ kind: "not_applicable" });
+    const internal = email("It is €5.", { type: "internal", name: "" });
+    expect(runRule(rule(), internal)).toEqual({ kind: "not_applicable" });
+    expect(runRule(rule({ applies_to: "workpaper" }), email("€5"))).toEqual({
+      kind: "not_applicable",
+    });
+  });
+
+  it("never treats a rule it can't check as followed", () => {
+    const judged = rule({ check: { type: "ai_judged", criterion: "x".repeat(20), hints: {} } });
+    expect(runRule(judged, email("€5"))).toEqual({ kind: "unsupported" });
+  });
+
+  it.each([
+    ["€8.2 million", true],
+    ["EUR 1,200", true],
+    ["about 300 euros", true],
+    ["on 31 December 2026", false],
+    ["section 3.1", false],
+  ])("sees an amount in %j: %s", (body, applies) => {
+    expect(runRule(rule(), email(body)).kind).toBe(applies ? "applied" : "not_applicable");
+  });
+});

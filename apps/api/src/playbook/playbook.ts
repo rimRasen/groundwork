@@ -17,10 +17,12 @@ const contentOf = (rule: Rule): Rule => ({ ...rule, enabled: true });
 /** The parts that decide what counts as a mistake. Changing one means measuring again. */
 const whatIsChecked = ({ title: _t, severity: _s, source: _o, ...rest }: Rule) => rest;
 
-async function latestVersions(tx: Transaction, organizationId: string, key?: string) {
+/** The newest version of every rule, or of one. */
+export async function latestVersions(tx: Transaction, organizationId: string, key?: string) {
   return tx
     .selectDistinctOn([rules.key], {
       ruleId: rules.id,
+      versionId: ruleVersions.id,
       id: rules.key,
       enabled: rules.enabled,
       version: ruleVersions.version,
@@ -111,7 +113,7 @@ export async function loadPlaybook(
   });
 }
 
-const visible = ({ ruleId: _, ...rule }: Latest) => rule;
+const visible = ({ ruleId: _r, versionId: _v, ...rule }: Latest) => rule;
 
 export function readPlaybook(db: Database, person: Person) {
   return asPerson(db, person, async (tx) => ({

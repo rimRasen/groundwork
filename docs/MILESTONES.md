@@ -625,13 +625,13 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** `docs/design/playbook.md`; `docs/design/schema.md`.
 
 **Tasks**
-- [ ] A registry of named check functions; each returns pass, or a finding with location and evidence span
-- [ ] `applies_when` evaluation to record opportunities
-- [ ] A check run stores the rule versions it used
-- [ ] One deterministic example rule end to end
+- [x] A registry of named check functions; each returns pass, or a finding with location and evidence span
+- [x] `applies_when` evaluation to record opportunities
+- [x] A check run stores the rule versions it used
+- [x] One deterministic example rule end to end
 
 **Done when**
-- [ ] A test runs a check on a fixture email and gets the expected finding and opportunities
+- [x] A test runs a check on a fixture email and gets the expected finding and opportunities
 
 ### M4.2 · Deterministic email checks
 `area:backend` `size:M` `depends:M4.1`
