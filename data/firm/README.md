@@ -59,4 +59,5 @@ The workpapers in the TWB-FY26 file. Cross-references (WPS 3.3) must point to on
 
 - [`client-communication-standard.md`](client-communication-standard.md): the Client Communication Standard (CCS)
 - [`workpaper-standard.md`](workpaper-standard.md): the Workpaper Standard (WPS), with the template layout and the preparer's checklist
+- [`register.yaml`](register.yaml): the clients, engagements, index and staff above, in a form the app loads (`pnpm seed register`)
 - [`playbook.yaml`](playbook.yaml): both standards as checkable rules. Draft format; M2.2 fixes the final format.

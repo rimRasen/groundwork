@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type PlaybookError, parsePlaybook, parsePlaybookYaml } from "./parse.js";
+import { type PlaybookError, parsePlaybook, parsePlaybookYaml, parseRule } from "./parse.js";
 
 const base = () => ({
   format: "groundwork-playbook/1",
@@ -126,5 +126,31 @@ describe("parsePlaybook", () => {
 
   it("reads YAML and reports invalid YAML", () => {
     expect(() => parsePlaybookYaml("format: [unclosed")).toThrow(/not valid YAML/);
+  });
+});
+
+describe("parseRule", () => {
+  const { documents, skills, rules } = parsePlaybook(base());
+  const rule = rules[0];
+  const paths = (raw: unknown) => {
+    try {
+      parseRule(raw, { documents, skills });
+      return [];
+    } catch (error) {
+      return (error as PlaybookError).issues.map((issue) => issue.path);
+    }
+  };
+
+  it("accepts a rule whose constants are filled in", () => {
+    expect(parseRule(rule, { documents, skills })).toEqual(rule);
+  });
+
+  it("names wrong fields from the rule, not from a file", () => {
+    expect(paths({ ...rule, title: "" })).toEqual(["title"]);
+    expect(paths({ ...rule, skill: "comm.other", location: "wp.totals" })).toEqual([
+      "skill",
+      "location",
+    ]);
+    expect(paths("not a rule")).toEqual(["(root)"]);
   });
 });

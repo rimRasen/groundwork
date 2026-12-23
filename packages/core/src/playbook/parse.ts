@@ -43,6 +43,33 @@ export function parsePlaybook(raw: unknown): Playbook {
   return resolveConstants(playbook);
 }
 
+/** The parts of a playbook a single rule refers to. */
+export type RuleContext = Pick<Playbook, "documents" | "skills">;
+
+/**
+ * Checks one rule the way a whole playbook is checked, for editing in the app. Constants
+ * are already filled in there, so a "$name" is an error. Paths start at the rule.
+ */
+export function parseRule(raw: unknown, context: RuleContext): Rule {
+  try {
+    const { rules } = parsePlaybook({
+      format: "groundwork-playbook/1",
+      organization: "-",
+      ...context,
+      rules: [raw],
+    });
+    return rules[0] as Rule;
+  } catch (error) {
+    if (!(error instanceof PlaybookError)) throw error;
+    throw new PlaybookError(
+      error.issues.map((issue) => ({
+        ...issue,
+        path: issue.path.replace(/^rules\.0(\([^)]*\))?\.?/, "") || "(root)",
+      })),
+    );
+  }
+}
+
 function crossCheck(playbook: PlaybookFile): PlaybookIssue[] {
   const issues: PlaybookIssue[] = [];
   const skillIds = new Set<string>();

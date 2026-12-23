@@ -1,0 +1,193 @@
+/** The playbook in the database and over the API (M3.3). */
+import { readFileSync } from "node:fs";
+import { parsePlaybookYaml, type Rule } from "@groundwork/core";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import * as s from "../src/db/schema.js";
+import { loadRegister, parseRegister } from "../src/firm/register.js";
+import { loadPlaybook } from "../src/playbook/playbook.js";
+import { createTestFirm } from "./firm.js";
+
+const read = (file: string) =>
+  readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
+const playbook = parsePlaybookYaml(read("playbook.yaml"));
+const firm = createTestFirm("playbook-test");
+const versions = () =>
+  firm.owner.db
+    .select()
+    .from(s.ruleVersions)
+    .where(eq(s.ruleVersions.organizationId, firm.organizationId));
+
+beforeAll(async () => {
+  await firm.setUp();
+  await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+});
+afterAll(() => firm.tearDown());
+
+type Listed = { id: string; version: number; enabled: boolean; scored: boolean; rule: Rule };
+const list = async (who: "admin" | "junior" | "outsider") => {
+  const res = await firm.call(who, "GET", "/playbook");
+  expect(res.status).toBe(200);
+  return (await res.json()) as { skills: { id: string }[]; rules: Listed[] };
+};
+const get = async (id: string) => {
+  const res = await firm.call("admin", "GET", `/playbook/rules/${id}`);
+  return (await res.json()) as Listed & { versions: { version: number; rule: Rule }[] };
+};
+
+describe("loading a playbook", () => {
+  it("stores every rule as version 1, not scored yet (D-019)", async () => {
+    const { rules, skills } = await list("junior");
+    expect(rules.map((r) => r.id).sort()).toEqual(playbook.rules.map((r) => r.id).sort());
+    expect(skills).toHaveLength(playbook.skills.length);
+    expect(rules.every((r) => r.version === 1 && r.enabled && !r.scored)).toBe(true);
+  });
+
+  it("changes nothing the second time, and adds a version only for a changed rule", async () => {
+    const before = (await versions()).length;
+    await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+    expect(await versions()).toHaveLength(before);
+    const [first, ...rest] = playbook.rules;
+    if (!first) throw new Error("empty playbook");
+    const changed = { ...playbook, rules: [{ ...first, title: "A new title" }, ...rest] };
+    await loadPlaybook(firm.owner.db, firm.organizationId, changed);
+    expect(await versions()).toHaveLength(before + 1);
+    expect((await get(first.id)).rule.title).toBe("A new title");
+  });
+});
+
+describe("the playbook over the API", () => {
+  it("belongs to one organization", async () => {
+    expect((await list("outsider")).rules).toEqual([]);
+    expect((await firm.call("outsider", "GET", "/playbook/rules/COMM-DIS-01")).status).toBe(404);
+  });
+
+  it("is changed by admins only", async () => {
+    for (const who of ["junior", "manager"] as const) {
+      expect((await firm.call(who, "POST", "/admin/playbook/rules", {})).status).toBe(403);
+      expect((await firm.call(who, "PUT", "/admin/playbook/rules/COMM-DIS-01", {})).status).toBe(
+        403,
+      );
+      const off = await firm.call(who, "PUT", "/admin/playbook/rules/COMM-DIS-01/enabled", {});
+      expect(off.status).toBe(403);
+    }
+  });
+
+  it("keeps the old version when a rule is edited", async () => {
+    const { rule } = await get("COMM-DIS-01");
+    const edited = { ...rule, statement: `${rule.statement} Always.` };
+    const put = (version: number, body: unknown = edited) =>
+      firm.call("admin", "PUT", "/admin/playbook/rules/COMM-DIS-01", { version, rule: body });
+    const res = await put(1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: "COMM-DIS-01", version: 2 });
+    const after = await get("COMM-DIS-01");
+    expect(after.version).toBe(2);
+    expect(after.scored).toBe(false);
+    expect(after.versions.map((v) => [v.version, v.rule.statement])).toEqual([
+      [2, edited.statement],
+      [1, rule.statement],
+    ]);
+    // Saving without a change makes no version; editing an old version is refused.
+    expect(await (await put(2)).json()).toEqual({ id: "COMM-DIS-01", version: 2 });
+    const stale = await put(1, rule);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toEqual({ error: { code: "rule_changed" } });
+  });
+
+  it("stays scored when only the title, severity or source changes (D-019)", async () => {
+    const id = "COMM-CONF-01";
+    await firm.owner.db.execute(sql`
+      update rule_versions set scored = true from rules
+      where rules.id = rule_versions.rule_id and rules.key = ${id}
+        and rules.organization_id = ${firm.organizationId}`);
+    const { rule } = await get(id);
+    const put = async (version: number, change: Partial<Rule>) => {
+      const next = { version, rule: { ...rule, ...change } };
+      await firm.call("admin", "PUT", `/admin/playbook/rules/${id}`, next);
+      const { version: now, scored } = await get(id);
+      return { now, scored };
+    };
+    expect(await put(1, { title: "Clearer title" })).toEqual({ now: 2, scored: true });
+    expect(await put(2, { statement: "Something else is required now." })).toEqual({
+      now: 3,
+      scored: false,
+    });
+  });
+
+  it("names every wrong field", async () => {
+    const { rule } = await get("COMM-DIS-02");
+    const put = (body: unknown) =>
+      firm.call("admin", "PUT", "/admin/playbook/rules/COMM-DIS-02", { version: 1, rule: body });
+    const wrongShape = await put({ ...rule, title: "", severity: "huge" });
+    expect(wrongShape.status).toBe(422);
+    expect(await wrongShape.json()).toEqual({
+      error: { code: "invalid_input", fields: ["title", "severity"] },
+    });
+    // These need the whole playbook to notice.
+    const wrongLinks = await put({ ...rule, skill: "comm.nothing", location: "wp.totals" });
+    expect(await wrongLinks.json()).toEqual({
+      error: { code: "invalid_input", fields: ["skill", "location"] },
+    });
+    expect(await (await put({ ...rule, id: "COMM-DIS-99" })).json()).toEqual({
+      error: { code: "invalid_input", fields: ["id"] },
+    });
+  });
+
+  it("adds a rule once", async () => {
+    const { rule } = await get("COMM-TONE-01");
+    const add = () =>
+      firm.call("admin", "POST", "/admin/playbook/rules", { ...rule, id: "COMM-TONE-90" });
+    expect((await add()).status).toBe(201);
+    expect((await get("COMM-TONE-90")).version).toBe(1);
+    const again = await add();
+    expect(again.status).toBe(409);
+    expect(await again.json()).toEqual({ error: { code: "rule_exists" } });
+  });
+
+  it("switches a rule off and on, keeping its history, also when the file is loaded again", async () => {
+    const { versions: before } = await get("COMM-STR-02");
+    const set = (enabled: boolean) =>
+      firm.call("admin", "PUT", "/admin/playbook/rules/COMM-STR-02/enabled", { enabled });
+    expect((await set(false)).status).toBe(200);
+    await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+    const off = await get("COMM-STR-02");
+    expect(off.enabled).toBe(false);
+    expect(off.versions).toHaveLength(before.length);
+    await set(true);
+    expect((await get("COMM-STR-02")).enabled).toBe(true);
+  });
+});
+
+describe("the firm's register", () => {
+  const register = parseRegister(read("register.yaml"));
+
+  it("agrees with the playbook's client names and engagement codes", () => {
+    const names = playbook.constants.client_names as string[];
+    expect(names.every((name) => register.clients.some((c) => c.name.startsWith(name)))).toBe(true);
+    const pattern = String(playbook.constants.engagement_code_pattern);
+    expect(register.engagements.every((e) => pattern.includes(e.code))).toBe(true);
+  });
+
+  it("loads clients, engagements, workpapers and staff, twice without a change", async () => {
+    await loadRegister(firm.owner.db, firm.organizationId, register);
+    await loadRegister(firm.owner.db, firm.organizationId, register);
+    const count = async (
+      table: "clients" | "engagements" | "engagement_workpapers" | "firm_staff",
+    ) => {
+      const rows = await firm.owner.db.execute<{ n: number }>(sql`
+        select count(*)::int as n from ${sql.identifier(table)}
+        where organization_id = ${firm.organizationId}`);
+      return rows[0]?.n;
+    };
+    expect(await count("clients")).toBe(4);
+    expect(await count("engagements")).toBe(4);
+    expect(await count("engagement_workpapers")).toBe(13);
+    expect(await count("firm_staff")).toBe(9);
+    const signed = await firm.owner.db
+      .select({ code: s.engagements.code, on: s.engagements.auditReportSignedOn })
+      .from(s.engagements)
+      .where(sql`organization_id = ${firm.organizationId} and audit_report_signed_on is not null`);
+    expect(signed).toEqual([{ code: "HRC-FY26", on: "2026-09-30" }]);
+  });
+});

@@ -25,7 +25,7 @@ pnpm install
 cp .env.example .env
 docker compose up -d --wait db      # PostgreSQL on port 5433
 pnpm db:migrate
-pnpm seed people                    # the fictional firm's admin, manager and juniors
+pnpm seed firm                      # the fictional firm: people, clients and playbook
 pnpm lint && pnpm typecheck && pnpm test
 pnpm dev                            # API on :8000, web app on http://localhost:5173
 pnpm test:e2e                       # browser test (first time: pnpm --filter @groundwork/web exec playwright install chromium)
