@@ -1,4 +1,4 @@
-/** People in an organization: adding them, listing them, and who manages whom (M3.1). */
+/** People in an organization: adding, listing and deleting them, and who manages whom. */
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
@@ -45,6 +45,31 @@ export async function addPerson(db: Database, admin: Person, person: NewPerson) 
     if (cause?.code === "23505") throw new AppError("email_taken", 409);
     throw error;
   }
+}
+
+/**
+ * Deletes the person's account (M3.8). Everything that is theirs, their sessions included,
+ * goes with the `users` row by cascade.
+ */
+export async function deletePerson(db: Database, admin: Person, userId: string) {
+  const parsed = z.uuid().toLowerCase().safeParse(userId);
+  if (!parsed.success) throw new AppError("person_not_found", 404);
+  const id = parsed.data;
+  if (id === admin.user.id) throw new AppError("cannot_delete_yourself", 409);
+  await asPerson(db, admin, async (tx) => {
+    // Locked, so two admins deleting each other at the same moment can't both succeed and
+    // leave the organization without one.
+    const admins = await tx
+      .select({ userId: members.userId })
+      .from(members)
+      .where(eq(members.role, "admin"))
+      .orderBy(asc(members.userId))
+      .for("update");
+    if (!admins.some((a) => a.userId === admin.user.id)) throw new AppError("forbidden", 403);
+    // Row-level security hides people outside the admin's organization.
+    const deleted = await tx.delete(users).where(eq(users.id, id)).returning({ id: users.id });
+    if (deleted.length === 0) throw new AppError("person_not_found", 404);
+  });
 }
 
 export function listPeople(db: Database, admin: Person) {
