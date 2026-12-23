@@ -47,7 +47,7 @@ A rule followed on the first draft is a `first_draft: correct` event, not an out
 4. The junior revises, the finding is re-checked, the outcome is recorded, and the junior's progress page updates.
 5. The manager sees a monthly team and individual skill view with confidence and generates a readiness report; the junior sees both and can comment on the report. No per-incident alert exists anywhere.
    Juniors can look for problems before checking (M5.8), help fades as they improve (M6.7), and repeat problems after coaching are measured (M6.8).
-6. Checker precision and recall per rule, and the mentor's leak rate and relevance, are measured and written down with their likely ranges, on enough examples to fail (M1.5).
+6. Checker recall and false-alarm rate per rule, and the mentor's leak rate and relevance, are measured and written down with their likely ranges, on enough examples to fail (M1.5).
 7. `docker compose up -d db && pnpm demo` gives a working demo with months of simulated history.
 
 ## Changelog

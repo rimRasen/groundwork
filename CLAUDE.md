@@ -78,4 +78,4 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also merged: M1.2, M1.3, M2.2, M2.3, M2.8. Still open in M1 and M2: M1.1, M1.4, M1.5, M2.1, M2.4–M2.7, M2.9. D-013 and D-018 to D-022 are Decided, so no open decision blocks M2.5. M3 and later not started.
+M0 (Foundation) done. Also done: M1.2, M1.3, M1.4, M2.2, M2.3, M2.8. Still open in M1 and M2: M1.1, M1.5, M2.1, M2.4–M2.7, M2.9. D-013 and D-018 to D-022 are Decided, so no open decision blocks M2.5. M3 and later not started.
