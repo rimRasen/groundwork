@@ -47,7 +47,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 |---|---|---|
 | `recipient_is_client` | email | the email goes to a client (not internal) |
 | `body_contains_amount` | email | the body contains a monetary amount |
-| `audit_report_unsigned` | email | the engagement's audit report has no signing date, or it is after the check (D-022; added to the code in M4.2) |
+| `audit_report_unsigned` | email | the engagement's audit report has no signing date, or it is after the check (D-022) |
 | `body_mentions_attachment` | email | the body says something is attached or enclosed |
 | `has_workpaper_references` | workpaper | a source reference points to another workpaper |
 | `has_tick_marks` | workpaper | any tick mark is used |
@@ -59,7 +59,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 
 ### How a rule is checked: `check`
 
-**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type; M4.2 and M4.3 implement them. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
+**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type; the workpaper functions follow in M4.3. `params.ts` says which params each function takes; a playbook with missing, misspelled or unusable params is refused when it is loaded or edited. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
 
 **AI-judged.** `{ type: ai_judged, criterion, hints }`. The model gets the rule's `statement`, `criterion`, `examples`, any `hints`, and the work item, and must return whether the rule is broken plus an exact quote from the work as evidence. A finding whose quote isn't in the work is rejected (M4.4).
 

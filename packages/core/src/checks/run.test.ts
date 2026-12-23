@@ -26,7 +26,11 @@ const rule = (change: Partial<Rule> = {}): Rule => ({
 const email = (
   body: string,
   to: EmailContent["to"] = { type: "client", client: "TWB", name: "" },
-): EmailWork => ({ type: "email", content: { to, subject: "", body, attachments: [] } });
+): EmailWork => ({
+  type: "email",
+  content: { to, subject: "", body, attachments: [] },
+  context: { sender: "Lena Fischer", recipientClient: null, auditReportSigned: false },
+});
 
 describe("runRule", () => {
   it("finds a missing text, and points at the place without a quote", () => {
@@ -48,6 +52,15 @@ describe("runRule", () => {
     expect(runRule(rule({ applies_to: "workpaper" }), email("€5"))).toEqual({
       kind: "not_applicable",
     });
+  });
+
+  it("stops applying once the audit report is signed", () => {
+    const when: Rule["applies_when"]["when"] = ["body_contains_amount", "audit_report_unsigned"];
+    const draft = rule({ applies_when: { scope: "item", when } });
+    const work = email("Revenue is €8.2 million.");
+    expect(runRule(draft, work).kind).toBe("applied");
+    const signed = { ...work, context: { ...work.context, auditReportSigned: true } };
+    expect(runRule(draft, signed)).toEqual({ kind: "not_applicable" });
   });
 
   it("never treats a rule it can't check as followed", () => {

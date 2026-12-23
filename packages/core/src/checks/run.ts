@@ -1,13 +1,8 @@
 /** Runs one rule on one work item (M4.1). Pure: no database, no model. */
-import type { CheckFunction, Rule } from "../playbook/index.js";
+import type { Rule } from "../playbook/index.js";
 import { holds } from "./conditions.js";
-import { bodyContainsText } from "./email.js";
-import type { EmailCheck, Problem, Work } from "./types.js";
-
-/** Checks with code. The rest of the vocabulary follows in M4.2 and M4.3. */
-const registry: Partial<Record<CheckFunction, EmailCheck>> = {
-  body_contains_text: bodyContainsText,
-};
+import { emailChecks } from "./email.js";
+import type { Problem, Work } from "./types.js";
 
 export type RuleOutcome =
   /** An opportunity. No problems means the junior followed the rule. */
@@ -19,7 +14,7 @@ export type RuleOutcome =
 export function runRule(rule: Rule, work: Work): RuleOutcome {
   if (rule.applies_to !== work.type) return { kind: "not_applicable" };
   if (rule.check.type !== "deterministic") return { kind: "unsupported" };
-  const check = registry[rule.check.function];
+  const check = emailChecks[rule.check.function];
   if (!check) return { kind: "unsupported" };
 
   for (const condition of rule.applies_when.when) {

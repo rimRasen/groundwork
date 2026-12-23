@@ -110,6 +110,18 @@ describe("parsePlaybook", () => {
     ).toEqual(["rules.0(COMM-DIS-01).check: unknown constant $nope"]);
   });
 
+  it("reports params the check function can't run with", () => {
+    const check = (fn: string, params: Record<string, unknown>) =>
+      issues(withRule((r) => (r.check = { type: "deterministic", function: fn, params })));
+    expect(check("body_contains_text", {})[0]).toMatch(
+      /^rules\.0\(COMM-DIS-01\)\.check\.params\.text: /,
+    );
+    expect(check("subject_matches", { pattern: "([" })).toEqual([
+      "rules.0(COMM-DIS-01).check.params.pattern: must be a valid regular expression",
+    ]);
+    expect(check("ends_with_text", { text: "x", txet: "y" })).toHaveLength(1);
+  });
+
   it("reports duplicate rule ids and unknown documents together", () => {
     const raw = base();
     const copy = JSON.parse(JSON.stringify(raw.rules[0])) as Raw["rules"][number];

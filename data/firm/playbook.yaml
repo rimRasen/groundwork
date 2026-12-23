@@ -193,7 +193,7 @@ rules:
     severity: critical
     source: { document: CCS, section: "3.1" }
     applies_to: email
-    applies_when: { when: [recipient_is_client, body_contains_amount] }
+    applies_when: { when: [recipient_is_client, body_contains_amount, audit_report_unsigned] }
     check:
       type: deterministic
       function: body_contains_text
