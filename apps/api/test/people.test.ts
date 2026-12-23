@@ -7,6 +7,7 @@ import { createDatabase } from "../src/db/client.js";
 import * as s from "../src/db/schema.js";
 import { seedPeople } from "../src/people/seed.js";
 import { testDatabaseOwnerUrl, testDatabaseUrl } from "./env.js";
+import { fakeJudge } from "./fakes.js";
 
 const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 1 });
 const main = createDatabase(testDatabaseUrl, { maxConnections: 4 });
@@ -16,7 +17,12 @@ const auth = createAuth({
   secret: "test-secret-".repeat(4),
   webOrigin: "http://localhost:5173",
 });
-const app = createApp({ checkDatabase: async () => true, db: main.db, auth });
+const app = createApp({
+  checkDatabase: async () => true,
+  db: main.db,
+  auth,
+  ai: fakeJudge().ai,
+});
 const password = "correct-horse-battery";
 const slug = "people-test";
 

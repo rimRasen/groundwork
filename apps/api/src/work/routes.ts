@@ -2,6 +2,7 @@
 import { EmailContentSchema } from "@groundwork/core";
 import { Hono } from "hono";
 import { z } from "zod";
+import type { AiClient } from "../ai/client.js";
 import type { Auth } from "../auth/auth.js";
 import { runCheck } from "../checker/checker.js";
 import type { Database } from "../db/client.js";
@@ -38,7 +39,7 @@ const NewWorkpaper = z.object({
 const WorkpaperChange = z.object({ file });
 const read = async (upload: File) => readWorkpaper(new Uint8Array(await upload.arrayBuffer()));
 
-export function workRoutes(db: Database, auth: Auth) {
+export function workRoutes(db: Database, auth: Auth, ai: AiClient) {
   const junior = signedIn(auth, "junior");
   // Some room for the other fields; the file itself is measured when it is read.
   const uploadLimit = maxSize(MAX_FILE_BYTES + 10_000);
@@ -69,7 +70,7 @@ export function workRoutes(db: Database, auth: Auth) {
     )
     .post("/work-items/:id/submit", junior, async (c) => {
       const started = await startCheck(db, c.var.person, c.req.param("id"), "submit");
-      await runCheck(db, c.var.person, started.checkId);
+      await runCheck(db, ai, c.var.person, started.checkId);
       return c.json(started);
     });
 }

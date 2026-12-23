@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Rule } from "../playbook/index.js";
 import type { EmailContent } from "../work/email.js";
-import { runRule } from "./run.js";
-import type { EmailWork } from "./types.js";
+import { ruleApplies, runRule } from "./run.js";
+import type { EmailWork, WorkpaperWork } from "./types.js";
 
 const rule = (change: Partial<Rule> = {}): Rule => ({
   id: "COMM-DIS-01",
@@ -66,6 +66,29 @@ describe("runRule", () => {
   it("never treats a rule it can't check as followed", () => {
     const judged = rule({ check: { type: "ai_judged", criterion: "x".repeat(20), hints: {} } });
     expect(runRule(judged, email("€5"))).toEqual({ kind: "unsupported" });
+  });
+
+  it("tells whether an AI-judged rule applies, by the same conditions", () => {
+    const check = { type: "ai_judged" as const, criterion: "x".repeat(20), hints: {} };
+    const judged = rule({ check });
+    expect(ruleApplies(judged, email("€5"))).toBe(true);
+    expect(ruleApplies(judged, email("Hello"))).toBe(false);
+    expect(ruleApplies({ ...judged, applies_to: "workpaper" }, email("€5"))).toBe(false);
+  });
+
+  it("can't tell whether a rule applies when one of its conditions can't be told", () => {
+    const references = rule({
+      applies_to: "workpaper",
+      applies_when: { scope: "item", when: ["has_workpaper_references"] },
+    });
+    const content = { lines: [{ source: "C-2" }] } as WorkpaperWork["content"];
+    const work = (engagementIndex: string[]): WorkpaperWork => ({
+      type: "workpaper",
+      content,
+      context: { engagementIndex, staffInitials: [] },
+    });
+    expect(ruleApplies(references, work([]))).toBeUndefined();
+    expect(ruleApplies(references, work(["C-1"]))).toBe(true);
   });
 
   it.each([
