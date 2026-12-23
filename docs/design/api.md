@@ -301,6 +301,7 @@ Report = {
 }
 ```
 - 404 `report_not_found`, also for the junior while it is a draft.
+- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered.
 - `waiting_for_comment` until the junior has commented or 7 days have passed since sharing.
 - No score and no recommendation: there is no field for one.
 - A PDF is the browser's print of the page, not an endpoint.

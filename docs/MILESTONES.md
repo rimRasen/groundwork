@@ -401,7 +401,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 - [x] Mark every endpoint that returns data about a junior with who can see it (D-013)
 
 **Done when**
-- [ ] Every screen in M2.7 can be built from endpoints in `api.md`
+- [x] Every screen in M2.7 can be built from endpoints in `api.md`
 
 ### M2.7 · Screen sketches
 `area:frontend` `size:M` `depends:M2.4`
