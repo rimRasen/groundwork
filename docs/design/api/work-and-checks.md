@@ -1,0 +1,76 @@
+# Work items and checks
+
+Part of [api.md](../api.md).
+
+## Work items (junior, their own)
+
+| Endpoint | Status | Takes | Answers | Errors |
+|---|---|---|---|---|
+| `GET /engagements` (any role) | built | | `{ engagements: [{ code, client, clientName }] }` | |
+| `GET /work-items` | built | | `{ items: [{ id, type, engagement, title, updatedAt, state }] }`, last changed first | |
+| `POST /work-items` | built | `{ type: "email", engagement, content, aiAssisted? }` | 201 `{ id }` | |
+| `POST /work-items/workpaper` | built | form: `engagement`, `file` (.xlsx, 2 MB), `aiAssisted?` (`"true"`) | 201 `{ id }` | upload errors |
+| `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
+| `PUT /work-items/:id` | built | `{ content, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision }` | 409 `not_an_email` |
+| `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
+| `POST /work-items/:id/submit` | built | | `{ checkId, revision }` | see below |
+| `POST /work-items/:id/check` | M4.5 | | `CheckView` | |
+| `GET /work-items/:id/check` | M4.5 | | `CheckView` of the newest check | 404 `not_checked_yet` |
+| `PUT /work-items/:id/self-review` | M5.8 | `{ looksClean, marks: [{ location, span }] }` | `{ saved: true }` | 409 `already_checked` |
+| `POST /work-items/:id/missed-problems` | M8.4, outline | `{ location, rule?, note }` | 201 `{ id }` | |
+
+- **Any `:id`:** 404 `work_item_not_found`. **Any change:** 409 `already_submitted`, and from M3.8 409 `work_item_closed`.
+- **Upload errors:** 413 `file_too_large`, 422 `not_an_xlsx_file`, 422 `not_the_template` with `issues: [{ cell?, problem, expected? }]`; `problem` is `sheet_missing`, `label_expected`, `number_expected`, `section_missing`, `no_lines` or `text_too_long`.
+- **`content` of an email:** `{ to, subject, body, attachments }`. `to` is `{ type: "client", client, name }` or `{ type: "internal", name }`; attachments are file names. Limits: subject 300, body 20,000 characters, 20 attachments. **Of a workpaper:** the parsed sheet (`packages/core/src/work/workpaper.ts`).
+- **`state`:** `draft`, `checked` (the current text has been checked), `submitted`, `closed`. Editing a checked item makes it `draft` again. Only the nightly job closes items (M3.8).
+- **`revision`** goes up with the first save after a check.
+- Self-review can be skipped: then nothing is sent and nothing is recorded.
+
+**Who can see it:** the junior only. Never their manager. An admin sees one revision, and only when the junior disputes a finding on it.
+
+## Checking
+
+Exact checks answer at once; the AI-judged ones can take up to about 20 seconds.
+
+1. The web app saves, then calls `POST .../check`. The exact checks run and are stored before the answer is sent. If AI-judged rules are left, `status` is `running` and they go on in the background.
+2. While `status` is `running`, the web app asks `GET .../check` every 2 seconds.
+3. It stops at `done` (every rule was handled) or `failed` (some rules could not be checked; what was found is kept). An AI verdict whose quote isn't in the work counts as not checked, after asking once more. So in a `done` check, a rule without a result didn't apply.
+
+**Why ask again** instead of a stream or a second call per rule: one extra `GET` that is needed anyway for reloading the page, nothing to reconnect, and about ten small requests at most. All results of the AI-judged rules arrive together.
+
+### Pressing it again
+`POST .../check` looks at the newest check of the current text. It never answers with an error just because of a second click.
+
+| Newest check | On a draft | On a submitted item |
+|---|---|---|
+| none for this text | starts a check | can't happen |
+| `running` | returns it, starts nothing | the same |
+| `done` | returns it: the same text gets the same answer | the same |
+| `failed` | **runs the same check again**, only for the rules without a result | **the same: this is how a locked item is retried** |
+
+- The item's row is locked while this is decided, so two quick clicks give one check.
+- A retry changes neither the text nor the first draft, so it is safe on a locked item.
+- If the server stopped halfway, a check would run forever. One that started more than 2 minutes ago counts as `failed`. This needs a `started_at` on `checks`, set again by a retry.
+- Someone may save and check again while an older check still runs. The older one finishes and is stored, but only the newest check changes conversations.
+
+### Submitting
+Submit locks the item and always runs a new check. Today it answers when that check has ended, and with 500 if it broke, although the item is locked by then. From M4.5 it works like `POST .../check`: it answers a `CheckView`, which contains today's two fields, and a check that fails is a `status`, not an error.
+
+### `CheckView`
+One shape for everything the workspace needs. Every action on a conversation answers it too, because one action can open the next conversation.
+
+```
+{
+  checkId, revision,
+  trigger: "check" | "submit",
+  status: "running" | "done" | "failed",
+  startedAt, finishedAt,
+  findings: [{ id, threadId, kind, location, span, quote }],
+  threads: [Thread],                 // M5.2: open first, then waiting, then the rest
+  selfReview: { spotted, total, marks: [{ location, span, spotted }] } | null,   // M5.8, once done
+  hidden: 0                          // M6.7: problems it holds back because help is fading
+}
+```
+
+- **`findings`** are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
+- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone.

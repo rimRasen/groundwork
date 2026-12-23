@@ -1,4 +1,4 @@
-# Evidence, outcome and skill model (contract, D-012, amended by D-018, D-019 and D-020)
+# Evidence, outcome and skill model (contract, D-012, amended by D-018, D-019, D-020 and D-024)
 
 How checks and coaching become numbers about a junior's skills. These numbers reach managers and readiness reports, so they must be fair, explainable in one sentence, and hard to game. Changing this document means a new decision in the private decisions log.
 
