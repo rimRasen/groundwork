@@ -348,18 +348,18 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-010, D-014; the M2.1 spike; PROJECT_REPORT sections 5.5 and 6.
 
 **Tasks**
-- [ ] Each level: allowed content, forbidden content, maximum length, a template fallback
-- [ ] Leak definition with examples (quotes the fix, names the missing element too directly, gives the exact wording)
-- [ ] When the mentor speaks (on check and submit only); several findings at once (by severity, at most N open)
-- [ ] One guiding question per finding: if it doesn't help, address the mistake instead of asking a second question (M1.1)
-- [ ] Level 3 as a worked example: the corrected version, why, and a next case to try alone. Reaching it is not worded as failure (M1.1)
-- [ ] Junior replies: what the mentor does with an answer, a wrong answer, "I don't know", off-topic text
-- [ ] "Short on time" and "I think this is wrong" behaviour (D-014)
-- [ ] Tone rules; record D-010 and D-014
+- [x] Each level: allowed content, forbidden content, maximum length, a template fallback
+- [x] Leak definition with examples (quotes the fix, names the missing element too directly, gives the exact wording)
+- [x] When the mentor speaks (on check and submit only); several findings at once (by severity, at most N open)
+- [x] One guiding question per finding: if it doesn't help, address the mistake instead of asking a second question (M1.1)
+- [x] Level 3 as a worked example: the corrected version, why, and a next case to try alone. Reaching it is not worded as failure (M1.1)
+- [x] Junior replies: what the mentor does with an answer, a wrong answer, "I don't know", off-topic text
+- [x] "Short on time" and "I think this is wrong" behaviour (D-014)
+- [x] Tone rules; record D-010 and D-014
 
 **Done when**
-- [ ] Each rule in the policy has a good and a bad example message
-- [ ] D-010 is Decided
+- [x] Each rule in the policy has a good and a bad example message
+- [x] D-010 is Decided
 
 ### M2.5 · Database schema v1
 `area:backend` `size:M` `depends:M0.4, M2.2, M2.3` `contract:yes`
@@ -748,34 +748,36 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.1 · Mentor prompts and examples
 `area:ai` `size:M` `depends:M2.4, M2.8`
 
-**Goal:** `apps/api/src/mentor/prompts/`: prompts for levels 1 and 2 and for replying to the junior, with example exchanges, following the mentor policy; level 0 and level 3 from templates plus the rule.
+**Goal:** the mentor's words: a prepared question or two per rule, templates for the other levels, and one prompt for replying to the junior, all following the mentor policy.
 
 **Why:** The mentor's quality is mostly decided here.
 
 **Read first:** `docs/design/mentor-policy.md`; `docs/spikes/llm.md`.
 
 **Tasks**
-- [ ] Prompt inputs: rule, finding, evidence span, the expected fix (for the model's understanding only), thread so far, target level
-- [ ] Example exchanges per level, including a good reply to a wrong answer
-- [ ] Level 0 and level 3 templates per rule
+- [ ] Add the optional `questions` field to the playbook format, its validation and the admin API (D-023)
+- [ ] Write one or two questions for each of the 26 rules; a person reviews every one for leaks before it is used
+- [ ] Templates for levels 0, 2 and 3, filled from the finding and the rule
+- [ ] Reply prompt: rule, finding, evidence span, the expected fix (for the model's understanding only), thread so far, current level; with example exchanges, including a good reply to a wrong answer
 - [ ] Replay recordings
 
 **Done when**
-- [ ] Generated hints for 10 labelled findings read correctly to you, with no obvious leaks
+- [ ] The full ladder for 10 labelled findings, and replies to 10 typed answers, read correctly to you, with no obvious leaks
 
 ### M5.2 · Hint ladder engine
 `area:backend` `size:M` `depends:M2.4, M4.5`
 
-**Goal:** `apps/api/src/mentor/`: a thread per finding that moves through the levels per the policy, stores every message, and decides what happens on each junior action.
+**Goal:** `apps/api/src/mentor/`: a thread per rule (covering all its places in the work) that moves through the levels per the policy, stores every message, and decides what happens on each junior action.
 
 **Why:** Keeps the ladder rules in code, not in the prompt.
 
 **Read first:** `docs/design/mentor-policy.md`.
 
 **Tasks**
+- [ ] Migration: one thread per rule and work item instead of per finding, and an outcome for an uncertain question closed as "fine as it is", which never counts
 - [ ] Thread states: open, waiting for revision, resolved, revealed, short on time, disputed
 - [ ] Next-level rules: when the junior answers, asks for more help, or revises without fixing
-- [ ] Order and limit of open threads when there are several findings
+- [ ] At most three open threads, most severe first; the others wait and the junior sees how many
 - [ ] Endpoints per `api.md`
 
 **Done when**
@@ -784,16 +786,16 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.3 · Leak guard
 `area:ai` `size:M` `depends:M5.1`
 
-**Goal:** Every level 0–2 message is checked before it is shown; leaking messages are regenerated once and otherwise replaced by the level template.
+**Goal:** Every generated reply at levels 0–2 is checked before it is shown; a leaking one is replaced by the level's template. Prepared questions are reviewed by a person instead.
 
 **Why:** Without it, the mentor drifts into an auto-fix.
 
 **Read first:** the leak definition in `mentor-policy.md`; the spike's leak-guard notes.
 
 **Tasks**
-- [ ] Cheap deterministic pre-check (does the message contain the expected fix text or its key words?)
-- [ ] LLM judge for the rest, with structured output and a reason
-- [ ] Regenerate once, then fall back to the template; log every catch
+- [ ] Check in code: the reply contains no corrected text, missing figure or telling word of the rule and its examples
+- [ ] A model's second opinion may block a reply but never clears one the code blocked (it missed 11 of 25 leaks in M2.1)
+- [ ] Fall back to the template; log every catch without the text
 
 **Done when**
 - [ ] A set of hand-written leaking messages is caught; hand-written good ones pass
@@ -853,14 +855,14 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.7 · Mentor evaluation
 `area:eval` `size:M` `depends:M5.3, M1.3, M1.4`
 
-**Goal:** `apps/api/eval/mentor.ts` (`pnpm eval:mentor`) generates hints for every labelled finding at levels 1 and 2 and reports leak rate (leak guard plus your own labels on a sample), relevance and the leak guard's catch rate.
+**Goal:** `apps/api/eval/mentor.ts` (`pnpm eval:mentor`) generates replies to typical junior answers for every labelled finding at levels 1 and 2, adds the prepared questions, and reports leak rate (leak guard plus your own labels on a sample), relevance and the leak guard's catch rate.
 
 **Why:** Leak rate is the mentor's most important number.
 
 **Read first:** `docs/eval/targets.md`.
 
 **Tasks**
-- [ ] Generate and store all hints; sample 50 for hand labelling
+- [ ] Generate and store all replies; sample 50 for hand labelling
 - [ ] Compare the leak guard's verdicts with your labels
 - [ ] Write the table to `eval/results/`
 

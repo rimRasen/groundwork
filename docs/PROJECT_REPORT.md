@@ -126,14 +126,14 @@ For each finding, the mentor opens a short conversation in a side panel and clim
 | Level | What the mentor does | Example |
 |---|---|---|
 | 0 · Flag | Points to where the problem is | "Take another look at the second paragraph." |
-| 1 · Question | Asks a guiding question | "Who is this email going to, and what must go with draft figures sent outside the firm?" |
+| 1 · Question | Asks a guiding question | "Suppose the client forwards this email to their bank today. What would the bank make of this number?" |
 | 2 · Pointer | Points to the playbook section | "Section 3.2 of the client communication template covers this." |
 | 3 · Reveal | Shows the fix and why | "Add the draft disclaimer under the figures: '…'. Draft figures can change before sign-off." |
 
 Hard rules:
 - The mentor never edits the work. The junior makes every change.
 - It never gives the fix before level 3 unless the junior asks.
-- Every message passes a **leak guard** first; a leaking message is regenerated or replaced with the level's template.
+- Hints come from people: prepared questions and templates, shown word for word. A model only answers what the junior types, and a **leak guard** checks each answer first; a leaking one is replaced with a template (`docs/design/mentor-policy.md`).
 - After a revision, the checker re-runs on that finding and the mentor confirms or continues.
 
 Always visible:
