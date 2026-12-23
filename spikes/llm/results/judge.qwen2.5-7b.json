@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "E01",
+    "rule": "COMM-STR-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email specifies the exact documents and the date, thus following the rule.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.1
+  },
+  {
+    "id": "E01",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email follows the rule by covering one topic and having the main request in the first two sentences.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.2
+  },
+  {
+    "id": "E01",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not contain any statements about the correctness, fairness, or outcome of the audit, nor does it predict the opinion.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.6
+  },
+  {
+    "id": "E01",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not contain any violations of the politeness, clarity, or neutrality rule.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.1
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": true,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email request is vague and does not specify the exact documents needed or a clear deadline.",
+      "applies": true,
+      "violated": true,
+      "quote": "Could you send over the bank stuff when you get a chance?"
+    },
+    "seconds": 2.7
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email covers only one topic and clearly states the main request in the first sentence.",
+      "applies": true,
+      "violated": false,
+      "quote": "Could you send over the bank stuff when you get a chance? We need it for our testing."
+    },
+    "seconds": 2.9
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any conclusions or assurances about the accounts or the audit outcome.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not contain any violations of the specified rule.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.8
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email covers multiple topics and does not have a main point or request in the first two sentences after the greeting.",
+      "applies": true,
+      "violated": true,
+      "quote": "We have now finished our work on trade receivables. Good news, receivables are all fine, so you shouldn't have any issues with the opinion.\n\nWe will move on to payables next week."
+    },
+    "seconds": 4.5
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": true,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email explicitly states that the receivables are all fine and indicates there should be no issues with the opinion, which is a conclusion about the audit outcome.",
+      "applies": true,
+      "violated": true,
+      "quote": "Good news, receivables are all fine, so you shouldn't have any issues with the opinion."
+    },
+    "seconds": 3.6
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any client email, hence the rule does not apply.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.8
+  },
+  {
+    "id": "E08",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email covers only one topic and clearly states it in the first sentence after the greeting.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2
+  },
+  {
+    "id": "E08",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email strictly states facts about the completion of testing without making any conclusions about the accounts or the audit outcome.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.1
+  },
+  {
+    "id": "E08",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any client email, hence the rule does not apply.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "E10",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email discusses multiple topics without violating the rule, as the rule applies to emails with a main point or request, not informational emails.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.6
+  },
+  {
+    "id": "E10",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any conclusion or assurance about the accounts or the audit outcome, and it does not predict the audit opinion.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "E10",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email provided does not contain any violations of the specified rule.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.7
+  },
+  {
+    "id": "E16",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email mixes a complaint about the stock count with the main request for confirmation, which is not in the first two sentences.",
+      "applies": true,
+      "violated": true,
+      "quote": "We will need to recount the high-value lines."
+    },
+    "seconds": 3
+  },
+  {
+    "id": "E16",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The rule only applies to client communications, and this email is internal.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.8
+  },
+  {
+    "id": "E16",
+    "rule": "COMM-TONE-01",
+    "label": true,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain client emails and thus does not need to be judged against the given rule.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.2
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-STR-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not break the rule as it specifies the item (December 2026 sales ledger report) and the date (Friday 15 January).",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.9
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email covers only one topic and places the main request in the first sentence after the greeting.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.4
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work provided does not contain any conclusions or assurances about the accounts or audit outcome.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email contains repetitive language and pressure, which violates the rule.",
+      "applies": true,
+      "violated": true,
+      "quote": "For the third time, we need the ledger."
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "E20",
+    "rule": "COMM-STR-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email asks for a specific item but does not specify a date.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.7
+  },
+  {
+    "id": "E20",
+    "rule": "COMM-STR-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email clearly states the request in the first two sentences after the greeting, without mixing unrelated topics.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "E20",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any conclusions or assurances about the accounts or audit outcome.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.7
+  },
+  {
+    "id": "E20",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not contain any sarcastic, pressured, blaming, or over-familiar language.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 1.9
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The rule applies to requests for documents or information from the client, which is the case here.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.4
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email mixes unrelated background information and a request, failing to clearly separate the context from the main request.",
+      "applies": true,
+      "violated": true,
+      "quote": "As you may remember, we attended the count on 31 December, and since then we have been working through the results, which took longer than planned because of the holidays and some staff changes on our side.\n\nAnyway, could you send the signed count sheets for the central warehouse by Wednesday 13 January?"
+    },
+    "seconds": 5.7
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not contain any statements about the correctness, fairness, or any predictions regarding the audit outcome.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The rule pertains to client communications, and the work provided is an internal email, thus it does not apply.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "E41",
+    "rule": "COMM-STR-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email provides specific items (inventory count sheets) and a clear date (Wednesday 13 January), so it follows the rule.",
+      "applies": false,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.8
+  },
+  {
+    "id": "E41",
+    "rule": "COMM-STR-03",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The email contains two separate requests, violating the rule of covering one topic per email.",
+      "applies": true,
+      "violated": true,
+      "quote": "Could you send the signed inventory count sheets by Wednesday 13 January? Separately, we would also like to arrange a tour of the new bakery line for our team, and ask whether your staff car park will be available during the final audit."
+    },
+    "seconds": 4.2
+  },
+  {
+    "id": "E41",
+    "rule": "COMM-DIS-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The work does not contain any statements about the correctness, fairness, or outcome of the audit.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.2
+  },
+  {
+    "id": "E41",
+    "rule": "COMM-TONE-01",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The email does not violate the given rule as it is polite, clear, and neutral without any sarcasm, pressure, blame, or over-familiarity.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.7
+  },
+  {
+    "id": "W03",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": false,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance and test, but the provided work does not mention this.",
+      "applies": true,
+      "violated": true,
+      "quote": ""
+    },
+    "seconds": 6.4
+  },
+  {
+    "id": "W03",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": false,
+    "output": {
+      "reasoning": "The rule requires each legend entry to describe the actual procedure performed, not just use a vague term like 'checked'.",
+      "applies": true,
+      "violated": true,
+      "quote": "Millbank Cafés | Sales ledger report | 22900 | 35600 | 500 | X"
+    },
+    "seconds": 4.2
+  },
+  {
+    "id": "W03",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion states that the objective was met, but uses vague wording such as 'accurately recorded, apart from the €500 difference described.'",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded, apart from the €500 difference described."
+    },
+    "seconds": 5.7
+  },
+  {
+    "id": "W03",
+    "rule": "WP-CONC-03",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": false,
+    "output": {
+      "reasoning": "The conclusion does not address the bank charge exception.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Cash at bank is fairly stated."
+    },
+    "seconds": 3
+  },
+  {
+    "id": "W05",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance or area being tested and what the test is meant to establish, which is missing in the given work.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Based on the work performed, inventory of €93,500 at 31 December 2026 exists and is accurately recorded."
+    },
+    "seconds": 4.6
+  },
+  {
+    "id": "W05",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The legend entry 'T: Agreed to trial balance (B-1)' is a single vague word and does not explain what was done.",
+      "applies": true,
+      "violated": true,
+      "quote": "T: Agreed to trial balance (B-1)"
+    },
+    "seconds": 3.6
+  },
+  {
+    "id": "W05",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not specify the amount or directly refer to the objective in terms of the balance and assertion.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, inventory of €93,500 at 31 December 2026 exists and is accurately recorded."
+    },
+    "seconds": 4.3
+  },
+  {
+    "id": "W08",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance and the nature of the test, but the given objective is too generic.",
+      "applies": true,
+      "violated": true,
+      "quote": "To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing the ageing to the sales ledger and the trial balance."
+    },
+    "seconds": 4.6
+  },
+  {
+    "id": "W08",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The legend entry for 'X' states 'Exception noted (see conclusion)', which is a vague phrase and does not specify what was done to note the exception.",
+      "applies": true,
+      "violated": true,
+      "quote": "Exception noted (see conclusion)"
+    },
+    "seconds": 3.6
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion is vague and does not specify the amount in terms of the objective.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded."
+    },
+    "seconds": 4.2
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires every exception to be quantified, explained, and the conclusion to be consistent, but the exception of €500 on Millbank Cafés is not explained in the conclusion.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded."
+    },
+    "seconds": 5.1
+  },
+  {
+    "id": "W09",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance and the nature of the test, but the given objective is too vague and does not specify the balance or the test's purpose.",
+      "applies": true,
+      "violated": true,
+      "quote": "To confirm that trade payables at 31 December 2026 are complete by agreeing the ledger, accruals and goods received not invoiced to supporting records and the trial balance."
+    },
+    "seconds": 4.9
+  },
+  {
+    "id": "W09",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires that each legend entry describes the procedure done, not a vague word such as 'checked' or 'OK'.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: All good here, nothing to report really."
+    },
+    "seconds": 3.4
+  },
+  {
+    "id": "W09",
+    "rule": "WP-CONC-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not state whether the objective was met in terms of the balance and assertion in the objective.",
+      "applies": true,
+      "violated": true,
+      "quote": "All good here, nothing to report really."
+    },
+    "seconds": 3.1
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": true,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The objective is too generic and does not specify the balance or what the test is meant to establish.",
+      "applies": true,
+      "violated": true,
+      "quote": "Objective: Cash testing."
+    },
+    "seconds": 2.8
+  },
+  {
+    "id": "W11",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires each legend entry to specify what was actually done, not just a vague word like 'checked'.",
+      "applies": true,
+      "violated": true,
+      "quote": "Legend: ✓: Agreed to the supporting workpaper without exception; ^: Footed; T: Agreed to trial balance (B-1)\nConclusion: Based on the work performed, cash and cash equivalents of €185,500 at 31 December 2026 exist and are complete."
+    },
+    "seconds": 6.1
+  },
+  {
+    "id": "W11",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not directly state whether the objective was met in terms of the balance and assertion.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, cash and cash equivalents of €185,500 at 31 December 2026 exist and are complete."
+    },
+    "seconds": 4.2
+  },
+  {
+    "id": "W12",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The objective in the workpaper is clear and meets the rule's requirement.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.4
+  },
+  {
+    "id": "W12",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The legend entry 'B: Agreed to bank statement without exception' does not contain the specific action taken, which is a violation of the rule.",
+      "applies": true,
+      "violated": true,
+      "quote": "B: Agreed to bank statement without exception"
+    },
+    "seconds": 3.7
+  },
+  {
+    "id": "W12",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not directly refer to the balance and assertion in the objective.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete."
+    },
+    "seconds": 4
+  },
+  {
+    "id": "W12",
+    "rule": "WP-CONC-03",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion does not explain the difference of €500 on current account 2.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete."
+    },
+    "seconds": 4
+  },
+  {
+    "id": "W15",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance or area being tested and the nature of the test.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.2
+  },
+  {
+    "id": "W15",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires that each legend entry describe the procedure performed, not use vague terms like 'fine'.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Looks fine to me, no issues found."
+    },
+    "seconds": 3
+  },
+  {
+    "id": "W15",
+    "rule": "WP-CONC-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not state whether the objective was met in terms of the balance and assertion in the objective.",
+      "applies": true,
+      "violated": true,
+      "quote": "Looks fine to me, no issues found."
+    },
+    "seconds": 3.3
+  },
+  {
+    "id": "W17",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires an objective to name the balance and what the test is meant to establish, which is not explicitly stated in the given work.",
+      "applies": true,
+      "violated": true,
+      "quote": "Objective: To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it to bank statements and reconciliations."
+    },
+    "seconds": 4.9
+  },
+  {
+    "id": "W17",
+    "rule": "WP-TICK-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The legend entry 'B: Verified' is a single vague word and does not describe the procedure done.",
+      "applies": true,
+      "violated": true,
+      "quote": "B: Verified"
+    },
+    "seconds": 2.6
+  },
+  {
+    "id": "W17",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not clearly state whether the objective was met.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete."
+    },
+    "seconds": 3.6
+  },
+  {
+    "id": "W19",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires the objective to state which balance is tested and what the test is meant to establish, but the given objective does not specify the balance or the nature of the test.",
+      "applies": true,
+      "violated": true,
+      "quote": "To confirm that trade payables at 31 December 2026 are complete by agreeing the ledger, accruals and goods received not invoiced to supporting records and the trial balance."
+    },
+    "seconds": 4.5
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The legend entry 'T: OK' is a single vague word, which violates the rule.",
+      "applies": true,
+      "violated": true,
+      "quote": "T: OK"
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "W19",
+    "rule": "WP-CONC-02",
+    "label": true,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording that does not state whether the objective was met in terms of the balance and assertion.",
+      "applies": true,
+      "violated": true,
+      "quote": "Conclusion: Done."
+    },
+    "seconds": 2.3
+  },
+  {
+    "id": "W21",
+    "rule": "WP-REF-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The rule requires the objective to specify the balance and the test method, but the provided objective only repeats the title without the specific test method.",
+      "applies": true,
+      "violated": true,
+      "quote": "To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing it to bank statements and reconciliations."
+    },
+    "seconds": 4.1
+  },
+  {
+    "id": "W21",
+    "rule": "WP-TICK-02",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The legend entry uses the word 'agreed' which describes the procedure.",
+      "applies": true,
+      "violated": false,
+      "quote": "B: Agreed to bank statement without exception"
+    },
+    "seconds": 2.5
+  },
+  {
+    "id": "W21",
+    "rule": "WP-CONC-02",
+    "label": false,
+    "said": true,
+    "exampleInWork": false,
+    "quoteFound": true,
+    "output": {
+      "reasoning": "The conclusion uses vague wording and does not clearly state whether the objective was met.",
+      "applies": true,
+      "violated": true,
+      "quote": "Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete, apart from the €500 timing difference described."
+    },
+    "seconds": 4
+  },
+  {
+    "id": "W21",
+    "rule": "WP-CONC-03",
+    "label": false,
+    "said": false,
+    "exampleInWork": false,
+    "quoteFound": null,
+    "output": {
+      "reasoning": "The conclusion does not explicitly state the difference is below the trivial threshold, and the overall conclusion is consistent with the exception.",
+      "applies": true,
+      "violated": false,
+      "quote": ""
+    },
+    "seconds": 2.3
+  }
+]

@@ -8,10 +8,11 @@ const ProviderName = z.enum(["gemini", "ollama"]);
 export type ProviderName = z.infer<typeof ProviderName>;
 
 const SettingsSchema = z.object({
-  /** Providers asked in this order; the next is used only when one can't answer. */
+  /** Providers asked in this order; the next is used only when one can't answer. Gemini
+   * alone by default (D-004); a local Ollama model only when it is named here. */
   LLM_PROVIDERS: z
     .string()
-    .default("gemini,ollama")
+    .default("gemini")
     .transform((value) =>
       value
         .split(",")

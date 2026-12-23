@@ -4,10 +4,12 @@
  * object plus who answered, tokens and time.
  *
  * Providers are tried in order. The next one is used only when the current one can't
- * answer right now (quota, overload, timeout, not running, not configured). A model
+ * answer right now (quota, overload, timeout, not running, not configured). The last one
+ * has nobody to hand over to, so it is asked again after a short wait. A model
  * that answers with something invalid is NOT skipped: that's a prompt or schema problem
  * the caller must see.
  */
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { APICallError, generateText, LoadAPIKeyError, Output, wrapLanguageModel } from "ai";
 import type { z } from "zod";
@@ -65,6 +67,8 @@ export type AiClientOptions = {
   mode: LlmMode;
   store: CassetteStore;
   timeoutMs: number;
+  /** Waits before asking the last provider again when it is overloaded. None by default. */
+  retryDelaysMs?: number[];
   /** Called after every successful call, e.g. to log or store it. */
   onCall?: (call: CallRecord) => void;
 };
@@ -84,7 +88,10 @@ export function createAiClient(options: AiClientOptions): AiClient {
         reason: s.reason,
       }));
 
-      for (const candidate of candidates) {
+      const last = candidates.at(-1);
+      const waits = [...(options.retryDelaysMs ?? [])];
+      const queue = [...candidates];
+      for (let candidate = queue.shift(); candidate; candidate = queue.shift()) {
         const started = performance.now();
         const pending = new PendingCassette(options.store);
         const middleware = recordReplayMiddleware(options.mode, pending);
@@ -94,7 +101,7 @@ export function createAiClient(options: AiClientOptions): AiClient {
             instructions: request.instructions,
             prompt: request.prompt,
             output: Output.object({ schema: request.schema }),
-            maxRetries: 0, // fallback to the next provider instead of retrying here
+            maxRetries: 0, // retries and fallback are decided below, so they are recorded
             timeout: options.timeoutMs,
             ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
             ...(request.maxOutputTokens === undefined
@@ -118,6 +125,11 @@ export function createAiClient(options: AiClientOptions): AiClient {
           const reason = fallbackReason(error);
           if (reason === undefined) throw error;
           fallbacks.push({ provider: candidate.name, reason });
+          const wait = candidate === last && isBusy(error) ? waits.shift() : undefined;
+          if (wait !== undefined) {
+            await sleep(wait);
+            queue.push(candidate);
+          }
         }
       }
       throw new AiUnavailableError(fallbacks);
@@ -137,8 +149,17 @@ export function createAiClientFromSettings(
     mode: settings.LLM_MODE,
     store: new FileCassetteStore(settings.LLM_CASSETTE_DIR ?? defaultCassetteDir),
     timeoutMs: settings.LLM_TIMEOUT_SECONDS * 1000,
+    retryDelaysMs: [1_000, 3_000, 8_000],
     ...(onCall ? { onCall } : {}),
   });
+}
+
+/** The provider works but has too much to do right now, so asking again soon can help. */
+function isBusy(error: unknown): boolean {
+  return (
+    APICallError.isInstance(error) &&
+    (error.isRetryable || error.statusCode === 429 || (error.statusCode ?? 0) >= 500)
+  );
 }
 
 /** Why an error means "try the next provider", or undefined if it shouldn't be skipped. */
