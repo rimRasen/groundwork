@@ -5,10 +5,20 @@ An in-workflow AI coaching platform for junior professionals (interns and first-
 
 A personal, solo, self-paced project (D-008). Not a startup, not a graded project.
 
-Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.md`. Decisions: `DECISIONS.md` at the repo root (private: git-ignored, local only, D-017). Terms: `docs/GLOSSARY.md`. Read those only when the current slice needs them.
+Large documents are split: an index plus parts. **Read the index, then only the part you need.**
+
+| What | Index | Parts |
+|---|---|---|
+| Plan | `docs/MILESTONES.md` | `docs/milestones/M<n>.md` (slice M4.4 is in `M4.md`) |
+| Decisions (private, D-017) | `DECISIONS.md` | `decisions/D-010.md`, `decisions/T-026.md` |
+| Report | `docs/PROJECT_REPORT.md` | `docs/report/` |
+| API contract | `docs/design/api.md` | `docs/design/api/` |
+| Research | `docs/research/background.md` | `docs/research/background/` |
+
+Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the current slice needs them. Keep new documents under about 10 KB; split one that grows past 20 KB.
 
 ## How we work (always follow)
-- **Slices.** A slice is one `M<n>.<k>` entry in `docs/MILESTONES.md`: one branch, one PR (D-001). Several slices per session are fine; suggest a fresh session when the chat gets long.
+- **Slices.** A slice is one `M<n>.<k>` entry in `docs/milestones/`: one branch, one PR (D-001). Several slices per session are fine; suggest a fresh session when the chat gets long.
 - **Spec before code, tests before implementation.** Restate the slice's tasks and "Done when", write the tests first, then the smallest change that passes them.
 - **Run the checks, don't assume.** Use the commands below and report real output.
 - **Never weaken, skip or delete a test to make it pass.**
@@ -17,7 +27,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - **Wording.** Describe the product in professional terms ("coaching", "guided feedback"). Never "Socratic".
 - **Same approach failed twice → stop**, find the root cause, propose something different.
 - **Say plainly** when something is a workaround, a guess, or untested.
-- **The decisions log is private (D-017).** `DECISIONS.md` is git-ignored: never commit it (no `git add -f`), and in commits, PRs and public docs refer to decisions by id (D-011, T-015) instead of copying entries.
+- **The decisions log is private (D-017).** `DECISIONS.md` and `decisions/` are git-ignored: never commit them (no `git add -f`), and in commits, PRs and public docs refer to decisions by id (D-011, T-015) instead of copying entries.
 
 ## House rules (from MILESTONES.md, apply to every slice)
 - **Junior sees it first.** Anything shown to a manager about a junior is shown to the junior too (D-013).
@@ -31,16 +41,16 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 ## Working on a slice
 **Starting** ("let's do M2.3", or "what's next?" → suggest slices whose `depends` are done):
 1. `git status` (uncommitted changes → ask), `git switch main && git pull`.
-2. Read that slice in `docs/MILESTONES.md` and its "Read first". A `depends` slice not done → say which.
+2. Read that slice in `docs/milestones/M<n>.md` and its "Read first". A `depends` slice not done → say which.
 3. Create the branch `m<n>.<k>-short-name`, restate the goal, tasks and "Done when" in a few lines, then start.
 
 **Finishing:**
 1. Run every check that applies and show real output. Go through "Done when" item by item.
-2. Record technical choices (library, layout, pattern, default value, workaround) in the "Technical choices log" in `DECISIONS.md`. Update "Current status" in CLAUDE.md, and its other sections if commands, architecture or conventions changed.
+2. Record technical choices (library, layout, pattern, default value, workaround) as a new `decisions/T-<nnn>.md` with one line in the `DECISIONS.md` index. Update "Current status" in CLAUDE.md, and its other sections if commands, architecture or conventions changed.
 3. Commit `M<n>.<k>: <summary>`, push the branch, open a PR with `.github/pull_request_template.md` filled in. Rasen merges.
 4. Report: what changed and why, how the logic works (step by step for checker, mentor and skill-model slices), what's unsure, and the next 1–3 unblocked slices.
 
-**A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `DECISIONS.md`.
+**A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `decisions/` and the index.
 
 ## Commands
 - Install: `pnpm install` (Node 22+, pnpm 12; if `corepack enable` fails without admin rights on Windows, `npm install -g pnpm`)
@@ -56,6 +66,7 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - AI: one real call to check provider settings: `LLM_MODE=live pnpm --filter @groundwork/api ai:smoke` (needs `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`). Gemini is the only provider by default (D-004); don't use local models
 - Labelled set: check `pnpm --filter @groundwork/api test:labels` · rebuild workpaper `.xlsx` after changing a spec: `pnpm --filter @groundwork/api build:workpapers`
 - UI components: `cd apps/web && pnpm dlx shadcn@latest add <name>` (components land in `src/components/ui/`)
+- Finding code: ask SpannerCG before grep or reading whole files: `spannercg explore "<symbols or question>"`, `spannercg callers <symbol>`, `spannercg impact <symbol>` (or the MCP tool `spannercg_explore`). The index is local (`.spannercg/`, git-ignored) and needs no Docker · first time: `spannercg index` · after pulling or larger changes: `spannercg sync`. It covers the main checkout only: in a git worktree, or for a file changed since the last sync, read the file itself
 - Biome skips Markdown on purpose: the docs keep their hand-written layout (T-005).
 
 ## Architecture
@@ -81,4 +92,4 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.5, M2.8, M3.1, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3. M2.1 is done except that a person must confirm the hint labels. Still open in M1 and M2: M1.5, M2.4, M2.6, M2.7, M2.9. Finished slices wait in stacked pull requests until Rasen merges them. The rest of M3, M4 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3. M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.

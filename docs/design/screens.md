@@ -2,7 +2,7 @@
 
 Low-fidelity mock-ups: what is on each screen and what it says. Grey boxes on purpose; the look comes with the real screens. Open a file in `screens/` by double-clicking it. The strip at the top links them all.
 
-**Groundwork has its own web workspace in all of them.** That is D-007, which is still only *Proposed*. The plan (M3 to M7) already assumes it, so these screens do too.
+**Groundwork has its own web workspace in all of them** (D-007). Add-ins for email and spreadsheets come later (M11, M12).
 
 The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](mentor-policy.md), the numbers in [skill-model.md](skill-model.md). All people, clients and numbers are invented; every rate, range and label follows the formulas in the skill model.
 

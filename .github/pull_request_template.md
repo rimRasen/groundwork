@@ -18,7 +18,7 @@
 -
 
 ## Decisions made
-<!-- The D-/T- ids recorded in the private DECISIONS.md, or "none". Ids only: the log is private. -->
+<!-- The D-/T- ids recorded in the private decisions log, or "none". Ids only: the log is private. -->
 
 ## Checklist
 - [ ] All checks pass locally and in CI

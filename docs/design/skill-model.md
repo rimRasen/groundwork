@@ -1,4 +1,4 @@
-# Evidence, outcome and skill model (contract, D-012, amended by D-018, D-019 and D-020)
+# Evidence, outcome and skill model (contract, D-012, amended by D-018, D-019, D-020 and D-024)
 
 How checks and coaching become numbers about a junior's skills. These numbers reach managers and readiness reports, so they must be fair, explainable in one sentence, and hard to game. Changing this document means a new decision in the private decisions log.
 
@@ -65,7 +65,7 @@ A first draft without the problem is `first_draft: correct`; there is no coachin
 
 ### Disputes
 
-An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's false-positive count goes up (M8.3). Snapshots already taken are not rewritten; the next snapshot includes the correction.
+An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's false-positive count goes up (M8.3). The snapshot of the month the work belongs to is calculated again, so managers and the junior both see the corrected number. The one exception: a month used by a readiness report that is already final stays as it was (D-024).
 
 ## The skill estimate
 
