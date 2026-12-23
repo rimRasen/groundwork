@@ -65,7 +65,7 @@ A first draft without the problem is `first_draft: correct`; there is no coachin
 
 ### Disputes
 
-An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's false-positive count goes up (M8.3). Snapshots already taken are not rewritten; the next snapshot includes the correction.
+An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's false-positive count goes up (M8.3). The snapshot of the month the work belongs to is calculated again, so managers and the junior both see the corrected number. The one exception: a month used by a readiness report that is already final stays as it was (D-024).
 
 ## The skill estimate
 

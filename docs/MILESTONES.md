@@ -952,7 +952,7 @@ Turn checks and coaching into per-skill estimates, and give juniors their own vi
 - [ ] A pg-boss schedule runs it at month end
 
 **Done when**
-- [ ] Snapshots for a past month don't change after new evidence arrives
+- [ ] Snapshots for a past month don't change after new evidence arrives, except when a dispute about that month is upheld and no final report uses it (D-024)
 
 ### M6.4 · Junior progress page
 `area:frontend` `size:M` `depends:M6.2`
