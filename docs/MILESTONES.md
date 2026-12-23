@@ -442,7 +442,7 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 ### M2.9 · Try the coaching before building it
 `area:research` `size:M` `depends:M2.1`
 
-**Goal:** A throwaway page where 3 to 5 people get coached through three flawed emails, and `docs/spikes/coaching-tryout.md` with what happened and a go, change or stop.
+**Goal:** A throwaway page where 3 to 5 people work through four flawed emails (two coached, two corrected), and `docs/spikes/coaching-tryout.md` with what happened and a go, change or stop.
 
 **Why:** As planned, nobody uses the coaching until M5.6, after accounts, screens and the checker are built. M2.1 shows whether hints leak; it doesn't show whether people find them useful or annoying. This is the cheapest moment to find out.
 
