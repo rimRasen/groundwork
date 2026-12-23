@@ -4,12 +4,23 @@
  */
 import { z } from "zod";
 
-const EnvSchema = z.object({
-  APP_ENV: z.enum(["dev", "test", "prod"]).default("dev"),
-  API_PORT: z.coerce.number().int().min(1).max(65535).default(8000),
-  /** The restricted app role's connection string (never the owner, T-002). */
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-});
+/** Signs session cookies in dev and test. Production must set its own AUTH_SECRET. */
+const DEVELOPMENT_SECRET = "development-only-secret-not-for-production";
+
+const EnvSchema = z
+  .object({
+    APP_ENV: z.enum(["dev", "test", "prod"]).default("dev"),
+    API_PORT: z.coerce.number().int().min(1).max(65535).default(8000),
+    /** The restricted app role's connection string (never the owner, T-002). */
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    /** Where the web app is served; sign-in requests from other origins are refused. */
+    WEB_ORIGIN: z.url().default("http://localhost:5173"),
+    AUTH_SECRET: z.string().min(32).default(DEVELOPMENT_SECRET),
+  })
+  .refine((env) => env.APP_ENV !== "prod" || env.AUTH_SECRET !== DEVELOPMENT_SECRET, {
+    path: ["AUTH_SECRET"],
+    message: "must be set in production",
+  });
 
 export type Config = z.infer<typeof EnvSchema>;
 

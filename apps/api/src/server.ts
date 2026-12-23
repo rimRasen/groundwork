@@ -1,15 +1,26 @@
 /** Starts the API on Node. Run with `pnpm --filter @groundwork/api dev`. */
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
+import { createAuth, createAuthDatabase } from "./auth/auth.js";
 import { loadConfig } from "./config.js";
 import { createDatabase, isDatabaseReachable } from "./db/client.js";
 
 const config = loadConfig();
 const database = createDatabase(config.DATABASE_URL);
+const authDatabase = createAuthDatabase(config.DATABASE_URL);
+const app = createApp({
+  checkDatabase: () => isDatabaseReachable(database.sql),
+  db: database.db,
+  auth: createAuth({
+    db: authDatabase.db,
+    secret: config.AUTH_SECRET,
+    webOrigin: config.WEB_ORIGIN,
+  }),
+});
 
 const server = serve(
   {
-    fetch: createApp({ checkDatabase: () => isDatabaseReachable(database.sql) }).fetch,
+    fetch: app.fetch,
     port: config.API_PORT,
   },
   (info) => console.log(`API listening on http://localhost:${info.port} (${config.APP_ENV})`),
@@ -18,6 +29,6 @@ const server = serve(
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     server.close();
-    void database.close().finally(() => process.exit(0));
+    void Promise.all([database.close(), authDatabase.close()]).finally(() => process.exit(0));
   });
 }

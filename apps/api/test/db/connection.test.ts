@@ -4,6 +4,7 @@ import { createApp } from "../../src/app.js";
 import { createDatabase, isDatabaseReachable } from "../../src/db/client.js";
 import { rollbackAfter, testDb } from "../db.js";
 import { testDatabaseOwnerUrl } from "../env.js";
+import { withoutDatabase } from "../fakes.js";
 
 const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 1 });
 
@@ -49,7 +50,10 @@ describe("test database connection", () => {
 
 describe("GET /health with a real database", () => {
   it("reports the database as ok", async () => {
-    const app = createApp({ checkDatabase: () => isDatabaseReachable(testDb.sql) });
+    const app = createApp({
+      ...withoutDatabase,
+      checkDatabase: () => isDatabaseReachable(testDb.sql),
+    });
     const res = await app.request("/health");
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: "ok", database: "ok" });
@@ -60,7 +64,10 @@ describe("GET /health with a real database", () => {
       maxConnections: 1,
       connectTimeoutSeconds: 2,
     });
-    const app = createApp({ checkDatabase: () => isDatabaseReachable(nowhere.sql) });
+    const app = createApp({
+      ...withoutDatabase,
+      checkDatabase: () => isDatabaseReachable(nowhere.sql),
+    });
     const res = await app.request("/health");
     expect(res.status).toBe(503);
     await nowhere.close();

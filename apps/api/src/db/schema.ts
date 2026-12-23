@@ -111,6 +111,7 @@ export const organizations = pgTable(
       "members_read",
       sql`(id = app_organization_id() and app_role() is not null) or app_is_system()`,
     ),
+    read("sign_in_reads", sql`app_is_auth()`),
   ],
 );
 
@@ -127,6 +128,8 @@ export const users = pgTable(
   },
   () => [
     read("colleagues_read", sql`id = app_user_id() or app_same_organization(id)`),
+    read("sign_in_reads", sql`app_is_auth()`),
+    pgPolicy("admins_add", { for: "insert", withCheck: sql`app_role() = 'admin'` }),
     pgPolicy("admins_delete", {
       for: "delete",
       using: sql`app_role() = 'admin' and app_same_organization(id)`,
@@ -145,7 +148,12 @@ export const members = pgTable(
     role: role().notNull(),
     createdAt: createdAt(),
   },
-  (t) => [unique().on(t.organizationId, t.userId), index().on(t.userId), ...sharedPolicies()],
+  (t) => [
+    unique().on(t.organizationId, t.userId),
+    index().on(t.userId),
+    ...sharedPolicies(),
+    read("sign_in_reads", sql`app_is_auth()`),
+  ],
 );
 
 export const managerAssignments = pgTable(
@@ -164,6 +172,67 @@ export const managerAssignments = pgTable(
     index().on(t.juniorId),
     ...sharedPolicies(),
   ],
+);
+
+// --- Signing in (Better Auth, M3.1) ----------------------------------------------------
+
+/**
+ * These rows belong to a person, not an organization. Only the sign-in connection
+ * (app.actor = 'auth') can read them, so no ordinary query can reach a password hash.
+ */
+const signInOnly = () => write("sign_in_only", sql`app_is_auth()`);
+const userId = () =>
+  uuid()
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" });
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: id(),
+    userId: userId(),
+    token: text().notNull().unique(),
+    expiresAt: at().notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    createdAt: createdAt(),
+    updatedAt: createdAt(),
+  },
+  (t) => [index().on(t.userId), signInOnly()],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: id(),
+    userId: userId(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: at(),
+    refreshTokenExpiresAt: at(),
+    scope: text(),
+    /** The password hash. */
+    password: text(),
+    createdAt: createdAt(),
+    updatedAt: createdAt(),
+  },
+  (t) => [index().on(t.userId), signInOnly()],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: id(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: at().notNull(),
+    createdAt: createdAt(),
+    updatedAt: createdAt(),
+  },
+  (t) => [index().on(t.identifier), signInOnly()],
 );
 
 // --- The firm: what the deterministic checks look things up in -----------------------
@@ -619,6 +688,18 @@ export const WORK_TEXT_COLUMNS: { table: PgTable; name: string }[] = [
 ];
 
 export const NOT_WORK_TEXT = [
+  "sessions.token",
+  "sessions.ip_address",
+  "sessions.user_agent",
+  "accounts.account_id",
+  "accounts.provider_id",
+  "accounts.access_token",
+  "accounts.refresh_token",
+  "accounts.id_token",
+  "accounts.scope",
+  "accounts.password",
+  "verifications.identifier",
+  "verifications.value",
   "organizations.name",
   "organizations.slug",
   "users.name",

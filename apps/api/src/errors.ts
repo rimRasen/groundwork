@@ -10,6 +10,8 @@ export class AppError extends Error {
     readonly code: string,
     readonly status: ContentfulStatusCode,
     message?: string,
+    /** Which inputs were wrong, for invalid_input. */
+    readonly fields?: string[],
   ) {
     super(message ?? code);
     this.name = "AppError";
@@ -22,4 +24,4 @@ export class NotFoundError extends AppError {
   }
 }
 
-export type ErrorBody = { error: { code: string } };
+export type ErrorBody = { error: { code: string; fields?: string[] } };

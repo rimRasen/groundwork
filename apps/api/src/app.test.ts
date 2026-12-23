@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { withoutDatabase } from "../test/fakes.js";
 import { createApp } from "./app.js";
 import { AppError } from "./errors.js";
 
-const healthyApp = () => createApp({ checkDatabase: async () => true });
+const healthyApp = () => createApp({ ...withoutDatabase, checkDatabase: async () => true });
 
 describe("GET /health", () => {
   it("returns ok when the database answers", async () => {
@@ -12,7 +13,9 @@ describe("GET /health", () => {
   });
 
   it("returns 503 when the database doesn't answer", async () => {
-    const res = await createApp({ checkDatabase: async () => false }).request("/health");
+    const res = await createApp({ ...withoutDatabase, checkDatabase: async () => false }).request(
+      "/health",
+    );
     expect(res.status).toBe(503);
     expect(await res.json()).toEqual({ status: "degraded", database: "unreachable" });
   });

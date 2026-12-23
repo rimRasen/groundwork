@@ -22,6 +22,20 @@
       "when": 1797981279325,
       "tag": "0002_schema_v1",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797981871656,
+      "tag": "0003_sign_in_actor",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797981872701,
+      "tag": "0004_sign_in",
+      "breakpoints": true
     }
   ]
 }
