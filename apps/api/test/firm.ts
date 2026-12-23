@@ -3,12 +3,14 @@
  * its own name, so files can run at the same time.
  */
 import { eq, like, or } from "drizzle-orm";
+import type { AiClient } from "../src/ai/client.js";
 import { createApp } from "../src/app.js";
 import { createAuth, createAuthDatabase } from "../src/auth/auth.js";
 import { createDatabase } from "../src/db/client.js";
 import { organizations, users } from "../src/db/schema.js";
 import { seedPeople } from "../src/people/seed.js";
 import { testDatabaseOwnerUrl, testDatabaseUrl } from "./env.js";
+import { fakeJudge } from "./fakes.js";
 
 const WEB = "http://localhost:5173";
 const PASSWORD = "correct-horse-battery";
@@ -21,13 +23,15 @@ const PEOPLE = {
 } as const;
 export type Who = keyof typeof PEOPLE | "outsider";
 
-export function createTestFirm(slug: string) {
+/** Unless the test brings its own model, every AI-judged rule is followed. */
+export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
   const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 2 });
   const main = createDatabase(testDatabaseUrl, { maxConnections: 4 });
   const authDb = createAuthDatabase(testDatabaseUrl);
   const app = createApp({
     checkDatabase: async () => true,
     db: main.db,
+    ai,
     auth: createAuth({ db: authDb.db, secret: "test-secret-".repeat(4), webOrigin: WEB }),
   });
   const cookies = new Map<Who, string>();

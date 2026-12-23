@@ -63,7 +63,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health
 - Web: `pnpm --filter @groundwork/web dev` → http://localhost:5173 (proxies `/api` to the API) · `pnpm dev` starts API and web together
 - End-to-end: `pnpm test:e2e` (Playwright; needs the database up and migrated; starts API and web itself, and creates the demo people). First time: `pnpm --filter @groundwork/web exec playwright install chromium`
-- AI: one real call to check provider settings: `LLM_MODE=live pnpm --filter @groundwork/api ai:smoke` (needs `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`). Gemini is the only provider by default (D-004); don't use local models
+- AI: one real call to check provider settings: `LLM_MODE=live pnpm --filter @groundwork/api ai:smoke` (needs `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`). Gemini is the only provider by default (D-004); don't use local models · record the answers the judging tests replay, after changing the prompt: `LLM_MODE=record pnpm --filter @groundwork/api record:judge`
 - Labelled set: check `pnpm --filter @groundwork/api test:labels` · rebuild workpaper `.xlsx` after changing a spec: `pnpm --filter @groundwork/api build:workpapers`
 - UI components: `cd apps/web && pnpm dlx shadcn@latest add <name>` (components land in `src/components/ui/`)
 - Finding code: ask SpannerCG before grep or reading whole files: `spannercg explore "<symbols or question>"`, `spannercg callers <symbol>`, `spannercg impact <symbol>` (or the MCP tool `spannercg_explore`). The index is local (`.spannercg/`, git-ignored) and needs no Docker · first time: `spannercg index` · after pulling or larger changes: `spannercg sync`. It covers the main checkout only: in a git worktree, or for a file changed since the last sync, read the file itself
@@ -93,4 +93,4 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.2, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3. M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.2, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3, M4.4. M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.

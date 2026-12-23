@@ -4,6 +4,7 @@
  * the app with fakes. `AppType` is exported so clients get typed calls.
  */
 import { Hono } from "hono";
+import type { AiClient } from "./ai/client.js";
 import type { Auth } from "./auth/auth.js";
 import type { Database } from "./db/client.js";
 import { AppError, type ErrorBody } from "./errors.js";
@@ -26,10 +27,11 @@ export type AppDeps = {
   checkDatabase: () => Promise<boolean>;
   db: Database;
   auth: Auth;
+  ai: AiClient;
 };
 
 export function createApp(deps: AppDeps) {
-  const { db, auth } = deps;
+  const { db, auth, ai } = deps;
   const admin = signedIn(auth, "admin");
 
   const app = new Hono<SignedIn>()
@@ -61,7 +63,7 @@ export function createApp(deps: AppDeps) {
       c.json({ juniors: await listMyJuniors(db, c.var.person) }),
     )
     .route("/", playbookRoutes(db, auth))
-    .route("/", workRoutes(db, auth));
+    .route("/", workRoutes(db, auth, ai));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 

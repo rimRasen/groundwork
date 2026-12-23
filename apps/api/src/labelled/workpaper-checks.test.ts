@@ -3,18 +3,11 @@
  * .xlsx file: it applies exactly where the labels say so, and finds exactly the labelled
  * problems.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { parsePlaybookYaml, type RuleOutcome, runRule, type WorkpaperWork } from "@groundwork/core";
+import { type RuleOutcome, runRule, type WorkpaperWork } from "@groundwork/core";
 import { beforeAll, describe, expect, it } from "vitest";
-import { parseRegister } from "../firm/register.js";
-import { readWorkpaper } from "../work/excel.js";
-import { labelledDir, loadLabelledWorkpapers } from "./format.js";
+import { loadLabelledWorkpapers } from "./format.js";
+import { playbook, workpaperWork } from "./work.js";
 
-const firmFile = (name: string) =>
-  readFileSync(new URL(`../../../../data/firm/${name}`, import.meta.url), "utf8");
-const playbook = parsePlaybookYaml(firmFile("playbook.yaml"));
-const register = parseRegister(firmFile("register.yaml"));
 const labelled = loadLabelledWorkpapers();
 const rules = playbook.rules.filter(
   (rule) => rule.applies_to === "workpaper" && rule.check.type === "deterministic",
@@ -22,17 +15,7 @@ const rules = playbook.rules.filter(
 
 const works = new Map<string, WorkpaperWork>();
 beforeAll(async () => {
-  for (const item of labelled) {
-    const engagement = register.engagements.find((e) => e.code === item.engagement);
-    works.set(item.id, {
-      type: "workpaper",
-      content: await readWorkpaper(readFileSync(join(labelledDir, "workpapers", item.file))),
-      context: {
-        engagementIndex: Object.keys(engagement?.workpapers ?? {}),
-        staffInitials: Object.keys(register.staff),
-      },
-    });
-  }
+  for (const item of labelled) works.set(item.id, await workpaperWork(item));
 });
 
 it("covers all ten rules", () => {
