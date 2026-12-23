@@ -32,7 +32,7 @@ A playbook is a firm's standards as checkable rules. The checker (M4) runs them,
 | `check` | yes | how it is checked (below) |
 | `location` | yes | where findings point (below) |
 | `examples` | yes | `{ good, bad }`: one passing and one failing example, used in prompts, tests and admin screens |
-| `questions` | no | one or two guiding questions for hint level 1, written and reviewed by a person and shown word for word (D-023). Without them the mentor skips level 1. **Not in the code yet: M5.1 adds it** |
+| `questions` | no | one or two guiding questions for hint level 1, written and reviewed by a person and shown word for word (D-023). Each is one sentence that ends with a question mark, at most 160 characters. Without them the mentor skips level 1. Drafts waiting for review: `docs/review/prepared-questions.md` |
 | `enabled` | no | default `true`; a switched-off rule is neither checked nor counted |
 
 Unknown fields are errors, so a typo can't pass silently.
@@ -79,7 +79,7 @@ A finding refines this with a precise span (text offsets for emails, cell refere
 
 ## Versions
 
-The file has no version numbers. When a playbook is loaded (M3.3) or a rule is edited (M3.4), the database compares each rule's content with its latest version and stores a new version if anything changed. Findings and opportunities keep the version they were made with, so editing a rule never rewrites history. Whether a version is scored or only coached is stored with it (D-019, `skill-model.md`). A rule is never deleted, only switched off.
+The file has no version numbers. When a playbook is loaded (M3.3) or a rule is edited (M3.4), the database compares each rule's content with its latest version and stores a new version if anything changed. Findings and opportunities keep the version they were made with, so editing a rule never rewrites history. Whether a version is scored or only coached is stored with it (D-019, `skill-model.md`); changing only the `questions` keeps it, because they don't change what is checked. A rule is never deleted, only switched off.
 
 ## Rules of thumb for writing rules
 

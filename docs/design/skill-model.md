@@ -37,7 +37,7 @@ Every check and every closed coaching thread writes evidence events. They are th
 
 Everything the checker finds can be coached. A `first_draft` event counts toward a rate only if the checker is reliable enough. It gets the status `not_scored` when:
 
-- **the rule version isn't scored.** A rule version is scored once the evaluation (M4.7) shows it meets its target in `docs/eval/targets.md`. New rules start unscored. An edited rule keeps its status only if nothing but its title, severity or source changed. This is stored with the rule version in the database, not in the playbook file.
+- **the rule version isn't scored.** A rule version is scored once the evaluation (M4.7) shows it meets its target in `docs/eval/targets.md`. New rules start unscored. An edited rule keeps its status only if nothing but its title, severity, source or prepared questions changed. This is stored with the rule version in the database, not in the playbook file.
 - **the finding is a "question"**: an AI-judged finding below the confidence threshold (M4.4). It counts as neither error nor correct, because calling it correct would flatter the junior.
 
 The status is set when the check runs. Scoring or unscoring a rule later changes future events only.

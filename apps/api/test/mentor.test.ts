@@ -1,0 +1,68 @@
+/** The mentor on labelled findings, with recorded answers (M5.1). See mentor-samples.ts. */
+import { describe, expect, it } from "vitest";
+import { FileCassetteStore } from "../src/ai/cassette.js";
+import { createAiClient, defaultCassetteDir } from "../src/ai/client.js";
+import { sentences } from "../src/mentor/place.js";
+import { AnswerKind, replyToJunior } from "../src/mentor/reply.js";
+import { ladders, replyInput, TYPED } from "./mentor-samples.js";
+
+const ai = createAiClient({
+  providers: [],
+  mode: "replay",
+  store: new FileCassetteStore(defaultCassetteDir),
+  timeoutMs: 1000,
+});
+
+describe("the ladder for 10 labelled findings", () => {
+  it("names the right place first", async () => {
+    const flags = (await ladders()).map(({ item, hints }) => [item, hints[0]?.text]);
+    expect(flags).toEqual([
+      ["E18", "I'm not sure about this one. Could you look at the first paragraph again?"],
+      ["E04", "Take another look at the text of this email."],
+      ["E07", "I'm not sure about this one. Could you look at the first paragraph again?"],
+      ["E12", "Take another look at the first paragraph."],
+      ["E14", "Take another look at the first paragraph."],
+      ["E40", "I'm not sure about this one. Could you look at the first paragraph again?"],
+      ["W07", "Take another look at cell C12 in the totals."],
+      ["W08", "I'm not sure about this one. Could you look at the conclusion again?"],
+      ["W17", "Take another look at cell B10 in the table."],
+      ["W19", "I'm not sure about this one. Could you look at cell B20 in the legend again?"],
+    ]);
+  });
+
+  it("has all four levels, and says nothing of the rule before the last", async () => {
+    for (const { item, topic, hints } of await ladders()) {
+      expect(
+        hints.map((h) => h.level),
+        item,
+      ).toEqual([0, 1, 2, 3]);
+      const early = hints
+        .slice(0, 3)
+        .map((h) => h.text)
+        .join(" ");
+      expect(early).not.toContain(topic.rule.title);
+      expect(early).not.toContain(topic.rule.examples.good.trim());
+      expect(hints[3]?.text).toContain(topic.rule.examples.good.trim());
+    }
+  });
+});
+
+describe("replies to 10 typed answers", () => {
+  it("covers every row of the policy's table", () => {
+    expect(TYPED).toHaveLength(10);
+    expect(new Set(TYPED.map((t) => t.expected))).toEqual(new Set(AnswerKind.options));
+  });
+
+  // Without its recording a test fails with CassetteMissingError.
+  it.each(TYPED)("$item, $expected: $typed", async (sample) => {
+    const { expected, level } = sample;
+    const reply = await replyToJunior(ai, await replyInput(sample));
+    expect(reply.kind).toBe(expected);
+    const generated = expected === "right_idea" || expected === "wrong";
+    expect(reply.source).toBe(generated ? "generated" : "template");
+    if (generated) expect(sentences(reply.text).length).toBeLessThanOrEqual(2);
+    const after =
+      expected === "asks_for_answer" ? 3 : expected === "doesnt_know" ? level + 1 : level;
+    expect(reply.level).toBe(after);
+  });
+});

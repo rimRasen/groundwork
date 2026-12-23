@@ -115,6 +115,33 @@ describe("the playbook over the API", () => {
     });
   });
 
+  it("takes prepared questions, and stays scored when only they change (D-019, D-023)", async () => {
+    const id = "COMM-CONF-02";
+    await firm.owner.db.execute(sql`
+      update rule_versions set scored = true from rules
+      where rules.id = rule_versions.rule_id and rules.key = ${id}
+        and rules.organization_id = ${firm.organizationId}`);
+    const { rule } = await get(id);
+    const put = (version: number, body: unknown) =>
+      firm.call("admin", "PUT", `/admin/playbook/rules/${id}`, { version, rule: body });
+
+    const questions = ["What could a competitor learn from this email?"];
+    expect(await (await put(1, { ...rule, questions })).json()).toEqual({ id, version: 2 });
+    const added = await get(id);
+    expect(added.scored).toBe(true);
+    expect(added.rule.questions).toEqual(questions);
+    expect((await put(2, rule)).status).toBe(200);
+    const removed = await get(id);
+    expect([removed.version, removed.scored]).toEqual([3, true]);
+    expect(removed.rule).not.toHaveProperty("questions");
+
+    const refused = await put(3, { ...rule, questions: ["Name no other client."] });
+    expect(refused.status).toBe(422);
+    expect(await refused.json()).toEqual({
+      error: { code: "invalid_input", fields: ["questions.0"] },
+    });
+  });
+
   it("names every wrong field", async () => {
     const { rule } = await get("COMM-DIS-02");
     const put = (body: unknown) =>

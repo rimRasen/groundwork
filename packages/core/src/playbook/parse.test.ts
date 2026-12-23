@@ -136,6 +136,36 @@ describe("parsePlaybook", () => {
     expect(issues(withRule((r) => (r.severety = "minor")))[0]).toMatch(/rules\.0/);
   });
 
+  it("accepts one or two prepared questions, and none (D-023)", () => {
+    const first = "What could the client tell their board after reading this?";
+    const second = "What might someone decide after reading this email?";
+    const read = (questions: string[]) =>
+      parsePlaybook(withRule((r) => (r.questions = questions))).rules[0]?.questions;
+    expect(read([first])).toEqual([first]);
+    expect(read([first, second])).toEqual([first, second]);
+    expect(parsePlaybook(base()).rules[0]).not.toHaveProperty("questions");
+  });
+
+  it("refuses questions the mentor couldn't show word for word", () => {
+    const good = "What might someone decide after reading this?";
+    const wrong = (questions: unknown) => issues(withRule((r) => (r.questions = questions)));
+    expect(wrong([])).toHaveLength(1);
+    expect(wrong([good, good, good])).toHaveLength(1);
+    expect(wrong([good, "Take another look."])).toEqual([
+      "rules.0.questions.1: must be one sentence that ends with a question mark",
+    ]);
+    for (const question of [
+      "Read this as the client. What would you do?",
+      "What would they do? Why?",
+      "What would they\ndo?",
+      " What would they do?",
+      "?",
+    ]) {
+      expect(wrong([question]), question).toHaveLength(1);
+    }
+    expect(wrong([`What ${"very ".repeat(40)}long thing is this?`])).toHaveLength(1);
+  });
+
   it("reads YAML and reports invalid YAML", () => {
     expect(() => parsePlaybookYaml("format: [unclosed")).toThrow(/not valid YAML/);
   });
