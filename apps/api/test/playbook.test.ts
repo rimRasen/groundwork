@@ -121,7 +121,7 @@ describe("the playbook over the API", () => {
       update rule_versions set scored = true from rules
       where rules.id = rule_versions.rule_id and rules.key = ${id}
         and rules.organization_id = ${firm.organizationId}`);
-    const { rule } = await get(id);
+    const { questions: _, ...rule } = (await get(id)).rule;
     const put = (version: number, body: unknown) =>
       firm.call("admin", "PUT", `/admin/playbook/rules/${id}`, { version, rule: body });
 
