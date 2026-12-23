@@ -5,7 +5,7 @@ import { api } from "@/api";
 import { type HealthState, HealthStatus } from "@/components/health-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const Route = createFileRoute("/")({ component: HealthPage });
+export const Route = createFileRoute("/status")({ component: HealthPage });
 
 async function fetchHealth(): Promise<HealthState> {
   try {
@@ -25,15 +25,17 @@ function HealthPage() {
     refetchInterval: 10_000,
   });
   return (
-    <Card className="max-w-sm">
-      <CardHeader>
-        <CardTitle>
-          <h1>{t("health.title")}</h1>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <HealthStatus state={data ?? "loading"} />
-      </CardContent>
-    </Card>
+    <main className="px-4 py-8">
+      <Card className="max-w-sm">
+        <CardHeader>
+          <CardTitle>
+            <h1>{t("health.title")}</h1>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <HealthStatus state={data ?? "loading"} />
+        </CardContent>
+      </Card>
+    </main>
   );
 }

@@ -9,7 +9,7 @@ Part of [api.md](../api.md).
 | `GET /admin/users` | built | | `{ users: [{ id, name, email, role, managerIds }] }`, by name | |
 | `POST /admin/users` | built | `{ name, email, password, role }`, password 12 to 128 characters | 201 `{ id }` | 409 `email_taken` |
 | `POST /admin/assignments` | built | `{ managerId, juniorId }` | 201 `{ assigned: true }`, also when it already was | 422 `invalid_assignment`: not a manager and a junior of this firm |
-| `DELETE /admin/assignments/:managerId/:juniorId` | M3.2 (new) | | `{ assigned: false }`, also when it already was | |
+| `DELETE /admin/assignments/:managerId/:juniorId` | built | | `{ assigned: false }`, also when it already was | |
 | `DELETE /admin/users/:id` | M3.8 | | `{ deleted: true }`. Everything of theirs goes too | 404 `person_not_found`, 409 `cannot_delete_yourself` |
 
 Without the `DELETE` on assignments, a junior who changes manager stays visible to the old one.
