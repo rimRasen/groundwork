@@ -4,6 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 // Start the database first: `docker compose up -d --wait db && pnpm db:migrate`.
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,

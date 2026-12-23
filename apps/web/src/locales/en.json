@@ -1,6 +1,105 @@
 {
   "app": {
-    "name": "Groundwork"
+    "name": "Groundwork",
+    "tab": "{{page}} · Groundwork"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "tryAgain": "Try again"
+  },
+  "roles": {
+    "junior": "Junior",
+    "manager": "Manager",
+    "admin": "Admin"
+  },
+  "nav": {
+    "label": "Main",
+    "work": "My work",
+    "progress": "My progress",
+    "managerView": "What my manager sees",
+    "reports": "Reports",
+    "team": "Team",
+    "people": "People",
+    "playbook": "Playbook",
+    "who": "{{name}} · {{role}}",
+    "signOut": "Sign out"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "ended": "Your session has ended. Sign in to go on.",
+    "noAccount": "No account? Your firm's admin adds you."
+  },
+  "people": {
+    "loading": "Loading people…",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "actions": "Delete",
+    "you": "You",
+    "privacy": "You see names and who manages whom, never anyone's skills or work.",
+    "add": {
+      "open": "Add a person",
+      "title": "Add a person",
+      "about": "They sign in with this email and first password. Pass the password on to them yourself.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "password": "First password, at least 12 characters",
+      "submit": "Add",
+      "done": "{{name}} was added.",
+      "wrong": {
+        "name": "Enter a name of up to 120 characters.",
+        "email": "Enter a complete email address, like name@firm.example.",
+        "password": "Use 12 to 128 characters."
+      }
+    },
+    "delete": {
+      "open": "Delete",
+      "openFor": "Delete {{name}}",
+      "title": "Delete {{name}}?",
+      "about": "This removes the account {{email}} and everything that belongs to it: work, conversations, skills and reports. It can't be undone.",
+      "confirm": "Type {{name}} to confirm",
+      "submit": "Delete everything",
+      "done": "{{name}} was deleted, with everything that belonged to them."
+    },
+    "managers": {
+      "heading": "Managers",
+      "none": "–",
+      "nobody": "Nobody yet",
+      "remove": "Remove",
+      "removeFor": "Remove {{manager}} as manager of {{junior}}",
+      "removed": "{{manager}} no longer manages {{junior}}, and no longer sees their months or reports.",
+      "assign": "Assign",
+      "assignFor": "Assign a manager to {{name}}",
+      "title": "Assign {{name}}",
+      "about": "The manager sees {{name}}'s finished months from then on. Removing a manager ends that at once.",
+      "assigned": "{{manager}} now manages {{junior}}."
+    }
+  },
+  "notBuiltYet": "This page isn't ready yet.",
+  "errorPage": {
+    "title": "This page couldn't open"
+  },
+  "notFoundPage": {
+    "title": "There is no page at this address",
+    "home": "Go to your home page"
+  },
+  "errors": {
+    "wrong_credentials": "That email or password isn't right.",
+    "too_many_tries": "Too many tries. Wait a minute, then try again.",
+    "sign_out_failed": "You are still signed in, because signing out didn't work. Try again.",
+    "not_signed_in": "Your session has ended. Sign in to go on.",
+    "forbidden": "Your role can't do this.",
+    "invalid_input": "Something in the form isn't right. Check it and try again.",
+    "email_taken": "Someone with this email already has an account.",
+    "invalid_assignment": "One of these people was changed or deleted. Reload the page and try again.",
+    "cannot_delete_yourself": "You can't delete your own account.",
+    "unreachable": "Groundwork isn't answering. Check your connection and try again.",
+    "internal_error": "Something went wrong on our side. Try again."
   },
   "health": {
     "title": "System status",
