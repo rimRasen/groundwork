@@ -369,20 +369,20 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** D-013; `docs/design/playbook.md`; `docs/design/skill-model.md`; Drizzle's `pgPolicy` and PostgreSQL row-level security docs.
 
 **Tasks**
-- [ ] Clients, engagements (with the date the audit report was signed, D-022), each engagement's workpaper index, and firm staff: the deterministic checks read these
-- [ ] Scored or only coached, per rule version (D-019); evidence events can be `not_scored`
-- [ ] Junior-only: the AI-assisted mark (D-020) and what the junior marked before the check (M5.8)
-- [ ] A log of who viewed whose data (M7.7). No reviewer role yet (D-021); roles are stored so that M16 can add one
-- [ ] Tables and relations; `organization_id` everywhere; cascades from `users`
-- [ ] Work item revisions, so the first draft is kept until the retention period ends (D-013)
-- [ ] Visibility in the data model: what is junior-only, what is shared (D-013); mark every column that can hold text from a work item, so M3.8 can clear it
-- [ ] Row-level security policies: every table limited to the current organization; junior-only tables (drafts, threads, short-on-time and dispute events) readable only by their owner and admins. The API sets the current user and organization per request (`set_config` in the transaction)
-- [ ] Drizzle schema and migration; `apps/api/test/db/delete-user.test.ts` covering every table
-- [ ] Tests that query as the app role and prove a manager's connection can't read a junior's drafts, and another organization's rows are invisible
+- [x] Clients, engagements (with the date the audit report was signed, D-022), each engagement's workpaper index, and firm staff: the deterministic checks read these
+- [x] Scored or only coached, per rule version (D-019); evidence events can be `not_scored`
+- [x] Junior-only: the AI-assisted mark (D-020) and what the junior marked before the check (M5.8)
+- [x] A log of who viewed whose data (M7.7). No reviewer role yet (D-021); roles are stored so that M16 can add one
+- [x] Tables and relations; `organization_id` everywhere; cascades from `users`
+- [x] Work item revisions, so the first draft is kept until the retention period ends (D-013)
+- [x] Visibility in the data model: what is junior-only, what is shared (D-013); mark every column that can hold text from a work item, so M3.8 can clear it
+- [x] Row-level security policies: every table limited to the current organization; junior-only tables (drafts, threads, short-on-time and dispute events) readable only by their owner; admins see only what a dispute asks them to look at. The API sets the current user and organization per request (`set_config` in the transaction)
+- [x] Drizzle schema and migration; `apps/api/test/db/delete-user.test.ts` covering every table
+- [x] Tests that query as the app role and prove a manager's connection can't read a junior's drafts, and another organization's rows are invisible
 
 **Done when**
-- [ ] `pnpm db:migrate` runs on an empty database
-- [ ] The deletion test and the row-level security tests pass
+- [x] `pnpm db:migrate` runs on an empty database
+- [x] The deletion test and the row-level security tests pass
 
 ### M2.6 · API contract
 `area:backend` `size:M` `depends:M2.5, M2.4`

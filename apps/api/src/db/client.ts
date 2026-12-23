@@ -14,7 +14,7 @@ export function createDatabase(url: string, options: DatabaseOptions = {}) {
     connect_timeout: options.connectTimeoutSeconds ?? 10,
     onnotice: () => {},
   });
-  const db = drizzle({ client: sql, schema });
+  const db = drizzle({ client: sql, schema, casing: "snake_case" });
   return { db, sql, close: () => sql.end({ timeout: 5 }) };
 }
 

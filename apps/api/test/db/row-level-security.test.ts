@@ -1,0 +1,259 @@
+/** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
+import { getTableName, sql } from "drizzle-orm";
+import type { PgTable } from "drizzle-orm/pg-core";
+import { afterAll, describe, expect, it } from "vitest";
+import * as s from "../../src/db/schema.js";
+import {
+  as,
+  dispute,
+  inRollback,
+  ownerDb,
+  refused,
+  type Seeded,
+  seed,
+  type Tx,
+} from "./fixture.js";
+
+afterAll(() => ownerDb.close());
+
+const count = async (tx: Tx, table: PgTable) => (await tx.select().from(table)).length;
+const JUNIOR_ONLY: PgTable[] = [
+  s.workItems,
+  s.workItemRevisions,
+  s.selfReviews,
+  s.checks,
+  s.opportunities,
+  s.findings,
+  s.mentorThreads,
+  s.mentorMessages,
+  s.evidenceEvents,
+  s.disputes,
+];
+const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports];
+
+const visible = async (tx: Tx, f: Seeded, userId: string, tables: PgTable[]) => {
+  const seen: Record<string, number> = {};
+  await as(tx, { userId, organizationId: f.org.id }, async () => {
+    for (const table of tables) seen[getTableName(table)] = await count(tx, table);
+  });
+  return seen;
+};
+const expectAll = (seen: Record<string, number>, visibleRows: boolean) => {
+  for (const [table, rows] of Object.entries(seen)) {
+    if (visibleRows) expect(rows, table).toBeGreaterThan(0);
+    else expect(rows, table).toBe(0);
+  }
+};
+
+describe("every table", () => {
+  it("has row-level security, and an organization unless it is one or is a person", async () => {
+    const rows = await ownerDb.sql<{ name: string; rls: boolean; org: boolean }[]>`
+      select c.relname as name, c.relrowsecurity as rls,
+        exists (select 1 from pg_attribute a where a.attrelid = c.oid
+          and a.attname = 'organization_id' and a.attnotnull) as org
+      from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'`;
+    expect(rows.length).toBeGreaterThan(20);
+    expect(rows.filter((r) => !r.rls).map((r) => r.name)).toEqual([]);
+    expect(
+      rows
+        .filter((r) => !r.org)
+        .map((r) => r.name)
+        .sort(),
+    ).toEqual(["organizations", "users"]);
+  });
+});
+
+describe("a junior's own work", () => {
+  it("is visible to the junior", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      expectAll(
+        await visible(tx, f, f.people.junior, [...JUNIOR_ONLY, s.skillSnapshots, s.viewLog]),
+        true,
+      );
+    }));
+
+  it.each(["manager", "otherManager", "otherJunior"] as const)("is invisible to the %s", (who) =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      expectAll(await visible(tx, f, f.people[who], JUNIOR_ONLY), false);
+    }),
+  );
+
+  it("is invisible to an admin, except what a dispute asks them to look at", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expectAll(await visible(tx, f, f.people.admin, JUNIOR_ONLY), false);
+      await dispute(tx, f);
+      const disputed: PgTable[] = [s.disputes, s.findings, s.workItemRevisions];
+      expectAll(await visible(tx, f, f.people.admin, disputed), true);
+      expectAll(
+        await visible(
+          tx,
+          f,
+          f.people.admin,
+          JUNIOR_ONLY.filter((t) => !disputed.includes(t)),
+        ),
+        false,
+      );
+    }));
+});
+
+describe("what managers see", () => {
+  it("shows progression of assigned juniors only", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expectAll(await visible(tx, f, f.people.manager, SHARED_WITH_MANAGER), true);
+      expectAll(await visible(tx, f, f.people.otherManager, SHARED_WITH_MANAGER), false);
+      expectAll(await visible(tx, f, f.people.otherJunior, SHARED_WITH_MANAGER), false);
+    }));
+
+  it("shows the junior a report once it leaves draft", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expectAll(await visible(tx, f, f.people.junior, [s.readinessReports]), false);
+      await tx.update(s.readinessReports).set({ state: "shared" });
+      expectAll(await visible(tx, f, f.people.junior, [s.readinessReports]), true);
+    }));
+
+  it("keeps the view log append-only and honest", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const manager = { userId: f.people.manager, organizationId: f.org.id };
+      const entry = { organizationId: f.org.id, juniorId: f.people.junior, viewed: "junior_page" };
+      await as(tx, manager, async () => {
+        await tx.insert(s.viewLog).values({ ...entry, viewerId: f.people.manager } as never);
+        expect((await tx.update(s.viewLog).set({ viewed: "report" }).returning()).length).toBe(0);
+        expect((await tx.delete(s.viewLog).returning()).length).toBe(0);
+      });
+      expect(
+        await refused(tx, manager, (inner) =>
+          inner.insert(s.viewLog).values({ ...entry, viewerId: f.people.otherManager } as never),
+        ),
+      ).toMatch(/row-level security/);
+    }));
+});
+
+describe("organizations", () => {
+  const everything = [...JUNIOR_ONLY, ...SHARED_WITH_MANAGER, s.rules, s.clients, s.members];
+
+  it("hides every row from another organization, whichever organization id is claimed", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      for (const organizationId of [f.org.id, f.otherOrg.id]) {
+        await as(tx, { userId: f.people.outsider, organizationId }, async () => {
+          for (const table of everything) {
+            const rows = (await tx.select().from(table)) as { organizationId: string }[];
+            expect(
+              rows.filter((r) => r.organizationId === f.org.id),
+              getTableName(table),
+            ).toEqual([]);
+          }
+        });
+      }
+    }));
+
+  it("shows nothing when no user is set", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await as(tx, { organizationId: f.org.id }, async () => {
+        for (const table of [...everything, s.users, s.organizations]) {
+          expect(await count(tx, table), getTableName(table)).toBe(0);
+        }
+      });
+    }));
+});
+
+describe("writing", () => {
+  it("lets only admins change the playbook, and nobody write for someone else", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const organizationId = f.org.id;
+      const newRule = (inner: Tx) =>
+        inner.insert(s.rules).values({ organizationId, key: "COMM-DIS-02" });
+      for (const userId of [f.people.junior, f.people.manager]) {
+        expect(await refused(tx, { userId, organizationId }, newRule)).toMatch(/row-level/);
+      }
+      expect(await refused(tx, { userId: f.people.admin, organizationId }, newRule)).toBe(
+        undefined,
+      );
+      expect(
+        await refused(tx, { userId: f.people.otherJunior, organizationId }, (inner) =>
+          inner.insert(s.workItems).values({
+            organizationId,
+            juniorId: f.people.junior,
+            engagementId: f.workItem.engagementId,
+            type: "email",
+          }),
+        ),
+      ).toMatch(/row-level/);
+    }));
+
+  it("lets nobody promote themselves", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await as(tx, { userId: f.people.junior, organizationId: f.org.id }, async () => {
+        const changed = await tx.update(s.members).set({ role: "admin" }).returning();
+        expect(changed).toEqual([]);
+      });
+    }));
+});
+
+describe("evidence events", () => {
+  it("count a first draft once per rule and work item", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await expect(
+        tx.transaction((inner) =>
+          inner
+            .insert(s.evidenceEvents)
+            .values({ ...f.event, kind: "first_draft", result: "correct" }),
+        ),
+      ).rejects.toThrow();
+    }));
+
+  it("reject a coaching event with a result, or a first draft with an outcome", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      for (const bad of [
+        { kind: "coaching", result: "error" },
+        { kind: "first_draft", result: "error", outcome: "revealed" },
+      ]) {
+        await expect(
+          tx.transaction((inner) =>
+            inner
+              .insert(s.evidenceEvents)
+              .values({ ...f.event, workItemId: null, ...bad } as never),
+          ),
+        ).rejects.toThrow();
+      }
+    }));
+});
+
+describe("work text", () => {
+  it("lists every column that can hold it", async () => {
+    // Free-text and JSON columns must be either listed as work text or known not to be.
+    const rows = await ownerDb.sql<{ column: string }[]>`
+      select table_name || '.' || column_name as column from information_schema.columns
+      where table_schema = 'public' and data_type in ('text', 'jsonb')`;
+    const listed = s.WORK_TEXT_COLUMNS.map((c) => `${getTableName(c.table)}.${c.name}`);
+    const known = new Set([...listed, ...s.NOT_WORK_TEXT]);
+    expect(rows.map((r) => r.column).filter((c) => !known.has(c))).toEqual([]);
+    expect(listed.filter((c) => !rows.some((r) => r.column === c))).toEqual([]);
+  });
+
+  it("is really found by a search of the seeded rows", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      for (const { table, name } of s.WORK_TEXT_COLUMNS) {
+        const [row] = await tx.execute<{ n: number }>(
+          sql`select count(*)::int as n from ${table} where ${sql.identifier(name)}::text like '%secret%'`,
+        );
+        expect(row?.n, `${getTableName(table)}.${name}`).toBeGreaterThan(0);
+      }
+    }));
+});
