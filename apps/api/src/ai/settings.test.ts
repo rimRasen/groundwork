@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildProviders, ollamaApiUrl } from "./providers.js";
-import { loadAiSettings } from "./settings.js";
+import { loadAiSettings, loadServerAiSettings } from "./settings.js";
 
 describe("loadAiSettings", () => {
   it("defaults to replay, with Gemini as the only provider", () => {
@@ -15,6 +15,13 @@ describe("loadAiSettings", () => {
 
   it("rejects an unknown provider", () => {
     expect(() => loadAiSettings({ LLM_PROVIDERS: "gemini,chatgpt" })).toThrow(/LLM_PROVIDERS/);
+  });
+});
+
+describe("loadServerAiSettings", () => {
+  it("refuses to record, which would save juniors' work as files", () => {
+    expect(() => loadServerAiSettings({ LLM_MODE: "record" })).toThrow(/juniors' work/);
+    expect(loadServerAiSettings({ LLM_MODE: "live" }).LLM_MODE).toBe("live");
   });
 });
 

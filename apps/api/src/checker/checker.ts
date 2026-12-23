@@ -36,7 +36,7 @@ import { latestVersions } from "../playbook/playbook.js";
 import { judge } from "./judge.js";
 
 type RuleVersion = { ruleId: string; versionId: string };
-type ToJudge = RuleVersion & { rule: Rule };
+type ToJudge = RuleVersion & { rule: Rule; scored: boolean };
 /** One time a rule applied. No findings means the junior followed it. */
 type Result = RuleVersion & {
   findings: (Problem & { kind: "problem" | "question"; confidence?: number })[];
@@ -86,13 +86,13 @@ async function checkWithCode(
   const stored = await rulesWithResult(tx, checkId);
   const results: Result[] = [];
   const toJudge: ToJudge[] = [];
-  for (const { rule, enabled, ruleId, versionId } of await latestVersions(
+  for (const { rule, enabled, scored, ruleId, versionId } of await latestVersions(
     tx,
     junior.organization.id,
   )) {
     if (!enabled || stored.has(ruleId)) continue;
     if (rule.check.type === "ai_judged") {
-      if (ruleApplies(rule, work)) toJudge.push({ rule, ruleId, versionId });
+      if (ruleApplies(rule, work)) toJudge.push({ rule, scored, ruleId, versionId });
       continue;
     }
     const outcome = runRule(rule, work);
@@ -109,12 +109,15 @@ async function askModel(ai: AiClient, toJudge: ToJudge[], work: Work, checkId: s
   const results: Result[] = [];
   let complete = true;
   await Promise.all(
-    toJudge.map(async ({ rule, ruleId, versionId }) => {
+    toJudge.map(async ({ rule, scored, ruleId, versionId }) => {
       try {
         const judgment = await judge(ai, rule, work);
         if (judgment.kind === "followed") results.push({ ruleId, versionId, findings: [] });
         if (judgment.kind === "broken") {
-          results.push({ ruleId, versionId, findings: [judgment.finding] });
+          // Until the rule's accuracy is proven, the mentor asks and doesn't assert, however
+          // sure the model says it is (docs/eval/targets.md).
+          const kind = scored ? judgment.finding.kind : "question";
+          results.push({ ruleId, versionId, findings: [{ ...judgment.finding, kind }] });
         }
         if (judgment.kind === "rejected") {
           complete = false;

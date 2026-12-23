@@ -34,6 +34,15 @@ const SettingsSchema = z.object({
 
 export type AiSettings = z.infer<typeof SettingsSchema>;
 
+/** For the API server. Recording saves every prompt, and so juniors' work, in the repo. */
+export function loadServerAiSettings(env?: Record<string, string | undefined>): AiSettings {
+  const settings = loadAiSettings(env);
+  if (settings.LLM_MODE === "record") {
+    throw new Error("The API can't run with LLM_MODE=record: it would save juniors' work as files");
+  }
+  return settings;
+}
+
 export function loadAiSettings(env: Record<string, string | undefined> = process.env): AiSettings {
   // Treat empty strings from .env ("GEMINI_API_KEY=") as unset.
   const cleaned = Object.fromEntries(Object.entries(env).filter(([, value]) => value !== ""));

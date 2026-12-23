@@ -1,7 +1,7 @@
 /** Starts the API on Node. Run with `pnpm --filter @groundwork/api dev`. */
 import { serve } from "@hono/node-server";
 import { createAiClientFromSettings } from "./ai/client.js";
-import { loadAiSettings } from "./ai/settings.js";
+import { loadServerAiSettings } from "./ai/settings.js";
 import { createApp } from "./app.js";
 import { createAuth, createAuthDatabase } from "./auth/auth.js";
 import { loadConfig } from "./config.js";
@@ -20,7 +20,7 @@ const app = createApp({
     secret: config.AUTH_SECRET,
     webOrigin: config.WEB_ORIGIN,
   }),
-  ai: createAiClientFromSettings(loadAiSettings()),
+  ai: createAiClientFromSettings(loadServerAiSettings()),
 });
 
 const server = serve(

@@ -66,7 +66,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 
 - **Conditions first.** The model is asked only when every `when` condition holds. `judged` is then the model's to decide; without it the rule simply applies.
 - **Evidence.** The quote must be words the junior wrote; only whitespace may differ. If the quote isn't in the work, the model is asked once more. If the second quote isn't there either, the finding is rejected and the rule counts as **not checked**: nothing is stored, so it can't pass for "followed".
-- **Confidence.** The model says high, medium or low, stored as 0.9, 0.6 and 0.3. Below 0.75 the finding is a `question`: the mentor asks instead of asserting.
+- **Confidence.** The model says high, medium or low, stored as 0.9, 0.6 and 0.3. Below 0.75 the finding is a `question`: the mentor asks instead of asserting. **So is every finding of a rule that isn't `scored` yet**, however sure the model says it is: in the first measurement it said "high" for all 238 verdicts, 19 of them wrong. The bar for asserting is in `docs/eval/targets.md`.
 - **Each AI-judged rule gives at most one finding per check**, and no line counts, even with scope `each_line`.
 - **When a rule could not be checked** (no answer from the model, or no real quote), the other results are kept and the check ends as `failed`: not every rule was checked. So in a `done` check, an AI-judged rule without a result didn't apply. Running it again asks only about the rules without a result.
 

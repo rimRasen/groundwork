@@ -198,6 +198,24 @@ describe("runCheck with AI-judged rules", () => {
     });
   });
 
+  it("states a problem only for a rule that has met its accuracy target", async () => {
+    answer = breaks(TONE, { quote: "Hurry up", confidence: "high" });
+    const kinds = async () => (await judged(await submit(BODY))).findings;
+    expect(await kinds()).toMatchObject([{ kind: "question", confidence: 0.9 }]);
+
+    const { db } = firm.owner;
+    const ofTone = sql`rule_id in (select id from rules where key = 'COMM-TONE-01'
+      and organization_id = ${firm.organizationId})`;
+    await db.update(s.ruleVersions).set({ scored: true }).where(ofTone);
+    try {
+      expect(await kinds()).toMatchObject([{ kind: "problem", confidence: 0.9 }]);
+      answer = breaks(TONE, { quote: "Hurry up", confidence: "medium" });
+      expect(await kinds()).toMatchObject([{ kind: "question", confidence: 0.6 }]);
+    } finally {
+      await db.update(s.ruleVersions).set({ scored: false }).where(ofTone);
+    }
+  });
+
   it("asks again when the quote isn't in the work, and stores the second answer", async () => {
     let asked = 0;
     answer = (prompt) => {
