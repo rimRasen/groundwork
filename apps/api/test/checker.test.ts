@@ -20,7 +20,7 @@ beforeAll(async () => {
   await loadRegister(firm.owner.db, firm.organizationId, {
     clients: [{ code: "TWB", name: "Tidewater Bakeries Ltd" }],
     engagements: [
-      { client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: {} },
+      { client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: { "C-1": "Cash" } },
       {
         client: "TWB",
         code: "SIGNED",
@@ -36,7 +36,7 @@ beforeAll(async () => {
         audit_report_signed_on: "2099-03-31",
       },
     ],
-    staff: {},
+    staff: { AT: "Aiko Tanaka" },
   });
 });
 afterAll(() => firm.tearDown());
@@ -137,5 +137,47 @@ describe("runCheck", () => {
       versions: [],
       found: [],
     });
+  });
+});
+
+describe("runCheck on a workpaper", () => {
+  /** Uploads and submits W09: a line without a source, and the preparer signed as reviewer. */
+  async function submitWorkpaper(engagement: string) {
+    const bytes = readFileSync(
+      new URL("../../../data/labelled/workpapers/W09.xlsx", import.meta.url),
+    );
+    const data = new FormData();
+    data.set("engagement", engagement);
+    data.set("file", new File([new Uint8Array(bytes)], "W09.xlsx"));
+    const created = await firm.call("junior", "POST", "/work-items/workpaper", data);
+    const { id } = (await created.json()) as { id: string };
+    const res = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+    expect(res.status).toBe(200);
+    const { checkId } = (await res.json()) as { checkId: string };
+    const rows = await firm.owner.db.execute<Record<string, unknown>>(sql`
+      select r.key, o.lines_total, o.lines_failed,
+        (select json_agg(f.span -> 'cells') from findings f
+          where f.check_id = o.check_id and f.rule_version_id = o.rule_version_id) as cells
+      from opportunities o
+        join rule_versions v on v.id = o.rule_version_id
+        join rules r on r.id = v.rule_id
+      where o.check_id = ${checkId} order by r.key`);
+    return new Map(rows.map(({ key, ...row }) => [key, row]));
+  }
+
+  it("stores cells, and the line counts of a rule about every line", async () => {
+    const results = await submitWorkpaper("TWB-FY26");
+    expect(results.get("WP-REF-03")).toEqual({ lines_total: 3, lines_failed: 1, cells: [["B11"]] });
+    expect(results.get("WP-SIGN-02")).toMatchObject({ lines_total: null, cells: [["B7"]] });
+    // The initials are looked up in the firm's staff.
+    expect(results.get("WP-SIGN-01")).toMatchObject({ cells: null });
+    // F-2 isn't in this small test firm's index.
+    expect(results.get("WP-REF-04")).toMatchObject({ cells: [["B12"]] });
+  });
+
+  it("leaves out the reference rule when the engagement has no index", async () => {
+    const results = await submitWorkpaper("PLANNED");
+    expect(results.has("WP-REF-04")).toBe(false);
+    expect(results.has("WP-REF-03")).toBe(true);
   });
 });

@@ -661,11 +661,11 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** the workpaper rules; M3.6's parsed structure.
 
 **Tasks**
-- [ ] One check function per rule, with unit tests
-- [ ] Locations as cell references so the frontend can highlight them
+- [x] One check function per rule, with unit tests
+- [x] Locations as cell references so the frontend can highlight them
 
 **Done when**
-- [ ] Every deterministic workpaper rule matches all its labelled examples in M1.3
+- [x] Every deterministic workpaper rule matches all its labelled examples in M1.3
 
 ### M4.4 · AI-judged checks
 `area:ai` `size:M` `depends:M4.1, M2.8, M2.1`

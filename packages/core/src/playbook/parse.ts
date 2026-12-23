@@ -3,7 +3,7 @@
  * values resolved. Reports every problem at once, each with its path.
  */
 import { parse as parseYaml } from "yaml";
-import { paramsSchema } from "./params.js";
+import { CHECK_PARAMS } from "./params.js";
 import { type PlaybookFile, PlaybookFileSchema, type Rule } from "./schema.js";
 import { CHECK_FUNCTIONS, CONDITIONS, LOCATIONS } from "./vocabulary.js";
 
@@ -51,8 +51,8 @@ export function parsePlaybook(raw: unknown): Playbook {
 function checkParams(playbook: Playbook): PlaybookIssue[] {
   return playbook.rules.flatMap((rule, i) => {
     if (rule.check.type !== "deterministic") return [];
-    const result = paramsSchema(rule.check.function)?.safeParse(rule.check.params);
-    if (!result || result.success) return [];
+    const result = CHECK_PARAMS[rule.check.function].safeParse(rule.check.params);
+    if (result.success) return [];
     return result.error.issues.map((issue) => ({
       path: [`rules.${i}(${rule.id}).check.params`, ...issue.path.map(String)].join("."),
       message: issue.message,
