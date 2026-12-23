@@ -677,14 +677,14 @@ Find the problems in a work item and record every opportunity, measured against 
 **Read first:** `docs/spikes/llm.md`; the AI-judged rules.
 
 **Tasks**
-- [ ] One prompt template for all AI-judged rules, driven by the rule's criterion and examples
-- [ ] Structured output: violated or not, evidence span (must be an exact quote, verified), confidence
-- [ ] Findings below a confidence threshold are marked "question" (the mentor asks rather than asserts)
-- [ ] Replay recordings for tests
+- [x] One prompt template for all AI-judged rules, driven by the rule's criterion and examples
+- [x] Structured output: violated or not, evidence span (must be an exact quote, verified), confidence
+- [x] Findings below a confidence threshold are marked "question" (the mentor asks rather than asserts)
+- [x] Replay recordings for tests
 
 **Done when**
-- [ ] A finding whose quoted span isn't in the text is rejected
-- [ ] Tests pass in replay mode
+- [x] A finding whose quoted span isn't in the text is rejected
+- [x] Tests pass in replay mode
 
 ### M4.5 · Check API
 `area:backend` `size:S` `depends:M4.2`

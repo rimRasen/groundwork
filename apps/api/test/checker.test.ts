@@ -1,15 +1,24 @@
-/** A check from the submitted email to the stored result (M4.1). */
+/** A check from the submitted work to the stored result (M4.1, AI-judged rules M4.4). */
 import { readFileSync } from "node:fs";
 import { type EmailContent, parsePlaybookYaml, type Rule } from "@groundwork/core";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { AiUnavailableError } from "../src/ai/client.js";
 import { runCheck } from "../src/checker/checker.js";
 import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
+import { fakeJudge } from "./fakes.js";
 import { createTestFirm } from "./firm.js";
 
-const firm = createTestFirm("checker-test");
+type Answer = NonNullable<Parameters<typeof fakeJudge>[0]>;
+const followsAll: Answer = () => ({});
+let answer = followsAll;
+beforeEach(() => {
+  answer = followsAll;
+});
+const model = fakeJudge((prompt) => answer(prompt));
+const firm = createTestFirm("checker-test", model.ai);
 const file = new URL("../../../data/firm/playbook.yaml", import.meta.url);
 const playbook = parsePlaybookYaml(readFileSync(file, "utf8"));
 const RULE = "COMM-DIS-01";
@@ -75,6 +84,17 @@ async function stored(checkId: string) {
   return { status: check?.status, versions: applied.map((a) => a.version), found };
 }
 const problem = { location: "email.body", kind: "problem" };
+const runAgain = (checkId: string) =>
+  runCheck(
+    firm.main.db,
+    model.ai,
+    {
+      user: { id: firm.ids.junior, name: "", email: "" },
+      organization: { id: firm.organizationId, name: "" },
+      role: "junior",
+    },
+    checkId,
+  );
 
 describe("runCheck", () => {
   it("stores the opportunity and the finding", async () => {
@@ -112,12 +132,7 @@ describe("runCheck", () => {
 
   it("adds nothing when it runs twice", async () => {
     const checkId = await submit("Draft revenue is €8.2 million.");
-    const person = {
-      user: { id: firm.ids.junior, name: "", email: "" },
-      organization: { id: firm.organizationId, name: "" },
-      role: "junior" as const,
-    };
-    await runCheck(firm.main.db, person, checkId);
+    await runAgain(checkId);
     expect((await stored(checkId)).found).toHaveLength(1);
   });
 
@@ -137,6 +152,185 @@ describe("runCheck", () => {
       versions: [],
       found: [],
     });
+  });
+});
+
+describe("runCheck with AI-judged rules", () => {
+  const { statement: TONE } = playbook.rules.find((r) => r.id === "COMM-TONE-01") as Rule;
+  const { statement: ASSURANCE } = playbook.rules.find((r) => r.id === "COMM-DIS-02") as Rule;
+  const TO_CLIENT = ["COMM-DIS-02", "COMM-STR-02", "COMM-STR-03", "COMM-TONE-01"];
+  const BODY = "Dear Ben,\nHurry up with the ledger.";
+
+  /** The check's status, and the AI-judged rules with an opportunity and their findings. */
+  async function judged(checkId: string) {
+    const { db } = firm.owner;
+    const [check] = await db.select().from(s.checks).where(eq(s.checks.id, checkId));
+    const rows = await db.execute<{ key: string; findings: unknown[] | null }>(sql`
+      select r.key, (select json_agg(json_build_object('kind', f.kind, 'quote', f.quote,
+          'span', f.span, 'confidence', round(f.confidence::numeric, 2))) from findings f
+          where f.check_id = o.check_id and f.rule_version_id = o.rule_version_id) as findings
+      from opportunities o
+        join rule_versions v on v.id = o.rule_version_id
+        join rules r on r.id = v.rule_id
+      where o.check_id = ${checkId} and v.content -> 'check' ->> 'type' = 'ai_judged'
+      order by r.key`);
+    return {
+      status: check?.status,
+      finished: check?.finishedAt !== null,
+      rules: rows.map((row) => row.key),
+      findings: rows.flatMap((row) => row.findings ?? []),
+    };
+  }
+  const breaks =
+    (statement: string, verdict: Awaited<ReturnType<Answer>>): Answer =>
+    (prompt) =>
+      prompt.includes(statement) ? { violated: true, ...verdict } : {};
+
+  it("stores opportunities, findings with their confidence, and questions", async () => {
+    answer = breaks(TONE, { quote: "Hurry up", confidence: "medium" });
+    expect(await judged(await submit(BODY))).toEqual({
+      status: "done",
+      finished: true,
+      rules: TO_CLIENT,
+      findings: [
+        { kind: "question", quote: "Hurry up", span: { start: 10, end: 18 }, confidence: 0.6 },
+      ],
+    });
+  });
+
+  it("asks again when the quote isn't in the work, and stores the second answer", async () => {
+    let asked = 0;
+    answer = (prompt) => {
+      if (!prompt.includes(TONE)) return {};
+      return { violated: true, quote: ++asked === 1 ? "Hurry down" : "Hurry up" };
+    };
+    expect(await judged(await submit(BODY))).toMatchObject({
+      status: "done",
+      rules: TO_CLIENT,
+      findings: [{ quote: "Hurry up" }],
+    });
+    expect(asked).toBe(2);
+  });
+
+  it("ends as failed, with the other results, when no quote is in the work", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answer = breaks(TONE, { quote: "Hurry down" });
+    const result = await judged(await submit(BODY));
+    log.mockRestore();
+    expect(result).toMatchObject({ status: "failed", findings: [] });
+    expect(result.rules).toEqual(TO_CLIENT.filter((id) => id !== "COMM-TONE-01"));
+  });
+
+  it("asks nothing about a rule whose conditions don't hold", async () => {
+    model.requests.length = 0;
+    const content = { to: { type: "internal", name: "Maria" }, subject: "", body: BODY };
+    const created = await firm.call("junior", "POST", "/work-items", {
+      type: "email",
+      engagement: "TWB-FY26",
+      content: { ...content, attachments: [] },
+    });
+    const { id } = (await created.json()) as { id: string };
+    const res = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+    const { checkId } = (await res.json()) as { checkId: string };
+    expect(await judged(checkId)).toMatchObject({ status: "done", rules: [] });
+    expect(model.requests).toEqual([]);
+  });
+
+  it("tells the model whether the audit report is signed", async () => {
+    model.requests.length = 0;
+    await submit(BODY, "SIGNED");
+    expect(model.requests).toHaveLength(4);
+    for (const { prompt } of model.requests) expect(prompt).not.toContain("not signed yet");
+  });
+
+  it("asks the model after the deterministic results are stored, with the check running", async () => {
+    const seen: unknown[] = [];
+    answer = async () => {
+      const rows = await firm.owner.db.execute(sql`
+        select c.status, count(o.id)::int > 0 as stored from checks c
+          left join opportunities o on o.check_id = c.id
+        where c.created_at = (select max(created_at) from checks
+          where organization_id = ${firm.organizationId})
+        group by c.id`);
+      seen.push(rows[0]);
+      return {};
+    };
+    await submit(BODY);
+    expect(seen).toEqual(TO_CLIENT.map(() => ({ status: "running", stored: true })));
+  });
+
+  describe("when the model can't answer for one rule", () => {
+    /** Submits while one rule can't be judged. The junior's submit still succeeds. */
+    async function submitWithoutAnswer() {
+      const log = vi.spyOn(console, "error").mockImplementationOnce(() => {});
+      answer = (prompt) => {
+        if (prompt.includes(ASSURANCE)) throw new AiUnavailableError([]);
+        return prompt.includes(TONE) ? { violated: true, quote: "Hurry up" } : {};
+      };
+      const checkId = await submit(BODY);
+      expect(checkId).toBeTruthy();
+      expect(log).toHaveBeenCalledOnce();
+      log.mockRestore();
+      return checkId;
+    }
+
+    it("keeps every other result and ends as failed", async () => {
+      const checkId = await submitWithoutAnswer();
+      const result = await judged(checkId);
+      expect(result).toMatchObject({ status: "failed", finished: true });
+      expect(result.rules).toEqual(TO_CLIENT.filter((id) => id !== "COMM-DIS-02"));
+      expect(result.findings).toHaveLength(1);
+      const all = await firm.owner.db
+        .select()
+        .from(s.opportunities)
+        .where(eq(s.opportunities.checkId, checkId));
+      expect(all.length).toBeGreaterThan(result.rules.length);
+    });
+
+    it("can be run again for only the missing rule, even if other rules changed", async () => {
+      const checkId = await submitWithoutAnswer();
+      const res = await firm.call("admin", "GET", "/playbook/rules/COMM-TONE-01");
+      const { rule, version } = (await res.json()) as { rule: Rule; version: number };
+      await firm.call("admin", "PUT", "/admin/playbook/rules/COMM-TONE-01", {
+        version,
+        rule: { ...rule, title: "New title" },
+      });
+      answer = followsAll;
+      model.requests.length = 0;
+      await runAgain(checkId);
+      expect(model.requests).toHaveLength(1);
+      expect(model.requests[0]?.prompt).toContain(ASSURANCE);
+      const result = await judged(checkId);
+      expect(result).toMatchObject({ status: "done", rules: TO_CLIENT });
+      expect(result.findings).toHaveLength(1);
+
+      await runAgain(checkId);
+      expect(model.requests).toHaveLength(1);
+      expect(await judged(checkId)).toEqual(result);
+    });
+  });
+
+  it("stores everything once when two runs overlap", async () => {
+    let both = () => {};
+    const arrived = new Promise<void>((resolve) => {
+      both = resolve;
+    });
+    answer = () => {
+      throw new AiUnavailableError([]);
+    };
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const checkId = await submit(BODY);
+    log.mockRestore();
+    let calls = 0;
+    answer = async (prompt) => {
+      if (++calls === 8) both();
+      await arrived;
+      return prompt.includes(TONE) ? { violated: true, quote: "Hurry up" } : {};
+    };
+    await Promise.all([runAgain(checkId), runAgain(checkId)]);
+    const result = await judged(checkId);
+    expect(result).toMatchObject({ status: "done", rules: TO_CLIENT });
+    expect(result.findings).toHaveLength(1);
   });
 });
 

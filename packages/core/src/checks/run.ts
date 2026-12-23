@@ -14,18 +14,27 @@ export type RuleOutcome =
       lines?: { total: number; failed: number };
     }
   | { kind: "not_applicable" }
-  /** Nothing can check this rule here. It must never count as followed. */
+  /** Not checked here: AI-judged, no code for it, or a condition that can't be told.
+   * It must never count as followed. */
   | { kind: "unsupported" };
 
-export function runRule(rule: Rule, work: Work): RuleOutcome {
-  if (rule.applies_to !== work.type) return { kind: "not_applicable" };
-  if (rule.check.type !== "deterministic") return { kind: "unsupported" };
-
+/**
+ * Whether the rule's named conditions hold for this work; undefined when that can't be
+ * told. An AI-judged rule can have one more condition, `judged`, that only the model decides.
+ */
+export function ruleApplies(rule: Rule, work: Work): boolean | undefined {
+  if (rule.applies_to !== work.type) return false;
   for (const condition of rule.applies_when.when) {
     const answer = holds(condition, work);
-    if (answer === undefined) return { kind: "unsupported" };
-    if (!answer) return { kind: "not_applicable" };
+    if (!answer) return answer;
   }
+  return true;
+}
+
+export function runRule(rule: Rule, work: Work): RuleOutcome {
+  const applies = ruleApplies(rule, work);
+  if (applies === false) return { kind: "not_applicable" };
+  if (applies === undefined || rule.check.type !== "deterministic") return { kind: "unsupported" };
   const { function: name, params } = rule.check;
   const problems =
     work.type === "email"

@@ -16,6 +16,7 @@
       "!**/dist",
       "!**/test-results",
       "!**/playwright-report",
+      "!apps/api/cassettes",
       "!data"
     ]
   },

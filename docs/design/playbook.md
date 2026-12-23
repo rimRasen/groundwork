@@ -61,7 +61,13 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 
 **Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type. `params.ts` says which params each function takes; a playbook with missing, misspelled or unusable params is refused when it is loaded or edited. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
 
-**AI-judged.** `{ type: ai_judged, criterion, hints }`. The model gets the rule's `statement`, `criterion`, `examples`, any `hints`, and the work item, and must return whether the rule is broken plus an exact quote from the work as evidence. A finding whose quote isn't in the work is rejected (M4.4).
+**AI-judged.** `{ type: ai_judged, criterion, hints }`. The model gets the rule's `statement`, `criterion`, `examples`, any `hints`, and the work item, and must return whether the rule is broken plus an exact quote from the work as evidence. The code is `apps/api/src/checker/judge.ts` (M4.4).
+
+- **Conditions first.** The model is asked only when every `when` condition holds. `judged` is then the model's to decide; without it the rule simply applies.
+- **Evidence.** The quote must be words the junior wrote; only whitespace may differ. If the quote isn't in the work, the model is asked once more. If the second quote isn't there either, the finding is rejected and the rule counts as **not checked**: nothing is stored, so it can't pass for "followed".
+- **Confidence.** The model says high, medium or low, stored as 0.9, 0.6 and 0.3. Below 0.75 the finding is a `question`: the mentor asks instead of asserting.
+- **Each AI-judged rule gives at most one finding per check**, and no line counts, even with scope `each_line`.
+- **When a rule could not be checked** (no answer from the model, or no real quote), the other results are kept and the check ends as `failed`: not every rule was checked. So in a `done` check, an AI-judged rule without a result didn't apply. Running it again asks only about the rules without a result.
 
 ### Where findings point: `location`
 
