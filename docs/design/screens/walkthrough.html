@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One email, from first draft to fixed · Groundwork mock-up</title>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<div class="mock">Mock-up, fictional data: <a href="login.html">Login</a>
+<a href="junior-home.html">Junior home</a>
+<a href="junior-email.html">Email</a>
+<a href="junior-workpaper.html">Workpaper</a>
+<a href="mentor-panel.html">Mentor panel</a>
+<a href="walkthrough.html">Walkthrough</a>
+<a href="junior-progress.html">Progress</a>
+<a href="team.html">Team</a>
+<a href="junior-detail.html">Junior detail</a>
+<a href="report.html">Report</a>
+<a href="playbook.html">Playbook</a>
+<a href="people.html">People</a></div>
+<nav class="bar"><b>Groundwork</b><a href="junior-home.html">My work</a>
+<a href="junior-progress.html">My progress</a>
+<a href="junior-detail.html">What my manager sees</a>
+<a href="report.html">Reports</a>
+<span class="who small">Lena Fischer · Junior</span><button type="button" class="quiet">Sign out</button></nav>
+<main>
+<h1>One email, from first draft to fixed</h1>
+<p>Lena asks a client for documents. The email has two problems: one that code can find, one that needs judgment.</p>
+<h2>1. First draft</h2><p>She writes. It saves by itself. The mentor is silent: it never speaks while she types.</p><div class="work"><section class="box"><div class="row"><span class="tag">Draft</span><span class="small">TWB-FY26 · Tidewater Bakeries Ltd</span></div>
+<p><b>To</b> Ben Clarke</p><p><b>Subject</b> [TWB-FY26] Inventory count sheets</p><p><b>Attachments</b> none</p><hr>
+<div class="letter">Dear Ben,
+
+Thank you for your help during the count on 30 November.
+
+Could you send me the signed count sheets when you have a moment? We need them to finish our testing. So far, our count differs from your records by €6,480.
+
+Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont &amp; Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.</div><hr><div class="row"><span class="small">Saved 09:12</span><span class="push"></span><button type="button" class="main">Check my work</button><button type="button">Submit</button></div></section><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push"></span></div></header>
+<section class="talk"><p class="small">Press “Check my work” when you want feedback.</p></section></aside></div><p class="small">Calls: <code>POST /work-items</code>, <code>PUT /work-items/:id</code></p>
+<h2>2. Check: the first result is there at once</h2><p>The exact checks found something about the whole text. The others are still running.</p><div class="work"><section class="box"><div class="row"><span class="tag">Checked</span><span class="small">TWB-FY26 · Tidewater Bakeries Ltd</span></div>
+<p><b>To</b> Ben Clarke</p><p><b>Subject</b> [TWB-FY26] Inventory count sheets</p><p><b>Attachments</b> none</p><hr>
+<div class="row small"><span class="chip">1</span> the whole text</div><div class="letter whole">Dear Ben,
+
+Thank you for your help during the count on 30 November.
+
+Could you send me the signed count sheets when you have a moment? We need them to finish our testing. So far, our count differs from your records by €6,480.
+
+Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont &amp; Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.</div><hr><div class="row"><span class="small">Checked 09:14</span><span class="push"></span><button type="button" class="main" disabled>Checking…</button><button type="button">Submit</button></div></section><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">1 open</span></div></header>
+<div class="state"><b>Still reading your email…</b> More may appear in a few seconds.</div><section class="talk"><div class="row"><span class="chip">1</span><h3>The whole text</h3></div>
+<div class="steps"><b>Flag</b> · Question · Section · Example</div><div class="says">Take another look at the text of this email.</div>
+<div class="reply"><input aria-label="Reply" placeholder="Type a reply"><button type="button">Send</button></div>
+<div class="row"><button type="button" class="main">Another hint</button></div>
+<div class="row always"><button type="button" class="quiet">Short on time: show me the fix</button><button type="button" class="quiet">I think this is wrong</button></div></section></aside></div><p class="small">Calls: <code>POST /work-items/:id/check</code> answers <code>running</code>, then <code>GET /work-items/:id/check</code> every 2 seconds</p>
+<h2>3. Check: complete</h2><p>A second conversation appears. Neither says what is wrong.</p><div class="work"><section class="box"><div class="row"><span class="tag">Checked</span><span class="small">TWB-FY26 · Tidewater Bakeries Ltd</span></div>
+<p><b>To</b> Ben Clarke</p><p><b>Subject</b> [TWB-FY26] Inventory count sheets</p><p><b>Attachments</b> none</p><hr>
+<div class="row small"><span class="chip">1</span> the whole text</div><div class="letter whole">Dear Ben,
+
+Thank you for your help during the count on 30 November.
+
+<mark>Could you send me the signed count sheets when you have a moment?</mark> <span class="chip">2</span> We need them to finish our testing. So far, our count differs from your records by €6,480.
+
+Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont &amp; Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.</div><hr><div class="row"><span class="small">Checked 09:14</span><span class="push"></span><button type="button" class="main">Check my work</button><button type="button">Submit</button></div></section><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">2 open</span></div></header>
+<section class="talk"><div class="row"><span class="chip">1</span><h3>The whole text</h3></div>
+<div class="steps"><b>Flag</b> · Question · Section · Example</div><div class="says">Take another look at the text of this email.</div>
+<div class="reply"><input aria-label="Reply" placeholder="Type a reply"><button type="button">Send</button></div>
+<div class="row"><button type="button" class="main">Another hint</button></div>
+<div class="row always"><button type="button" class="quiet">Short on time: show me the fix</button><button type="button" class="quiet">I think this is wrong</button></div></section><section class="talk"><div class="row"><span class="chip">2</span><h3>Second paragraph</h3><button type="button" class="quiet push">Open</button></div><p class="small">Take another look at the second paragraph.</p></section></aside></div><p class="small">Calls: <code>GET /work-items/:id/check</code> answers <code>done</code></p>
+<h2>4. Hints</h2><p>For the second paragraph the question is enough: she sees it. For the whole text she asks twice and reads the section.</p><div class="work"><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">Conversation 1</span></div></header>
+<section class="talk"><div class="row"><span class="chip">1</span><h3>The whole text</h3></div>
+<div class="steps">Flag · Question · <b>Section</b> · Example</div><div class="says">Take another look at the text of this email.</div><div class="says">If this email were forwarded outside the client's company, what might a reader do with what it says?</div><div class="says">Section 3.1 of the Client Communication Standard is about this.</div><div class="section"><b>3.1 Draft figures</b><br><span class="small">Client Communication Standard</span><p>Any client email that includes a monetary amount from draft financial statements, proposed adjustments or audit work in progress must include this sentence, word for word, either directly below the figures or before the signature block:</p><p>“These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.”</p><p>Draft figures can change before the audit report is signed. Without the disclaimer, the client or a third party could rely on a number the firm has not confirmed.</p></div>
+<div class="reply"><input aria-label="Reply" placeholder="Type a reply"><button type="button">Send</button></div>
+<div class="row"><button type="button" class="main">Show me a worked example</button></div>
+<div class="row always"><button type="button" class="quiet">Short on time: show me the fix</button><button type="button" class="quiet">I think this is wrong</button></div></section></aside><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">Conversation 2</span></div></header>
+<section class="talk"><div class="row"><span class="chip">2</span><h3>Second paragraph</h3></div>
+<div class="steps">Flag · <b>Question</b> · Section · Example</div><div class="says">Take another look at the second paragraph.</div><div class="says">How easily can the client do what you ask, using only this email?</div><div class="says me"><small>You</small>They don't know how soon I need them</div><div class="says"><small>Mentor · reply written by AI</small>Yes, that's it. Change it and check again.</div>
+<div class="reply"><input aria-label="Reply" placeholder="Type a reply"><button type="button">Send</button></div>
+<div class="row"><button type="button" class="main">Another hint</button></div>
+<div class="row always"><button type="button" class="quiet">Short on time: show me the fix</button><button type="button" class="quiet">I think this is wrong</button></div></section></aside></div><p class="small">Calls: <code>PUT /threads/:id/level</code>, <code>GET /playbook/sections/CCS/3.1</code>, <code>POST /threads/:id/messages</code></p>
+<h2>5. Revision</h2><p>She changes both places herself. Saving starts revision 2; the first draft stays as it was. The mentor waits for the next check.</p><div class="work"><section class="box"><div class="row"><span class="tag">Draft</span><span class="small">TWB-FY26 · Tidewater Bakeries Ltd</span></div>
+<p><b>To</b> Ben Clarke</p><p><b>Subject</b> [TWB-FY26] Inventory count sheets</p><p><b>Attachments</b> none</p><hr>
+<div class="letter">Dear Ben,
+
+Thank you for your help during the count on 30 November.
+
+<u>Could you send me the signed count sheets by Friday 11 December?</u> We need them to finish our testing. So far, our count differs from your records by €6,480.
+
+<u>These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.</u>
+
+Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont &amp; Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.</div><hr><div class="row"><span class="small">Saved 09:26 · changed since the last check (underlined only in this mock-up)</span><span class="push"></span><button type="button" class="main">Check my work</button><button type="button">Submit</button></div></section><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">2 open</span></div></header>
+<section class="talk"><div class="row"><span class="chip">1</span><h3>The whole text</h3><button type="button" class="quiet push">Open</button></div><p class="small">Check again to see if this works now.</p></section><section class="talk"><div class="row"><span class="chip">2</span><h3>Second paragraph</h3><button type="button" class="quiet push">Open</button></div><p class="small">Check again to see if this works now.</p></section></aside></div><p class="small">Calls: <code>PUT /work-items/:id</code></p>
+<h2>6. Fixed</h2><p>The next check decides, not Lena or the mentor. Conversation 1 closes at once, conversation 2 a few seconds later, when its rule has been looked at again.</p><div class="work"><section class="box"><div class="row"><span class="tag">Checked</span><span class="small">TWB-FY26 · Tidewater Bakeries Ltd</span></div>
+<p><b>To</b> Ben Clarke</p><p><b>Subject</b> [TWB-FY26] Inventory count sheets</p><p><b>Attachments</b> none</p><hr>
+<div class="letter">Dear Ben,
+
+Thank you for your help during the count on 30 November.
+
+Could you send me the signed count sheets by Friday 11 December? We need them to finish our testing. So far, our count differs from your records by €6,480.
+
+These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+Kind regards,
+
+Lena Fischer
+Audit Intern
+Quillmont &amp; Ashe LLP
++44 20 7946 0321
+
+CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.</div><hr><div class="row"><span class="small">Checked 09:27</span><span class="push"></span><button type="button" class="main">Check my work</button><button type="button">Submit</button></div></section><aside class="panel" aria-label="Mentor"><header><div class="row"><b>Mentor</b><span class="small push">0 open</span></div></header>
+<section class="talk shut"><div class="row"><span class="chip wait">1</span><h3>The whole text</h3><span class="tag push">Fixed</span></div><div class="says">That works now.</div></section><section class="talk shut"><div class="row"><span class="chip wait">2</span><h3>Second paragraph</h3><span class="tag push">Fixed</span></div><div class="says">That works now.</div></section></aside></div><p class="small">Calls: <code>POST /work-items/:id/check</code>, <code>GET /work-items/:id/check</code></p>
+<h2>7. Submit</h2><p>Submitting is one more check, and locks the email. With open conversations it would first say: “2 conversations are still open. After submitting you can't change this email.”</p><p class="small">Calls: <code>POST /work-items/:id/submit</code></p>
+<h2>8. Progress updates</h2><p>Her page changes in two ways. The first draft had both problems, so both count, although she fixed them: the first draft is the skill signal. And she fixed both herself, which only she sees.</p>
+<div class="scroll"><table><tr><th></th><th>Before this email</th><th>After</th></tr>
+<tr><th>Email structure</th><td><div><b>Email structure</b> <span class="tag">Strong or Developing</span><p>On first drafts, <b>16 of 112</b> checks for <i>Email structure</i> found a problem (<b>14%</b>). Likely between 10% and 21%.</p></div></td><td><div><b>Email structure</b> <span class="tag">Developing</span><p>On first drafts, <b>17 of 116</b> checks for <i>Email structure</i> found a problem (<b>15%</b>). Likely between 10% and 21%.</p></div></td></tr>
+<tr><th>Disclaimers and assurance</th><td><div><b>Disclaimers and assurance</b> <span class="tag">Developing or Needs work</span><p>On first drafts, <b>20 of 56</b> checks for <i>Disclaimers and assurance</i> found a problem (<b>36%</b>). Likely between 26% and 47%.</p></div></td><td><div><b>Disclaimers and assurance</b> <span class="tag">Developing or Needs work</span><p>On first drafts, <b>21 of 58</b> checks for <i>Disclaimers and assurance</i> found a problem (<b>36%</b>). Likely between 27% and 47%.</p></div></td></tr>
+<tr><th>Coaching, only for her</th><td>You fixed <b>6 of 8</b> problems yourself.</td><td>You fixed <b>8 of 10</b> problems yourself.</td></tr></table></div>
+<p class="small">Calls: <code>GET /me/progress</code>. The email had four checks for structure and two for disclaimers. The mock-up assumes that all these rules are scored (D-019). Her manager sees December only when it is over, as part of the month's totals.</p>
+</main>
+</body>
+</html>
