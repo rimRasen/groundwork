@@ -42,6 +42,7 @@ async function lockDraft(tx: Transaction, id: string): Promise<WorkItem> {
   if (!z.uuid().safeParse(id).success) throw new AppError("work_item_not_found", 404);
   const [item] = await tx.select().from(workItems).where(eq(workItems.id, id)).for("update");
   if (!item) throw new AppError("work_item_not_found", 404);
+  if (item.status === "closed") throw new AppError("work_item_closed", 409);
   if (item.status !== "draft") throw new AppError("already_submitted", 409);
   return item;
 }

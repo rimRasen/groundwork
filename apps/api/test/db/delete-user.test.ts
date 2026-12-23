@@ -2,7 +2,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import * as s from "../../src/db/schema.js";
-import { dispute, inRollback, ownerDb, seed } from "./fixture.js";
+import { as, dispute, inRollback, ownerDb, seed, tablesContaining } from "./fixture.js";
 
 afterAll(() => ownerDb.close());
 
@@ -38,5 +38,37 @@ describe("deleting a user", () => {
         await tx.delete(s.users).where(eq(s.users.id, userId));
         expect(await referring(userId)).toEqual([]);
       }
+    }));
+
+  it("leaves their id and email address in no column of any table", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      const emails = Object.fromEntries(
+        (await tx.select().from(s.users)).map((user) => [user.id, user.email]),
+      );
+      // In reverse, because junior@… is also the end of other-junior@…
+      for (const userId of Object.values(f.people).reverse()) {
+        expect(await tablesContaining(tx, userId)).toContain("public.users");
+        await tx.delete(s.users).where(eq(s.users.id, userId));
+        expect(await tablesContaining(tx, userId)).toEqual([]);
+        expect(await tablesContaining(tx, emails[userId] ?? "")).toEqual([]);
+      }
+    }));
+
+  it("is possible for an admin of their organization only", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await dispute(tx, f);
+      const remove = (userId: string, organizationId: string) =>
+        as(tx, { userId, organizationId }, () =>
+          tx.delete(s.users).where(eq(s.users.id, f.people.junior)).returning({ id: s.users.id }),
+        );
+      for (const who of ["junior", "otherJunior", "manager", "outsider"] as const) {
+        expect(await remove(f.people[who], f.org.id), who).toEqual([]);
+      }
+      expect(await remove(f.people.outsider, f.otherOrg.id)).toEqual([]);
+      expect(await remove(f.people.admin, f.org.id)).toHaveLength(1);
+      expect(await tablesContaining(tx, f.people.junior)).toEqual([]);
     }));
 });

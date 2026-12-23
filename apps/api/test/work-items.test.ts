@@ -156,6 +156,27 @@ describe("submitting", () => {
   });
 });
 
+describe("an item the retention job closed", () => {
+  it("shows as closed, without its text, and can't be changed", async () => {
+    const id = await newId();
+    await firm.owner.db
+      .update(s.workItems)
+      .set({ status: "closed", closedAt: new Date() })
+      .where(eq(s.workItems.id, id));
+    await firm.owner.db
+      .update(s.workItemRevisions)
+      .set({ content: null })
+      .where(eq(s.workItemRevisions.workItemId, id));
+    expect(await read(id)).toMatchObject({ state: "closed", content: null });
+    const list = await firm.call("junior", "GET", "/work-items");
+    const { items } = (await list.json()) as { items: { id: string }[] };
+    expect(items.find((item) => item.id === id)).toMatchObject({ state: "closed", title: null });
+    const res = await save(id, email("too late"));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: { code: "work_item_closed" } });
+  });
+});
+
 describe("privacy", () => {
   it("hides an email from every other junior, manager and admin", async () => {
     const id = await newId();
