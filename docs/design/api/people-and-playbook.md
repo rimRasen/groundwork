@@ -9,8 +9,8 @@ Part of [api.md](../api.md).
 | `GET /admin/users` | built | | `{ users: [{ id, name, email, role, managerIds }] }`, by name | |
 | `POST /admin/users` | built | `{ name, email, password, role }`, password 12 to 128 characters | 201 `{ id }` | 409 `email_taken` |
 | `POST /admin/assignments` | built | `{ managerId, juniorId }` | 201 `{ assigned: true }`, also when it already was | 422 `invalid_assignment`: not a manager and a junior of this firm |
-| `DELETE /admin/assignments/:managerId/:juniorId` | M3.2 (new) | | `{ assigned: false }`, also when it already was | |
-| `DELETE /admin/users/:id` | M3.8 | | `{ deleted: true }`. Everything of theirs goes too | 404 `person_not_found`, 409 `cannot_delete_yourself` |
+| `DELETE /admin/assignments/:managerId/:juniorId` | built | | `{ assigned: false }`, also when it already was | |
+| `DELETE /admin/users/:id` | built | | `{ deleted: true }`. Everything of theirs goes too | 404 `person_not_found`, 409 `cannot_delete_yourself` |
 
 Without the `DELETE` on assignments, a junior who changes manager stays visible to the old one.
 
@@ -30,5 +30,5 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 
 - `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`.
 - When a rule is refused, `fields` holds paths inside the rule: `check.params.pattern`.
-- M5.1 adds `questions` to `rule` (D-023).
+- `rule` may have `questions`, one or two (D-023). A refused one is named in `fields` as `questions.0`.
 - Juniors may read the whole playbook. That gives nothing away as long as no finding says which rule it is about, so the web app must never guess the rule from a place.

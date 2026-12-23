@@ -9,50 +9,269 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as SignedInRouteImport } from './routes/_signed-in'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as StatusRouteImport } from './routes/status'
+import { Route as SignedInIndexRouteImport } from './routes/_signed-in/index'
+import { Route as SignedInManagerViewRouteImport } from './routes/_signed-in/manager-view'
+import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
+import { Route as SignedInPlaybookRouteImport } from './routes/_signed-in/playbook'
+import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
+import { Route as SignedInReportsRouteImport } from './routes/_signed-in/reports'
+import { Route as SignedInTeamRouteImport } from './routes/_signed-in/team'
+import { Route as SignedInWorkRouteImport } from './routes/_signed-in/work'
 
-const IndexRoute = IndexRouteImport.update({
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/_signed-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignedInIndexRoute = SignedInIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInManagerViewRoute = SignedInManagerViewRouteImport.update({
+  id: '/manager-view',
+  path: '/manager-view',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInPeopleRoute = SignedInPeopleRouteImport.update({
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInPlaybookRoute = SignedInPlaybookRouteImport.update({
+  id: '/playbook',
+  path: '/playbook',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInProgressRoute = SignedInProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInReportsRoute = SignedInReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInTeamRoute = SignedInTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInWorkRoute = SignedInWorkRouteImport.update({
+  id: '/work',
+  path: '/work',
+  getParentRoute: () => SignedInRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof SignedInIndexRoute
+  '/login': typeof LoginRoute
+  '/status': typeof StatusRoute
+  '/manager-view': typeof SignedInManagerViewRoute
+  '/people': typeof SignedInPeopleRoute
+  '/playbook': typeof SignedInPlaybookRoute
+  '/progress': typeof SignedInProgressRoute
+  '/reports': typeof SignedInReportsRoute
+  '/team': typeof SignedInTeamRoute
+  '/work': typeof SignedInWorkRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/status': typeof StatusRoute
+  '/manager-view': typeof SignedInManagerViewRoute
+  '/people': typeof SignedInPeopleRoute
+  '/playbook': typeof SignedInPlaybookRoute
+  '/progress': typeof SignedInProgressRoute
+  '/reports': typeof SignedInReportsRoute
+  '/team': typeof SignedInTeamRoute
+  '/work': typeof SignedInWorkRoute
+  '/': typeof SignedInIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_signed-in': typeof SignedInRouteWithChildren
+  '/login': typeof LoginRoute
+  '/status': typeof StatusRoute
+  '/_signed-in/manager-view': typeof SignedInManagerViewRoute
+  '/_signed-in/people': typeof SignedInPeopleRoute
+  '/_signed-in/playbook': typeof SignedInPlaybookRoute
+  '/_signed-in/progress': typeof SignedInProgressRoute
+  '/_signed-in/reports': typeof SignedInReportsRoute
+  '/_signed-in/team': typeof SignedInTeamRoute
+  '/_signed-in/work': typeof SignedInWorkRoute
+  '/_signed-in/': typeof SignedInIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/status'
+    | '/manager-view'
+    | '/people'
+    | '/playbook'
+    | '/progress'
+    | '/reports'
+    | '/team'
+    | '/work'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/login'
+    | '/status'
+    | '/manager-view'
+    | '/people'
+    | '/playbook'
+    | '/progress'
+    | '/reports'
+    | '/team'
+    | '/work'
+    | '/'
+  id:
+    | '__root__'
+    | '/_signed-in'
+    | '/login'
+    | '/status'
+    | '/_signed-in/manager-view'
+    | '/_signed-in/people'
+    | '/_signed-in/playbook'
+    | '/_signed-in/progress'
+    | '/_signed-in/reports'
+    | '/_signed-in/team'
+    | '/_signed-in/work'
+    | '/_signed-in/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  SignedInRoute: typeof SignedInRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  StatusRoute: typeof StatusRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_signed-in': {
+      id: '/_signed-in'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_signed-in/': {
+      id: '/_signed-in/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/manager-view': {
+      id: '/_signed-in/manager-view'
+      path: '/manager-view'
+      fullPath: '/manager-view'
+      preLoaderRoute: typeof SignedInManagerViewRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/people': {
+      id: '/_signed-in/people'
+      path: '/people'
+      fullPath: '/people'
+      preLoaderRoute: typeof SignedInPeopleRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/playbook': {
+      id: '/_signed-in/playbook'
+      path: '/playbook'
+      fullPath: '/playbook'
+      preLoaderRoute: typeof SignedInPlaybookRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/progress': {
+      id: '/_signed-in/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof SignedInProgressRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/reports': {
+      id: '/_signed-in/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof SignedInReportsRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/team': {
+      id: '/_signed-in/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof SignedInTeamRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/work': {
+      id: '/_signed-in/work'
+      path: '/work'
+      fullPath: '/work'
+      preLoaderRoute: typeof SignedInWorkRouteImport
+      parentRoute: typeof SignedInRoute
     }
   }
 }
 
+interface SignedInRouteChildren {
+  SignedInManagerViewRoute: typeof SignedInManagerViewRoute
+  SignedInPeopleRoute: typeof SignedInPeopleRoute
+  SignedInPlaybookRoute: typeof SignedInPlaybookRoute
+  SignedInProgressRoute: typeof SignedInProgressRoute
+  SignedInReportsRoute: typeof SignedInReportsRoute
+  SignedInTeamRoute: typeof SignedInTeamRoute
+  SignedInWorkRoute: typeof SignedInWorkRoute
+  SignedInIndexRoute: typeof SignedInIndexRoute
+}
+
+const SignedInRouteChildren: SignedInRouteChildren = {
+  SignedInManagerViewRoute: SignedInManagerViewRoute,
+  SignedInPeopleRoute: SignedInPeopleRoute,
+  SignedInPlaybookRoute: SignedInPlaybookRoute,
+  SignedInProgressRoute: SignedInProgressRoute,
+  SignedInReportsRoute: SignedInReportsRoute,
+  SignedInTeamRoute: SignedInTeamRoute,
+  SignedInWorkRoute: SignedInWorkRoute,
+  SignedInIndexRoute: SignedInIndexRoute,
+}
+
+const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
+  SignedInRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  SignedInRoute: SignedInRouteWithChildren,
+  LoginRoute: LoginRoute,
+  StatusRoute: StatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

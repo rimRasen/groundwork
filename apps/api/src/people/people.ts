@@ -105,6 +105,28 @@ export function assignJunior(db: Database, admin: Person, { managerId, juniorId 
   });
 }
 
+/**
+ * Ends an assignment (M3.2). The manager loses access to the junior's data at once, because
+ * row-level security looks the assignment up for every query. Nothing to end is not an error.
+ */
+export async function endAssignment(
+  db: Database,
+  admin: Person,
+  ids: { managerId: string; juniorId: string },
+) {
+  const parsed = Assignment.safeParse(ids);
+  if (!parsed.success) return;
+  const { managerId, juniorId } = parsed.data;
+  // Row-level security hides assignments of other organizations.
+  await asPerson(db, admin, (tx) =>
+    tx
+      .delete(managerAssignments)
+      .where(
+        and(eq(managerAssignments.managerId, managerId), eq(managerAssignments.juniorId, juniorId)),
+      ),
+  );
+}
+
 export function listMyJuniors(db: Database, manager: Person) {
   return asPerson(db, manager, (tx) =>
     tx
