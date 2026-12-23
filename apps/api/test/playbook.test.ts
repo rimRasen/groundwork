@@ -202,6 +202,11 @@ describe("prepared questions", () => {
       expect(res.status).toBe(200);
       return res.text();
     };
+    // The firm's own playbook has them for most rules.
+    const real = playbook.rules.flatMap((r) => r.questions ?? []);
+    expect(real.length).toBeGreaterThan(20);
+    const all = await text("junior", "/playbook");
+    for (const question of real) expect(all).not.toContain(question);
     for (const path of ["/playbook", `/playbook/rules/${id}`]) {
       const forJunior = await text("junior", path);
       expect(forJunior).not.toContain("questions");
