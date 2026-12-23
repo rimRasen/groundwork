@@ -449,10 +449,10 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** `docs/spikes/llm.md`; `docs/research/background.md` (short version); PROJECT_REPORT 2.2.
 
 **Tasks**
-- [ ] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
-- [ ] Half the emails coached, half corrected with a short reason, in mixed order (for writing, seeing a corrected version is the method to beat: Lira et al., M1.1)
+- [x] One page in `spikes/coaching/`: email on the left, hints on the right, findings taken from the labels (no checker, login or database)
+- [x] Half the emails coached, half corrected with a short reason, in mixed order (for writing, seeing a corrected version is the method to beat: Lira et al., M1.1)
 - [ ] Afterwards: which hints helped, where they gave up, and whether they would use it under a deadline
-- [ ] No names or personal data; a participant code only
+- [x] No names or personal data; a participant code only
 
 **Done when**
 - [ ] The write-up lists what to change in the mentor policy (M2.4) before it is decided
