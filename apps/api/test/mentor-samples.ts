@@ -35,7 +35,8 @@ const DRAFTS: Record<string, string> = {
 };
 
 /** `quote` is what the model would point at, where the label doesn't quote the work. */
-const FINDINGS: { item: string; rule: string; quote?: string }[] = [
+export type Finding = { item: string; rule: string; quote?: string };
+const FINDINGS: Finding[] = [
   { item: "E18", rule: "COMM-STR-02" },
   { item: "E04", rule: "COMM-DIS-01" },
   { item: "E07", rule: "COMM-DIS-02" },
@@ -107,8 +108,14 @@ export type Ladder = { item: string; topic: Topic; hints: Hint[] };
 
 export async function topicFor(item: string): Promise<Topic> {
   const finding = FINDINGS.find((f) => f.item === item);
-  const rule = playbook.rules.find((r) => r.id === finding?.rule);
-  if (!finding || !rule) throw new Error(`no sample finding for ${item}`);
+  if (!finding) throw new Error(`no sample finding for ${item}`);
+  return topicOf(finding);
+}
+
+export async function topicOf(finding: Finding): Promise<Topic> {
+  const { item } = finding;
+  const rule = playbook.rules.find((r) => r.id === finding.rule);
+  if (!rule) throw new Error(`no rule ${finding.rule}`);
   const email = loadLabelledEmails().find((e) => e.id === item);
   const workpaper = loadLabelledWorkpapers().find((w) => w.id === item);
   const work = email ? emailWork(email) : workpaper && (await workpaperWork(workpaper));
@@ -154,7 +161,10 @@ export async function ladders(): Promise<Ladder[]> {
 
 /** What the mentor is asked: the junior has seen every hint up to the current level. */
 export async function replyInput({ item, level, typed }: Typed): Promise<ReplyInput> {
-  const topic = await topicFor(item);
+  return inputFor(await topicFor(item), level, typed);
+}
+
+export function inputFor(topic: Topic, level: ReplyInput["level"], typed: string): ReplyInput {
   const conversation = ([0, 1, 2] as const).flatMap((shown) => {
     const message = shown <= level ? hint(shown, topic) : undefined;
     return message ? [{ author: "mentor" as const, text: message.text }] : [];
