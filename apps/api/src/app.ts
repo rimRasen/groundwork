@@ -9,7 +9,7 @@ import type { AiClient } from "./ai/client.js";
 import type { Auth } from "./auth/auth.js";
 import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
-import { AppError, type ErrorBody } from "./errors.js";
+import { AppError, type ErrorBody, logError } from "./errors.js";
 import { body, type SignedIn, signedIn } from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
 import {
@@ -81,7 +81,7 @@ export function createApp(deps: AppDeps) {
     if (err instanceof HTTPException && err.status === 400) {
       return c.json<ErrorBody>({ error: { code: "invalid_input", fields: [] } }, 422);
     }
-    console.error(err);
+    logError(err);
     return c.json<ErrorBody>({ error: { code: "internal_error" } }, 500);
   });
 
