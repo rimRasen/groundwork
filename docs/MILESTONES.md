@@ -599,16 +599,16 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 **Read first:** D-013; `apps/api/test/db/delete-user.test.ts`.
 
 **Tasks**
-- [ ] Admin endpoint to delete a user; cascades
-- [ ] Retention job (pg-boss, daily) that clears the text of items closed more than 90 days ago, keeping evidence events
-- [ ] It clears every copy of the text: revisions, uploaded files, quotes in findings, coaching messages, dispute notes and shared examples
-- [ ] Settle what happens to items that are never closed, or their text stays forever (suggested: close them after 90 days without changes)
-- [ ] Extend the deletion test
+- [x] Admin endpoint to delete a user; cascades
+- [x] Retention job (pg-boss, daily) that clears the text of items closed more than 90 days ago, keeping evidence events
+- [x] It clears every copy of the text: revisions, uploaded files, quotes in findings, coaching messages, dispute notes and shared examples (uploaded files are not stored; shared examples arrive with M7.2, and a test fails until the job clears them too)
+- [x] Settle what happens to items that are never closed, or their text stays forever (they are closed after 90 days without changes, and lose their text 90 days later)
+- [x] Extend the deletion test
 
 **Done when**
-- [ ] After deletion, no row in any table refers to the user
-- [ ] The retention job is tested with a fake clock
-- [ ] After it runs, a unique phrase from the work item is found in no table and no stored file (test)
+- [x] After deletion, no row in any table refers to the user
+- [x] The retention job is tested with a fake clock
+- [x] After it runs, a unique phrase from the work item is found in no table and no stored file (test)
 
 ---
 

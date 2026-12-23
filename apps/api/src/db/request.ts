@@ -20,3 +20,22 @@ export function asPerson<T>(
     return fn(tx);
   });
 }
+
+/** A database, or a transaction to nest in. */
+export type CanTransact = Pick<Database, "transaction">;
+
+/**
+ * Runs queries as a background job, for one organization at a time. With `null` it can only
+ * read the list of organizations. Never call this for a request: a person uses `asPerson`.
+ */
+export function asSystem<T>(
+  db: CanTransact,
+  organizationId: string | null,
+  fn: (tx: Transaction) => Promise<T>,
+): Promise<T> {
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.actor', 'system', true),
+      set_config('app.organization_id', ${organizationId ?? ""}, true)`);
+    return fn(tx);
+  });
+}

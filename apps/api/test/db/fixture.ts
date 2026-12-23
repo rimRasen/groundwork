@@ -242,3 +242,20 @@ export const dispute = (tx: Tx, f: Seeded) =>
     reason: "secret reason",
     decidedBy: f.people.admin,
   });
+
+/** The tables, in any schema, with a row that contains these words in any column. */
+export async function tablesContaining(tx: Pick<Tx, "execute">, words: string): Promise<string[]> {
+  const tables = await tx.execute<{ schema: string; name: string }>(sql`
+    select n.nspname as schema, c.relname as name
+    from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where c.relkind in ('r', 'm') and n.nspname not in ('pg_catalog', 'information_schema')
+      and n.nspname not like 'pg_%'`);
+  const found: string[] = [];
+  for (const { schema, name } of tables) {
+    const [row] = await tx.execute<{ found: boolean }>(sql`select exists (
+      select 1 from ${sql.identifier(schema)}.${sql.identifier(name)} t
+      where position(lower(${words}) in lower(t::text)) > 0) as found`);
+    if (row?.found) found.push(`${schema}.${name}`);
+  }
+  return found.sort();
+}
