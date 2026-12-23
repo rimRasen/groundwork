@@ -62,7 +62,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Tests: `pnpm test` (all packages; the API's tests need the database running and use `groundwork_test`) · watch: `pnpm test:watch`
 - API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health
 - Web: `pnpm --filter @groundwork/web dev` → http://localhost:5173 (proxies `/api` to the API) · `pnpm dev` starts API and web together
-- End-to-end: `pnpm test:e2e` (Playwright; needs the database up and migrated; starts API and web itself). First time: `pnpm --filter @groundwork/web exec playwright install chromium`
+- End-to-end: `pnpm test:e2e` (Playwright; needs the database up and migrated; starts API and web itself, and creates the demo people). First time: `pnpm --filter @groundwork/web exec playwright install chromium`
 - AI: one real call to check provider settings: `LLM_MODE=live pnpm --filter @groundwork/api ai:smoke` (needs `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`). Gemini is the only provider by default (D-004); don't use local models · record the answers the judging tests replay, after changing the prompt: `LLM_MODE=record pnpm --filter @groundwork/api record:judge` · the same for the mentor's replies, which also writes `docs/review/mentor-samples.md`: `LLM_MODE=record pnpm --filter @groundwork/api record:mentor`
 - Labelled set: check `pnpm --filter @groundwork/api test:labels` · rebuild workpaper `.xlsx` after changing a spec: `pnpm --filter @groundwork/api build:workpapers`
 - UI components: `cd apps/web && pnpm dlx shadcn@latest add <name>` (components land in `src/components/ui/`)
@@ -71,6 +71,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 
 ## Architecture
 - Sign-in: Better Auth, on its own database connection (`apps/api/src/auth/auth.ts`). Every other query for a signed-in person goes through `asPerson` (`apps/api/src/db/request.ts`), which sets the user and organization that row-level security reads. Routes name the allowed roles with `signedIn(auth, ...roles)` (`apps/api/src/http.ts`).
+- Web pages for signed-in people live under `apps/web/src/routes/_signed-in/`. `apps/web/src/session.ts` holds each role's navigation; a page names its roles with `onlyFor`. Requests go through `answer()` (`apps/web/src/api.ts`), and a `not_signed_in` answer anywhere leads back to login. `/status` shows whether the API and database are up.
 - Only `apps/api` writes to the database; `apps/web` talks to it through the typed Hono client.
 - Background jobs run inside the API with pg-boss (`apps/api/src/jobs`). A job is a plain function that takes the current time and uses `asSystem` (`apps/api/src/db/request.ts`), one organization at a time. The daily retention job clears old work text (`docs/design/schema.md`).
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
@@ -93,4 +94,4 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3, M4.4. M5.1 is built except that a person must approve the prepared questions (`docs/review/prepared-questions.md`), and the sample replies must be recorded and judged. M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4, M5 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M3.1, M3.2, M3.3, M3.5, M3.6, M3.8, M4.1, M4.2, M4.3, M4.4. M5.1 is done except that a person must review the 36 draft questions (`docs/review/prepared-questions.md`). M2.1 is done except that a person must confirm the hint labels. M2.9: the page is ready, the sessions with people are not held. Still open in M1: M1.5. The rest of M3, M4 and later not started.

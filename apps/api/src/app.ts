@@ -14,6 +14,7 @@ import {
   addPerson,
   assignJunior,
   deletePerson,
+  endAssignment,
   listMyJuniors,
   listPeople,
   NewPerson,
@@ -53,6 +54,10 @@ export function createApp(deps: AppDeps) {
     .post("/admin/assignments", admin, body(Assignment), async (c) => {
       await assignJunior(db, c.var.person, c.req.valid("json"));
       return c.json({ assigned: true as const }, 201);
+    })
+    .delete("/admin/assignments/:managerId/:juniorId", admin, async (c) => {
+      await endAssignment(db, c.var.person, c.req.param());
+      return c.json({ assigned: false as const });
     })
     .get("/team/juniors", signedIn(auth, "manager"), async (c) =>
       c.json({ juniors: await listMyJuniors(db, c.var.person) }),
