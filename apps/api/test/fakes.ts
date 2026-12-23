@@ -11,16 +11,25 @@ export const followed: Verdict = {
   confidence: "high",
 };
 
+/** Rejects when the signal does, like a real call. */
+function aborted(signal: AbortSignal | undefined): Promise<never> {
+  return new Promise((_, reject) => {
+    if (signal?.aborted) reject(signal.reason);
+    signal?.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+}
+
 /** A model whose verdict is decided by the test, from the prompt it was sent. */
 export function fakeJudge(
   answer: (prompt: string) => Partial<Verdict> | Promise<Partial<Verdict>> = () => ({}),
 ) {
   const requests: { instructions: string; prompt: string }[] = [];
   const ai: AiClient = {
-    async generate({ purpose, instructions, prompt, schema }) {
+    async generate({ purpose, instructions, prompt, schema, signal }) {
       requests.push({ instructions, prompt });
+      const verdict = await Promise.race([answer(prompt), aborted(signal)]);
       return {
-        output: schema.parse({ ...followed, ...(await answer(prompt)) }),
+        output: schema.parse({ ...followed, ...verdict }),
         call: {
           purpose,
           answeredBy: { provider: "fake", modelId: "fake" },

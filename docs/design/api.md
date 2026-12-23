@@ -41,8 +41,8 @@ The endpoints are in these parts. The rules below apply to all of them.
 | 401 | `not_signed_in` | no valid session |
 | 403 | `forbidden` | signed in with the wrong role |
 | 404 | `not_found` | no such path |
-| 422 | `invalid_input` | wrong input; `fields` names it by its path |
-| 500 | `internal_error` | our fault. Today also a body that isn't readable JSON or form data |
+| 422 | `invalid_input` | wrong input; `fields` names it by its path, and is empty when the body isn't readable JSON or form data |
+| 500 | `internal_error` | our fault |
 
 The tables below list only further errors. `/auth/*` is the exception to the format: Better Auth answers `{ "code": "INVALID_EMAIL_OR_PASSWORD", "message": "..." }`.
 

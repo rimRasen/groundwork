@@ -4,8 +4,10 @@
  * the app with fakes. `AppType` is exported so clients get typed calls.
  */
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { AiClient } from "./ai/client.js";
 import type { Auth } from "./auth/auth.js";
+import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
 import { AppError, type ErrorBody } from "./errors.js";
 import { body, type SignedIn, signedIn } from "./http.js";
@@ -27,10 +29,12 @@ export type AppDeps = {
   db: Database;
   auth: Auth;
   ai: AiClient;
+  /** Passed in by whoever has to wait for this work, such as the server when it stops. */
+  background?: Background;
 };
 
 export function createApp(deps: AppDeps) {
-  const { db, auth, ai } = deps;
+  const { db, auth, ai, background = createBackground() } = deps;
   const admin = signedIn(auth, "admin");
 
   const app = new Hono<SignedIn>()
@@ -58,13 +62,17 @@ export function createApp(deps: AppDeps) {
       c.json({ juniors: await listMyJuniors(db, c.var.person) }),
     )
     .route("/", playbookRoutes(db, auth))
-    .route("/", workRoutes(db, auth, ai));
+    .route("/", workRoutes(db, auth, ai, background));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 
   app.onError((err, c) => {
     if (err instanceof AppError) {
       return c.json<ErrorBody>({ error: { code: err.code, ...err.details } }, err.status);
+    }
+    // Hono's validator couldn't read the body, so there is no field to name.
+    if (err instanceof HTTPException && err.status === 400) {
+      return c.json<ErrorBody>({ error: { code: "invalid_input", fields: [] } }, 422);
     }
     console.error(err);
     return c.json<ErrorBody>({ error: { code: "internal_error" } }, 500);

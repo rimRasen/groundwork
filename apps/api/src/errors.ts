@@ -4,6 +4,7 @@
  * the web app translates codes into text.
  */
 import type { TemplateIssue } from "@groundwork/core";
+import { DrizzleQueryError } from "drizzle-orm";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
 export type ErrorDetails = {
@@ -32,6 +33,18 @@ export class NotFoundError extends AppError {
   constructor(code = "not_found") {
     super(code, 404);
   }
+}
+
+/**
+ * An error as one line for the log, without anyone's work: the message of a failed query
+ * lists the values that were sent.
+ */
+export function reasonOf(error: unknown): string {
+  if (error instanceof DrizzleQueryError) {
+    const code = (error.cause as { code?: unknown } | undefined)?.code;
+    return `failed query (${code ?? "no code"})`;
+  }
+  return error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
 }
 
 export type ErrorBody = { error: { code: string } & ErrorDetails };

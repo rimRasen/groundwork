@@ -13,9 +13,9 @@ Part of [api.md](../api.md).
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
 | `PUT /work-items/:id` | built | `{ content, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision }` | 409 `not_an_email` |
 | `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
-| `POST /work-items/:id/submit` | built | | `{ checkId, revision }` | see below |
-| `POST /work-items/:id/check` | M4.5 | | `CheckView` | |
-| `GET /work-items/:id/check` | M4.5 | | `CheckView` of the newest check | 404 `not_checked_yet` |
+| `POST /work-items/:id/submit` | built | | `CheckView` | see below |
+| `POST /work-items/:id/check` | built | | `CheckView` | |
+| `GET /work-items/:id/check` | built | | `CheckView` of the newest check | 404 `not_checked_yet` |
 | `PUT /work-items/:id/self-review` | M5.8 | `{ looksClean, marks: [{ location, span }] }` | `{ saved: true }` | 409 `already_checked` |
 | `POST /work-items/:id/missed-problems` | M8.4, outline | `{ location, rule?, note }` | 201 `{ id }` | |
 
@@ -50,11 +50,11 @@ Exact checks answer at once; the AI-judged ones can take up to about 20 seconds.
 
 - The item's row is locked while this is decided, so two quick clicks give one check.
 - A retry changes neither the text nor the first draft, so it is safe on a locked item.
-- If the server stopped halfway, a check would run forever. One that started more than 2 minutes ago counts as `failed`. This needs a `started_at` on `checks`, set again by a retry.
+- If the server stopped halfway, a check would run forever. One that started more than 2 minutes ago counts as `failed`. The start is `checks.started_at`, set again by a retry. The model gets 90 seconds for all rules together, so a healthy check always ends before that.
 - Someone may save and check again while an older check still runs. The older one finishes and is stored, but only the newest check changes conversations.
 
 ### Submitting
-Submit locks the item and always runs a new check. Today it answers when that check has ended, and with 500 if it broke, although the item is locked by then. From M4.5 it works like `POST .../check`: it answers a `CheckView`, which contains today's two fields, and a check that fails is a `status`, not an error.
+Submit locks the item and always runs a new check. It answers like `POST .../check`, without waiting for the model. A check that fails is a `status`, not an error.
 
 ### `CheckView`
 One shape for everything the workspace needs. Every action on a conversation answers it too, because one action can open the next conversation.
@@ -72,5 +72,7 @@ One shape for everything the workspace needs. Every action on a conversation ans
 }
 ```
 
-- **`findings`** are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
+- **Until their slices:** `threads` is `[]`, `selfReview` is `null`, `hidden` is `0`, and a finding's `threadId` is `null`.
+- **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
+- **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
 - If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone.

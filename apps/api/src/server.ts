@@ -4,6 +4,7 @@ import { createAiClientFromSettings } from "./ai/client.js";
 import { loadServerAiSettings } from "./ai/settings.js";
 import { createApp } from "./app.js";
 import { createAuth, createAuthDatabase } from "./auth/auth.js";
+import { createBackground } from "./background.js";
 import { loadConfig } from "./config.js";
 import { createDatabase, isDatabaseReachable } from "./db/client.js";
 import { startJobs } from "./jobs/jobs.js";
@@ -12,6 +13,10 @@ import { runRetention } from "./work/retention.js";
 const config = loadConfig();
 const database = createDatabase(config.DATABASE_URL);
 const authDatabase = createAuthDatabase(config.DATABASE_URL);
+const background = createBackground();
+/** Longer than checks normally take. Those still running then end as failed, so the junior
+ * can run them again at once. */
+const SHUTDOWN_GRACE_MS = 20_000;
 const app = createApp({
   checkDatabase: () => isDatabaseReachable(database.sql),
   db: database.db,
@@ -21,6 +26,7 @@ const app = createApp({
     webOrigin: config.WEB_ORIGIN,
   }),
   ai: createAiClientFromSettings(loadServerAiSettings()),
+  background,
 });
 
 const server = serve(
@@ -41,9 +47,8 @@ const jobs = startJobs(config.DATABASE_URL, {
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
     server.close();
-    // Jobs first: a running one still needs the database.
-    void jobs
-      .stop()
+    // These first: what is running still needs the database.
+    void Promise.allSettled([jobs.stop(), background.stop(SHUTDOWN_GRACE_MS)])
       .finally(() => Promise.all([database.close(), authDatabase.close()]))
       .finally(() => process.exit(0));
   });

@@ -6,6 +6,7 @@ import { eq, like, or } from "drizzle-orm";
 import type { AiClient } from "../src/ai/client.js";
 import { createApp } from "../src/app.js";
 import { createAuth, createAuthDatabase } from "../src/auth/auth.js";
+import { createBackground } from "../src/background.js";
 import { createDatabase } from "../src/db/client.js";
 import { organizations, users } from "../src/db/schema.js";
 import { seedPeople } from "../src/people/seed.js";
@@ -28,10 +29,12 @@ export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
   const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 2 });
   const main = createDatabase(testDatabaseUrl, { maxConnections: 4 });
   const authDb = createAuthDatabase(testDatabaseUrl);
+  const background = createBackground();
   const app = createApp({
     checkDatabase: async () => true,
     db: main.db,
     ai,
+    background,
     auth: createAuth({ db: authDb.db, secret: "test-secret-".repeat(4), webOrigin: WEB }),
   });
   const cookies = new Map<Who, string>();
@@ -53,6 +56,8 @@ export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
 
   const firm = {
     app,
+    /** `idle()` waits for the model's part of the checks. */
+    background,
     owner,
     main,
     organizationId: "",
@@ -86,9 +91,12 @@ export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
       await Promise.all(all.map(signIn));
     },
     async tearDown() {
+      await background.idle();
       await clean();
       await Promise.all([owner.close(), main.close(), authDb.close()]);
     },
+    /** For a request that `call` can't make. */
+    cookie: (who: Who) => cookies.get(who) ?? "",
     /** One request as this person. */
     call(who: Who, method: string, path: string, body?: unknown) {
       const isForm = body instanceof FormData;

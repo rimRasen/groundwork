@@ -430,6 +430,8 @@ export const checks = pgTable(
     trigger: checkTrigger().notNull(),
     status: checkStatus().notNull().default("running"),
     createdAt: createdAt(),
+    /** Set again by a retry. A check that runs for too long counts as failed (check-view.ts). */
+    startedAt: createdAt(),
     finishedAt: at(),
   },
   (t) => [index().on(t.revisionId), juniorOnly()],

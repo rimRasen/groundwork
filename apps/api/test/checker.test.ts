@@ -64,6 +64,8 @@ async function submit(body: string, engagement = "TWB-FY26") {
   });
   const { id } = (await created.json()) as { id: string };
   const res = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+  // Submitting doesn't wait for the model (M4.5), so this does.
+  await firm.background.idle();
   return ((await res.json()) as { checkId: string }).checkId;
 }
 /** What was stored for the disclaimer rule. */

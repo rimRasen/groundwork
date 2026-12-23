@@ -4,7 +4,8 @@
  * because rates are findings divided by opportunities (docs/design/playbook.md).
  *
  * Deterministic rules are run and stored first (M4.1). Then the model judges the others
- * (M4.4), outside any transaction, because an answer can take seconds.
+ * (M4.4), outside any transaction, because an answer can take seconds. The API answers in
+ * between (M4.5).
  */
 import {
   type EmailContent,
@@ -15,7 +16,7 @@ import {
   type Work,
   type WorkpaperContent,
 } from "@groundwork/core";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, ne, type SQL, sql } from "drizzle-orm";
 import type { AiClient } from "../ai/client.js";
 import type { Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
@@ -32,6 +33,7 @@ import {
   workItemRevisions,
   workItems,
 } from "../db/schema.js";
+import { reasonOf } from "../errors.js";
 import { latestVersions } from "../playbook/playbook.js";
 import { judge } from "./judge.js";
 
@@ -44,43 +46,76 @@ type Result = RuleVersion & {
 };
 
 /**
+ * How long the model may take for all rules together, second questions included. What has no
+ * answer by then counts as not checked. It must stay well under the time after which a
+ * running check counts as failed (check-view.ts), so that a healthy one never does.
+ */
+export const JUDGING_LIMIT_MS = 90_000;
+
+/**
+ * Runs and stores the deterministic rules. If the model is needed, returns the function that
+ * asks it and finishes the check.
+ *
  * Ends as `done`, or as `failed` when not every rule could be checked. What was found is
  * kept either way, and running a failed check again asks only about the rules that have no
- * result yet. A model that fails is logged, never thrown.
+ * result yet. What goes wrong is logged, never thrown, unless the database is away.
  */
+export async function beginCheck(
+  db: Database,
+  ai: AiClient,
+  junior: Person,
+  checkId: string,
+): Promise<((signal: AbortSignal) => Promise<void>) | undefined> {
+  const giveUp = async (error: unknown, startedAt?: Date) => {
+    console.error(`check ${checkId} failed: ${reasonOf(error)}`);
+    await asPerson(db, junior, (tx) => fail(tx, checkId, startedAt));
+  };
+  let left: Left | undefined;
+  try {
+    left = await asPerson(db, junior, (tx) => checkWithCode(tx, junior, checkId));
+  } catch (error) {
+    await giveUp(error);
+  }
+  if (!left) return undefined;
+  const { toJudge, work, startedAt } = left;
+
+  return async (signal) => {
+    try {
+      const { results, complete } = await askModel(ai, toJudge, work, checkId, signal);
+      await asPerson(db, junior, async (tx) => {
+        if (!(await lockUnfinished(tx, checkId))) return;
+        await store(tx, junior, checkId, results);
+        await (complete ? succeed(tx, checkId) : fail(tx, checkId, startedAt));
+      });
+    } catch (error) {
+      await giveUp(error, startedAt);
+    }
+  };
+}
+
+/** Both parts in one go, for a caller that waits for the result. */
 export async function runCheck(
   db: Database,
   ai: AiClient,
   junior: Person,
   checkId: string,
+  signal = AbortSignal.timeout(JUDGING_LIMIT_MS),
 ): Promise<void> {
-  try {
-    const open = await asPerson(db, junior, (tx) => checkWithCode(tx, junior, checkId));
-    // Already finished: running it again must not add anything.
-    if (!open) return;
-    const { results, complete } = await askModel(ai, open.toJudge, open.work, checkId);
-    await asPerson(db, junior, async (tx) => {
-      if (!(await lockUnfinished(tx, checkId))) return;
-      await store(tx, junior, checkId, results);
-      await finish(tx, checkId, complete ? "done" : "failed");
-    });
-  } catch (error) {
-    await asPerson(db, junior, (tx) => finish(tx, checkId, "failed"));
-    throw error;
-  }
+  const judgeRest = await beginCheck(db, ai, junior, checkId);
+  await judgeRest?.(signal);
 }
 
-/** Runs and stores the deterministic rules. Returns what is left for the model. */
+type Left = { work: Work; toJudge: ToJudge[]; startedAt: Date };
+
+/** Runs and stores the deterministic rules. Returns what is left for the model, if any. */
 async function checkWithCode(
   tx: Transaction,
   junior: Person,
   checkId: string,
-): Promise<{ work: Work; toJudge: ToJudge[] } | undefined> {
-  if (!(await lockUnfinished(tx, checkId))) return undefined;
-  await tx
-    .update(checks)
-    .set({ status: "running", finishedAt: null })
-    .where(eq(checks.id, checkId));
+): Promise<Left | undefined> {
+  const check = await lockUnfinished(tx, checkId);
+  // Already finished: running it again must not add anything.
+  if (!check) return undefined;
   const work = await readWork(tx, junior, checkId);
 
   const stored = await rulesWithResult(tx, checkId);
@@ -101,17 +136,27 @@ async function checkWithCode(
     results.push({ ruleId, versionId, findings, lines: outcome.lines });
   }
   await store(tx, junior, checkId, results);
-  return { work, toJudge };
+  if (toJudge.length === 0) {
+    await succeed(tx, checkId);
+    return undefined;
+  }
+  return { work, toJudge, startedAt: check.startedAt };
 }
 
 /** Asks about every rule at the same time. One that fails doesn't stop the others. */
-async function askModel(ai: AiClient, toJudge: ToJudge[], work: Work, checkId: string) {
+async function askModel(
+  ai: AiClient,
+  toJudge: ToJudge[],
+  work: Work,
+  checkId: string,
+  signal: AbortSignal,
+) {
   const results: Result[] = [];
   let complete = true;
   await Promise.all(
     toJudge.map(async ({ rule, scored, ruleId, versionId }) => {
       try {
-        const judgment = await judge(ai, rule, work);
+        const judgment = await judge(ai, rule, work, signal);
         if (judgment.kind === "followed") results.push({ ruleId, versionId, findings: [] });
         if (judgment.kind === "broken") {
           // Until the rule's accuracy is proven, the mentor asks and doesn't assert, however
@@ -126,8 +171,7 @@ async function askModel(ai: AiClient, toJudge: ToJudge[], work: Work, checkId: s
       } catch (error) {
         complete = false;
         // Not the whole error: it can hold the request, and so the junior's work.
-        const reason = error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
-        console.error(`check ${checkId}: ${rule.id} was not judged: ${reason}`);
+        console.error(`check ${checkId}: ${rule.id} was not judged: ${reasonOf(error)}`);
       }
     }),
   );
@@ -162,14 +206,15 @@ async function rulesWithResult(tx: Transaction, checkId: string): Promise<Set<st
   return new Set(rows.map((row) => row.ruleId));
 }
 
-/** Locks the check, so that two runs can't store at the same time. False when it is done. */
-async function lockUnfinished(tx: Transaction, checkId: string): Promise<boolean> {
+/** Locks the check, so that two runs can't store at the same time. Undefined when it is done,
+ * or deleted with the junior's account. */
+async function lockUnfinished(tx: Transaction, checkId: string) {
   const [check] = await tx
-    .select({ status: checks.status })
+    .select({ status: checks.status, startedAt: checks.startedAt })
     .from(checks)
     .where(eq(checks.id, checkId))
     .for("update");
-  return check !== undefined && check.status !== "done";
+  return check?.status === "done" ? undefined : check;
 }
 
 async function readWork(tx: Transaction, junior: Person, checkId: string): Promise<Work> {
@@ -233,9 +278,21 @@ async function clientName(tx: Transaction, { to }: EmailContent): Promise<string
   return client?.name ?? null;
 }
 
-function finish(tx: Transaction, checkId: string, status: "done" | "failed") {
+/** Also when a later run is still busy: every rule has been handled, so nothing is missing. */
+const succeed = (tx: Transaction, checkId: string) => finish(tx, checkId, "done");
+
+/** A run that took too long and was started again must not end the later run: that one has
+ * its own start. Only a run that got nowhere doesn't know its start. */
+const fail = (tx: Transaction, checkId: string, startedAt?: Date) =>
+  finish(tx, checkId, "failed", startedAt && startedAtIs(startedAt));
+
+/** JavaScript keeps milliseconds, the database microseconds. */
+const startedAtIs = (date: Date) =>
+  sql`date_trunc('milliseconds', ${checks.startedAt}) = ${date.toISOString()}::timestamptz`;
+
+function finish(tx: Transaction, checkId: string, status: "done" | "failed", only?: SQL) {
   return tx
     .update(checks)
     .set({ status, finishedAt: sql`now()` })
-    .where(and(eq(checks.id, checkId), ne(checks.status, "done")));
+    .where(and(eq(checks.id, checkId), ne(checks.status, "done"), only));
 }
