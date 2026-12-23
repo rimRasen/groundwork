@@ -34,7 +34,7 @@ Words this project uses with a specific meaning.
 
 **Leak.** A mentor message below level 3 that gives away the fix. The leak guard checks every message for this.
 
-**Thread.** The conversation between the mentor and the junior about one finding.
+**Thread.** The conversation between the mentor and the junior about one rule in one work item, covering every place where it was broken.
 
 **Outcome.** How a finding ended: fixed after a given hint level, revealed, short on time, overridden or disputed.
 

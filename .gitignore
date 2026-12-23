@@ -38,3 +38,7 @@ playwright-report/
 
 # private decisions log (D-017): local only, never committed
 /DECISIONS.md
+/decisions/
+
+# SpannerCG code index: local to each machine
+/.spannercg/

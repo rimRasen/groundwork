@@ -53,7 +53,26 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 
 ## Deleting
 - **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.
-- **Work text:** `WORK_TEXT_COLUMNS` in `schema.ts` lists every column that can hold words from someone's work. The retention job (M3.8) clears those. A test fails when a new text column is in neither that list nor `NOT_WORK_TEXT`.
+  - An admin does this with `DELETE /admin/users/:id`, for people in their own organization. Their sessions go too, so they are signed out at once.
+  - Admins can't delete themselves, so an organization always keeps one.
+- **Work text:** `WORK_TEXT_COLUMNS` in `schema.ts` lists every column that can hold words from someone's work. The retention job clears those. A test fails when a new text column is in neither that list nor `NOT_WORK_TEXT`, or when the job doesn't clear a listed one.
+
+### The retention job (M3.8)
+Runs every night at 03:00 UTC (`apps/api/src/work/retention.ts`). If the API wasn't running then, it runs at the next start. Two steps, per organization:
+
+1. **Close what nobody touches.** A draft or submitted item with no activity for more than 90 days becomes `closed`. Saving, submitting, checks, self-reviews, coaching and disputes all count as activity. A closed item can't be edited or submitted any more.
+2. **Clear the text of items closed more than 90 days ago**, and set `text_cleared_at`. Exactly 90 days is not yet "more than".
+
+So an abandoned item keeps its text for about 180 days after the last activity: 90 until it is closed, then 90 more.
+
+- **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
+- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone.
+- **Not covered:** database backups, and anything written to the API's log.
+
+The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.
+
+### The job queue
+pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and upgrades them as the owner, plans the job, and gives the app role only what running jobs needs (`apps/api/src/jobs/setup.ts`). They hold no personal data: jobs carry no data, and a failed job stores no details.
 
 ## Signing in (M3.1)
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.

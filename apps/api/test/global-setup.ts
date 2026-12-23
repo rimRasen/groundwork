@@ -1,7 +1,7 @@
 /** Runs once before the API's tests: brings the test database up to the latest migration. */
 import { createDatabase, isDatabaseReachable } from "../src/db/client.js";
 import { runMigrations } from "../src/db/migrate.js";
-import { testDatabaseOwnerUrl } from "./env.js";
+import { testDatabaseOwnerUrl, testDatabaseUrl } from "./env.js";
 
 export default async function setup(): Promise<void> {
   const probe = createDatabase(testDatabaseOwnerUrl, {
@@ -16,5 +16,5 @@ export default async function setup(): Promise<void> {
         "(or set TEST_DATABASE_URL and TEST_DATABASE_OWNER_URL).",
     );
   }
-  await runMigrations(testDatabaseOwnerUrl);
+  await runMigrations(testDatabaseOwnerUrl, testDatabaseUrl);
 }

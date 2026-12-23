@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People · Groundwork mock-up</title>
+<link rel="stylesheet" href="screens.css">
+</head>
+<body>
+<div class="mock">Mock-up, fictional data: <a href="login.html">Login</a>
+<a href="junior-home.html">Junior home</a>
+<a href="junior-email.html">Email</a>
+<a href="junior-workpaper.html">Workpaper</a>
+<a href="mentor-panel.html">Mentor panel</a>
+<a href="walkthrough.html">Walkthrough</a>
+<a href="junior-progress.html">Progress</a>
+<a href="team.html">Team</a>
+<a href="junior-detail.html">Junior detail</a>
+<a href="report.html">Report</a>
+<a href="playbook.html">Playbook</a>
+<a href="people.html">People</a></div>
+<nav class="bar"><b>Groundwork</b><a class="here" href="people.html">People</a>
+<a href="playbook.html">Playbook</a>
+<span class="who small">Priya Nair · Admin</span><button type="button" class="quiet">Sign out</button></nav>
+<main>
+<div class="row"><h1>People</h1><span class="push"></span><button type="button" class="main">Add a person</button></div>
+<div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Managers</th><th></th></tr>
+<tr><td>Chloe Martin</td><td>chloe@quillmont.example</td><td>Junior</td><td><span class="tag">Maya Okafor</span> <button type="button" class="quiet" aria-label="Remove Maya Okafor">Remove</button> <button type="button" class="quiet">Assign</button></td><td><button type="button" class="quiet">Delete</button></td></tr>
+<tr><td>Lena Fischer</td><td>lena@quillmont.example</td><td>Junior</td><td><span class="tag">Maya Okafor</span> <button type="button" class="quiet" aria-label="Remove Maya Okafor">Remove</button> <button type="button" class="quiet">Assign</button></td><td><button type="button" class="quiet">Delete</button></td></tr>
+<tr><td>Maya Okafor</td><td>maya@quillmont.example</td><td>Manager</td><td>–</td><td><button type="button" class="quiet">Delete</button></td></tr>
+<tr><td>Omar Haddad</td><td>omar@quillmont.example</td><td>Junior</td><td><span class="tag">Maya Okafor</span> <button type="button" class="quiet" aria-label="Remove Maya Okafor">Remove</button> <button type="button" class="quiet">Assign</button></td><td><button type="button" class="quiet">Delete</button></td></tr>
+<tr><td>Priya Nair</td><td>priya@quillmont.example</td><td>Admin</td><td>–</td><td><span class="small">You</span></td></tr>
+<tr><td>Sam Whitfield</td><td>sam@quillmont.example</td><td>Junior</td><td><span class="small">Nobody yet</span> <button type="button" class="quiet">Assign</button></td><td><button type="button" class="quiet">Delete</button></td></tr></table></div>
+<p class="small">You see names and who manages whom, never anyone's skills or work.</p>
+<div class="skills" style="margin-top:14px"><section class="box"><h3>Add a person</h3><label>Name <input></label><label>Email <input type="email"></label><label>Role <select><option>Junior</option><option>Manager</option><option>Admin</option></select></label><label>First password, at least 12 characters <input type="password"></label><button type="button" class="main">Add</button><p class="small">If the email is taken: “Someone with this email already has an account.”</p></section>
+<section class="box"><h3>Delete Chloe Martin?</h3><p>This removes the account and everything that belongs to it: work, conversations, skills and reports. It can't be undone.</p><label>Type the name to confirm <input></label><div class="row"><button type="button" class="main" disabled>Delete everything</button><button type="button">Cancel</button></div></section>
+<section class="box"><h3>Assign Sam Whitfield</h3><label>Manager <select><option>Maya Okafor</option></select></label><button type="button" class="main">Assign</button><p class="small">The manager sees Sam's finished months from then on. Removing a manager ends that at once.</p></section></div>
+</main>
+</body>
+</html>

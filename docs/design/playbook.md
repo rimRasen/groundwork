@@ -1,4 +1,4 @@
-# Playbook and rule model (contract, D-011, amended by D-022)
+# Playbook and rule model (contract, D-011, amended by D-022 and D-023)
 
 A playbook is a firm's standards as checkable rules. The checker (M4) runs them, the mentor (M5) teaches them, the skill model (M6) counts them, and admins edit them (M3.4, M8). Everything here is a contract: changing it means a new decision in the private decisions log.
 
@@ -23,15 +23,16 @@ A playbook is a firm's standards as checkable rules. The checker (M4) runs them,
 |---|---|---|
 | `id` | yes | `AREA-TOPIC-NN`, for example `COMM-DIS-01`. Never reused for a different requirement. |
 | `title` | yes | short name for admin screens |
-| `statement` | yes | the requirement in one sentence; the mentor may quote it at hint level 2 |
+| `statement` | yes | the requirement in one sentence; shown with the fix at hint level 3, never before (`mentor-policy.md`) |
 | `skill` | yes | one skill from `skills` |
 | `severity` | yes | `critical` (compliance or confidentiality risk), `major` (the work is wrong), `minor` (presentation) |
-| `source` | yes | `{ document, section }`: where the requirement is written; the mentor points here at level 2 |
+| `source` | yes | `{ document, section }`: where the requirement is written; the mentor points here at level 2 and shows the section's text |
 | `applies_to` | yes | `email` or `workpaper` |
 | `applies_when` | yes | when the rule is an opportunity (below) |
 | `check` | yes | how it is checked (below) |
 | `location` | yes | where findings point (below) |
 | `examples` | yes | `{ good, bad }`: one passing and one failing example, used in prompts, tests and admin screens |
+| `questions` | no | one or two guiding questions for hint level 1, written and reviewed by a person and shown word for word (D-023). Without them the mentor skips level 1. **Not in the code yet: M5.1 adds it** |
 | `enabled` | no | default `true`; a switched-off rule is neither checked nor counted |
 
 Unknown fields are errors, so a typo can't pass silently.
