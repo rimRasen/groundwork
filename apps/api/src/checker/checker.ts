@@ -34,6 +34,7 @@ import {
   workItems,
 } from "../db/schema.js";
 import { reasonOf } from "../errors.js";
+import { followCheck } from "../mentor/conversations.js";
 import { latestVersions } from "../playbook/playbook.js";
 import { judge } from "./judge.js";
 
@@ -86,6 +87,7 @@ export async function beginCheck(
         if (!(await lockUnfinished(tx, checkId))) return;
         await store(tx, junior, checkId, results);
         await (complete ? succeed(tx, checkId) : fail(tx, checkId, startedAt));
+        await followCheck(tx, junior, checkId);
       });
     } catch (error) {
       await giveUp(error, startedAt);
@@ -136,10 +138,9 @@ async function checkWithCode(
     results.push({ ruleId, versionId, findings, lines: outcome.lines });
   }
   await store(tx, junior, checkId, results);
-  if (toJudge.length === 0) {
-    await succeed(tx, checkId);
-    return undefined;
-  }
+  if (toJudge.length === 0) await succeed(tx, checkId);
+  await followCheck(tx, junior, checkId);
+  if (toJudge.length === 0) return undefined;
   return { work, toJudge, startedAt: check.startedAt };
 }
 
@@ -207,8 +208,16 @@ async function rulesWithResult(tx: Transaction, checkId: string): Promise<Set<st
 }
 
 /** Locks the check, so that two runs can't store at the same time. Undefined when it is done,
- * or deleted with the junior's account. */
+ * or deleted with the junior's account. The item comes first, as everywhere: storing also
+ * changes its conversations. */
 async function lockUnfinished(tx: Transaction, checkId: string) {
+  await tx
+    .select({ id: workItems.id })
+    .from(checks)
+    .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+    .innerJoin(workItems, eq(workItems.id, workItemRevisions.workItemId))
+    .where(eq(checks.id, checkId))
+    .for("update", { of: workItems });
   const [check] = await tx
     .select({ status: checks.status, startedAt: checks.startedAt })
     .from(checks)
