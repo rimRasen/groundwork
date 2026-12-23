@@ -47,4 +47,20 @@ export function reasonOf(error: unknown): string {
   return error instanceof Error ? `${error.name}: ${error.message}` : "unknown error";
 }
 
+/** Logs an unexpected error with where it happened, but without anyone's work. */
+export function logError(error: unknown): void {
+  console.error([reasonOf(error), ...framesOf(error)].join("\n"));
+}
+
+/** The stack repeats the message, which can span lines, so only what follows it is kept. */
+function framesOf(error: unknown): string[] {
+  if (!(error instanceof Error) || !error.stack) return [];
+  const start = error.stack.indexOf(error.message);
+  if (start < 0) return [];
+  return error.stack
+    .slice(start + error.message.length)
+    .split("\n")
+    .filter((line) => /^\s+at /.test(line));
+}
+
 export type ErrorBody = { error: { code: string } & ErrorDetails };
