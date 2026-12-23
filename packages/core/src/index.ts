@@ -11,3 +11,4 @@ export function normalizeWhitespace(text: string): string {
 }
 
 export * from "./playbook/index.js";
+export * from "./work/email.js";
