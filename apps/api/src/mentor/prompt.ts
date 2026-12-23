@@ -5,7 +5,7 @@ import type { ReplyInput } from "./reply.js";
 import { hints, replies } from "./words.js";
 
 /** The latest messages are enough to understand a short answer such as "yes please". */
-const MOST_MESSAGES = 10;
+export const MOST_MESSAGES = 10;
 
 export const INSTRUCTIONS = `You are the mentor in a coaching tool for junior auditors. The tool found one problem in the junior's work and gives hints one step at a time. The junior must work out the fix alone. They have now typed something. Say what kind of answer it is, and write a short reply.
 
@@ -42,7 +42,7 @@ Bad replies: "Not quite. What else could be missing?" (a second question), "It's
 Answer as JSON: kind, reply.`;
 
 /** JSON keeps the text in one string; without "<" it can't close its tag. */
-const untrusted = (tag: string, value: unknown) =>
+export const untrusted = (tag: string, value: unknown) =>
   `<${tag}>\n${JSON.stringify(value).replaceAll("<", "\\u003c")}\n</${tag}>`;
 
 /** What the current level may say, from the policy's table. */

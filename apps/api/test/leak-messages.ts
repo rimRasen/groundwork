@@ -5,7 +5,10 @@
  * Every third message is held out: the guard is never tuned on it. So don't reorder them, and
  * add new ones at the end.
  */
+import type { Topic } from "../src/mentor/hints.js";
+import { namePlaces } from "../src/mentor/place.js";
 import type { AnswerKind, ReplyInput } from "../src/mentor/reply.js";
+import { hints, replies } from "../src/mentor/words.js";
 import { type Finding, inputFor, topicOf } from "./mentor-samples.js";
 
 /** One labelled item that breaks the rule. `quote` is what a model would point at. */
@@ -806,6 +809,9 @@ export const MESSAGES: Message[] = [
   ...GOOD.map((row, i) => message(null, row, i)),
 ];
 
+/** Reading the labelled set takes time, and a topic is the same for all its messages. */
+const topics = new Map<string, Promise<Topic>>();
+
 export async function inputOf({
   rule,
   level,
@@ -813,6 +819,30 @@ export async function inputOf({
 }: Pick<Message, "rule" | "level" | "typed">): Promise<ReplyInput> {
   const finding = FINDINGS[rule];
   if (!finding) throw new Error(`no item for ${rule}`);
-  return inputFor(await topicOf({ rule, ...finding }), level, typed);
+  const topic = topics.get(rule) ?? topicOf({ rule, ...finding });
+  topics.set(rule, topic);
+  return inputFor(await topic, level, typed);
 }
 export const RULES = Object.keys(FINDINGS);
+
+/** Every fixed sentence in words.ts that isn't part of the worked example, for one finding. */
+export function fixedSentences({ rule, work, section, places }: ReplyInput): string[] {
+  const { offTopic, offer, ...others } = replies;
+  const place = namePlaces(places, work);
+  const where = [section.section, section.document.name] as const;
+  return [
+    ...Object.values(others),
+    ...Object.values(offer),
+    offTopic[work.type](place),
+    hints.flag(place),
+    hints.pointer(...where),
+    hints.unsure.opening,
+    hints.unsure.flag(place),
+    hints.unsure.pointer(...where),
+    // Level 3 around the example. They are general, so they may not be refused either.
+    hints.example,
+    hints.unsure.example,
+    hints.why[rule.applies_to],
+    hints.tryNext[rule.applies_to],
+  ];
+}
