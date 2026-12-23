@@ -1,6 +1,6 @@
-# Mentor policy (D-010)
+# Mentor policy (contract, D-010, D-014, D-023)
 
-**Status: proposed.** Nothing implements this yet. It becomes a contract when D-010, D-014 and D-023 are decided. The tryout (M2.9) may still change it.
+**Status: decided on 2026-12-23.** Changing it means a new decision. Nothing implements it yet. It was decided before the tryout (M2.9), so the tryout's results are the first reason to look at it again.
 
 This says exactly what the mentor may say, when, and what counts as giving the answer away. The prompts (M5.1), the leak guard (M5.3) and the evaluation (M5.7) follow this document.
 
@@ -26,9 +26,11 @@ Example, for a missing deadline (COMM-STR-02):
 | Level | Good | Bad |
 |---|---|---|
 | 0 | "Take another look at the second paragraph." | "Something is missing in your request." |
-| 1 | "How easily can Ben do what you ask, using only this email?" | "By when do you need the statements?" |
+| 1 | "How easily can the client do what you ask, using only this email?" | "By when do you need the statements?" |
 | 2 | "Section 2.2 of the Client Communication Standard is about this." | "Section 2.2 says a request needs a date." |
 | 3 | "Here is one that works: 'Could you send the December statements by Friday 15 January?' With a date, Ben can plan it. Next time you ask for something, check what and when." | "You forgot the deadline again." |
+
+Prepared questions are shown word for word, so they name nobody: "the client", not "Ben".
 
 Level 2 shows the section itself, which may contain the answer. That is intended: finding the answer in the firm's own standard is the skill. The **message** may not repeat it.
 
@@ -83,10 +85,10 @@ A reply is at most two sentences and follows the limits of the current level. If
 
 ## When the checker isn't sure
 A finding marked "question" is asked, never stated, at every level.
-- Good: "I'm not sure about this one: could the second sentence sound impatient to Ben?"
+- Good: "I'm not sure about this one. How would the client feel after reading this sentence?" (a fixed opening, then the rule's prepared question)
 - Bad: "Your tone is rude."
 
-The question may name its concern, because there may be nothing to fix. The junior can answer "It's fine as it is", which closes it without a trace in any rate.
+The junior can answer "It's fine as it is", which closes it without a trace in any rate.
 
 ## Tone
 | Rule | Good | Bad |
@@ -103,14 +105,15 @@ A conversation closes with one outcome from `skill-model.md`: fixed after the fl
 - For a rule with several places, all of them must be fixed.
 - A closed uncertain question gets no outcome that counts.
 
-## Decisions this needs
-| Decision | Proposal |
+## Decisions
+| Decision | Choice |
 |---|---|
 | D-010: the policy | this document, with at most 3 open conversations |
 | D-014: "short on time" | always available, never shown to managers |
-| D-023: prepared questions | one or two per rule, written and reviewed by a person, shown word for word. Adds an optional field to the playbook format |
+| D-023: prepared questions | one or two per rule, written and reviewed by a person, shown word for word. An optional field in the playbook format: `questions` (`playbook.md`) |
 
 ## Still open
+- **One conversation per rule doesn't fit the schema.** `mentor_threads` allows one per finding. M5.2 adds a migration.
 - **Prepared questions repeat.** Someone who breaks the same rule three times sees the same question. Two per rule helps; M6.7 (help that fades) is the real answer.
 - **Uncertain questions have no outcome in the schema.** A closed conversation must have one today. M5.2 has to add one.
 - The number three is a guess. The tryout uses two or three problems per email, so it won't test it.
