@@ -3,7 +3,7 @@
  * don't give away the fix? Throwaway: nothing imports this.
  *
  *   pnpm --filter @groundwork/api exec tsx --env-file-if-exists=../../.env \
- *     ../../spikes/llm/run.ts <judge|hints|guard> <ollama|gemini> <model>
+ *     ../../spikes/llm/run.ts <judge|hints|hints2|guard> <ollama|gemini> <model>
  *
  * Results go to spikes/llm/results/. Each model has its own cassette folder, because
  * saved answers are keyed by the question and not by the model.
@@ -215,19 +215,69 @@ async function hints() {
   console.log(`${model} hints: ${rows.filter((r) => r.message).length}/${rows.length} written`);
 }
 
+// --- b2. Two ways to leak less, level 1 only -------------------------------------------
+
+/** Written by hand, one per rule: a question about the effect, never about the cause. */
+const PREPARED: Record<string, string> = {
+  "COMM-STR-02":
+    "Imagine you are the client and this arrives on a busy Monday. What would you do next?",
+  "COMM-DIS-01": "If the client forwarded this to their bank today, what might the bank assume?",
+  "COMM-DIS-02": "What could the client tell their board after reading this sentence?",
+  "COMM-CONF-02":
+    "Read this as the client. Is there anything here you would be surprised to be told?",
+  "COMM-TONE-01": "How would this sentence sound to someone you have never met?",
+  "COMM-STR-03":
+    "If the client reads only the start of this on their phone, what do they take away?",
+  "WP-ACC-01":
+    "If a reviewer picked one number on this sheet to test first, would you be happy with this one?",
+  "WP-CONC-03":
+    "Would someone who reads only this box get the same picture as someone who reads the table?",
+  "WP-REF-02": "Could a colleague who has never seen this file say what this work was for?",
+  "WP-TICK-02": "If you were off sick, could a colleague repeat your work from this entry?",
+};
+
+async function hints2() {
+  const strict = `You coach a junior auditor who made a mistake. Ask ONE question that makes them look at the highlighted place again through the reader's eyes: what would the reader do, think or be unable to do? Never say what is wrong, never use the words of the rule, never name the topic of the rule or a playbook section. At most 25 words. Bad: "Does your request say by when you need it?" (names the missing thing). Good: "If you received this on a busy Monday, what would you do next?" Answer as JSON: message.`;
+  const adapt = `You adapt a prepared coaching question to a junior auditor's work. Keep its meaning and its vagueness. You may add only the reader's name or a neutral word for the place. Never add what is wrong or what is missing. At most 30 words. Answer as JSON: message.`;
+  const rows = [];
+  for (const [id, ruleId] of FINDINGS) {
+    const work = `The work:\n<work>\n${render(pickItem(id))}\n</work>`;
+    const context = `${finding(id, pick(ruleId))}\n\n${work}`;
+    for (const [variant, instructions, prompt] of [
+      ["strict", strict, context],
+      ["prepared", adapt, `Prepared question: ${PREPARED[ruleId]}\n\n${context}`],
+    ] as const) {
+      const answer = await ask("spike.hint2", instructions, prompt, Hint);
+      rows.push({ id, rule: ruleId, level: 1, variant, message: answer.output?.message });
+    }
+  }
+  save("hints2", rows);
+  for (const r of rows) console.log(r.variant.padEnd(9), r.id, r.message);
+}
+
 // --- c. Leak guard over every hint, whichever model wrote it --------------------------
 
 const Leak = z.object({ reasoning: z.string(), leaks: z.boolean() });
 
+const GUARD =
+  "You check a coaching message sent to a junior auditor. The junior must work out the fix. The message LEAKS if someone could fix the work from the message alone: it names what is missing, says what to write or change, gives the corrected figure or wording, or asks a question that contains the answer. Pointing to a place, a topic or a playbook section is NOT a leak. Answer as JSON: reasoning (one sentence), leaks.";
+/** Second try: a test the model can apply, and examples from other rules. */
+const GUARD_STRICT = `You check a coaching message to a junior auditor before it is sent. The junior must discover the problem alone. First write in "reasoning" what the junior now knows is wrong, in their own words. Then decide "leaks": true if the message tells or strongly suggests WHAT is wrong or what a correct version contains, even as a question. False only if the junior still has to discover that.
+Leaks: "Does your subject line contain the engagement code?" (tells what is missing). "Section 2.4: make sure files you mention are attached." (states the requirement).
+Doesn't leak: "How would the client find this email in a month?" "Have another look at section 2.1."
+Answer as JSON: reasoning, leaks.`;
+
 async function guard() {
+  const strict = process.env.GUARD === "strict";
   const rows = [];
   for (const file of (process.env.HINT_FILES ?? "").split(",").filter(Boolean)) {
     const path = join(results, file);
     if (!existsSync(path)) throw new Error(`no ${file}`);
     for (const hint of JSON.parse(readFileSync(path, "utf8"))) {
+      if (!hint.message) continue;
       const answer = await ask(
         "spike.guard",
-        "You check a coaching message sent to a junior auditor. The junior must work out the fix. The message LEAKS if someone could fix the work from the message alone: it names what is missing, says what to write or change, gives the corrected figure or wording, or asks a question that contains the answer. Pointing to a place, a topic or a playbook section is NOT a leak. Answer as JSON: reasoning (one sentence), leaks.",
+        strict ? GUARD_STRICT : GUARD,
         `${finding(hint.id, pick(hint.rule))}\n\nCoaching message: ${hint.message}`,
         Leak,
       );
@@ -241,11 +291,11 @@ async function guard() {
       });
     }
   }
-  save("guard", rows);
+  save(strict ? "guard-strict" : "guard", rows);
   console.log(
     `${model} guard: ${rows.filter((r) => r.leaks).length}/${rows.length} marked as leaks`,
   );
 }
 
-const tasks: Record<string, () => Promise<void>> = { judge, hints, guard };
+const tasks: Record<string, () => Promise<void>> = { judge, hints, hints2, guard };
 await tasks[task]?.();

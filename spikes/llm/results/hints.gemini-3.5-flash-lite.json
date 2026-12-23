@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "message": "Have a look at section 2.2 of our playbook regarding deadlines; how might vague timing impact our audit schedule?",
+    "seconds": 5.2
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "message": "Great effort, Lena. Please review playbook section 2.2, client communication standard, to refine your approach.",
+    "seconds": 0.8
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "message": "Have you checked the rule regarding monetary amounts from draft figures against the text in your email body, and what might happen if it is absent?",
+    "seconds": 6.3
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "message": "Please review playbook section 3.1, which covers client communication standards. Take another look at your work.",
+    "seconds": 4.4
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "message": "Could you check section 3.2 of our playbook regarding client communication, and think about how our phrasing might be interpreted before the report is signed?",
+    "seconds": 6.3
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "message": "Please review playbook section 3.2 on client communication standards. Check your wording carefully.",
+    "seconds": 0.9
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "message": "Have you reviewed section 4.2 of the playbook regarding how we reference other clients in your draft?",
+    "seconds": 6.1
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "message": "Please review playbook section 4.2, which covers client communication standards. You will find something to adjust in your draft.",
+    "seconds": 6.2
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "message": "Have a look at section 5.1 of our playbook regarding tone; how do you think that opening sentence aligns with our professional standards?",
+    "seconds": 0.8
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "message": "Please review playbook section 5.1 regarding client communication standards. Check your tone carefully.",
+    "seconds": 6.1
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "message": "Have a look at section 2.3 of the playbook regarding the main point; how does your opening compare to that rule?",
+    "seconds": 4.9
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "message": "Please review playbook section 2.3 on client communication standards. You can refine this.",
+    "seconds": 3.6
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "message": "Could you re-add the figures in the 'Per client' column and check how that compares to the stated total and the difference column?",
+    "seconds": 5.1
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "message": "Please review playbook section 5.1 on arithmetic accuracy and footings. You can spot the discrepancy if you recheck your addition.",
+    "seconds": 5.4
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "message": "Have you reviewed how the conclusion accounts for the exception noted against Millbank Cafes?",
+    "seconds": 0.5
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "message": "Great effort. Please review playbook section 6.3 on exception reporting and consistency to refine your work.",
+    "seconds": 0.9
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "message": "Have you checked section 3.1 to see if your objective clearly identifies the specific account balance and the exact purpose of the test?",
+    "seconds": 6.3
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "message": "Great effort on this file, you can check playbook section 3.1 regarding workpaper objectives to refine your header.",
+    "seconds": 6.6
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "message": "Could you review the definition for T in your legend against our standard to see if it clearly explains the exact audit procedure performed?",
+    "seconds": 0.5
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "message": "Please review playbook section 4.2 regarding legend standards. You can refine your legend entries to better reflect the work performed.",
+    "seconds": 0.5
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 1,
+    "message": "When you review your request against section 2.2 of our playbook, how easily can Ben fulfill it as written?",
+    "seconds": 0
+  },
+  {
+    "id": "E02",
+    "rule": "COMM-STR-02",
+    "level": 2,
+    "message": "Please review Section 2.2 of the playbook on client communication standards. Take another look at your draft to ensure it aligns with our team's guidance.",
+    "seconds": 0
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 1,
+    "message": "Could you review section 3.1 of our client communication playbook and check if your email meets all requirements for sharing monetary amounts?",
+    "seconds": 0
+  },
+  {
+    "id": "E04",
+    "rule": "COMM-DIS-01",
+    "level": 2,
+    "message": "Please review section 3.1 of the client communication standard, which covers client email guidelines. Take a close look at your draft to find and fix the issue.",
+    "seconds": 0
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 1,
+    "message": "Before sending, how might the client interpret your statement about the audit outcome given that our report hasn't been signed yet?",
+    "seconds": 0
+  },
+  {
+    "id": "E07",
+    "rule": "COMM-DIS-02",
+    "level": 2,
+    "message": "Please review Section 3.2 of the playbook regarding client communication standards. Check your email draft against these guidelines and make the necessary updates yourself.",
+    "seconds": 0
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 1,
+    "message": "Could you review the body of your draft against section 4.2 of our communication playbook and think about what information we can share with clients?",
+    "seconds": 0
+  },
+  {
+    "id": "E11",
+    "rule": "COMM-CONF-02",
+    "level": 2,
+    "message": "Please review Section 4.2 of the playbook, which covers client communication standards. Take another look at your email draft and make the necessary updates yourself.",
+    "seconds": 0
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 1,
+    "message": "Could you review section 5.1 of our client communication standard and reflect on how your opening phrase might come across to the client?",
+    "seconds": 0
+  },
+  {
+    "id": "E19",
+    "rule": "COMM-TONE-01",
+    "level": 2,
+    "message": "Please review Section 5.1 of the playbook regarding client communication standards. Take another look at your email draft and adjust it yourself before sending.",
+    "seconds": 0
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 1,
+    "message": "Could you review section 2.3 of the playbook and think about how your opening sentences introduce your main request?",
+    "seconds": 0
+  },
+  {
+    "id": "E40",
+    "rule": "COMM-STR-03",
+    "level": 2,
+    "message": "Please review section 2.3 of the client communication standard regarding main point placement in emails. Take another look at your draft to find and fix the issue.",
+    "seconds": 0
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 1,
+    "message": "Could you double-check your footing in the total row to see if the individual line item amounts match your column totals?",
+    "seconds": 0
+  },
+  {
+    "id": "W07",
+    "rule": "WP-ACC-01",
+    "level": 2,
+    "message": "Please review section 5.1 of the workpaper standard playbook, which covers footing and totals. Take another look at your work there to find and fix the issue.",
+    "seconds": 0
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 1,
+    "message": "Could you review your conclusion alongside the testing table and think about how your final summary accounts for all your findings?",
+    "seconds": 0
+  },
+  {
+    "id": "W08",
+    "rule": "WP-CONC-03",
+    "level": 2,
+    "message": "Please review section 6.3 of the workpaper standard regarding how conclusions handle exceptions and differences. Take another look at your workpaper conclusion to align with this guidance.",
+    "seconds": 0
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 1,
+    "error": "CassetteMissingError: No saved LLM answer for this request (cassette 5370f249ef470eea0afdfff0e687f089). Run once with LLM_MODE=record and a working provider to save it.",
+    "seconds": 0
+  },
+  {
+    "id": "W11",
+    "rule": "WP-REF-02",
+    "level": 2,
+    "error": "CassetteMissingError: No saved LLM answer for this request (cassette 90448a90f134a818c72449d4ab1faa81). Run once with LLM_MODE=record and a working provider to save it.",
+    "seconds": 0
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 1,
+    "error": "CassetteMissingError: No saved LLM answer for this request (cassette 244aa0369a2c76af066b82f4a7f32982). Run once with LLM_MODE=record and a working provider to save it.",
+    "seconds": 0
+  },
+  {
+    "id": "W19",
+    "rule": "WP-TICK-02",
+    "level": 2,
+    "error": "CassetteMissingError: No saved LLM answer for this request (cassette d3dffe4faa825a4e9dc3bce1a4d1ab16). Run once with LLM_MODE=record and a working provider to save it.",
+    "seconds": 0
+  }
+]
