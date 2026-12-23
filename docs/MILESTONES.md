@@ -493,7 +493,8 @@ Users and roles, the playbook in the app, and places to write emails and upload 
 
 **Tasks**
 - [ ] Login, logout, role-based navigation
-- [ ] Admin: list users, add a user, assign to a manager
+- [ ] Admin: list users, add and delete a user, assign to a manager
+- [ ] `DELETE /admin/assignments/:managerId/:juniorId`: end an assignment, or a former manager keeps seeing the junior
 - [ ] Translation keys for all text
 
 **Done when**
@@ -698,6 +699,10 @@ Find the problems in a work item and record every opportunity, measured against 
 **Tasks**
 - [ ] Endpoint per `api.md`; marks the first draft on the first check
 - [ ] AI-judged checks run after deterministic ones and can arrive a moment later (status field or a second call)
+- [ ] `checks.started_at` (new migration), so a check that stopped halfway counts as failed after 2 minutes
+- [ ] A failed check can be run again for only the missing rules, also on a submitted item
+- [ ] Submit answers a check with its status; a broken check is no longer a 500 on an item that is already locked
+- [ ] Unreadable JSON or form data answers 422, not 500
 
 **Done when**
 - [ ] A test checks an email twice and the first draft stays the first revision
@@ -779,6 +784,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 - [ ] Next-level rules: when the junior answers, asks for more help, or revises without fixing
 - [ ] At most three open threads, most severe first; the others wait and the junior sees how many
 - [ ] Endpoints per `api.md`
+- [ ] Store the sections of the firm's standards with the playbook, so level 2 can show the text, and the documents' names
 
 **Done when**
 - [ ] Tests walk a thread from level 0 to resolved, and from level 0 to revealed
@@ -837,7 +843,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 ### M5.6 · Mentor side panel
 `area:frontend` `size:M` `depends:M5.2, M4.6`
 
-**Goal:** A side panel next to the email or sheet with one thread per finding: mentor messages, a reply box, "Give me another hint", "Short on time — show me the fix", "I think this is wrong".
+**Goal:** A side panel next to the email or sheet with one thread per rule: mentor messages, a reply box, "Give me another hint", "Short on time — show me the fix", "I think this is wrong".
 
 **Why:** Where the mentoring happens.
 
@@ -881,7 +887,7 @@ The hint ladder, the leak guard and the revision loop. The first point where the
 **Tasks**
 - [ ] Optional marks on text or cells, or "I think it's clean"; one click to skip
 - [ ] Compare marks with findings; show spotted, missed and marked-but-fine
-- [ ] Coach the missed ones first
+- [ ] Coach the most severe first, as the policy says; at the same severity, missed ones before spotted ones
 - [ ] Stored for the junior only; never in a manager query (test)
 
 **Done when**
@@ -1070,7 +1076,7 @@ Monthly progression and readiness reports, with the "no snitch" rules enforced i
 **Read first:** `docs/design/screens.md`; the dataviz guidance.
 
 **Tasks**
-- [ ] Juniors × skill areas grid with trend markers and "not enough evidence"
+- [ ] Juniors × skills grid, grouped by area, with trend markers and "not enough evidence"
 - [ ] "Hard for everyone" rules, linking to the playbook for the admin
 - [ ] Month selector; explanation on every number
 

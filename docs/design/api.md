@@ -113,7 +113,7 @@ Exact checks answer at once; the AI-judged ones can take up to about 20 seconds.
 
 1. The web app saves, then calls `POST .../check`. The exact checks run and are stored before the answer is sent. If AI-judged rules are left, `status` is `running` and they go on in the background.
 2. While `status` is `running`, the web app asks `GET .../check` every 2 seconds.
-3. It stops at `done` (every rule was handled) or `failed` (some rules could not be checked; what was found is kept).
+3. It stops at `done` (every rule was handled) or `failed` (some rules could not be checked; what was found is kept). An AI verdict whose quote isn't in the work counts as not checked, after asking once more. So in a `done` check, a rule without a result didn't apply.
 
 **Why ask again** instead of a stream or a second call per rule: one extra `GET` that is needed anyway for reloading the page, nothing to reconnect, and about ten small requests at most. All results of the AI-judged rules arrive together.
 
