@@ -22,7 +22,7 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 |---|---|---|---|---|---|
 | `GET /playbook` | signed in | built | | `{ documents: [{ id, path }], skills: [{ id, area, name, description }], rules: [RuleNow] }` | |
 | `GET /playbook/rules/:id` | signed in | built | | `RuleNow` and `versions: [{ version, scored, createdAt, rule }]`, newest first | 404 `rule_not_found` |
-| `GET /playbook/sections/:document/:section` | signed in | M5.2 | `CCS`, `2.2` | `{ document: { id, name }, section, title, text }` | 404 `section_not_found` |
+| `GET /playbook/sections/:document/:section` | signed in | built | `CCS`, `2.2` | `{ document: { id, name }, section, title, text }` | 404 `section_not_found` |
 | `GET /playbook/hard-for-everyone?month=` | signed in | M7.1 | a month, default the last finished one | `{ month, rules: [{ id, title, skill, juniors }] }`; `juniors` is how many had enough checks. Never who | |
 | `POST /admin/playbook/rules` | admin | built | a rule (`playbook.md`) | 201 `{ id, version }` | 409 `rule_exists` |
 | `PUT /admin/playbook/rules/:id` | admin | built | `{ version, rule }`, the version the admin was looking at | `{ id, version }`; the same version if nothing changed | 404 `rule_not_found`, 409 `rule_changed`: someone else saved first |
@@ -31,4 +31,4 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 - `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`.
 - When a rule is refused, `fields` holds paths inside the rule: `check.params.pattern`.
 - `rule` may have `questions`, one or two (D-023). A refused one is named in `fields` as `questions.0`.
-- Juniors may read the whole playbook. That gives nothing away as long as no finding says which rule it is about, so the web app must never guess the rule from a place.
+- Juniors may read the whole playbook except `questions`, which are left out of their answers: a question shown at level 1 could be looked up to find its rule. The rest gives nothing away as long as no finding says which rule it is about, so the web app must never guess the rule from a place.

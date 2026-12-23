@@ -8,8 +8,9 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
-import { playbookDocuments, rules, ruleVersions, skills } from "../db/schema.js";
+import { playbookDocuments, playbookSections, rules, ruleVersions, skills } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { readStandard } from "../mentor/section.js";
 
 /** Whether a rule is on lives on the rule itself, so switching it isn't a new version. */
 const contentOf = (rule: Rule): Rule => ({ ...rule, enabled: true });
@@ -81,21 +82,19 @@ async function saveVersion(
 /**
  * Loads a playbook file. Unchanged rules stay as they are, and a rule an admin switched
  * off stays off. Rules missing from the file are left alone. Needs the owner connection.
+ * `standards` has the Markdown of the documents by their id. Without it a document keeps the
+ * name and sections it has.
  */
 export async function loadPlaybook(
   ownerDb: Database,
   organizationId: string,
   playbook: Playbook,
+  standards: Record<string, string> = {},
 ): Promise<void> {
   await ownerDb.transaction(async (tx) => {
-    const documents = Object.entries(playbook.documents);
-    await tx
-      .insert(playbookDocuments)
-      .values(documents.map(([key, path]) => ({ organizationId, key, path })))
-      .onConflictDoUpdate({
-        target: [playbookDocuments.organizationId, playbookDocuments.key],
-        set: { path: sql`excluded.path` },
-      });
+    for (const [key, path] of Object.entries(playbook.documents)) {
+      await saveDocument(tx, organizationId, key, path, standards[key]);
+    }
     await tx
       .insert(skills)
       .values(playbook.skills.map(({ id, ...skill }) => ({ organizationId, key: id, ...skill })))
@@ -114,7 +113,62 @@ export async function loadPlaybook(
   });
 }
 
-const visible = ({ ruleId: _r, versionId: _v, ...rule }: Latest) => rule;
+async function saveDocument(
+  tx: Transaction,
+  organizationId: string,
+  key: string,
+  path: string,
+  markdown: string | undefined,
+) {
+  const standard = markdown === undefined ? undefined : readStandard(key, markdown);
+  const [document] = await tx
+    .insert(playbookDocuments)
+    .values({ organizationId, key, path, name: standard?.name ?? key })
+    .onConflictDoUpdate({
+      target: [playbookDocuments.organizationId, playbookDocuments.key],
+      set: { path, name: standard?.name },
+    })
+    .returning({ id: playbookDocuments.id });
+  if (!document) throw new Error(`document ${key} was not stored`);
+  if (!standard) return;
+  await tx.delete(playbookSections).where(eq(playbookSections.documentId, document.id));
+  if (standard.sections.length === 0) return;
+  await tx
+    .insert(playbookSections)
+    .values(
+      standard.sections.map((section) => ({ organizationId, documentId: document.id, ...section })),
+    );
+}
+
+/** One section of a standard, for reading at hint level 2. */
+export function readStoredSection(db: Database, person: Person, key: string, section: string) {
+  return asPerson(db, person, async (tx) => {
+    const [found] = await tx
+      .select({
+        document: { id: playbookDocuments.key, name: playbookDocuments.name },
+        section: playbookSections.section,
+        title: playbookSections.title,
+        text: playbookSections.text,
+      })
+      .from(playbookSections)
+      .innerJoin(playbookDocuments, eq(playbookDocuments.id, playbookSections.documentId))
+      .where(and(eq(playbookDocuments.key, key), eq(playbookSections.section, section)));
+    if (!found) throw new AppError("section_not_found", 404);
+    return found;
+  });
+}
+
+/** A junior who could look up the question they were asked would find its rule. */
+function withoutQuestions(person: Person, rule: Rule): Rule {
+  if (person.role !== "junior") return rule;
+  const { questions: _, ...rest } = rule;
+  return rest;
+}
+
+const visible = (person: Person, { ruleId: _r, versionId: _v, ...latest }: Latest) => ({
+  ...latest,
+  rule: withoutQuestions(person, latest.rule),
+});
 
 export function readPlaybook(db: Database, person: Person) {
   return asPerson(db, person, async (tx) => ({
@@ -131,7 +185,7 @@ export function readPlaybook(db: Database, person: Person) {
       })
       .from(skills)
       .orderBy(asc(skills.key)),
-    rules: (await latestVersions(tx, person.organization.id)).map(visible),
+    rules: (await latestVersions(tx, person.organization.id)).map((rule) => visible(person, rule)),
   }));
 }
 
@@ -150,7 +204,10 @@ export function readRule(db: Database, person: Person, key: string) {
       .from(ruleVersions)
       .where(eq(ruleVersions.ruleId, latest.ruleId))
       .orderBy(desc(ruleVersions.version));
-    return { ...visible(latest), versions };
+    return {
+      ...visible(person, latest),
+      versions: versions.map((v) => ({ ...v, rule: withoutQuestions(person, v.rule) })),
+    };
   });
 }
 

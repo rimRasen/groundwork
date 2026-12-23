@@ -110,9 +110,19 @@ export async function seed(tx: Tx) {
   await tx
     .insert(s.firmStaff)
     .values({ organizationId, name: "Junior", initials: "JJ", userId: juniorId });
-  await tx
-    .insert(s.playbookDocuments)
-    .values({ organizationId, key: "CCS", path: "data/firm/ccs.md" });
+  const document = one(
+    await tx
+      .insert(s.playbookDocuments)
+      .values({ organizationId, key: "CCS", path: "data/firm/ccs.md", name: "Standard" })
+      .returning(),
+  );
+  await tx.insert(s.playbookSections).values({
+    organizationId,
+    documentId: document.id,
+    section: "3.1",
+    title: "Drafts",
+    text: "Mark drafts.",
+  });
   const skill = one(
     await tx
       .insert(s.skills)
@@ -180,7 +190,7 @@ export async function seed(tx: Tx) {
   const thread = one(
     await tx
       .insert(s.mentorThreads)
-      .values({ ...mine, workItemId: workItem.id, findingId: finding.id })
+      .values({ ...mine, workItemId: workItem.id, ruleId: rule.id, ruleVersionId: version.id })
       .returning(),
   );
   await tx.insert(s.mentorMessages).values({

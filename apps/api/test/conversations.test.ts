@@ -1,0 +1,769 @@
+/** Conversations with the mentor over HTTP: the hint ladder, step by step (M5.2). */
+import { readFileSync } from "node:fs";
+import { type EmailContent, parsePlaybookYaml, type Rule } from "@groundwork/core";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import type { AiClient } from "../src/ai/client.js";
+import * as s from "../src/db/schema.js";
+import { loadRegister } from "../src/firm/register.js";
+import { REPLY_LIMIT_MS, sendMessage } from "../src/mentor/conversations.js";
+import { loadPlaybook } from "../src/playbook/playbook.js";
+import { fakeJudge } from "./fakes.js";
+import { createTestFirm, type Who } from "./firm.js";
+
+// --- A firm whose rules have questions, and a model the test controls ----------------------
+
+const read = (file: string) =>
+  readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
+const QUESTIONS: Record<string, string[]> = {
+  "COMM-DIS-01": ["What might a reader outside the company do with this email?"],
+  "COMM-CONF-03": ["What would the client make of this?", "Who is this sentence for?"],
+  "COMM-TONE-01": ["How would you feel after reading this?"],
+};
+const file = parsePlaybookYaml(read("playbook.yaml"));
+const playbook = {
+  ...file,
+  rules: file.rules.map((rule) => {
+    const questions = QUESTIONS[rule.id];
+    return questions ? { ...rule, questions } : rule;
+  }),
+};
+const ruleOf = (id: string) => playbook.rules.find((rule) => rule.id === id) as Rule;
+
+type JudgeAnswer = NonNullable<Parameters<typeof fakeJudge>[0]>;
+let verdict: JudgeAnswer;
+const judge = fakeJudge((prompt) => verdict(prompt));
+type Drafted = { kind: string; reply: string };
+let answer: (prompt: string, signal?: AbortSignal) => Drafted | Promise<Drafted>;
+const asked: string[] = [];
+const ai: AiClient = {
+  async generate(request) {
+    if (request.purpose !== "mentor.reply") return judge.ai.generate(request);
+    asked.push(request.prompt);
+    const output = request.schema.parse(await answer(request.prompt, request.signal));
+    return { output, call: {} as never };
+  },
+};
+const firm = createTestFirm("conversations-test", ai);
+const elsewhere = createTestFirm("elsewhere-conversations", ai);
+const { db } = firm.owner;
+
+beforeAll(async () => {
+  await firm.setUp();
+  await elsewhere.setUp();
+  await loadPlaybook(db, firm.organizationId, playbook, {
+    CCS: read("client-communication-standard.md"),
+  });
+  await loadRegister(db, firm.organizationId, {
+    clients: [{ code: "TWB", name: "Tidewater Bakeries Ltd" }],
+    engagements: [{ client: "TWB", code: "TWB-FY26", period_end: "2026-12-31", workpapers: {} }],
+    staff: {},
+  });
+});
+afterAll(async () => {
+  await elsewhere.tearDown();
+  await firm.tearDown();
+});
+
+let log: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  verdict = () => ({});
+  answer = () => ({ kind: "wrong", reply: "That isn't what this is about." });
+  asked.length = 0;
+  log = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+afterEach(async () => {
+  await firm.background.idle();
+  log.mockRestore();
+});
+
+// --- An email with six problems, and one without -------------------------------------------
+
+const SIGNATURE = "Kind regards,\njunior\nAudit Intern\nQuillmont & Ashe LLP\n+44 20 7946 0321";
+const NOTICE = String(playbook.constants.confidentiality_notice).trim();
+const DISCLAIMER = String(playbook.constants.draft_disclaimer).trim();
+const email = (subject: string, body: string): EmailContent => ({
+  to: { type: "client", client: "TWB", name: "Ben Clarke" },
+  subject,
+  body,
+  attachments: [],
+});
+/** In the order they should open: the most severe first, then by place. */
+const SIX = [
+  "COMM-DIS-01", // critical, about the whole text
+  "COMM-CONF-03", // critical, "C-2"
+  "COMM-CONF-01", // major
+  "COMM-STR-01", // minor, the subject
+  "COMM-TONE-02", // minor, "Thx"
+  "COMM-STR-05", // minor, the signature
+];
+const FLAWED = email("Ledger", "Dear Ben,\nPer C-2 the total is €4,200.\n\nThx,\njunior");
+const SENTENCE = "Thank you for the ledger.";
+const clean = (sentence = SENTENCE) =>
+  email("[TWB-FY26] Ledger", `Dear Ben,\n${sentence}\n\n${SIGNATURE}\n\n${NOTICE}`);
+
+type Message = { author: string; level: number; source: string; text: string };
+type Thread = {
+  id: string;
+  state: string;
+  kind: string;
+  level: number;
+  nextLevel: number | null;
+  pending: boolean;
+  outcome: string | null;
+  dispute: string | null;
+  messages: Message[];
+  section: unknown;
+  rule: { id: string } | null;
+};
+type View = {
+  checkId: string;
+  status: string;
+  findings: { id: string; threadId: string; kind: string; quote: string | null }[];
+  threads: Thread[];
+};
+
+const answerOf = async (res: Response) => {
+  expect(res.status).toBe(200);
+  return (await res.json()) as View;
+};
+async function newId(content = FLAWED) {
+  const item = { type: "email", engagement: "TWB-FY26", content };
+  const res = await firm.call("junior", "POST", "/work-items", item);
+  return ((await res.json()) as { id: string }).id;
+}
+const newest = async (id: string) =>
+  answerOf(await firm.call("junior", "GET", `/work-items/${id}/check`));
+/** Checks and waits for the model. */
+async function check(id: string) {
+  await answerOf(await firm.call("junior", "POST", `/work-items/${id}/check`));
+  await firm.background.idle();
+  return newest(id);
+}
+const save = (id: string, content: EmailContent) =>
+  firm.call("junior", "PUT", `/work-items/${id}`, { content });
+async function revise(id: string, content: EmailContent) {
+  await save(id, content);
+  return check(id);
+}
+
+type Action = readonly [method: string, path: string, body?: unknown];
+const level = (n: number): Action => ["PUT", "level", { level: n }];
+const type = (text: string): Action => ["POST", "messages", { text }];
+const FINE: Action = ["POST", "fine-as-it-is"];
+const send = (id: string, [method, path, body]: Action, who: Who = "junior") =>
+  firm.call(who, method, `/threads/${id}/${path}`, body);
+const act = async (id: string, action: Action) => answerOf(await send(id, action));
+const refusal = async (id: string, action: Action) => {
+  const res = await send(id, action);
+  return [res.status, ((await res.json()) as { error: { code: string } }).error.code];
+};
+
+const threadIn = (view: View, id: string) => view.threads.find((t) => t.id === id) as Thread;
+const texts = (thread: Thread) => thread.messages.map((m) => m.text);
+const states = (view: View) => view.threads.map((t) => t.state);
+/** The rule a conversation is about, which only the database tells. */
+async function rulesOf(view: View) {
+  const rows = await db.execute<{ id: string; key: string }>(sql`
+    select t.id, r.key from mentor_threads t join rules r on r.id = t.rule_id`);
+  const key = new Map(rows.map((row) => [row.id, row.key]));
+  return view.threads.map((thread) => key.get(thread.id));
+}
+async function threadOf(view: View, rule: string) {
+  const at = (await rulesOf(view)).indexOf(rule);
+  return view.threads[at] as Thread;
+}
+const hurried: JudgeAnswer = (prompt) =>
+  prompt.includes(ruleOf("COMM-TONE-01").statement) ? { violated: true, quote: "Hurry up" } : {};
+/** One uncertain finding and nothing else. */
+const oneQuestion = async () => {
+  verdict = hurried;
+  const id = await newId(clean("Hurry up with the ledger."));
+  return { id, view: await check(id) };
+};
+/** Holds the model's reply back until `release` is called. */
+function hold(drafted: Drafted) {
+  let release = () => {};
+  let started = () => {};
+  const released = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const isAsked = new Promise<void>((resolve) => {
+    started = resolve;
+  });
+  answer = async () => {
+    started();
+    await released;
+    return drafted;
+  };
+  return { release, isAsked };
+}
+const person = {
+  user: { id: "", name: "junior", email: "" },
+  organization: { id: "", name: "" },
+  role: "junior" as const,
+};
+const junior = () => ({
+  ...person,
+  user: { ...person.user, id: firm.ids.junior },
+  organization: { ...person.organization, id: firm.organizationId },
+});
+
+// -------------------------------------------------------------------------------------------
+
+describe("which conversations open", () => {
+  it("are at most three, the most severe first, then in the order of the text", async () => {
+    const view = await check(await newId());
+    expect(await rulesOf(view)).toEqual(SIX);
+    expect(states(view)).toEqual(["open", "open", "open", "waiting", "waiting", "waiting"]);
+    for (const thread of view.threads.slice(0, 3)) {
+      expect(thread).toMatchObject({ level: 0, outcome: null, pending: false, dispute: null });
+      expect(thread.messages).toMatchObject([{ author: "mentor", level: 0, source: "template" }]);
+    }
+    for (const thread of view.threads.slice(3)) {
+      expect(thread).toMatchObject({ level: 0, nextLevel: null, messages: [], section: null });
+    }
+    expect(view.threads.slice(0, 3).map((t) => t.nextLevel)).toEqual([1, 1, 2]);
+    expect(texts(view.threads[1] as Thread)).toEqual(["Take another look at the first paragraph."]);
+  });
+
+  it("are one per rule, with all its places", async () => {
+    const view = await check(await newId(clean("Per C-2 and B-1 it is btw done, thx.")));
+    const places = async (rule: string) => {
+      const { id } = await threadOf(view, rule);
+      return view.findings.filter((f) => f.threadId === id).map((f) => f.quote);
+    };
+    expect(view.threads).toHaveLength(2);
+    expect(await places("COMM-CONF-03")).toEqual(["C-2", "B-1"]);
+    expect(await places("COMM-TONE-02")).toEqual(["btw", "thx"]);
+  });
+
+  it("don't wait for the model, and a more severe late finding goes to the front", async () => {
+    const id = await newId(email("Ledger", "Dear Ben,\nThe ledger is fine.\n\nThx,\njunior"));
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    verdict = async (prompt) => {
+      await released;
+      const isAssurance = prompt.includes(ruleOf("COMM-DIS-02").statement);
+      return isAssurance ? { violated: true, quote: "The ledger is fine" } : {};
+    };
+    const res = await firm.call("junior", "POST", `/work-items/${id}/check`);
+    const first = await answerOf(res);
+    const early = ["COMM-CONF-01", "COMM-STR-01", "COMM-TONE-02"];
+    expect(first.status).toBe("running");
+    expect(await rulesOf(first)).toEqual([...early, "COMM-STR-05"]);
+    release();
+    await firm.background.idle();
+    const last = await newest(id);
+    expect(await rulesOf(last)).toEqual([...early, "COMM-DIS-02", "COMM-STR-05"]);
+    expect(states(last)).toEqual(["open", "open", "open", "waiting", "waiting"]);
+  });
+
+  it("don't change when the same text is checked again", async () => {
+    const id = await newId();
+    const view = await check(id);
+    expect(await check(id)).toEqual(view);
+  });
+});
+
+describe("the ladder", () => {
+  it("goes from level 0 to the worked example, and closes as revealed", async () => {
+    const view = await check(await newId());
+    const [first, , , fourth] = view.threads as [Thread, Thread, Thread, Thread];
+    const { id } = first;
+
+    const one = threadIn(await act(id, level(1)), id);
+    expect(one).toMatchObject({ state: "open", level: 1, nextLevel: 2, section: null, rule: null });
+    expect(texts(one).at(-1)).toBe(QUESTIONS["COMM-DIS-01"]?.[0]);
+
+    const two = threadIn(await act(id, level(2)), id);
+    expect(two).toMatchObject({ state: "open", level: 2, nextLevel: 3, rule: null });
+    expect(two.section).toEqual({ document: "CCS", section: "3.1" });
+    expect(texts(two).at(-1)).toBe(
+      "Section 3.1 of the Client Communication Standard is about this.",
+    );
+
+    const last = await act(id, level(3));
+    const three = threadIn(last, id);
+    const { title, statement, examples } = ruleOf("COMM-DIS-01");
+    expect(three).toMatchObject({
+      state: "closed",
+      outcome: "revealed",
+      level: 3,
+      nextLevel: null,
+      rule: { id: "COMM-DIS-01", title, statement, goodExample: examples.good },
+    });
+    expect(three.messages.map((m) => m.level)).toEqual([0, 1, 2, 3]);
+    expect(texts(three).at(-1)).toContain(examples.good.trim());
+    // The next waiting one opens in the same answer.
+    expect(threadIn(last, fourth.id)).toMatchObject({ state: "open", level: 0 });
+    expect(threadIn(last, fourth.id).messages).toHaveLength(1);
+    expect(states(last)).toEqual(["open", "open", "open", "waiting", "waiting", "closed"]);
+  });
+
+  it.each([
+    [0, "fixed_after_flag"],
+    [1, "fixed_after_question"],
+    [2, "fixed_after_pointer"],
+  ])("goes from level 0 to %i to resolved: %s", async (reached, outcome) => {
+    const id = await newId(clean("Per C-2 there is a question."));
+    const [thread] = (await check(id)).threads as [Thread];
+    for (let next = 1; next <= reached; next++) await act(thread.id, level(next));
+    const view = await revise(id, clean());
+    expect(view).toMatchObject({ status: "done", findings: [] });
+    expect(view.threads).toMatchObject([
+      { id: thread.id, state: "closed", outcome, level: reached, pending: false, rule: null },
+    ]);
+  });
+
+  it("skips the question when the rule has none", async () => {
+    const view = await check(await newId());
+    const { id } = await threadOf(view, "COMM-CONF-01");
+    expect(await refusal(id, level(1))).toEqual([409, "level_not_next"]);
+    expect(threadIn(await act(id, level(2)), id)).toMatchObject({ level: 2, nextLevel: 3 });
+  });
+
+  it("can't skip a level, and shows one that was shown before only once", async () => {
+    const [{ id }] = (await check(await newId())).threads as [Thread];
+    expect(await refusal(id, level(2))).toEqual([409, "level_not_next"]);
+    expect(await refusal(id, level(3))).toEqual([409, "level_not_next"]);
+    const views = await Promise.all([act(id, level(1)), act(id, level(1)), act(id, level(1))]);
+    for (const view of views) expect(threadIn(view, id).messages).toHaveLength(2);
+    expect(threadIn(await act(id, level(1)), id)).toMatchObject({ level: 1, nextLevel: 2 });
+    for (const wrong of [0, 4, 1.5, "2", null]) {
+      const res = await send(id, ["PUT", "level", { level: wrong }]);
+      expect(res.status).toBe(422);
+    }
+  });
+
+  it("asks the rule's other question the next time", async () => {
+    const question = async () => {
+      const view = await check(await newId(clean("Per C-2 there is a question.")));
+      const [{ id }] = view.threads as [Thread];
+      return texts(threadIn(await act(id, level(1)), id)).at(-1);
+    };
+    const both = [await question(), await question(), await question()];
+    expect(both[0]).not.toBe(both[1]);
+    expect(both[2]).toBe(both[0]);
+    expect(QUESTIONS["COMM-CONF-03"]).toEqual(expect.arrayContaining(both));
+  });
+
+  it("still helps once a conversation is closed, and keeps its outcome", async () => {
+    const id = await newId(clean("Per C-2 there is a question."));
+    const [thread] = (await check(id)).threads as [Thread];
+    await revise(id, clean());
+    for (const next of [1, 2, 3]) await act(thread.id, level(next));
+    const [after] = (await newest(id)).threads;
+    expect(after).toMatchObject({ level: 3, state: "closed", outcome: "fixed_after_flag" });
+    expect(after?.rule?.id).toBe("COMM-CONF-03");
+  });
+});
+
+describe("after a revision", () => {
+  it("a problem that is still there keeps its conversation and its level", async () => {
+    const id = await newId(clean("Per C-2 there is a question."));
+    const [thread] = (await check(id)).threads as [Thread];
+    await act(thread.id, level(1));
+    const view = await revise(id, clean("Per B-1 there is a question."));
+    expect(view.threads).toMatchObject([
+      { id: thread.id, state: "open", level: 1, nextLevel: 2, outcome: null },
+    ]);
+    expect(view.findings).toMatchObject([{ threadId: thread.id, quote: "B-1" }]);
+  });
+
+  it("one of two places fixed is not fixed", async () => {
+    const id = await newId(clean("Per C-2 and B-1 there is a question."));
+    await check(id);
+    const view = await revise(id, clean("Per B-1 there is a question."));
+    expect(view.threads).toMatchObject([{ state: "open", outcome: null }]);
+  });
+
+  it("a fixed problem makes room for a waiting one, which may be fixed as well", async () => {
+    const id = await newId();
+    await check(id);
+    const body = `Dear Ben,\nThe total is €4,200. ${DISCLAIMER}\n\nThx,\njunior`;
+    const view = await revise(id, email("[TWB-FY26] Ledger", body));
+    const byRule = Object.fromEntries(
+      (await rulesOf(view)).map((rule, i) => [rule, view.threads[i]?.state]),
+    );
+    expect(byRule).toEqual({
+      "COMM-DIS-01": "closed",
+      "COMM-CONF-03": "closed",
+      "COMM-STR-01": "closed",
+      "COMM-CONF-01": "open",
+      "COMM-TONE-02": "open",
+      "COMM-STR-05": "open",
+    });
+  });
+
+  it("nothing closes without a result: while the model is busy, or after it failed", async () => {
+    const { id, view } = await oneQuestion();
+    const [thread] = view.threads as [Thread];
+    await save(id, clean());
+    let fail = () => {};
+    const failed = new Promise<never>((_, reject) => {
+      fail = () => reject(new Error("away"));
+    });
+    verdict = () => failed;
+    const busy = await answerOf(await firm.call("junior", "POST", `/work-items/${id}/check`));
+    expect(busy).toMatchObject({ status: "running", findings: [] });
+    expect(busy.threads).toMatchObject([{ id: thread.id, state: "open", pending: true }]);
+    fail();
+    await firm.background.idle();
+    const after = await newest(id);
+    expect(after.status).toBe("failed");
+    expect(after.threads).toMatchObject([{ state: "open", pending: true, outcome: null }]);
+    verdict = () => ({});
+    const done = await check(id);
+    expect(done.threads).toMatchObject([
+      { state: "closed", pending: false, outcome: "fixed_after_flag" },
+    ]);
+  });
+
+  it("an older check that ends late changes nothing", async () => {
+    const id = await newId(clean("Hurry up with the ledger."));
+    let release = () => {};
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    verdict = async (prompt) => {
+      if (!prompt.includes("Hurry up")) return {};
+      await released;
+      return hurried(prompt);
+    };
+    await firm.call("junior", "POST", `/work-items/${id}/check`);
+    await save(id, clean());
+    await firm.call("junior", "POST", `/work-items/${id}/check`);
+    release();
+    await firm.background.idle();
+    expect(await newest(id)).toMatchObject({ status: "done", findings: [], threads: [] });
+  });
+});
+
+describe("typing back", () => {
+  const start = async () => {
+    const view = await check(await newId());
+    return (view.threads[0] as Thread).id;
+  };
+
+  it("stores the message and the reply, at the same level", async () => {
+    const id = await start();
+    const thread = threadIn(await act(id, type("  Is it the greeting?  ")), id);
+    expect(thread.messages.slice(1)).toMatchObject([
+      { author: "junior", level: 0, source: "typed", text: "Is it the greeting?" },
+      {
+        author: "mentor",
+        level: 0,
+        source: "generated",
+        text: "That isn't what this is about.",
+      },
+    ]);
+    expect(thread).toMatchObject({ state: "open", level: 0, nextLevel: 1 });
+    // The model gets what was said before, and the new message only once.
+    expect(asked).toHaveLength(1);
+    expect(asked[0]).toContain("Take another look at");
+    expect(asked[0]?.split("Is it the greeting?")).toHaveLength(2);
+  });
+
+  it("goes one level up when they don't know", async () => {
+    const id = await start();
+    answer = () => ({ kind: "doesnt_know", reply: "" });
+    const view = await act(id, type("no idea"));
+    expect(threadIn(view, id)).toMatchObject({ level: 1, state: "open" });
+    expect(texts(threadIn(view, id)).at(-1)).toBe(`No problem. ${QUESTIONS["COMM-DIS-01"]?.[0]}`);
+  });
+
+  it("shows the worked example when they ask for the answer, and opens the next", async () => {
+    const id = await start();
+    answer = () => ({ kind: "asks_for_answer", reply: "" });
+    const view = await act(id, type("just tell me"));
+    expect(threadIn(view, id)).toMatchObject({ level: 3, state: "closed", outcome: "revealed" });
+    expect(states(view).filter((state) => state === "open")).toHaveLength(3);
+  });
+
+  it("takes 1 to 2,000 characters", async () => {
+    const id = await start();
+    for (const text of ["", "   ", "x".repeat(2001), 5, undefined]) {
+      const res = await send(id, ["POST", "messages", { text }]);
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: { code: "invalid_input", fields: ["text"] } });
+    }
+    expect(asked).toEqual([]);
+    await act(id, type("x".repeat(2000)));
+  });
+
+  it("answers a double click once", async () => {
+    const id = await start();
+    const { release, isAsked } = hold({ kind: "doesnt_know", reply: "" });
+    const first = act(id, type("no idea"));
+    await isAsked;
+    // Answered at once, without the reply that is on its way.
+    const second = threadIn(await act(id, type("no idea")), id);
+    expect(second.messages).toHaveLength(2);
+    release();
+    expect(threadIn(await first, id)).toMatchObject({ level: 1 });
+    expect(threadIn(await first, id).messages).toHaveLength(3);
+    expect(asked).toHaveLength(1);
+  });
+
+  it("answers a message that never got its reply when it is sent again", async () => {
+    const id = await start();
+    const { organizationId } = firm;
+    await db.insert(s.mentorMessages).values({
+      ...{ organizationId, juniorId: firm.ids.junior, threadId: id },
+      ...{ author: "junior", level: 0, source: "typed", body: "Is it the total?" },
+      createdAt: new Date(Date.now() + 1000),
+    });
+    // The clock of the last message, not a wait: it was typed a minute ago.
+    await db.execute(sql`update mentor_messages set created_at = created_at - interval '1 minute'
+      where thread_id = ${id}`);
+    const thread = threadIn(await act(id, type("Is it the total?")), id);
+    expect(thread.messages.map((m) => m.author)).toEqual(["mentor", "junior", "mentor"]);
+    expect(asked[0]?.split("Is it the total?")).toHaveLength(2);
+  });
+
+  it("offers the next step when the model fails, and logs nothing they wrote", async () => {
+    const id = await start();
+    answer = () => {
+      throw new Error("away");
+    };
+    const thread = threadIn(await act(id, type("Is it the total?")), id);
+    expect(thread.messages.at(-1)).toMatchObject({
+      source: "template",
+      text: "I can't answer that right now. Want a question to think about?",
+    });
+    expect(log).toHaveBeenCalledOnce();
+    expect(String(log.mock.calls[0])).toContain(id);
+    expect(String(log.mock.calls)).not.toContain("the total");
+  });
+
+  it("stops waiting for the model in time for an answer within 5 seconds", async () => {
+    expect(REPLY_LIMIT_MS).toBeLessThan(5000);
+    const id = await start();
+    const limit = new AbortController();
+    answer = (_, signal) =>
+      new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(signal.reason));
+        limit.abort(new DOMException("too long", "TimeoutError"));
+      });
+    const view = await sendMessage(firm.main.db, ai, junior(), id, "Hm?", limit.signal);
+    const thread = view.threads.find((t) => t.id === id);
+    expect(thread?.messages.at(-1)).toMatchObject({ source: "template", level: 0 });
+    expect(String(log.mock.calls[0])).toContain("TimeoutError");
+  });
+});
+
+describe("a reply that comes late", () => {
+  const startTyping = async (drafted: Drafted) => {
+    const itemId = await newId(clean("Per C-2 there is a question."));
+    const [{ id }] = (await check(itemId)).threads as [Thread];
+    const { release, isAsked } = hold(drafted);
+    const typed = act(id, type("hm"));
+    await isAsked;
+    const finish = async () => {
+      release();
+      return threadIn(await typed, id);
+    };
+    return { itemId, id, finish };
+  };
+
+  it("is dropped when the junior took the next step meanwhile", async () => {
+    for (const kind of ["wrong", "doesnt_know"]) {
+      const { id, finish } = await startTyping({ kind, reply: "Not that." });
+      await act(id, level(1));
+      const thread = await finish();
+      expect(thread).toMatchObject({ level: 1, state: "open" });
+      expect(thread.messages.map((m) => m.source)).toEqual(["template", "typed", "template"]);
+    }
+  });
+
+  it("still gives the answer they asked for", async () => {
+    const { id, finish } = await startTyping({ kind: "asks_for_answer", reply: "" });
+    await act(id, level(1));
+    expect(await finish()).toMatchObject({ level: 3, state: "closed", outcome: "revealed" });
+  });
+
+  it("adds nothing to a conversation that closed", async () => {
+    const { itemId, finish } = await startTyping({ kind: "asks_for_answer", reply: "" });
+    await revise(itemId, clean());
+    const thread = await finish();
+    expect(thread).toMatchObject({ level: 0, state: "closed", outcome: "fixed_after_flag" });
+    expect(thread.messages.map((m) => m.source)).toEqual(["template", "typed"]);
+  });
+
+  it("adds nothing to one that was already revealed", async () => {
+    const { id, finish } = await startTyping({ kind: "asks_for_answer", reply: "" });
+    for (const next of [1, 2, 3]) await act(id, level(next));
+    const thread = await finish();
+    expect(thread.messages.filter((m) => m.level === 3)).toHaveLength(1);
+  });
+
+  it("two at once don't go up two levels", async () => {
+    const [{ id }] = (await check(await newId())).threads as [Thread];
+    const { release, isAsked } = hold({ kind: "doesnt_know", reply: "" });
+    const first = act(id, type("no idea"));
+    await isAsked;
+    const second = act(id, type("really no idea"));
+    await vi.waitFor(() => expect(asked).toHaveLength(2));
+    release();
+    await Promise.all([first, second]);
+    const [thread] = await db.select().from(s.mentorThreads).where(eq(s.mentorThreads.id, id));
+    expect(thread?.level).toBe(1);
+  });
+});
+
+describe("fine as it is", () => {
+  it("closes an uncertain question for good, and counts nowhere", async () => {
+    const { id, view } = await oneQuestion();
+    const [thread] = view.threads as [Thread];
+    expect(thread).toMatchObject({ kind: "question", state: "open" });
+    expect(texts(thread)[0]).toMatch(/^I'm not sure about this one\./);
+    const closed = await act(thread.id, FINE);
+    expect(closed.threads).toMatchObject([{ state: "closed", outcome: "fine_as_it_is" }]);
+    expect(await act(thread.id, FINE)).toEqual(closed);
+    // The next check still finds it, and the mentor doesn't bring it up again.
+    const later = await revise(id, clean("Hurry up with the ledger, please."));
+    expect(later.findings).toMatchObject([{ threadId: thread.id }]);
+    expect(later.threads).toMatchObject([{ state: "closed", outcome: "fine_as_it_is" }]);
+    const events = await db
+      .select()
+      .from(s.evidenceEvents)
+      .where(eq(s.evidenceEvents.threadId, thread.id));
+    expect(events).toEqual([]);
+  });
+
+  it("is not for a problem the checker is sure of", async () => {
+    const [{ id }] = (await check(await newId())).threads as [Thread];
+    expect(await refusal(id, FINE)).toEqual([409, "not_a_question"]);
+  });
+});
+
+describe("the state of a conversation", () => {
+  it("limits what the junior can do", async () => {
+    const view = await check(await newId());
+    const { id } = view.threads.at(-1) as Thread;
+    expect(await refusal(id, level(1))).toEqual([409, "thread_waiting"]);
+    expect(await refusal(id, type("hm"))).toEqual([409, "thread_waiting"]);
+
+    const open = (view.threads[0] as Thread).id;
+    // Disputes come with M5.5.
+    await db.update(s.mentorThreads).set({ state: "disputed" }).where(eq(s.mentorThreads.id, open));
+    expect(await refusal(open, level(1))).toEqual([409, "thread_disputed"]);
+    expect(await refusal(open, type("hm"))).toEqual([409, "thread_disputed"]);
+    await db.update(s.mentorThreads).set({ state: "open" }).where(eq(s.mentorThreads.id, open));
+
+    for (const next of [1, 2, 3]) await act(open, level(next));
+    expect(await refusal(open, type("hm"))).toEqual([409, "thread_closed"]);
+    expect(asked).toEqual([]);
+  });
+
+  it("never has more than three open, also when two close at the same moment", async () => {
+    const itemId = await newId();
+    const [a, b] = (await check(itemId)).threads as [Thread, Thread];
+    for (const { id } of [a, b]) for (const next of [1, 2]) await act(id, level(next));
+    await Promise.all([act(a.id, level(3)), act(b.id, level(3))]);
+    const view = await newest(itemId);
+    expect(states(view)).toEqual(["open", "open", "open", "waiting", "closed", "closed"]);
+    for (const thread of view.threads.slice(0, 3)) expect(thread.messages).toHaveLength(1);
+  });
+
+  it("can't change once the work item is closed", async () => {
+    const itemId = await newId();
+    const [{ id }] = (await check(itemId)).threads as [Thread];
+    await db.update(s.workItems).set({ status: "closed" }).where(eq(s.workItems.id, itemId));
+    for (const action of [level(1), type("hm"), FINE]) {
+      expect(await refusal(id, action)).toEqual([409, "work_item_closed"]);
+    }
+    expect((await newest(itemId)).threads).toHaveLength(6);
+  });
+});
+
+describe("what a conversation reveals", () => {
+  const wordsOf = ({ check: how, ...rule }: Rule) => [
+    ...[rule.id, rule.title, rule.statement, rule.skill, rule.examples.good.trim()],
+    ...[how.type, how.type === "ai_judged" ? how.criterion : how.function],
+  ];
+
+  it("nothing in any answer names a rule before its level 3", async () => {
+    verdict = hurried;
+    const itemId = await newId(
+      email("Ledger", "Dear Ben,\nPer C-2 it is €4,200. Hurry up.\n\nThx,\njunior"),
+    );
+    const ids = await db.execute<{ id: string }>(sql`select id from rules union all
+      select id from rule_versions union all select id from skills`);
+    const revealed = new Set<string>();
+    const expectSilence = (view: View) => {
+      const text = JSON.stringify(view).toLowerCase();
+      for (const rule of playbook.rules) {
+        if (revealed.has(rule.id)) continue;
+        for (const word of wordsOf(rule)) {
+          expect(text).not.toContain(JSON.stringify(word).slice(1, -1).toLowerCase());
+        }
+      }
+      for (const word of ["severity", "critical", "major", "minor", "confidence", "criterion"]) {
+        expect(text).not.toContain(word);
+      }
+      expect(text).not.toContain("skill");
+      for (const row of ids) expect(text).not.toContain(row.id);
+      for (const thread of view.threads) {
+        expect(thread.rule === null, thread.id).toBe(thread.level < 3);
+        expect(thread.section === null, thread.id).toBe(thread.level < 2);
+      }
+    };
+
+    let view = await check(itemId);
+    expect(view.threads).toHaveLength(7);
+    expectSilence(view);
+    // Every conversation, level by level, until none is left.
+    for (let next = view.threads[0]; next?.state === "open"; next = view.threads[0]) {
+      if (next.nextLevel === 3) revealed.add((await rulesOf(view))[0] as string);
+      view = await act(next.id, level(next.nextLevel as number));
+      expectSilence(view);
+    }
+    expect(states(view)).toEqual(Array(7).fill("closed"));
+    expect(revealed.size).toBe(7);
+  });
+
+  it("has exactly the fields of the contract", async () => {
+    const [thread] = (await check(await newId())).threads as [Thread];
+    expect(Object.keys(thread).sort()).toEqual(
+      [
+        ...["id", "state", "kind", "level", "nextLevel", "pending", "outcome", "dispute"],
+        ...["messages", "section", "rule"],
+      ].sort(),
+    );
+    expect(Object.keys(thread.messages[0] as Message).sort()).toEqual(
+      ["author", "createdAt", "id", "level", "source", "text"].sort(),
+    );
+  });
+});
+
+describe("who can take part", () => {
+  it.each([{ action: level(1) }, { action: type("hm") }, { action: FINE }])(
+    "$action.0 $action.1 is for the junior who owns it",
+    async ({ action }) => {
+      const itemId = await newId();
+      const view = await check(itemId);
+      const [{ id }] = view.threads as [Thread];
+      const errorOf = async (res: Response) => [res.status, await res.json()];
+      const notFound = [404, { error: { code: "thread_not_found" } }];
+      const [method, path, body] = action;
+      expect(await errorOf(await send(id, action, "otherJunior"))).toEqual(notFound);
+      const other = await elsewhere.call("junior", method, `/threads/${id}/${path}`, body);
+      expect(await errorOf(other)).toEqual(notFound);
+      for (const who of ["manager", "otherManager", "admin", "outsider"] as const) {
+        expect(await errorOf(await send(id, action, who))).toEqual([
+          403,
+          { error: { code: "forbidden" } },
+        ]);
+      }
+      const nobody = await firm.app.request(`/threads/${id}/${path}`, { method });
+      expect(nobody.status).toBe(401);
+      expect(await errorOf(await send("not-an-id", action))).toEqual(notFound);
+      expect(await newest(itemId)).toEqual(view);
+      expect(asked).toEqual([]);
+    },
+  );
+});
