@@ -28,7 +28,7 @@ Words this project uses with a specific meaning.
 
 **Opportunity.** One time a rule applied to a work item, whether the junior got it right or not. Error rates are findings divided by opportunities.
 
-**First draft.** The work item as it was at its first check, before any coaching. The main signal of unaided skill.
+**First draft.** The work item as it was at its first check, before any coaching. The main signal of skill, but not proof of unaided work (D-020).
 
 **Hint ladder.** The four levels of mentor help: 0 flag, 1 guiding question, 2 pointer to the playbook, 3 reveal.
 
@@ -36,15 +36,15 @@ Words this project uses with a specific meaning.
 
 **Thread.** The conversation between the mentor and the junior about one finding.
 
-**Outcome.** How a finding ended: fixed independently, fixed after a given hint level, revealed, short on time, overridden or disputed.
+**Outcome.** How a finding ended: fixed after a given hint level, revealed, short on time, overridden or disputed.
 
 **Short on time.** The button that skips to the fix. Always available; never reported to managers as an event.
 
-**Dispute.** The junior saying a finding is wrong. Reviewed by an admin; upheld disputes remove the evidence and count against the rule.
+**Dispute.** The junior saying a finding is wrong. Reviewed by an admin; an upheld dispute turns the result into "correct" and counts against the rule.
 
 **Evidence event.** One record linking a junior, a skill and a result (opportunity met, finding, outcome). The skill model is built from these.
 
-**Skill estimate.** Per junior per skill: a rate, how much evidence it rests on, a confidence band and a trend.
+**Skill estimate.** Per junior per skill: a rate, how much evidence it rests on, a likely range and a trend.
 
 **Snapshot.** A skill estimate frozen at the end of a period (a month), so trends can be shown.
 
@@ -55,3 +55,11 @@ Words this project uses with a specific meaning.
 **Labelled set.** Work items with known, agreed problems, used to measure the checker (M1.3).
 
 **Record/replay.** Saving LLM responses so tests and evaluations can run again without calling the model.
+
+## Added with spec v0.4
+- **Likely range:** the values the true rate could reasonably have, given how little or much evidence there is.
+- **Held-out part:** labelled examples never used while tuning, so the final score is honest.
+- **Fading:** giving less help as someone gets better.
+- **Planted problem:** a known mistake put into an exercise, so a miss can be measured.
+- **False alarm:** something marked as a problem that is fine.
+- **Scored / not scored:** whether a result counts in a rate. Results from checks that aren't reliable enough are coached but not scored.

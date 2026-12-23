@@ -11,7 +11,12 @@
 import { fileURLToPath } from "node:url";
 import { APICallError, generateText, LoadAPIKeyError, Output, wrapLanguageModel } from "ai";
 import type { z } from "zod";
-import { type AnsweredBy, type CassetteStore, FileCassetteStore } from "./cassette.js";
+import {
+  type AnsweredBy,
+  type CassetteStore,
+  FileCassetteStore,
+  PendingCassette,
+} from "./cassette.js";
 import { buildProviders, type ConfiguredProvider } from "./providers.js";
 import { CassetteMissingError, type LlmMode, recordReplayMiddleware } from "./record-replay.js";
 import type { AiSettings } from "./settings.js";
@@ -65,7 +70,6 @@ export type AiClientOptions = {
 };
 
 export function createAiClient(options: AiClientOptions): AiClient {
-  const middleware = recordReplayMiddleware(options.mode, options.store);
   // In replay mode no provider is ever called, so a placeholder model is enough when
   // none is configured (e.g. in CI, which has no API keys).
   const candidates =
@@ -82,6 +86,8 @@ export function createAiClient(options: AiClientOptions): AiClient {
 
       for (const candidate of candidates) {
         const started = performance.now();
+        const pending = new PendingCassette(options.store);
+        const middleware = recordReplayMiddleware(options.mode, pending);
         try {
           const result = await generateText({
             model: wrapLanguageModel({ model: candidate.model, middleware }),
@@ -103,6 +109,9 @@ export function createAiClient(options: AiClientOptions): AiClient {
             durationMs: Math.round(performance.now() - started),
             fallbacks,
           };
+          // Only now is the answer known to fit the schema. Saving earlier would replay an
+          // invalid answer on every later run.
+          await pending.save();
           options.onCall?.(call);
           return { output: result.output as T, call };
         } catch (error) {

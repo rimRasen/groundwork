@@ -36,14 +36,13 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 
 **Finishing:**
 1. Run every check that applies and show real output. Go through "Done when" item by item.
-2. Record technical choices (library, layout, pattern, default value, workaround) in the "Technical choices log" in `DECISIONS.md`. Update CLAUDE.md if commands, architecture or conventions changed.
+2. Record technical choices (library, layout, pattern, default value, workaround) in the "Technical choices log" in `DECISIONS.md`. Update "Current status" in CLAUDE.md, and its other sections if commands, architecture or conventions changed.
 3. Commit `M<n>.<k>: <summary>`, push the branch, open a PR with `.github/pull_request_template.md` filled in. Rasen merges.
 4. Report: what changed and why, how the logic works (step by step for checker, mentor and skill-model slices), what's unsure, and the next 1–3 unblocked slices.
 
 **A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `DECISIONS.md`.
 
 ## Commands
-(M0.2; later M0 slices add to this.)
 - Install: `pnpm install` (Node 22+, pnpm 12; if `corepack enable` fails without admin rights on Windows, `npm install -g pnpm`)
 - Lint and format check: `pnpm lint` · fix: `pnpm format`
 - Types: `pnpm typecheck`
@@ -69,14 +68,14 @@ Report: `docs/PROJECT_REPORT.md`. Spec: `docs/SPEC.md`. Plan: `docs/MILESTONES.m
 - `packages/core` has no I/O and no Node-only imports, so it runs in browsers and add-ins.
 - Errors: domain errors in services; HTTP mapping only in the API's error handler.
 - No user-visible text hard-coded: interface text in `apps/web/src/locales/en.json` (English only, D-009), used with `t("key")`; keys are type-checked. The API returns codes plus data.
-- Config from environment variables, validated at startup (`apps/api/src/config.ts`, `.env.example`). Secrets never in code, tests, logs or commits.
+- Config from environment variables, documented in `.env.example`: core API settings are validated at startup (`apps/api/src/config.ts`); LLM settings are separate (`apps/api/src/ai/settings.ts`), so scripts can use the AI client without a database. Secrets never in code, tests, logs or commits.
 - Tests next to the code (`*.test.ts`) or under `apps/api/test/`. Fictional data only.
 - Branches `m<n>.<k>-short-name`. Commits `M<n>.<k>: <imperative summary>`.
 
 ## Do not touch without asking
-- `.env`, `.env.*` (except `.env.example`); `data/labelled/` (hand-labelled ground truth)
+- `.env`, `.env.*` (except `.env.example`); `data/labelled/` (the ground truth evaluations are measured against)
 - Existing migrations in `apps/api/drizzle/` (add new ones)
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also merged: M1.2, M1.3, M2.2, M2.3, M2.8. Still open in M1 and M2: M1.1, M1.4, M2.1, M2.4–M2.7. M3 and later not started.
+M0 (Foundation) done. Also merged: M1.2, M1.3, M2.2, M2.3, M2.8. Still open in M1 and M2: M1.1, M1.4, M1.5, M2.1, M2.4–M2.7, M2.9. D-013 and D-018 to D-022 are Decided, so no open decision blocks M2.5. M3 and later not started.

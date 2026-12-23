@@ -9,7 +9,7 @@ AI now does much of the entry-level work that used to teach juniors their job, a
 
 First setting: a fictional audit and accounting firm, with client emails and workpapers.
 
-> Personal project, in early development. Nothing is built yet beyond the plan.
+> Personal project, in early development. The foundation, the fictional firm's playbook, a labelled test set and the AI client are built; checking and coaching are not yet.
 
 ## Documents
 - [Project report](docs/PROJECT_REPORT.md): what it is and why

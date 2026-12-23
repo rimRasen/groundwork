@@ -68,6 +68,9 @@ These are design problems to solve, and the design below answers each one:
 | The numbers are unfair | Harder tasks produce more errors | Error rates per opportunity (per time a rule applied), with confidence shown |
 | Juniors game the metric | The number improves, the skill doesn't | The skill signal is the first draft before any hint, which can't be changed afterwards |
 | The checker is wrong | False alarms destroy trust | "I think this is wrong" on every finding; false-positive rate tracked per rule |
+| Juniors come to depend on Groundwork instead | Write carelessly, press "Check", fix what lights up | Juniors look for problems themselves first (M5.8); help fades as they improve (M6.7); repeat problems are measured (M6.8) |
+| The first draft was written by another AI | Then it shows the tool's skill, not the junior's | Never call it proof of unaided skill (D-020); train and measure reviewing AI work directly (M15) |
+| A trend is only chance | A manager reads "slipping" into one unlucky email | Trends only on clear evidence (D-018, `docs/spikes/skill-signal.md`) |
 | The mentor leaks the answer | Then it's just a slower auto-fix | A leak guard checks every message; leak rate is the mentor's main metric |
 
 ---
@@ -132,12 +135,12 @@ Hard rules:
 
 Always visible:
 - **Short on time — show me the fix.** Jumps to level 3. Counted as "not fixed independently", never shown to managers as an event.
-- **I think this is wrong.** Disputes the finding. An admin reviews it; upheld disputes remove the evidence and count against the rule.
+- **I think this is wrong.** Disputes the finding. An admin reviews it; an upheld dispute turns the result into "correct" and counts against the rule.
 
 ### 5.6 Skills and progression
 - Each finding and each opportunity becomes an **evidence event** for the rule's skill.
 - Main signal: was the rule followed on the **first draft**? Secondary: which hint level the junior needed.
-- Per skill: a rate, the evidence count, a confidence band and a trend. "Not enough evidence yet" instead of a confident number when evidence is thin.
+- Per skill: a rate, the evidence count, a likely range and a trend. "Not enough evidence yet" instead of a confident number when evidence is thin.
 - A progress page for the junior, with short practice exercises for their weakest rules.
 
 ### 5.7 Manager dashboard
@@ -166,11 +169,12 @@ For an end-of-internship or hiring decision: skill progression over the period, 
 ## 7. Measuring Skill Honestly
 
 - **Per opportunity, not per error.** "3 disclaimer errors" means nothing without "out of how many emails that needed one".
-- **First draft is the main signal.** It shows what the junior does unaided.
+- **First draft is the main signal.** It shows the work before Groundwork's help. It can't show whether another AI wrote it (D-020).
+- **No trend without clear evidence.** With a few checks a month, a simple 10-point rule reports a change more than half the time when nothing changed (`docs/spikes/skill-signal.md`).
 - **Confidence always shown**, with a minimum amount of evidence before any number appears.
-- **Rule quality is separate from junior skill.** Upheld disputes are removed from the junior's record and counted against the rule.
+- **Rule quality is separate from junior skill.** An upheld dispute turns the junior's result into "correct" and counts against the rule. Rules that miss their accuracy target are coached but not scored (D-019).
 - **Difficulty is visible.** A rule most juniors fail is flagged as a playbook or training problem, not an individual weakness.
-- **Explainable method** (D-012). Every number can be explained in one sentence. Start with smoothed rates per skill over a rolling window; model-based methods such as Bayesian Knowledge Tracing only if they stay explainable.
+- **Explainable method** (D-012). Every number can be explained in one sentence. It uses the raw rate per skill with its likely range; model-based methods such as Bayesian Knowledge Tracing only if they stay explainable.
 
 ---
 
@@ -260,7 +264,8 @@ Non-AI foundation first, then AI where it can be measured. Milestones follow dep
 9. **Playbook import (M8).** AI-proposed rules from a checklist document.
 10. **Evaluation (M9).** Checker accuracy, mentor leak rate and usefulness, and an optional small learning trial.
 11. **Polish and run (M10).** One-command local demo, docs.
-12. **Beyond (M11–M14).** Web email extension, spreadsheet add-in, more task types, enterprise features. Optional, in any order.
+12. **Judging the AI's work (M15).** First after the MVP: juniors review AI drafts with known problems.
+13. **Beyond (M11–M14, M16).** Web email extension, spreadsheet add-in, more task types, enterprise features, learning from senior review. Optional, in any order.
 
 ---
 
@@ -299,7 +304,7 @@ Groundwork sits between categories; none combines coaching inside real work, a f
 - **Realistic data.** No access to real firms' work. A carefully written fictional firm and work items based on public examples; if someone with audit experience is available, ask them to sanity-check the playbook.
 - **Monthly trends need months of data.** Simulated juniors (M6.6) generate a realistic history so the dashboard and reports can be built and seen.
 - **Integration effort.** Living inside Outlook or Excel is a large surface; the MVP uses its own workspace and integrations come later.
-- **Scope creep.** It's a personal project with no deadline; the MVP below is the line to reach before anything in M11–M14.
+- **Scope creep.** It's a personal project with no deadline; the MVP below is the line to reach before anything in M11–M16.
 
 ---
 
@@ -319,6 +324,8 @@ Not in the MVP: email and spreadsheet integrations, single sign-on, real data, v
 
 ## 15. Beyond the MVP
 
+- **M15 · Judging the AI's work (first):** juniors review realistic AI drafts with planted problems. It measures what they catch, what they wrongly flag, and whether they know when they're unsure. As AI writes more first drafts, this becomes the core skill, and no writing assistant trains it.
+- **M16 · The firm learns too:** senior review notes flow back to the junior and become proposed rules.
 - **M11 · Inside web email:** a browser extension that coaches in Gmail or Outlook on the web.
 - **M12 · Inside spreadsheets:** an add-in for workpapers in Excel or Google Sheets.
 - **M13 · More work types and settings:** summaries, data matching, a second field (consulting or legal).

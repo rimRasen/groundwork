@@ -85,6 +85,25 @@ export class MemoryCassetteStore implements CassetteStore {
   }
 }
 
+/** Holds a new cassette until the caller has validated the answer, then saves it. */
+export class PendingCassette implements CassetteStore {
+  private cassette: Cassette | undefined;
+
+  constructor(private readonly store: CassetteStore) {}
+
+  get(key: string): Promise<Cassette | undefined> {
+    return this.store.get(key);
+  }
+
+  async put(cassette: Cassette): Promise<void> {
+    this.cassette = cassette;
+  }
+
+  async save(): Promise<void> {
+    if (this.cassette) await this.store.put(this.cassette);
+  }
+}
+
 function reviveDates(cassette: Cassette): Cassette {
   const timestamp = cassette.result.response?.timestamp;
   if (cassette.result.response && typeof timestamp === "string") {
