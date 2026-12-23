@@ -1,28 +1,15 @@
 /**
  * Finds what a mentor's reply gives away, in code (docs/design/mentor-policy.md, "What a leak
  * is"). Pure. Everything comes from the rule, the work and the conversation, so it also works
- * for rules an admin adds.
- *
- * A reply may tell the junior nothing new. What counts as known:
- * - Words the junior typed or was already shown in this conversation, and the place's name:
- *   known everywhere.
- * - Words in the marked place: visible, but which of them matters isn't. So they are no new
- *   information, yet they still count as telling when the rule itself uses them ("Should you
- *   mention Northgate here?").
- * - Words elsewhere in the work: not known. A missing figure often stands two rows below.
+ * for rules an admin adds. What the junior already has is no leak:
+ * - Words they typed or were already shown in this conversation, and the place's name, are free.
+ * - Figures in the marked place are free too. Its words aren't when the rule uses them: they are
+ *   visible, but which of them matters isn't ("Should you mention Northgate here?").
+ * - What stands elsewhere in the work isn't free. A missing figure is often two rows below.
  */
 import { namePlaces, sentences } from "./place.js";
 import type { ReplyInput } from "./reply.js";
-import {
-  COMMON,
-  DISMISSALS,
-  FIXES,
-  MISSING,
-  ORDINARY,
-  RELATED,
-  stems,
-  words,
-} from "./vocabulary.js";
+import { COMMON, DISMISSALS, FIXES, MISSING, RELATED, stems, words } from "./vocabulary.js";
 import { hints, replies } from "./words.js";
 
 /** Which check found the leak. Safe to log: it holds no one's text. */
@@ -31,8 +18,7 @@ export type LeakCheck =
   | "new_figure"
   | "telling_word"
   | "says_missing"
-  | "says_fix"
-  | "new_information";
+  | "says_fix";
 
 /** This many words in a row are a quotation, not a coincidence. */
 const WORDS_IN_A_ROW = 4;
@@ -64,7 +50,6 @@ function factsOf(input: ReplyInput) {
   const seen = [input.typed, ...input.conversation.map(({ text }) => text)].map(plain);
   const marked = places.flatMap(({ quote }) => (quote ? [plain(quote)] : [])).join("\n");
   const known = stems([...seen, place].join("\n"));
-  const reader = work.type === "email" ? work.content.to.name : "";
 
   const { check, examples } = rule;
   const values = textsIn(check.type === "ai_judged" ? check.hints : check.params);
@@ -91,8 +76,6 @@ function factsOf(input: ReplyInput) {
 
   return {
     known,
-    /** The email's reader may be named: the policy allows talking about them. */
-    visible: new Set([...known, ...stems(marked), ...stems(plain(reader))]),
     telling,
     patterns: values.patterns,
     seen: seen.map(run).join(" | "),
@@ -128,22 +111,14 @@ function leakIn(clause: string, facts: Facts): LeakCheck | null {
     [...rest.matchAll(pattern)].some(([match]) => !isKnown(match, facts));
   if (facts.patterns.some(found)) return "telling_word";
 
-  const dismissed = DISMISSALS.some((pattern) => rest.search(pattern) >= 0);
   for (const pattern of DISMISSALS) rest = rest.replace(pattern, " ");
   const used = [...stems(rest)];
   if (used.some((word) => facts.telling.has(word))) return "telling_word";
   if (used.some((word) => MISSING.has(word) && !facts.known.has(word))) return "says_missing";
-  if (FIXES.some(found)) return "says_fix";
-
-  // "Spelling isn't what this is about" may put the junior's idea in other words: a name for
-  // what it is not gives nothing away.
-  if (dismissed) return null;
-  const isNew = (word: string) =>
-    !facts.visible.has(word) && !COMMON.has(word) && !ORDINARY.has(word);
-  return used.some(isNew) ? "new_information" : null;
+  return FIXES.some(found) ? "says_fix" : null;
 }
 
-/** Every word of it was typed or shown. */
+/** The junior typed it or was shown it. */
 const isKnown = (text: string, facts: Facts) =>
   words(text).length > 0 && facts.seen.includes(run(text));
 

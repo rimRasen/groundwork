@@ -99,10 +99,12 @@ describe("finding leaks", () => {
     );
   });
 
-  it("refuses other new information, but not another name for the junior's own idea", () => {
-    expect(check("Think of their filing cabinet.")).toBe("new_information");
+  it("lets the mentor turn down an idea in other words, but not say what is right", () => {
     expect(check("Bluntness isn't the problem.")).toBeNull();
-    expect(check("Bluntness isn't the problem, but the filing is.")).toBe("new_information");
+    expect(check("Bluntness isn't the problem, but the number is.")).toBe("telling_word");
+    const about = { ...rule, statement: "An email gives the main point first." };
+    expect(check("Bluntness isn't the point.", { rule: about })).toBeNull();
+    expect(check("What is your point?", { rule: about })).toBe("telling_word");
   });
 
   it("isn't fooled by other quotation marks, wide letters or invisible characters", () => {

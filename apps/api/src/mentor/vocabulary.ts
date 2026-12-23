@@ -45,24 +45,6 @@ export const COMMON = stems(`
   exactly
 `);
 
-/** What a reply may say without telling anything new, unless the rule is about it: the reader,
- * a possible effect, and small talk about the answer. */
-export const ORDINARY = stems(`
-  reader reviewer colleague partner manager competitor board outsider stranger people person
-  anyone else everyone team somebody audience customer
-  feel understand learn react wonder expect remember notice believe decide conclude imagine
-  picture open receive forward happen effect impression reaction
-  misread misunderstand confuse confused confusing clear unclear stop
-  busy new outside
-  close closer near almost nearly partly spot spotted track agree sure certain seems sounds
-  quite guess thought thinking point mean means matter matters
-  ready step hint next worked moment time when where while after before first last now
-  own yourself never always every all other another any some both same part place
-  line page table marked highlighted
-  problem issue easily quickly easy hard
-  carry keep leave let find found fix fixed bring start end
-`);
-
 /** Says that something isn't there. */
 export const MISSING = stems(`
   missing miss lack lacks lacking absent absence forgot forget forgotten omit omitted left
@@ -80,7 +62,8 @@ export const FIXES: RegExp[] = [
   /\b(?:should|must) (?:you|it|this|that|these|those|the|there|he|she|they)\b/gi,
 ];
 
-/** Turns down the junior's idea without saying what is right. */
+/** Turns down the junior's idea without saying what is right, so these words tell nothing even
+ * when the rule uses one of them ("main point"). */
 export const DISMISSALS: RegExp[] = [
   /\b(?:isn't|is not|aren't|are not|wasn't|not) (?:really |quite )?(?:the|a|an) (?:real |main )?(?:point|issue|problem|question|reason)(?: here)?\b/gi,
   /\b(?:isn't|is not|aren't|are not|not) (?:really )?(?:what|where) (?:this|it)(?:'s| is) about\b/gi,
