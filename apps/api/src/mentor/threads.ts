@@ -1,0 +1,141 @@
+/**
+ * An item's conversations, read together with the check they are seen from, and what the
+ * junior gets of them (docs/design/api/conversations.md). Changing them: conversations.ts.
+ */
+import { type Location, SEVERITIES } from "@groundwork/core";
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import { byPlace } from "../checker/by-place.js";
+import type { Transaction } from "../db/request.js";
+import {
+  checks,
+  findings,
+  mentorMessages,
+  mentorThreads,
+  opportunities,
+  ruleVersions,
+  workItemRevisions,
+} from "../db/schema.js";
+import { type Level, nextLevel } from "./hints.js";
+
+export type SeenFrom = { workItemId: string; checkId: string; status: string };
+export type Thread = Awaited<ReturnType<typeof loadThreads>>[number];
+
+export async function loadThreads(tx: Transaction, check: SeenFrom) {
+  const rows = await tx
+    .select({
+      id: mentorThreads.id,
+      ruleId: mentorThreads.ruleId,
+      ruleVersionId: mentorThreads.ruleVersionId,
+      rule: ruleVersions.content,
+      state: mentorThreads.state,
+      level: mentorThreads.level,
+      outcome: mentorThreads.outcome,
+      createdAt: mentorThreads.createdAt,
+    })
+    .from(mentorThreads)
+    .innerJoin(ruleVersions, eq(ruleVersions.id, mentorThreads.ruleVersionId))
+    .where(eq(mentorThreads.workItemId, check.workItemId));
+  if (rows.length === 0) return [];
+
+  const ids = rows.map((row) => row.id);
+  const messages = await tx
+    .select({
+      threadId: mentorMessages.threadId,
+      id: mentorMessages.id,
+      author: mentorMessages.author,
+      level: mentorMessages.level,
+      source: mentorMessages.source,
+      text: mentorMessages.body,
+      createdAt: mentorMessages.createdAt,
+    })
+    .from(mentorMessages)
+    .where(inArray(mentorMessages.threadId, ids))
+    .orderBy(asc(mentorMessages.createdAt), asc(mentorMessages.id));
+  const found = await tx
+    .select({
+      id: findings.id,
+      ruleId: ruleVersions.ruleId,
+      checkId: findings.checkId,
+      revisionId: checks.revisionId,
+      kind: findings.kind,
+      location: findings.location,
+      span: findings.span,
+      quote: findings.quote,
+    })
+    .from(findings)
+    .innerJoin(checks, eq(checks.id, findings.checkId))
+    .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+    .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
+    .where(eq(workItemRevisions.workItemId, check.workItemId))
+    .orderBy(desc(checks.createdAt));
+  const results = await tx
+    .select({ ruleId: ruleVersions.ruleId })
+    .from(opportunities)
+    .innerJoin(ruleVersions, eq(ruleVersions.id, opportunities.ruleVersionId))
+    .where(eq(opportunities.checkId, check.checkId));
+  const hasResult = new Set(results.map((result) => result.ruleId));
+
+  return rows.map((row) => {
+    const ofRule = found.filter((finding) => finding.ruleId === row.ruleId);
+    // The places of the last check that found the problem: a newer one may still be busy.
+    const places = ofRule.filter((finding) => finding.checkId === ofRule[0]?.checkId).sort(byPlace);
+    return {
+      ...row,
+      level: row.level as Level,
+      messages: messages.filter((message) => message.threadId === row.id),
+      places: places.map((place) => ({ ...place, location: place.location as Location })),
+      unsure: places.every((place) => place.kind === "question"),
+      /** The check found the problem. */
+      found: places[0]?.checkId === check.checkId,
+      /** The check has no result for the rule, and may still get one. */
+      pending: !hasResult.has(row.ruleId) && check.status !== "done",
+    };
+  });
+}
+
+/** The most severe first, then in the order of the text (docs/design/mentor-policy.md). */
+export function byPriority(a: Thread, b: Thread): number {
+  const severity = (thread: Thread) => SEVERITIES.indexOf(thread.rule.severity);
+  const [x, y] = [a.places[0], b.places[0]];
+  return severity(a) - severity(b) || (x && y ? byPlace(x, y) : 0);
+}
+
+const STATES = { open: 0, waiting: 1, disputed: 2, closed: 2 };
+
+/** Open conversations first, then the waiting ones in the order they will open, then the
+ * rest. A conversation keeps its position while others open and close. */
+function inOrder(a: Thread, b: Thread): number {
+  if (a.state === "waiting" && b.state === "waiting") return byPriority(a, b);
+  const start = (thread: Thread) => (thread.messages[0]?.createdAt ?? thread.createdAt).getTime();
+  return STATES[a.state] - STATES[b.state] || start(a) - start(b) || (a.id < b.id ? -1 : 1);
+}
+
+export const threadViews = (threads: Thread[]) => [...threads].sort(inOrder).map(viewOf);
+
+/** Before level 3 nothing here may tell which rule it is, so fields are picked, not removed. */
+function viewOf(thread: Thread) {
+  const { id, state, level, pending, outcome, rule } = thread;
+  const canGoOn = state === "open" || state === "closed";
+  return {
+    id,
+    state,
+    kind: thread.unsure ? ("question" as const) : ("problem" as const),
+    level,
+    nextLevel: canGoOn && level < 3 ? nextLevel(level as 0 | 1 | 2, rule) : null,
+    pending,
+    outcome,
+    /** Disputes come with M5.5. */
+    dispute: null as "open" | "upheld" | "rejected" | null,
+    messages: thread.messages.map(({ threadId: _, ...message }) => message),
+    section: level >= 2 ? { ...rule.source } : null,
+    rule:
+      level === 3
+        ? {
+            id: rule.id,
+            title: rule.title,
+            statement: rule.statement,
+            goodExample: rule.examples.good,
+          }
+        : null,
+  };
+}

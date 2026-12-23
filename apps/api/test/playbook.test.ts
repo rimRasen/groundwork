@@ -11,6 +11,10 @@ import { createTestFirm } from "./firm.js";
 const read = (file: string) =>
   readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
 const playbook = parsePlaybookYaml(read("playbook.yaml"));
+const standards = {
+  CCS: read("client-communication-standard.md"),
+  WPS: read("workpaper-standard.md"),
+};
 const firm = createTestFirm("playbook-test");
 const versions = () =>
   firm.owner.db
@@ -20,7 +24,7 @@ const versions = () =>
 
 beforeAll(async () => {
   await firm.setUp();
-  await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+  await loadPlaybook(firm.owner.db, firm.organizationId, playbook, standards);
 });
 afterAll(() => firm.tearDown());
 
@@ -183,6 +187,74 @@ describe("the playbook over the API", () => {
     expect(off.versions).toHaveLength(before.length);
     await set(true);
     expect((await get("COMM-STR-02")).enabled).toBe(true);
+  });
+});
+
+describe("prepared questions", () => {
+  it("are left out of everything a junior can read", async () => {
+    const id = "COMM-TONE-02";
+    const questions = ["How would this read to someone who doesn't know you?"];
+    const { rule, version } = await get(id);
+    const saved = { version, rule: { ...rule, questions } };
+    await firm.call("admin", "PUT", `/admin/playbook/rules/${id}`, saved);
+    const text = async (who: "junior" | "manager" | "admin", path: string) => {
+      const res = await firm.call(who, "GET", path);
+      expect(res.status).toBe(200);
+      return res.text();
+    };
+    for (const path of ["/playbook", `/playbook/rules/${id}`]) {
+      const forJunior = await text("junior", path);
+      expect(forJunior).not.toContain("questions");
+      expect(forJunior).not.toContain(questions[0]);
+      expect(forJunior).toContain(rule.statement);
+      expect(await text("manager", path)).toContain(questions[0]);
+      expect(await text("admin", path)).toContain(questions[0]);
+    }
+  });
+});
+
+describe("a section of a standard", () => {
+  const section = (who: "junior" | "manager" | "admin" | "outsider", path = "CCS/2.2") =>
+    firm.call(who, "GET", `/playbook/sections/${path}`);
+
+  it("can be read by everyone in the firm, and by nobody else", async () => {
+    for (const who of ["junior", "manager", "admin"] as const) {
+      const res = await section(who);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        document: { id: "CCS", name: "Client Communication Standard" },
+        section: "2.2",
+        title: "Requests",
+        text: expect.stringMatching(/^When an email asks the client for something/),
+      });
+    }
+    expect((await section("outsider")).status).toBe(404);
+    expect((await firm.app.request("/playbook/sections/CCS/2.2")).status).toBe(401);
+  });
+
+  it("is not found when the document has no such section", async () => {
+    for (const path of ["CCS/9.9", "XXX/2.2"]) {
+      const res = await section("junior", path);
+      expect([res.status, await res.json()]).toEqual([
+        404,
+        { error: { code: "section_not_found" } },
+      ]);
+    }
+  });
+
+  it("exists for every rule, and follows the document when it is loaded again", async () => {
+    for (const { source } of playbook.rules) {
+      expect((await section("junior", `${source.document}/${source.section}`)).status).toBe(200);
+    }
+    const CCS = "# New Standard (CCS)\n\n### 2.2 Asking\nAsk.";
+    const text = async () => (await section("junior")).json();
+    await loadPlaybook(firm.owner.db, firm.organizationId, playbook, { CCS });
+    expect(await text()).toMatchObject({ document: { name: "New Standard" }, text: "Ask." });
+    expect((await section("junior", "CCS/3.1")).status).toBe(404);
+    // Without the document's text nothing changes.
+    await loadPlaybook(firm.owner.db, firm.organizationId, playbook);
+    expect(await text()).toMatchObject({ document: { name: "New Standard" }, text: "Ask." });
+    expect((await section("junior", "WPS/2.1")).status).toBe(200);
   });
 });
 

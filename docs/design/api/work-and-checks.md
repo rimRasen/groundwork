@@ -66,13 +66,14 @@ One shape for everything the workspace needs. Every action on a conversation ans
   status: "running" | "done" | "failed",
   startedAt, finishedAt,
   findings: [{ id, threadId, kind, location, span, quote }],
-  threads: [Thread],                 // M5.2: open first, then waiting, then the rest
+  threads: [Thread],                 // open first, then waiting, then the rest
   selfReview: { spotted, total, marks: [{ location, span, spotted }] } | null,   // M5.8, once done
   hidden: 0                          // M6.7: problems it holds back because help is fading
 }
 ```
 
-- **Until their slices:** `threads` is `[]`, `selfReview` is `null`, `hidden` is `0`, and a finding's `threadId` is `null`.
+- **Until their slices:** `selfReview` is `null` and `hidden` is `0`.
+- **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
 - If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone.

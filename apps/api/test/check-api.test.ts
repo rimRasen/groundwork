@@ -68,7 +68,7 @@ type View = {
   finishedAt: string | null;
   findings: {
     id: string;
-    threadId: null;
+    threadId: string;
     kind: string;
     location: string;
     span: { start: number; end: number } | { cells: string[] } | null;
@@ -162,7 +162,7 @@ describe("checking", () => {
     expect(last.finishedAt).toMatch(/^\d{4}-.*Z$/);
     expect(last.findings).toContainEqual({
       id: expect.any(String),
-      threadId: null,
+      threadId: expect.any(String),
       kind: "question",
       location: "email.body",
       span: { start: 10, end: 18 },
@@ -399,7 +399,7 @@ describe("what a finding reveals", () => {
         ...["findings", "threads", "selfReview", "hidden"],
       ].sort(),
     );
-    expect(check).toMatchObject({ threads: [], selfReview: null, hidden: 0 });
+    expect(check).toMatchObject({ selfReview: null, hidden: 0 });
     expect(check.findings.length).toBeGreaterThan(3);
     for (const { quote, location, kind, ...finding } of check.findings) {
       expect(Object.keys(finding).sort()).toEqual(["id", "span", "threadId"]);

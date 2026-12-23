@@ -46,7 +46,9 @@ try {
     if (step === "register") {
       await loadRegister(db, id, parseRegister(read("data/firm/register.yaml")));
     } else if (step === "playbook") {
-      await loadPlaybook(db, id, parsePlaybookYaml(read(file ?? "data/firm/playbook.yaml")));
+      const playbook = parsePlaybookYaml(read(file ?? "data/firm/playbook.yaml"));
+      const standards = Object.entries(playbook.documents).map(([key, path]) => [key, read(path)]);
+      await loadPlaybook(db, id, playbook, Object.fromEntries(standards));
     } else if (step !== "people") {
       throw new Error("usage: pnpm seed people | register | playbook [file] | firm");
     }

@@ -54,6 +54,8 @@ export async function replyToJunior(
   ai: AiClient,
   input: ReplyInput,
   guard: ReplyGuard = () => true,
+  /** Ends the wait for the model, retries included. Then a template answers. */
+  signal?: AbortSignal,
 ): Promise<Reply> {
   let answer: z.infer<typeof Answer>;
   try {
@@ -64,13 +66,14 @@ export async function replyToJunior(
       schema: Answer,
       temperature: 0,
       maxOutputTokens: 2000,
+      signal,
     });
     answer = output;
   } catch (error) {
     // A test without its recording must fail, not pass with a template.
     if (error instanceof CassetteMissingError) throw error;
     const failure = error instanceof Error ? error.name : "unknown";
-    return { ...template(input, `${words.cannotAnswer} ${offer(input)}`), kind: null, failure };
+    return { ...noAnswer(input), failure };
   }
 
   const { kind } = answer;
@@ -97,6 +100,12 @@ export async function replyToJunior(
     }
   }
 }
+
+/** When the model can't answer: the offer of the next step. */
+export const noAnswer = (input: ReplyInput): Reply => ({
+  ...template(input, `${words.cannotAnswer} ${offer(input)}`),
+  kind: null,
+});
 
 const offer = ({ level, rule }: ReplyInput) => words.offer[nextLevel(level, rule)];
 

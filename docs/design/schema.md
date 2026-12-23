@@ -20,7 +20,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `skill_snapshots` | read | read | no | no |
 | `readiness_reports` | read, once it leaves `draft` | read, write | no | no |
 | `view_log` | read | add; read own entries | no | no |
-| `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
+| `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
 
 - **Another organization** sees nothing in any table.
@@ -34,12 +34,13 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 ```
 organizations ─ members ─ users ─ manager_assignments
 clients ─ engagements ─ engagement_workpapers        firm_staff
+playbook_documents ─ playbook_sections
 skills ─┐
 rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
-     │                                     └─ findings ─┬─ mentor_threads ─ mentor_messages
-     └─ self_reviews                                    └─ disputes
+     ├─ self_reviews                       └─ findings ─ disputes
+     └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 ```
 
@@ -47,6 +48,8 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Checks:** `started_at` is set when a check starts and again when a failed one is retried. One that is still `running` after two minutes counts as failed (`apps/api/src/checker/check-view.ts`); the row itself keeps `running` until a retry.
 - **First draft:** the revision of the first check has `is_first_draft`; the database allows one per work item.
 - **Rule versions:** opportunities, findings and events point at the version they were made with. `scored` says whether its results count (D-019).
+- **Conversations:** `mentor_threads` has one row per rule and work item (unique), with `rule_id` and the `rule_version_id` whose words the mentor uses. Its places are the findings of that rule, so findings don't point to it. A problem closed as "fine as it is" gets the outcome `fine_as_it_is`; the database refuses an evidence event with it, so it can't count.
+- **Standards:** `playbook_documents.name` and `playbook_sections` (section number, title, text) hold what the mentor shows at level 2. `pnpm seed playbook` loads them; until then a document is called by its key and has no sections.
 - **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
