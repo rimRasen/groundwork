@@ -396,9 +396,9 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** `docs/design/schema.md`, `mentor-policy.md`.
 
 **Tasks**
-- [ ] Endpoints for auth, users, playbook, work items, checks, findings, mentor threads, progress, dashboard, reports
-- [ ] Error format; pagination; role per endpoint
-- [ ] Mark every endpoint that returns data about a junior with who can see it (D-013)
+- [x] Endpoints for auth, users, playbook, work items, checks, findings, mentor threads, progress, dashboard, reports
+- [x] Error format; pagination; role per endpoint
+- [x] Mark every endpoint that returns data about a junior with who can see it (D-013)
 
 **Done when**
 - [ ] Every screen in M2.7 can be built from endpoints in `api.md`
