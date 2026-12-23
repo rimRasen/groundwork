@@ -47,7 +47,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 **Finishing:**
 1. Run every check that applies and show real output. Go through "Done when" item by item.
 2. Record technical choices (library, layout, pattern, default value, workaround) as a new `decisions/T-<nnn>.md` with one line in the `DECISIONS.md` index. Update "Current status" in CLAUDE.md, and its other sections if commands, architecture or conventions changed.
-3. Commit `M<n>.<k>: <summary>`, push the branch, open a PR with `.github/pull_request_template.md` filled in. Rasen merges.
+3. Commit `M<n>.<k>: <summary>`, push the branch, open a PR with `.github/pull_request_template.md` filled in. Merge it once CI passes (Rasen approved this for all pull requests).
 4. Report: what changed and why, how the logic works (step by step for checker, mentor and skill-model slices), what's unsure, and the next 1–3 unblocked slices.
 
 **A decision** ("let's decide D-009"): no implementation code. Explain the question, give 2–3 options with trade-offs, recommend one, record the choice in `decisions/` and the index.
@@ -83,7 +83,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 ## Conventions
 - TypeScript strict everywhere; zod for all data crossing a boundary (API, LLM output, files).
 - `packages/core` has no I/O and no Node-only imports, so it runs in browsers and add-ins.
-- Errors: domain errors in services; HTTP mapping only in the API's error handler.
+- Errors: domain errors in services; HTTP mapping only in the API's error handler. Log errors with `logError` or `reasonOf` (`apps/api/src/errors.ts`): a failed query's message contains people's work.
 - No user-visible text hard-coded: interface text in `apps/web/src/locales/en.json` (English only, D-009), used with `t("key")`; keys are type-checked. The API returns codes plus data.
 - Config from environment variables, documented in `.env.example`: core API settings are validated at startup (`apps/api/src/config.ts`); LLM settings are separate (`apps/api/src/ai/settings.ts`), so scripts can use the AI client without a database. Secrets never in code, tests, logs or commits.
 - Tests next to the code (`*.test.ts`) or under `apps/api/test/`. Fictional data only.
