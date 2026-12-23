@@ -41,6 +41,15 @@ const AiJudgedCheck = z.strictObject({
   hints: z.record(z.string(), ParamValue).default({}),
 });
 
+/** One sentence, shown word for word at hint level 1 (docs/design/mentor-policy.md). */
+const Question = z
+  .string()
+  .max(160)
+  .regex(
+    /^(?!.*[.!?]\s)\S[^\n?]*\w[^\n?]*\?$/,
+    "must be one sentence that ends with a question mark",
+  );
+
 export const RuleSchema = z.strictObject({
   id: id(RULE_ID, "COMM-DIS-01"),
   title: z.string().min(3).max(80),
@@ -58,6 +67,8 @@ export const RuleSchema = z.strictObject({
   check: z.discriminatedUnion("type", [DeterministicCheck, AiJudgedCheck]),
   location: z.enum(keys(LOCATIONS)),
   examples: z.strictObject({ good: z.string().min(1), bad: z.string().min(1) }),
+  /** Written and reviewed by a person (D-023). Without them the mentor skips level 1. */
+  questions: z.array(Question).min(1).max(2).optional(),
   enabled: z.boolean().default(true),
 });
 

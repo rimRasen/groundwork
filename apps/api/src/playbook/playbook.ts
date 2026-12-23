@@ -15,7 +15,8 @@ import { AppError } from "../errors.js";
 const contentOf = (rule: Rule): Rule => ({ ...rule, enabled: true });
 
 /** The parts that decide what counts as a mistake. Changing one means measuring again. */
-const whatIsChecked = ({ title: _t, severity: _s, source: _o, ...rest }: Rule) => rest;
+const whatIsChecked = ({ title: _t, severity: _s, source: _o, questions: _q, ...rest }: Rule) =>
+  rest;
 
 /** The newest version of every rule, or of one. */
 export async function latestVersions(tx: Transaction, organizationId: string, key?: string) {

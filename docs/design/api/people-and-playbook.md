@@ -30,5 +30,5 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 
 - `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`.
 - When a rule is refused, `fields` holds paths inside the rule: `check.params.pattern`.
-- M5.1 adds `questions` to `rule` (D-023).
+- `rule` may have `questions`, one or two (D-023). A refused one is named in `fields` as `questions.0`.
 - Juniors may read the whole playbook. That gives nothing away as long as no finding says which rule it is about, so the web app must never guess the rule from a place.
