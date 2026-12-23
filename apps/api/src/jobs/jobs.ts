@@ -4,15 +4,12 @@
  * its tables beforehand. With several API processes, each job still runs in one of them.
  */
 import { PgBoss } from "pg-boss";
+import { logError } from "../errors.js";
 import { RETENTION_QUEUE } from "./setup.js";
 
 export type Jobs = { retention: () => Promise<void> };
 
-export function startJobs(
-  url: string,
-  jobs: Jobs,
-  onError: (error: unknown) => void = console.error,
-) {
+export function startJobs(url: string, jobs: Jobs, onError: (error: unknown) => void = logError) {
   const boss = new PgBoss({ connectionString: url, max: 2, migrate: false, createSchema: false });
   boss.on("error", onError);
   boss.on("warning", ({ message }) => console.warn(`Background jobs: ${message}`));

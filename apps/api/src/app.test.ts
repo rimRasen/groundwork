@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { DrizzleQueryError } from "drizzle-orm";
+import { describe, expect, it, vi } from "vitest";
 import { withoutDatabase } from "../test/fakes.js";
 import { createApp } from "./app.js";
 import { AppError } from "./errors.js";
@@ -46,5 +47,20 @@ describe("error handling", () => {
     const res = await app.request("/crash");
     expect(res.status).toBe(500);
     expect(await res.json()).toEqual({ error: { code: "internal_error" } });
+  });
+
+  it("logs a failed query without the values it was sent, but says where it happened", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const app = healthyApp();
+    app.get("/crash", () => {
+      const cause = Object.assign(new Error("Key (body)=(Dear Ben)"), { code: "23505" });
+      throw new DrizzleQueryError("insert into work_items", ["Dear Ben,\n    at the bank"], cause);
+    });
+    await app.request("/crash");
+    const logged = log.mock.calls.flat().map(String).join("\n");
+    log.mockRestore();
+    expect(logged).toContain("failed query (23505)");
+    expect(logged).toContain("app.test.ts");
+    expect(logged).not.toMatch(/Dear Ben|at the bank/);
   });
 });
