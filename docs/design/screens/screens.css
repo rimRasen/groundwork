@@ -1,0 +1,369 @@
+/* Shared look of the mock-ups: grey boxes and real words. Not the app's design. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f1f1f1;
+  color: #222;
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+h2 {
+  font-size: 17px;
+  margin: 24px 0 8px;
+}
+h3 {
+  font-size: 15px;
+  margin: 0;
+}
+p {
+  margin: 6px 0;
+}
+a {
+  color: inherit;
+}
+.mock {
+  background: #222;
+  color: #ddd;
+  font-size: 12px;
+  padding: 6px 16px;
+}
+.mock a {
+  margin-right: 10px;
+  white-space: nowrap;
+}
+.bar {
+  align-items: center;
+  background: #fff;
+  border-bottom: 1px solid #bbb;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 10px 16px;
+}
+.bar .here {
+  font-weight: 600;
+  text-decoration: none;
+}
+.bar .who {
+  margin-left: auto;
+}
+main {
+  margin: 0 auto;
+  max-width: 1240px;
+  padding: 18px 16px 48px;
+}
+.small {
+  color: #555;
+  font-size: 13px;
+}
+.box {
+  background: #fff;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  margin: 0 0 14px;
+  padding: 14px;
+}
+.note {
+  background: #e4e4e4;
+  border-left: 4px solid #777;
+  font-size: 13px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+}
+.row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.push {
+  margin-left: auto;
+}
+button,
+.button {
+  background: #fff;
+  border: 1px solid #666;
+  border-radius: 4px;
+  color: #222;
+  font: inherit;
+  padding: 5px 11px;
+}
+button.main {
+  background: #333;
+  color: #fff;
+}
+button.quiet {
+  border-color: #bbb;
+  font-size: 13px;
+  padding: 3px 8px;
+}
+button:disabled {
+  background: #ddd;
+  border-color: #bbb;
+  color: #666;
+}
+input,
+select,
+textarea {
+  background: #fff;
+  border: 1px solid #888;
+  border-radius: 4px;
+  font: inherit;
+  max-width: 100%;
+  padding: 5px 8px;
+  width: 100%;
+}
+input[type="checkbox"] {
+  width: auto;
+}
+label {
+  display: block;
+  margin: 8px 0;
+}
+.tag {
+  border: 1px solid #888;
+  border-radius: 10px;
+  font-size: 12px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+/* Tables */
+.scroll {
+  overflow-x: auto;
+}
+table {
+  background: #fff;
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  border: 1px solid #ccc;
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  background: #e8e8e8;
+  font-weight: 600;
+}
+.area th {
+  background: #d6d6d6;
+}
+.num {
+  text-align: right;
+}
+
+/* Work on the left, mentor on the right; below each other on a phone */
+.work {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) 390px;
+}
+.letter {
+  white-space: pre-line;
+}
+.whole {
+  border-left: 5px solid #666;
+  padding-left: 12px;
+}
+mark {
+  background: #d4d4d4;
+  border-bottom: 2px solid #333;
+  color: inherit;
+  padding: 1px 2px;
+}
+mark.ask {
+  background: #f4f4f4;
+  border: 1px dashed #333;
+}
+mark.wait {
+  background: #efefef;
+  border-bottom: 1px solid #999;
+}
+td.hit {
+  background: #d4d4d4;
+  outline: 2px solid #333;
+  outline-offset: -2px;
+}
+td.wait {
+  background: #efefef;
+  outline: 1px solid #999;
+  outline-offset: -1px;
+}
+.chip {
+  background: #333;
+  border-radius: 9px;
+  color: #fff;
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  min-width: 18px;
+  padding: 0 4px;
+  text-align: center;
+}
+.chip.ask {
+  background: #fff;
+  border: 1px dashed #333;
+  color: #222;
+}
+.chip.wait {
+  background: #999;
+}
+
+/* Mentor panel */
+.panel {
+  background: #fff;
+  border: 1px solid #888;
+  border-radius: 4px;
+  margin: 0 0 14px;
+}
+.panel > header {
+  border-bottom: 1px solid #ccc;
+  padding: 10px 12px;
+}
+.state {
+  background: #e4e4e4;
+  border-bottom: 1px solid #ccc;
+  padding: 8px 12px;
+}
+.talk {
+  border-bottom: 1px solid #ccc;
+  padding: 10px 12px;
+}
+.talk:last-child {
+  border-bottom: 0;
+}
+.talk.shut {
+  background: #f6f6f6;
+}
+.steps {
+  color: #777;
+  font-size: 12px;
+  margin: 3px 0 8px;
+}
+.steps b {
+  color: #222;
+  text-decoration: underline;
+}
+.says {
+  background: #ececec;
+  border-radius: 4px;
+  margin: 6px 24px 6px 0;
+  padding: 7px 10px;
+}
+.says.me {
+  background: #fff;
+  border: 1px solid #aaa;
+  margin: 6px 0 6px 24px;
+}
+.says small {
+  color: #555;
+  display: block;
+}
+.section {
+  border: 1px solid #999;
+  font-size: 14px;
+  margin: 6px 0;
+  padding: 8px 10px;
+}
+.reply {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+.always {
+  border-top: 1px dotted #aaa;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.states {
+  align-items: start;
+  display: grid;
+  gap: 8px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* Numbers */
+.skills {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+}
+.skills .box {
+  margin: 0;
+}
+.chart {
+  display: block;
+  height: auto;
+  margin: 8px 0 4px;
+  max-width: 340px;
+  width: 100%;
+}
+.grid tr:not(.area) th:first-child {
+  left: 0;
+  position: sticky;
+}
+.grid td {
+  min-width: 170px;
+}
+summary {
+  cursor: pointer;
+}
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+}
+.stages li {
+  background: #fff;
+  border: 1px solid #aaa;
+  padding: 3px 12px;
+}
+.stages .now {
+  background: #333;
+  color: #fff;
+}
+.two {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+@media (max-width: 820px) {
+  .work,
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .states,
+  .skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar .who {
+    margin-left: 0;
+  }
+}
+@media print {
+  .mock,
+  .bar,
+  .noprint {
+    display: none;
+  }
+}
+.link {
+  text-decoration: underline;
+}

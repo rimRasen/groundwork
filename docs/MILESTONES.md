@@ -413,12 +413,12 @@ Find out whether the riskiest part works, then fix the shapes everything else bu
 **Read first:** PROJECT_REPORT section 5; D-007.
 
 **Tasks**
-- [ ] Sketch each screen (paper photo, Excalidraw or a quick HTML mock)
-- [ ] Walk through one email from first draft to fixed, screen by screen
-- [ ] Check every manager screen against D-013: does the junior see the same?
+- [x] Sketch each screen (paper photo, Excalidraw or a quick HTML mock)
+- [x] Walk through one email from first draft to fixed, screen by screen
+- [x] Check every manager screen against D-013: does the junior see the same?
 
 **Done when**
-- [ ] The walkthrough covers check → hint → revision → fixed → progress updates
+- [x] The walkthrough covers check → hint → revision → fixed → progress updates
 
 ### M2.8 · LLM client with record/replay
 `area:ai` `size:S` `depends:M0.3`
