@@ -6,7 +6,7 @@ Part of [api.md](../api.md).
 
 | Endpoint | Status | Answers |
 |---|---|---|
-| `GET /me/progress` | M6.2 | `{ window: { from, to }, skills: [Estimate], coaching: { fixedYourself, closed } }` over the last 90 days |
+| `GET /me/progress` | built | `{ window: { from, to }, skills: [Estimate], coaching: { fixedYourself, closed } }` over the last 90 days |
 | `GET /me/manager-view?month=` | M7.1 | the same `ManagerView` the manager gets, made by the same function |
 | `PUT /me/skills/:id/help` | M6.7, outline | takes `{ step: "full" }`: more help again |
 | `GET /me/lasting` | M6.8, outline | problems that did not come back |
@@ -25,7 +25,14 @@ Estimate = {
 }
 Period = { from, to, opportunities, problems, rate }     // from and to are months
 ```
-How each is calculated: `skill-model.md`. The web app builds the sentence from these fields.
+How each is calculated: `skill-model.md`. The web app builds the sentence from these fields (`apps/web/src/components/progress/sentences.ts`).
+
+- **`window`** is in days, in UTC: today and the 89 days before it, both ends included.
+- **`skills`** has every skill of the firm, also those without evidence.
+- **`trend` in the live view** is about finished months: the last one against the one before, or the three months up to it against the three before. This month joins once it is over. A period is `null` below 5 opportunities.
+- **Six months of history** means that the junior's first scored first draft, in any skill, is from the first of the six months or earlier.
+- **`months`** are the six finished months up to the one the trend is about, oldest first. `rate` and `range` are `null` below 5 opportunities.
+- **`coaching.closed`** counts `fixed_after_*`, `revealed` and `short_on_time` in the same 90 days. Overridden and disputed problems and `not_scored` events are left out.
 
 **Who can see it:** `/me/progress` is for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
 

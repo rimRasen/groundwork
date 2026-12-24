@@ -2,7 +2,7 @@
  * The numbers of the checker evaluation (M4.7): from verdicts and labels to rates, and from
  * rates to the targets in docs/eval/targets.md. Pure, and nothing here is rounded.
  */
-import { type Range, wilson } from "./wilson.js";
+import { likelyRange, type Range } from "@groundwork/core";
 
 /** What the checker said about one rule on one item. */
 export type Verdict =
@@ -40,7 +40,14 @@ export type Score = {
 export const PROBLEM_RATE = 0.1;
 
 const rateOf = (count: number, total: number): Rate | null =>
-  total === 0 ? null : { count, total, rate: count / total, range: wilson(count, total) };
+  total === 0
+    ? null
+    : {
+        count,
+        total,
+        rate: count / total,
+        range: likelyRange({ opportunities: total, problems: count }),
+      };
 
 /** Of all flags, the share that is right, when this share of the work has the problem. */
 export function precisionAt(problemRate: number, recall: number, falseAlarmRate: number) {

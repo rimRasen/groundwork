@@ -46,7 +46,7 @@ Words this project uses with a specific meaning.
 
 **Skill estimate.** Per junior per skill: a rate, how much evidence it rests on, a likely range and a trend.
 
-**Snapshot.** A skill estimate frozen at the end of a period (a month), so trends can be shown.
+**Snapshot.** A skill estimate frozen at the end of a month, so trends can be shown. Only an upheld dispute changes it.
 
 **Readiness report.** A report on a junior's skills for a hiring or end-of-internship decision. Evidence only, no score or recommendation; the junior can comment.
 

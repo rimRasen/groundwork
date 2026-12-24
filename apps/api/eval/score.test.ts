@@ -1,4 +1,5 @@
 /** Every expected number here was worked out by hand from docs/eval/targets.md. */
+import { likelyRange } from "@groundwork/core";
 import { describe, expect, it } from "vitest";
 import {
   type Example,
@@ -8,7 +9,6 @@ import {
   score,
   type Verdict,
 } from "./score.js";
-import { wilson } from "./wilson.js";
 
 const times = (count: number, label: Label, ...verdicts: Verdict[]): Example[] =>
   Array.from({ length: count }, () => ({ label, verdicts }));
@@ -28,17 +28,20 @@ const inThreeRuns = (examples: Example[]): Example[] =>
     verdicts: [verdict, verdict, verdict],
   }));
 
-describe("wilson", () => {
+describe("the likely range", () => {
+  const range = (count: number, total: number) =>
+    likelyRange({ opportunities: total, problems: count });
+
   it("gives the 90% range", () => {
     // 8 of 10: (0.8 + 0.1353 ± 1.645 × 0.15088) / 1.2706
-    expect(wilson(8, 10).low).toBeCloseTo(0.541, 3);
-    expect(wilson(8, 10).high).toBeCloseTo(0.931, 3);
+    expect(range(8, 10).low).toBeCloseTo(0.541, 3);
+    expect(range(8, 10).high).toBeCloseTo(0.931, 3);
   });
 
   it("starts at exactly 0 and ends at exactly 1", () => {
-    expect(wilson(0, 20).low).toBe(0);
-    expect(wilson(0, 20).high).toBeCloseTo(0.119, 3); // 2.706 / 22.706
-    expect(wilson(20, 20).high).toBe(1);
+    expect(range(0, 20).low).toBe(0);
+    expect(range(0, 20).high).toBeCloseTo(0.119, 3); // 2.706 / 22.706
+    expect(range(20, 20).high).toBe(1);
   });
 });
 

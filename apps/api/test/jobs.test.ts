@@ -1,4 +1,4 @@
-/** pg-boss as the restricted app role: it runs the daily job, and can't do more (M3.8). */
+/** pg-boss as the restricted app role: it runs the planned jobs, and can't do more. */
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDatabase } from "../src/db/client.js";
 import { startJobs } from "../src/jobs/jobs.js";
@@ -16,25 +16,52 @@ afterAll(async () => {
   await Promise.all([owner.close(), app.close()]);
 });
 
-/** As if the API was last running two days ago. */
-async function missTwoDays() {
-  const then = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+/** For the jobs a test is not about. */
+const idle = { retention: async () => {}, snapshot: async () => {} };
+
+/** As if the API was last running this many days ago. */
+async function missDays(days: number) {
+  const then = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
   await owner.sql`update pgboss.version set cron_on = ${then}`;
   await owner.sql`update pgboss.schedule set sent_on = ${then}, updated_on = ${then}, created_on = ${then}`;
 }
 
-describe("the retention job", () => {
-  it("is planned once a day", async () => {
-    expect(await app.sql`select name, cron, timezone from pgboss.schedule`).toEqual([
-      { name: "retention", cron: "0 3 * * *", timezone: "UTC" },
-    ]);
-  });
+it("plans the retention job once a day and the snapshots once a month", async () => {
+  expect(await app.sql`select name, cron, timezone from pgboss.schedule order by name`).toEqual([
+    { name: "retention", cron: "0 3 * * *", timezone: "UTC" },
+    { name: "snapshot", cron: "0 4 1 * *", timezone: "UTC" },
+  ]);
+});
 
+describe("the snapshot job", () => {
+  it("runs once after the API was down for months", async () => {
+    await missDays(100);
+    const errors: unknown[] = [];
+    const snapshot = vi.fn(async () => {});
+    const jobs = startJobs(testDatabaseUrl, { ...idle, snapshot }, (error) => errors.push(error));
+    try {
+      await jobs.started;
+      await vi.waitFor(
+        async () =>
+          expect(
+            await owner.sql`select state::text from pgboss.job where name = 'snapshot'`,
+          ).toEqual([{ state: "completed" }]),
+        { timeout: 30_000 },
+      );
+    } finally {
+      await jobs.stop();
+    }
+    expect(snapshot).toHaveBeenCalledTimes(1);
+    expect(errors).toEqual([]);
+  }, 40_000);
+});
+
+describe("the retention job", () => {
   it("runs once after the API was down at 03:00, without errors", async () => {
-    await missTwoDays();
+    await missDays(2);
     const errors: unknown[] = [];
     const retention = vi.fn(async () => {});
-    const jobs = startJobs(testDatabaseUrl, { retention }, (error) => errors.push(error));
+    const jobs = startJobs(testDatabaseUrl, { ...idle, retention }, (error) => errors.push(error));
     try {
       await jobs.started;
       await vi.waitFor(() => expect(retention).toHaveBeenCalled(), { timeout: 20_000 });
@@ -53,13 +80,13 @@ describe("the retention job", () => {
   }, 40_000);
 
   it("is tried again after a failure, and the error's details stay out of the database", async () => {
-    await missTwoDays();
+    await missDays(2);
     const errors: unknown[] = [];
     const failure = new Error("Failing row contains (secret words)");
     const retention = vi.fn(async () => {
       throw failure;
     });
-    const jobs = startJobs(testDatabaseUrl, { retention }, (error) => errors.push(error));
+    const jobs = startJobs(testDatabaseUrl, { ...idle, retention }, (error) => errors.push(error));
     try {
       await jobs.started;
       await vi.waitFor(
