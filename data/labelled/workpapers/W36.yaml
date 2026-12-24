@@ -1,0 +1,80 @@
+id: W36
+note: Good explanation of the exception inside a vague conclusion. The objective says completeness in everyday
+  words.
+engagement: TWB-FY26
+file: W36.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: Show that no supplier debt from 2026 is missing from trade payables, by laying the ledger balances
+      next to the suppliers' own statements.
+  lines:
+  - description: Castlegate Flour Mills
+    source: Supplier statement 31.12.26
+    per_client: 41200
+    per_audit: 44440
+    difference: -3240
+    tick: X
+  - description: Penrose Dairy
+    source: Supplier statement 31.12.26
+    per_client: 23990
+    per_audit: 23990
+    difference: 0
+    tick: S
+  - description: Solano Imports
+    source: Supplier statement 31.12.26
+    per_client: 11360
+    per_audit: 11360
+    difference: 0
+    tick: S
+  totals:
+    per_client: 76550
+    per_audit: 79790
+    difference: -3240
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 76550
+    tick: T
+  unreconciled: -3240
+  legend:
+  - symbol: S
+    meaning: Agreed to supplier statement
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Looks good. The only point is Castlegate Flour Mills, where the ledger is €3,240 lower than the
+    statement because a delivery of 29 December was booked in January. Adjustment proposed and posted by the
+    client on 19 January. Rest agrees.
+  signoff:
+    preparer:
+      initials: SW
+      date: 20.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: '"Looks good" and "rest agrees": completeness is not addressed and no balance is concluded on.'

@@ -1,0 +1,85 @@
+id: W82
+note: Swapped digits in the exception, so €180 stays unexplained; one legend entry is only a source.
+engagement: TWB-FY26
+file: W82.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-1
+    title: 'Trade receivables: lead schedule'
+    objective: To confirm that trade receivables at 31 December 2026 exist and are accurately recorded by agreeing
+      each customer group to the ledger and to the replies in D-3.
+  lines:
+  - description: Supermarkets
+    source: D-3
+    per_client: 83800
+    per_audit: 83800
+    difference: 0
+    tick: ✓
+  - description: Hotels and cafés
+    source: D-3
+    per_client: 45300
+    per_audit: 46940
+    difference: -1640
+    tick: X
+  - description: Small shops
+    source: Sales ledger report
+    per_client: 18900
+    per_audit: 18900
+    difference: 0
+    tick: L
+  totals:
+    per_client: 148000
+    per_audit: 149640
+    difference: -1640
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 148000
+    tick: T
+  unreconciled: -1640
+  legend:
+  - symbol: ✓
+    meaning: Agreed to customers' replies in D-3
+  - symbol: L
+    meaning: Sales ledger
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Hotels and cafés show a difference of €1,460, a December invoice to Millbank Cafés that was posted
+    to the wrong year and has since been corrected by the client. Trade receivables of €148,000 at 31 December
+    2026 exist and, with this correction, are accurately recorded.
+  signoff:
+    preparer:
+      initials: CM
+      date: 25.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: 'L is explained as "Sales ledger": a document, not what was done with it.'
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The sheet shows a difference of €1,640, the conclusion explains €1,460.

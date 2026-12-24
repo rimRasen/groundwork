@@ -1,0 +1,83 @@
+id: W68
+note: 'Exception fully explained, but there is no overall conclusion: only an account of the work.'
+engagement: TWB-FY26
+file: W68.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-2
+    title: Search for unrecorded liabilities
+    objective: To test whether trade payables at 31 December 2026 are complete by examining invoices received and
+      payments made between 1 and 15 January 2027 for goods delivered before year end.
+  lines:
+  - description: Castlegate Flour Mills
+    source: Invoice 88213, delivery note 29.12.26
+    per_client: 0
+    per_audit: 3240
+    difference: -3240
+    tick: X
+  - description: Penrose Dairy
+    source: Invoice 4471, delivery note 05.01.27
+    per_client: 0
+    per_audit: 0
+    difference: 0
+    tick: N
+  - description: Brightwater Energy
+    source: Meter bill Dec 2026
+    per_client: 2980
+    per_audit: 2980
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 2980
+    per_audit: 6220
+    difference: -3240
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 2980
+    tick: T
+  unreconciled: -3240
+  legend:
+  - symbol: ✓
+    meaning: Agreed to the supplier invoice and to the accruals listing
+  - symbol: N
+    meaning: 'Delivery note inspected: goods arrived in January, so no liability at year end'
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: I went through all invoices over €1,000 received up to 15 January and compared each with its
+    delivery note. Castlegate Flour Mills delivered on 29 December but the invoice for €3,240 was only booked
+    in January. An adjustment for €3,240 has been proposed to Ben Clarke and he has accepted it. I also read
+    the payment run of 8 January.
+  signoff:
+    preparer:
+      initials: OH
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: Describes the work and the adjustment but never says whether trade payables are complete, nor the
+      balance concluded on.

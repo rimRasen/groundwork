@@ -1,0 +1,84 @@
+id: W90
+note: 'An X tick with no difference in the amounts: it still counts as an exception and needs an explanation.'
+engagement: TWB-FY26
+file: W90.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-2
+    title: Inventory count attendance
+    objective: To confirm that inventory at 31 December 2026 exists by recounting a sample from the count sheets.
+  lines:
+  - description: Strong white flour
+    source: Count sheet 3
+    per_client: 7380
+    per_audit: 7380
+    difference: 0
+    tick: ✓
+  - description: Rye flour
+    source: Count sheet 3
+    per_client: 2140
+    per_audit: 2140
+    difference: 0
+    tick: X
+  - description: Butter
+    source: Count sheet 3
+    per_client: 9490
+    per_audit: 9490
+    difference: 0
+    tick: ✓
+  - description: Bread bags
+    source: Count sheet 7
+    per_client: 4310
+    per_audit: 4310
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 23320
+    per_audit: 23320
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 23320
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Recounted by us and agreed to count sheet
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the stock listing behind B-1
+  conclusion: We recounted four items and the quantities agreed with the count sheets. Inventory in the sample
+    of €23,320 at 31 December 2026 exists.
+  signoff:
+    preparer:
+      initials: LF
+      date: 04.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: Rye flour is marked X, but the conclusion says nothing about it. The difference is 0, so the reader
+      can't tell what the exception was.

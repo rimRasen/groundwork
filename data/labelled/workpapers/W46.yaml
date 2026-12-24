@@ -1,0 +1,70 @@
+id: W46
+note: A legend entry that starts with "Checked" but then describes the procedure.
+engagement: TWB-FY26
+file: W46.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-2
+    title: Inventory count attendance
+    objective: To obtain evidence that inventory at 31 December 2026 exists by attending the count at the main
+      bakery and testing in both directions, from sheet to shelf and from shelf to sheet.
+  lines:
+  - description: Sheet to shelf (12 items)
+    source: Count sheets 1 to 9
+    per_client: 21450
+    per_audit: 21450
+    difference: 0
+    tick: S
+  - description: Shelf to sheet (10 items)
+    source: Count sheets 1 to 9
+    per_client: 16920
+    per_audit: 17705
+    difference: -785
+    tick: X
+  totals:
+    per_client: 38370
+    per_audit: 39155
+    difference: -785
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 38370
+    tick: T
+  unreconciled: -785
+  legend:
+  - symbol: S
+    meaning: 'Checked physically: we counted the item and compared the number with the sheet'
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the stock listing behind B-1
+  conclusion: In the cold store we found two boxes of butter (€785) that were on no sheet. They had been
+    delivered during the count. The client added them to sheet 3 before the count closed, and we saw the
+    corrected sheet. We are therefore satisfied that inventory tested of €39,155 at 31 December 2026 exists.
+  signoff:
+    preparer:
+      initials: AT
+      date: 02.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

@@ -1,0 +1,43 @@
+id: E68
+note: Long and precise about the item, but nothing says when the letter is needed. The dates in it are about other things.
+engagement: HRC-FY26
+from: SW
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Engagement letter for next year'
+body: |
+  Dear Joel,
+
+  Please could you return the engagement letter for the year to 30 June 2027 with your director's signature on page 6? The letter went to you by post on 9 November 2026, together with a prepaid envelope.
+
+  The letter sets out the scope of the audit, the responsibilities of the directors and our fee basis. The wording is the same as last year apart from the new paragraph on electronic document exchange on page 4. If your director would like to talk that paragraph through before signing, Maya Okafor is available on most mornings and will gladly call.
+
+  A scanned copy is enough. The original can stay in your files.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Please could you return the engagement letter for the year to 30 June 2027 with your director's signature on page 6?

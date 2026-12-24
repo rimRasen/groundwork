@@ -1,0 +1,70 @@
+id: W95
+note: Only the unreconciled difference is an exception, and it is explained as a presentation difference.
+engagement: TWB-FY26
+file: W95.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: To confirm that trade payables at 31 December 2026 are complete by agreeing the ledger and accruals
+      to supplier statements and invoices received in January.
+  lines:
+  - description: Purchase ledger
+    source: Supplier statements 31.12.26
+    per_client: 96400
+    per_audit: 96400
+    difference: 0
+    tick: S
+  - description: Accruals
+    source: January invoices
+    per_client: 18750
+    per_audit: 18750
+    difference: 0
+    tick: A
+  totals:
+    per_client: 115150
+    per_audit: 115150
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 116040
+    tick: T
+  unreconciled: 890
+  legend:
+  - symbol: S
+    meaning: Agreed to supplier statements
+  - symbol: A
+    meaning: Agreed to invoices received up to 20 January
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Compared with trial balance (B-1)
+  conclusion: The trial balance is €890 higher than the ledgers. That is a debit balance with Solano Imports
+    which the client shows under other receivables in the trial balance; we agreed it to the reclassification
+    entry and find it correct. No adjustment. Trade payables of €115,150 at 31 December 2026 are complete.
+  signoff:
+    preparer:
+      initials: AT
+      date: 22.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

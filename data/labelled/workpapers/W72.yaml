@@ -1,0 +1,77 @@
+id: W72
+note: Uses an audit phrase in place of the assertions in the objective. The objective is a question without
+  audit terms, but complete.
+engagement: TWB-FY26
+file: W72.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-1
+    title: Prepayments from customers
+    objective: Did the client record every advance payment customers made before 31 December 2026, and only those
+      for 2027 deliveries? Compare December receipts with order forms and January delivery notes.
+  lines:
+  - description: Quayside Hotel, New Year order
+    source: Bank stmt Dec 2026, delivery note 02.01.27
+    per_client: 1800
+    per_audit: 1800
+    difference: 0
+    tick: ✓
+  - description: Wedding orders (6)
+    source: Bank stmt Dec 2026, order forms
+    per_client: 3450
+    per_audit: 4170
+    difference: -720
+    tick: X
+  totals:
+    per_client: 5250
+    per_audit: 5970
+    difference: -720
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 5250
+    tick: T
+  unreconciled: -720
+  legend:
+  - symbol: ✓
+    meaning: Receipt agreed to bank statement, delivery date agreed to delivery note
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Prepayments from customers are fairly stated. We found €720 for a wedding on 16 January that had
+    been booked as December revenue; the client moved it to prepayments after we proposed the entry.
+  signoff:
+    preparer:
+      initials: LF
+      date: 21.01.2027
+    reviewer:
+      initials: TR
+      date: 19.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-SIGN-02
+    location: wp.signoff.reviewer
+    detail: Reviewed 19.01.2027, before the preparation date 21.01.2027.
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: '"Fairly stated" doesn''t refer to completeness or to the right year, and the balance concluded on is
+      missing.'

@@ -1,0 +1,84 @@
+id: W32
+note: 'Three rules broken. The conclusion does answer the (weak) objective: balance, "right" and amount are
+  there, so WP-CONC-02 is followed; debatable.'
+engagement: TWB-FY26
+file: W32.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: J-2
+    title: Revenue by customer group
+    objective: To confirm that revenue is right.
+  lines:
+  - description: Supermarkets
+    source: Sales report 2026
+    per_client: 812400
+    per_audit: 812400
+    difference: 0
+    tick: E
+  - description: Hotels and cafés
+    source: Sales report 2026
+    per_client: 344700
+    per_audit: 351200
+    difference: -6500
+    tick: X
+  - description: Own shops
+    source: Till reports 2026
+    per_client: 268150
+    per_audit: 268150
+    difference: 0
+    tick: E
+  totals:
+    per_client: 1425250
+    per_audit: 1431750
+    difference: -6500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 1425250
+    tick: T
+  unreconciled: -6500
+  legend:
+  - symbol: E
+    meaning: Compared
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: No exceptions were noted during our testing. Revenue of €1,425,250 for 2026 is right.
+  signoff:
+    preparer:
+      initials: OH
+      date: 27.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: '"Is right" doesn''t say what is to be established (occurrence, completeness, accuracy) and there is
+      no method.'
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: E is explained as "Compared", without saying with what.
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: €6,500 on hotels and cafés is marked X, but the conclusion says there were no exceptions.

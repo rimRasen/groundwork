@@ -1,0 +1,83 @@
+id: W76
+note: Error corrected by the client; concluded on the corrected amount, which differs from the trial balance
+  column.
+engagement: TWB-FY26
+file: W76.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-2
+    title: Depreciation charge 2026
+    objective: To check the depreciation charge for 2026 is accurate, recalculating it per asset class from cost
+      and useful life.
+  lines:
+  - description: Buildings
+    source: Asset register, class 1
+    per_client: 18000
+    per_audit: 18000
+    difference: 0
+    tick: R
+  - description: Ovens and mixers
+    source: Asset register, class 2
+    per_client: 41650
+    per_audit: 41650
+    difference: 0
+    tick: R
+  - description: Vehicles
+    source: Asset register, class 3
+    per_client: 23400
+    per_audit: 25725
+    difference: -2325
+    tick: X
+  - description: Office equipment
+    source: Asset register, class 4
+    per_client: 3120
+    per_audit: 3120
+    difference: 0
+    tick: R
+  totals:
+    per_client: 86170
+    per_audit: 88495
+    difference: -2325
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 86170
+    tick: T
+  unreconciled: -2325
+  legend:
+  - symbol: R
+    meaning: 'Recalculated: cost divided by useful life, months in use checked to invoice date'
+  - symbol: X
+    meaning: Recalculated amount differs (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'Vehicles are under-depreciated by €2,325. The client started depreciating van B in September, but
+    it was delivered and in use from June: three months at €775. We proposed an adjustment of €2,325 and the
+    client has posted it. With that correction the 2026 depreciation charge of €88,495 is accurate.'
+  signoff:
+    preparer:
+      initials: OH
+      date: 20.01.2027
+    reviewer:
+      initials: TR
+      date: 25.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

@@ -1,0 +1,81 @@
+id: W43
+note: Good explanation of the exception between a vague legend entry and a vague conclusion.
+engagement: TWB-FY26
+file: W43.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-2
+    title: Depreciation charge 2026
+    objective: To confirm that the depreciation charge for 2026 is accurate by recalculating it from cost, useful
+      life and the date each asset came into use.
+  lines:
+  - description: Buildings
+    source: Asset register, class 1
+    per_client: 18000
+    per_audit: 18000
+    difference: 0
+    tick: R
+  - description: Ovens and mixers
+    source: Asset register, class 2
+    per_client: 41650
+    per_audit: 42390
+    difference: -740
+    tick: X
+  - description: Vehicles
+    source: Asset register, class 3
+    per_client: 25725
+    per_audit: 25725
+    difference: 0
+    tick: R
+  totals:
+    per_client: 85375
+    per_audit: 86115
+    difference: -740
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 85375
+    tick: T
+  unreconciled: -740
+  legend:
+  - symbol: R
+    meaning: Done
+  - symbol: X
+    meaning: Recalculated amount differs (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The proving cabinet was missing from the calculation for ovens and mixers, because it had been
+    booked as an expense until January (€740 for ten months). The client has added it. Depreciation is now OK.
+  signoff:
+    preparer:
+      initials: SW
+      date: 28.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: R is explained as "Done".
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: '"Depreciation is now OK" is vague and gives no amount concluded on.'

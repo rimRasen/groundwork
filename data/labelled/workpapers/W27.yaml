@@ -1,0 +1,75 @@
+id: W27
+note: Title repeated as objective and a vague legend entry; the conclusion is sound.
+engagement: TWB-FY26
+file: W27.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-2
+    title: Search for unrecorded liabilities
+    objective: To look for unrecorded liabilities.
+  lines:
+  - description: Payments 1 to 15 January over €1,000
+    source: Bank stmt Jan 2027
+    per_client: 18640
+    per_audit: 18640
+    difference: 0
+    tick: P
+  - description: Unmatched delivery notes
+    source: Goods received log
+    per_client: 4350
+    per_audit: 6010
+    difference: -1660
+    tick: X
+  totals:
+    per_client: 22990
+    per_audit: 24650
+    difference: -1660
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 22990
+    tick: T
+  unreconciled: -1660
+  legend:
+  - symbol: P
+    meaning: Looked at
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'One delivery is missing from the accrual: packaging of €1,660 received on 30 December. The
+    warehouse filed the note late. The client corrected the ledger after we raised it. With this correction,
+    the liabilities tested of €24,650 at 31 December 2026 are complete.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 20.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Repeats the title; no balance, no assertion, no method.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: P is explained as "Looked at", which doesn't say what was compared.

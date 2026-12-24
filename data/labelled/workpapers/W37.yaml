@@ -1,0 +1,82 @@
+id: W37
+note: Assertions and exceptions are complete, but the amount of trade payables is missing among all the other
+  amounts.
+engagement: TWB-FY26
+file: W37.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: To confirm that trade payables at 31 December 2026 are complete and accurate by agreeing the ledger
+      and the goods received accrual to supplier statements and delivery notes.
+  lines:
+  - description: Purchase ledger
+    source: Supplier statements 31.12.26
+    per_client: 96400
+    per_audit: 97520
+    difference: -1120
+    tick: X
+  - description: Goods received not invoiced
+    source: F-2
+    per_client: 4350
+    per_audit: 6010
+    difference: -1660
+    tick: X
+  - description: Debit balances
+    source: Purchase ledger report
+    per_client: 1240
+    per_audit: 1240
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 101990
+    per_audit: 104770
+    difference: -2780
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 101990
+    tick: T
+  unreconciled: -2780
+  legend:
+  - symbol: ✓
+    meaning: Agreed to purchase ledger report and to the January refund
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Trade payables at 31 December 2026 are complete and accurate apart from two items. First, €1,120
+    of milk from Penrose Dairy, delivered on 31 December and booked in January. Second, €1,660 of packaging
+    whose delivery note was filed late (F-2). Together they come to €2,780. We have proposed one adjustment
+    for both and are waiting for Ben Clarke to post it.
+  signoff:
+    preparer:
+      initials: CM
+      date: 21.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: The balance concluded on is not given; the only amounts are those of the exceptions.

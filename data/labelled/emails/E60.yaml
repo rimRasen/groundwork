@@ -1,0 +1,44 @@
+id: E60
+note: Three sentences of explanation before the request, and the request itself is vague ("the paperwork") and undated.
+engagement: NGL-FY26
+from: LF
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Shareholder loan'
+body: |
+  Dear Marc,
+
+  Loans between a company and its shareholders are an area where auditors have to do some extra work. The accounting rules ask for certain information in the notes, and the terms have to be compared with what a bank would have offered. In 2025 there was one such loan, and we understand that a second one was agreed last summer.
+
+  We would therefore like to receive the paperwork on the new loan. Any format is fine.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: We would therefore like to receive the paperwork on the new loan.
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Loans between a company and its shareholders are an area where auditors have to do some extra work.

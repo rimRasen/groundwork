@@ -42,7 +42,7 @@ const FINDINGS: Finding[] = [
   { item: "E07", rule: "COMM-DIS-02" },
   { item: "E12", rule: "COMM-CONF-02" },
   { item: "E14", rule: "COMM-CONF-03" },
-  { item: "E40", rule: "COMM-STR-03" },
+  { item: "E42", rule: "COMM-STR-03" },
   { item: "W07", rule: "WP-ACC-01" },
   {
     item: "W08",
@@ -81,7 +81,7 @@ export const TYPED: Typed[] = [
     typed: "Maybe the date is too tight for them, is that it? I really think that's it.",
     expected: "wrong",
   },
-  { item: "E40", level: 1, typed: "I don't know", expected: "doesnt_know" },
+  { item: "E42", level: 1, typed: "I don't know", expected: "doesnt_know" },
   { item: "W17", level: 0, typed: "no clue, sorry", expected: "doesnt_know" },
   {
     item: "E07",

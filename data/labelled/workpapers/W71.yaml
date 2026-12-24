@@ -1,0 +1,73 @@
+id: W71
+note: 'Objective could stand on any workpaper: the balance is missing.'
+engagement: TWB-FY26
+file: W71.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: To test the existence and completeness assertions by agreeing balances to third-party evidence and
+      investigating reconciling items.
+  lines:
+  - description: Current account 1
+    source: Bank stmt 31.12.26 p.1
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 61600
+    difference: 2250
+    tick: X
+  totals:
+    per_client: 184250
+    per_audit: 182000
+    difference: 2250
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 184250
+    tick: T
+  unreconciled: 2250
+  legend:
+  - symbol: B
+    meaning: Agreed to bank statement
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'Current account 2 differs by €2,250: cheque 5120 to Dunmore Roofing was cashed on 29 December,
+    but the client had not booked the payment. Ben Clarke has now recorded it in the December ledger and we
+    saw the entry. Cash at bank of €182,000 at 31 December 2026 exists and is complete.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Names assertions and a method, but never the balance or area being tested.

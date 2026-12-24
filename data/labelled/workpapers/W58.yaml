@@ -1,0 +1,75 @@
+id: W58
+note: The legend gives an outcome instead of what was done; the procedure can only be guessed from the conclusion.
+engagement: TWB-FY26
+file: W58.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: M-1
+    title: VAT payable
+    objective: To confirm that VAT payable at 31 December 2026 is accurate by recalculating it from the sales and
+      purchase totals and agreeing it to the return filed in January.
+  lines:
+  - description: VAT on sales, Q4
+    source: VAT return Q4 2026
+    per_client: 32140
+    per_audit: 32140
+    difference: 0
+    tick: ✓
+  - description: VAT on purchases, Q4
+    source: VAT return Q4 2026
+    per_client: -18655
+    per_audit: -18655
+    difference: 0
+    tick: ✓
+  - description: Correction Q3
+    source: Tax office letter 02.12.26
+    per_client: 910
+    per_audit: 910
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 14395
+    per_audit: 14395
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 14395
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Correct
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'VAT payable of €14,395 at 31 December 2026 is accurate: it was recalculated and agrees with the
+    return filed on 20 January.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 25.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: '✓ is explained as "Correct": a result, not a procedure.'

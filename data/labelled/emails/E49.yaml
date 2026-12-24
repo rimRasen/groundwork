@@ -1,0 +1,44 @@
+id: E49
+note: Plain blame, and the request only comes after the history. The request itself is complete.
+engagement: TWB-FY26
+from: SW
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Sales sample'
+body: |
+  Dear Ben,
+
+  Last week we selected 30 sales invoices from the list you gave us. We then spent two days matching them to delivery notes. Unfortunately your colleague had exported the wrong year, so those two days were wasted because of a careless mistake on your side.
+
+  Could you send the invoice list for January to December 2026 by Wednesday 27 January, so that we can select a new sample?
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Last week we selected 30 sales invoices from the list you gave us.
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: those two days were wasted because of a careless mistake on your side

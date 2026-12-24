@@ -26,6 +26,7 @@ attachments: []
 labels:
   opportunities:
   - COMM-STR-01
+  - COMM-STR-02
   - COMM-STR-03
   - COMM-STR-05
   - COMM-DIS-02
@@ -35,6 +36,9 @@ labels:
   - COMM-TONE-01
   - COMM-TONE-02
   violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: we need the supplier statement from Baltic Freight for December
   - rule: COMM-STR-03
     location: email.body
     quote: Over the last two weeks we have been going through the purchase ledger

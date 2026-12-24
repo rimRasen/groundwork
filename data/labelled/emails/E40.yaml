@@ -1,5 +1,5 @@
 id: E40
-note: Background first, the request only at the end.
+note: One long background sentence first, but the request is in the second sentence, so the rule is followed (borderline).
 engagement: LPG-FY27
 from: AT
 to:
@@ -35,7 +35,4 @@ labels:
   - COMM-CONF-03
   - COMM-TONE-01
   - COMM-TONE-02
-  violations:
-  - rule: COMM-STR-03
-    location: email.body
-    quote: As you may remember, we attended the count on 31 December
+  violations: []

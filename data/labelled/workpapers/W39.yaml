@@ -1,0 +1,82 @@
+id: W39
+note: Working steps as objective; a legend entry that shows only that the figure came from the client.
+engagement: TWB-FY26
+file: W39.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: K-1
+    title: Repairs and maintenance expense
+    objective: 'Repairs: agree sample to invoices, look at description, discuss unclear ones with Ben Clarke,
+      update the file.'
+  lines:
+  - description: Oven service contract
+    source: Invoice Ferrand 2350
+    per_client: 7200
+    per_audit: 7200
+    difference: 0
+    tick: I
+  - description: Roof repair
+    source: Invoice Dunmore 118
+    per_client: 5480
+    per_audit: 5480
+    difference: 0
+    tick: I
+  - description: Repainting, High Street
+    source: Invoice Lowe Joinery 61
+    per_client: 3120
+    per_audit: 2600
+    difference: 520
+    tick: X
+  totals:
+    per_client: 15800
+    per_audit: 15280
+    difference: 520
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 15800
+    tick: T
+  unreconciled: 520
+  legend:
+  - symbol: I
+    meaning: Per client
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the general ledger account behind B-1
+  conclusion: Repainting was booked including VAT, so the expense is €520 too high. The client has corrected the
+    entry and we saw the new posting. Repairs and maintenance expense tested of €15,280 for 2026 is now
+    accurate and belongs in expenses.
+  signoff:
+    preparer:
+      initials: OH
+      date: 28.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Lists steps for an area, but not what they are meant to establish.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: I is explained as "Per client", which says nothing about a procedure.

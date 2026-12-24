@@ -1,0 +1,44 @@
+id: E54
+note: A complete audit request followed by an unrelated favour for the firm's website, which has no date.
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Freezer repairs'
+body: |
+  Dear Ben,
+
+  Could you send the invoice and the engineer's report for the freezer repair at Harbour Street by Thursday 21 January? We want to see whether it was a repair or an improvement.
+
+  We are also putting together a short article on family businesses for our firm's website. A photograph of the bakery and a few lines about its history from you would be lovely.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: A photograph of the bakery and a few lines about its history from you would be lovely.
+  - rule: COMM-STR-03
+    location: email.body
+    quote: We are also putting together a short article on family businesses for our firm's website.

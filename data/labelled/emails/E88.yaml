@@ -1,0 +1,42 @@
+id: E88
+note: 'Subtle. The body is on one topic; the P.S. adds an unrelated one. No request: the seminar is only mentioned.'
+engagement: HRC-FY26
+from: LF
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Return of your kiln maintenance contracts'
+body: |
+  Dear Joel,
+
+  We are returning the original kiln maintenance contracts that you lent us for the audit. They will arrive by courier on Thursday 15 October, addressed to you personally.
+
+  There are eleven contracts in two blue folders, in the same order as we received them. We have kept copies of the pages we used.
+
+  P.S. Daniel Ashe is hosting a breakfast seminar on the new sustainability reporting rules on 5 November, and there are still places for finance staff.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: P.S. Daniel Ashe is hosting a breakfast seminar on the new sustainability reporting rules on 5 November

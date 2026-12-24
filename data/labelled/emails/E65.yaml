@@ -1,0 +1,44 @@
+id: E65
+note: The story of a search comes before the request, and the comment on the filing system is sarcastic. The request itself is complete.
+engagement: NGL-FY26
+from: CM
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Pallet deposits'
+body: |
+  Dear Marc,
+
+  I spent most of yesterday morning looking for the pallet deposit list in the shared folder. It wasn't under "Receivables", it wasn't under "Other", and in the end it turned up under "Holiday planning". An interesting filing system you have there! I have moved it to the receivables folder.
+
+  The list shows deposits for eleven customers. Could you send the return slips for the three largest ones by Tuesday 2 February?
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: I spent most of yesterday morning looking for the pallet deposit list in the shared folder.
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: An interesting filing system you have there!

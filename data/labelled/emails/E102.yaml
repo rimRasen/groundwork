@@ -1,0 +1,37 @@
+id: E102
+note: 'Near miss for assurance: states the opinion, but the report was signed on 30 September 2026, so it is a fact and not a prediction.'
+engagement: HRC-FY26
+from: AT
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Filing of the signed accounts'
+body: |
+  Dear Joel,
+
+  The accounts signed on 30 September 2026 have to be filed by 31 March 2027. The audit report in them is unqualified, so no extra explanation is needed for the filing.
+
+  The filing itself is done by your company secretary. The signed PDF we sent on 1 October is the version to use.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

@@ -1,0 +1,79 @@
+id: W73
+note: Well-formed conclusion on the wrong assertion.
+engagement: TWB-FY26
+file: W73.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: Receivables ageing
+    objective: To confirm that trade receivables at 31 December 2026 exist by tracing the balances to payments
+      received in January 2027.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Bank stmt Jan 2027
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: P
+  - description: Greenway Stores
+    source: Bank stmt Jan 2027
+    per_client: 35600
+    per_audit: 34700
+    difference: 900
+    tick: X
+  - description: Millbank Cafés
+    source: Bank stmt Jan 2027
+    per_client: 22900
+    per_audit: 22900
+    difference: 0
+    tick: P
+  totals:
+    per_client: 106700
+    per_audit: 105800
+    difference: 900
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 106700
+    tick: T
+  unreconciled: 900
+  legend:
+  - symbol: P
+    meaning: Traced to payment on January bank statement
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the selected balances in the ledger behind B-1
+  conclusion: Greenway Stores paid €900 less than the ledger shows, since one invoice had been entered twice.
+    The client reversed the duplicate on 20 January. Trade receivables tested of €105,800 at 31 December 2026
+    are complete.
+  signoff:
+    preparer:
+      initials: CM
+      date: 25.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: The objective is existence; the conclusion says "complete", which was not tested.
