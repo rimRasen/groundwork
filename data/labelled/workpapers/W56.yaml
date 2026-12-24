@@ -1,0 +1,72 @@
+id: W56
+note: 'Three near-misses: an objective put as a question, a legend entry that starts with "OK", a conclusion
+  that starts with "No issues". All are complete.'
+engagement: TWB-FY26
+file: W56.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: "Bank balances at 31 December 2026: do they exist and is anything missing? Tested by agreeing the
+      ledger to the statements and to the bank's confirmation letter."
+  lines:
+  - description: Current account 1
+    source: Bank letter 08.01.27
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank letter 08.01.27
+    per_client: 63850
+    per_audit: 63850
+    difference: 0
+    tick: B
+  - description: Euro savings
+    source: Bank letter 08.01.27
+    per_client: 25000
+    per_audit: 25000
+    difference: 0
+    tick: B
+  totals:
+    per_client: 209250
+    per_audit: 209250
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 209250
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: B
+    meaning: 'OK to bank letter: balance, account number and account name all agreed'
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: No issues came up. The bank balances of €209,250 at 31 December 2026 exist and nothing is missing.
+  signoff:
+    preparer:
+      initials: OH
+      date: 11.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations: []

@@ -1,0 +1,39 @@
+id: E84
+note: "Near miss for tone: a clear refusal of a client's wish, with the reason and an apology."
+engagement: NGL-FY26
+from: SW
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Help with the consolidation entries'
+body: |
+  Dear Sofia,
+
+  Unfortunately we cannot prepare the consolidation entries for you, because we have to stay independent of the accounts that we audit.
+
+  We can explain which information the notes on the group have to contain, and we can comment on a draft that your team has prepared. Many companies ask an accounting firm that is not their auditor to help with the entries.
+
+  I am sorry that this is not the answer you were hoping for.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

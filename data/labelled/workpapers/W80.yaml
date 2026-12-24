@@ -1,0 +1,76 @@
+id: W80
+note: '"Verified" is on the list of vague words, but here it says exactly what was done.'
+engagement: TWB-FY26
+file: W80.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-2
+    title: Holiday pay accrual
+    objective: To confirm that the holiday pay accrual at 31 December 2026 is accurate by recalculating it for a
+      sample of ten employees.
+  lines:
+  - description: Bakery staff (5)
+    source: HR leave report Dec 2026
+    per_client: 1590
+    per_audit: 1590
+    difference: 0
+    tick: R
+  - description: Shop staff (3)
+    source: HR leave report Dec 2026
+    per_client: 702
+    per_audit: 612
+    difference: 90
+    tick: X
+  - description: Drivers (2)
+    source: HR leave report Dec 2026
+    per_client: 590
+    per_audit: 590
+    difference: 0
+    tick: R
+  totals:
+    per_client: 2882
+    per_audit: 2792
+    difference: 90
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 2882
+    tick: T
+  unreconciled: 90
+  legend:
+  - symbol: R
+    meaning: Verified by multiplying untaken days in the HR report by the daily rate in the contract
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the sample listing behind B-1
+  conclusion: 'One shop assistant had 2 days too many in the HR report: €90. The client corrected the report. We
+    tested five more shop employees and found nothing else. The holiday pay accrual is accurate for the sample
+    of €2,792 at 31 December 2026.'
+  signoff:
+    preparer:
+      initials: SW
+      date: 19.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

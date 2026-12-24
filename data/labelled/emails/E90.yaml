@@ -1,0 +1,41 @@
+id: E90
+note: Subtle. Polite, dated and sounds specific, but "the relevant board meetings" leaves the client to guess which meetings or period.
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Board minutes'
+body: |
+  Dear Rachel,
+
+  Could you send us the minutes of the relevant board meetings by Monday 25 January? We read them every year as part of our work on commitments and events after the year end.
+
+  A PDF by email is fine, or we can read them at your office on Tuesday 26 January if you prefer that they do not leave the building.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: the minutes of the relevant board meetings

@@ -1,0 +1,83 @@
+id: W88
+note: Objective names the balance and documents but no real purpose; legend gives only an impression.
+engagement: TWB-FY26
+file: W88.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: 'Inventory: lead schedule'
+    objective: To get comfortable with the inventory number by going through the listing and the count documents.
+  lines:
+  - description: Raw materials
+    source: E-2
+    per_client: 52300
+    per_audit: 52300
+    difference: 0
+    tick: ✓
+  - description: Finished goods
+    source: E-2
+    per_client: 31800
+    per_audit: 31440
+    difference: 360
+    tick: X
+  - description: Packaging
+    source: Stock listing 31.12.26
+    per_client: 9400
+    per_audit: 9400
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 93500
+    per_audit: 93140
+    difference: 360
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 93500
+    tick: T
+  unreconciled: 360
+  legend:
+  - symbol: ✓
+    meaning: Reviewed, no problems
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Finished goods include €360 for three trays of frozen pastry that were not there at the count
+    (E-2). The count sheet was corrected but the ledger was not. As the amount is clearly trivial we have only
+    added it to the unadjusted differences. Inventory of €93,500 at 31 December 2026 otherwise exists and is
+    accurately recorded.
+  signoff:
+    preparer:
+      initials: CM
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: '"Get comfortable with the number" doesn''t say what is to be established about inventory.'
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: '✓ is explained as "Reviewed, no problems": not what was reviewed or compared.'

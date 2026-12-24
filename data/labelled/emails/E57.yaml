@@ -1,0 +1,44 @@
+id: E57
+note: Point first, precise and dated, but the two questions (shop closures for the audit, invitations to a training day) have nothing to do with each other.
+engagement: LPG-FY27
+from: SW
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Two questions'
+body: |
+  Dear Hannah,
+
+  I have two questions this week, and an answer to both by Wednesday 17 February would be ideal:
+
+  1. Which of your shops closed for refurbishment between April 2026 and January 2027, and on which dates?
+  2. Who should receive the invitation to the training day on our document portal: only you, or also the shop managers?
+
+  A short reply by email is enough.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Who should receive the invitation to the training day on our document portal

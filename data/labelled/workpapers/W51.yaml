@@ -1,0 +1,79 @@
+id: W51
+note: Three AI-judged rules broken on a small clean sheet.
+engagement: TWB-FY26
+file: W51.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-3
+    title: Petty cash
+    objective: Petty cash count.
+  lines:
+  - description: Shop float, High Street
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 400
+    difference: 0
+    tick: ✓
+  - description: Shop float, Station Road
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 400
+    difference: 0
+    tick: ✓
+  - description: Office tin
+    source: Count sheet 31.12.26
+    per_client: 450
+    per_audit: 450
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 1250
+    per_audit: 1250
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 1250
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Fine
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: We counted everything and it was all there, no problems at all.
+  signoff:
+    preparer:
+      initials: AT
+      date: 05.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Only repeats the title.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: ✓ is explained as "Fine".
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: Neither the balance nor an amount is named; "no problems at all" is vague.

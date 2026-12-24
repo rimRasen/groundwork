@@ -1,0 +1,38 @@
+id: E86
+note: 'Near miss for tone: a second reminder that states the earlier request and the consequence as facts, without pressure or blame.'
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Reminder: Lille rent invoices'
+body: |
+  Dear Marc,
+
+  We have not yet received the rent invoices for the Lille warehouse for October to December 2026, which we requested on 12 January. Could you send them by Friday 29 January?
+
+  If they arrive later than that, we will have to move our work on rental costs to the week of 8 February. Please tell me by Wednesday 27 January if that would suit you better.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

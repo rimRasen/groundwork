@@ -1,0 +1,45 @@
+id: E66
+note: 'Near miss for one topic: six areas in one email, but all are one list of open items with one date, asked for in the first sentence.'
+engagement: TWB-FY26
+from: LF
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Open items for the second week of fieldwork'
+body: |
+  Dear Rachel,
+
+  Could you arrange for the six open items below to be uploaded by Friday 22 January? With them we can start the second week of our visit without interruptions.
+
+  1. Payroll: the monthly payroll summaries for July to December 2026
+  2. Property: the signed lease for the Harbour Street shop, including the 2026 rent review letter
+  3. Inventory: the unit cost calculation for the ten bread products with the highest sales in 2026
+  4. Loans: the bank's repayment schedule for the oven loan, as at 31 December 2026
+  5. Tax: the corporate tax calculation for 2025 as filed
+  6. Purchases: the supplier statements of the flour mill and the packaging supplier for December 2026
+
+  Ben has already uploaded the insurance policies and the November bank letters, so we have taken those off the list. If an item does not exist in this form, a short comment in the folder by the same date is enough.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

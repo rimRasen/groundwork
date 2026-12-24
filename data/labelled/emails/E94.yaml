@@ -1,0 +1,46 @@
+id: E94
+note: Over-familiar opening that delays the actual message (the visit ends early), and a prediction that the report is "a formality".
+engagement: LPG-FY27
+from: CM
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Interim audit'
+body: |
+  Hello Hannah,
+
+  It was so nice to gossip with you over lunch on Thursday, I'm still laughing about your brother-in-law! The sandwiches were great too. I have told everyone in the office about that little place, and we may go there with the whole team next time.
+
+  The reason for my email is that our interim visit ends tomorrow, one day earlier than planned. We have had no surprises, so the year-end audit will be smooth sailing and the report a formality.
+
+  Best regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: It was so nice to gossip with you over lunch on Thursday
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: the year-end audit will be smooth sailing and the report a formality
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: I'm still laughing about your brother-in-law!

@@ -1,0 +1,18 @@
+id: E108
+note: Short internal email. The client rules don't apply.
+engagement: HRC-FY26
+from: LF
+to:
+  type: internal
+  name: Priya Nair
+subject: Harrow archive
+body: |
+  Hi Priya,
+
+  The Harrow file is ready for archiving. Tomás signed off the last section this morning.
+
+  Lena
+attachments: []
+labels:
+  opportunities: []
+  violations: []

@@ -1,0 +1,88 @@
+id: W79
+note: Amount stated, but no explanation of the difference.
+engagement: TWB-FY26
+file: W79.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-2
+    title: Holiday pay accrual
+    objective: To confirm that the holiday pay accrual at 31 December 2026 is complete and accurately calculated
+      by recalculating untaken days times daily rate for every employee group.
+  lines:
+  - description: Bakery staff (31)
+    source: HR leave report Dec 2026
+    per_client: 9860
+    per_audit: 9860
+    difference: 0
+    tick: R
+  - description: Shop staff (18)
+    source: HR leave report Dec 2026
+    per_client: 4215
+    per_audit: 4215
+    difference: 0
+    tick: R
+  - description: Drivers (6)
+    source: HR leave report Dec 2026
+    per_client: 2340
+    per_audit: 1770
+    difference: 570
+    tick: X
+  - description: Office (9)
+    source: HR leave report Dec 2026
+    per_client: 3905
+    per_audit: 3905
+    difference: 0
+    tick: R
+  totals:
+    per_client: 20230
+    per_audit: 19750
+    difference: 570
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 20320
+    tick: T
+  unreconciled: 570
+  legend:
+  - symbol: R
+    meaning: Untaken days agreed to HR report and multiplied by daily rate
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: There was a difference of €570 on the drivers. This was discussed with the client. The holiday pay
+    accrual of €20,320 at 31 December 2026 is complete and accurately calculated.
+  signoff:
+    preparer:
+      initials: SW
+      date: 19.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-ACC-01
+    location: wp.totals
+    detail: Per client total shows 20,230; the lines add up to 20,320.
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The €570 on drivers is quantified, but its cause is not given and "discussed with the client" doesn't
+      say with what result.

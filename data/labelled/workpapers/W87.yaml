@@ -1,0 +1,91 @@
+id: W87
+note: 'Speculation in place of an explanation, and nothing said about what was done. The legend has the same
+  problem: a verdict instead of the comparison.'
+engagement: TWB-FY26
+file: W87.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-1
+    title: 'Payroll cost: monthly comparison'
+    objective: To establish whether payroll cost for 2026 is complete and accurate by comparing each quarter with
+      headcount and the pay agreement.
+  lines:
+  - description: Quarter 1
+    source: Payroll summary Q1
+    per_client: 151200
+    per_audit: 151200
+    difference: 0
+    tick: M
+  - description: Quarter 2
+    source: Payroll summary Q2
+    per_client: 154850
+    per_audit: 154850
+    difference: 0
+    tick: M
+  - description: Quarter 3
+    source: Payroll summary Q3
+    per_client: 163400
+    per_audit: 158900
+    difference: 4500
+    tick: X
+  - description: Quarter 4
+    source: Payroll summary Q4
+    per_client: 159750
+    per_audit: 159750
+    difference: 0
+    tick: '*'
+  totals:
+    per_client: 629200
+    per_audit: 624700
+    difference: 4500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 629200
+    tick: T
+  unreconciled: 4500
+  legend:
+  - symbol: M
+    meaning: Reasonable
+  - symbol: X
+    meaning: Outside 2% (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Quarter 3 is €4,500 above what we expected. This is probably seasonal staff. Payroll cost of
+    €629,200 for 2026 is complete and accurate.
+  signoff:
+    preparer:
+      initials: LF
+      date: 26.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-01
+    location: wp.lines.tick
+    detail: "'*' on Quarter 4 is not in the legend."
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: 'M is explained as "Reasonable": a judgment, not what was compared.'
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: '"Probably seasonal staff" is a guess that was not followed up, and the conclusion is still unqualified.'

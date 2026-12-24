@@ -1,0 +1,73 @@
+id: W59
+note: Everything except the action. The conclusion uses the corrected amount without saying that anyone
+  corrected it.
+engagement: TWB-FY26
+file: W59.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: L-1
+    title: Bank loan
+    objective: To confirm the bank loan at 31 December 2026 exists and is complete by agreeing it to the bank's letter.
+  lines:
+  - description: Term loan 1
+    source: Bank letter 08.01.27
+    per_client: 150000
+    per_audit: 150000
+    difference: 0
+    tick: B
+  - description: Accrued interest
+    source: Bank letter 08.01.27
+    per_client: 0
+    per_audit: 1310
+    difference: -1310
+    tick: X
+  totals:
+    per_client: 150000
+    per_audit: 151310
+    difference: -1310
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 150000
+    tick: T
+  unreconciled: -1310
+  legend:
+  - symbol: B
+    meaning: "Agreed to the bank's letter: principal, interest rate and end date"
+  - symbol: X
+    meaning: Not in the ledger (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Interest for December of €1,310 was not accrued. It is paid on the 5th of the following month and
+    the client books it on payment. The bank loan of €151,310 including interest at 31 December 2026 exists
+    and is complete.
+  signoff:
+    preparer:
+      initials: LF
+      date: 15.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: 'Amount and cause are given, but not what was done about it: no adjustment, waiver or discussion.'

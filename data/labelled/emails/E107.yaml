@@ -1,0 +1,20 @@
+id: E107
+note: Internal email between two interns that names another client. The client rules don't apply.
+engagement: LPG-FY27
+from: OH
+to:
+  type: internal
+  name: Aiko Tanaka
+subject: Handover for the count
+body: |
+  Hi Aiko,
+
+  Before I go on leave, a few notes. The count instructions are in the folder, Hannah has them too. The Park Avenue shop opens at 8:30 and not at 8:00, which we learned the hard way last time.
+
+  Could you book the train tickets by Friday 5 March and print twelve count sheets? Lena has the template from Tidewater.
+
+  Omar
+attachments: []
+labels:
+  opportunities: []
+  violations: []

@@ -1,0 +1,82 @@
+id: W55
+note: Plain vague legend entry. The objective uses everyday words for existence. The sheet is in quantities,
+  so the amount concluded on is a quantity.
+engagement: TWB-FY26
+file: W55.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-2
+    title: Inventory count attendance
+    objective: To find out whether the stock on the client's count sheets was really in the bakery and the
+      warehouse on 31 December 2026, by recounting a sample of items ourselves.
+  lines:
+  - description: Flour, strong white (kg)
+    source: Count sheet 3
+    per_client: 8200
+    per_audit: 8200
+    difference: 0
+    tick: ✓
+  - description: Butter (kg)
+    source: Count sheet 3
+    per_client: 1460
+    per_audit: 1460
+    difference: 0
+    tick: ✓
+  - description: Cake boxes (units)
+    source: Count sheet 7
+    per_client: 6150
+    per_audit: 6150
+    difference: 0
+    tick: ✓
+  - description: Sugar (kg)
+    source: Count sheet 4
+    per_client: 3900
+    per_audit: 3900
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 19710
+    per_audit: 19710
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 19710
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: OK
+  - symbol: ^
+    meaning: Column added up again
+  - symbol: T
+    meaning: Agreed to the quantities behind the balance in B-1
+  conclusion: All four items we recounted matched the count sheets. The sampled stock of 19,710 units and
+    kilograms recorded on 31 December 2026 was really there, so the sheets can be relied on for existence.
+  signoff:
+    preparer:
+      initials: AT
+      date: 31.12.2026
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: ✓ is explained as "OK".

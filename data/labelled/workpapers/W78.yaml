@@ -1,0 +1,85 @@
+id: W78
+note: The vague entry is the last one and isn't used on any line, but every legend entry counts.
+engagement: TWB-FY26
+file: W78.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: Accrued energy costs
+    objective: To confirm that accrued energy costs at 31 December 2026 are complete by multiplying our own meter
+      readings by the contract price.
+  lines:
+  - description: Electricity, bakery
+    source: Meter reading 31.12.26
+    per_client: 5140
+    per_audit: 5140
+    difference: 0
+    tick: R
+  - description: Gas, bakery
+    source: Meter reading 31.12.26
+    per_client: 7320
+    per_audit: 8260
+    difference: 940
+    tick: X
+  - description: Electricity, shops
+    source: Meter reading 31.12.26
+    per_client: 1190
+    per_audit: 1190
+    difference: 0
+    tick: R
+  totals:
+    per_client: 13650
+    per_audit: 14590
+    difference: 940
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 13650
+    tick: T
+  unreconciled: -940
+  legend:
+  - symbol: R
+    meaning: Meter reading times contract price
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  - symbol: M
+    meaning: Immaterial
+  conclusion: Gas is €940 short. The client used the November reading as an estimate because the meter room was
+    closed on 31 December; we read it on 2 January and worked back two days. Below the clearly trivial
+    threshold in A-2, not adjusted. Accrued energy costs of €13,650 at 31 December 2026 are complete except
+    for this amount.
+  signoff:
+    preparer:
+      initials: CM
+      date: 14.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: 'M is explained as "Immaterial": a judgment, not a procedure.'
+  - rule: WP-ACC-02
+    location: wp.lines
+    detail: 'Gas, bakery: 7,320 − 8,260 is −940, but the difference shows 940.'

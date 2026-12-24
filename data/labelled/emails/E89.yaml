@@ -1,0 +1,41 @@
+id: E89
+note: Subtle. An update with an indirect request ("it would help us to know") without a date.
+engagement: NGL-FY26
+from: LF
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Progress on journal entries'
+body: |
+  Dear Sofia,
+
+  We are about three quarters of the way through our journal entry testing. To complete the picture, it would help us to know who approves manual journals when Marc is on leave.
+
+  So far we have read the descriptions and the supporting papers for 31 of the 40 manual journals we selected from the fourth quarter of 2026. The remaining nine are planned for this week. Your team put the papers in one folder per month, which made the work much quicker.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: it would help us to know who approves manual journals when Marc is on leave

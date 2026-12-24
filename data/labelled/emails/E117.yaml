@@ -1,0 +1,40 @@
+id: E117
+note: 'Near miss for requests: two items with two different dates, both exact. One topic.'
+engagement: TWB-FY26
+from: SW
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Payroll documents in two steps'
+body: |
+  Dear Ben,
+
+  For our payroll work we need the December 2026 payslips of the 15 employees below by Wednesday 20 January, and their employment contracts by Wednesday 27 January.
+
+  Personnel numbers: 1004, 1011, 1017, 1023, 1038, 1042, 1056, 1061, 1070, 1077, 1085, 1093, 1102, 1108 and 1115.
+
+  We have split the request because you mentioned that the contracts are kept on paper at the Eastgate bakery. If scanning them is too much work, we can read them there on 27 January.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

@@ -1,0 +1,45 @@
+id: E53
+note: Short. Condescending remark, assurance on a balance, and a request with neither a date for the balances nor a deadline.
+engagement: NGL-FY26
+from: LF
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Holiday accrual'
+body: |
+  Dear Sofia,
+
+  Please send the holiday balances again, this time with the correct employees in it. The accrual in the ledger is right, so I only need the list to be able to close the file, and I would have thought that a finance team could manage a list of 60 people.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Please send the holiday balances again, this time with the correct employees in it.
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: The accrual in the ledger is right
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: I would have thought that a finance team could manage a list of 60 people

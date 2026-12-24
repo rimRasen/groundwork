@@ -1,0 +1,74 @@
+id: W75
+note: '"Testing completed" can be read as a conclusion but isn''t one.'
+engagement: TWB-FY26
+file: W75.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: J-1
+    title: Revenue cut-off
+    objective: To confirm that revenue around year end is recorded in the right period by comparing invoice dates
+      with delivery notes for the last and first ten deliveries.
+  lines:
+  - description: Invoices before year end (10)
+    source: Delivery notes Dec 2026
+    per_client: 21460
+    per_audit: 19480
+    difference: 1980
+    tick: X
+  - description: Credit notes January (4)
+    source: Credit note listing
+    per_client: -1330
+    per_audit: -1330
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 20130
+    per_audit: 18150
+    difference: 1980
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 20130
+    tick: T
+  unreconciled: 1980
+  legend:
+  - symbol: ✓
+    meaning: Date and amount agreed to delivery or return note
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the cut-off listing behind B-1
+  conclusion: Invoice 10881 to Quayside Hotel (€1,980) was dated 31 December but delivered on 2 January. Rachel
+    Moore has moved it to January at our request. Cut-off testing has been completed in line with the
+    programme and we have no further points on this section.
+  signoff:
+    preparer:
+      initials: SW
+      date: 20.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: Says the testing is complete, not whether revenue is in the right period, and gives no amount
+      concluded on.

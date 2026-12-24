@@ -1,0 +1,20 @@
+id: E115
+note: Internal email with an assurance, a vague request and two topics. The client rules don't apply.
+engagement: TWB-FY26
+from: SW
+to:
+  type: internal
+  name: Tomás Reyes
+subject: 'Tidewater: where I am with cash'
+body: |
+  Hi Tomás,
+
+  Cash looks fine to me, all three accounts agree and I don't expect any issues. The recs are at C-2 and the petty cash counts at C-3. Can you have a look when you get a chance?
+
+  I also wanted to ask about my holiday in March, but that can wait until we speak.
+
+  Sam
+attachments: []
+labels:
+  opportunities: []
+  violations: []

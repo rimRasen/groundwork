@@ -1,0 +1,37 @@
+id: E50
+note: 'Near miss for assurance: speaks about the opinion, but only to say that nothing can be said yet. The offer at the end is not a request.'
+engagement: NGL-FY26
+from: AT
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Your question about the audit report'
+body: |
+  Dear Sofia,
+
+  We cannot say anything about the audit opinion before the report is signed, which is planned for 19 March 2027. I understand that your bank would like an indication earlier.
+
+  What you can tell the bank is where the work stands: the fieldwork ends on 19 February, the closing meeting is on 24 February, and our partner's review follows after that. Daniel Ashe can explain the process to the bank if you would find that helpful.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

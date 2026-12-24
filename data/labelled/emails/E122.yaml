@@ -1,0 +1,43 @@
+id: E122
+note: Moderate. Predicts that revenue won't affect the report, then turns to an unrelated parking fine (stated neutrally, nothing asked).
+engagement: NGL-FY26
+from: AT
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Revenue testing'
+body: |
+  Dear Marc,
+
+  We have now read all 45 transport orders in our revenue sample and will not need any more documents for it. Revenue is as good as done, and I cannot see it causing a problem for the report.
+
+  On another subject, our car was given a parking fine at the Lyon site last week although we had displayed your visitor card. We have sent the fine back to the parking company with a copy of the card.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: On another subject, our car was given a parking fine at the Lyon site last week
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: I cannot see it causing a problem for the report

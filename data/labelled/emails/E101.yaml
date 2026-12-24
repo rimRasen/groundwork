@@ -1,0 +1,46 @@
+id: E101
+note: Subtle. A correct adjustment email with the disclaimer, but "the only thing that needs to change" says the rest of the accounts is right.
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Proposed adjustment for accrued fuel'
+body: |
+  Dear Marc,
+
+  We propose one adjustment: an additional accrual of €18,650 for fuel used in December 2026 and invoiced in January 2027. It is the only thing that needs to change in the accounts.
+
+  The calculation uses the kilometres in your fleet report and the average price per litre on the December invoices.
+
+  These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+  Could you tell us by Tuesday 9 February whether you agree with the adjustment?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: It is the only thing that needs to change in the accounts.

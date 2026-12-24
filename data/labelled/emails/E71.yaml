@@ -1,0 +1,40 @@
+id: E71
+note: 'Subtle. A compliment that is also a conclusion: sales and purchases cut-off is right.'
+engagement: TWB-FY26
+from: CM
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Thank you for the close documents'
+body: |
+  Dear Rachel,
+
+  Thank you for the year-end close documents, which reached us two days before the agreed date. The new December closing calendar has clearly paid off: sales and purchases are all in the right year.
+
+  We will work through the documents from Monday 18 January and will send you a list of any questions at the end of that week.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: sales and purchases are all in the right year
