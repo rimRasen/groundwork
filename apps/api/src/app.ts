@@ -10,6 +10,7 @@ import type { Auth } from "./auth/auth.js";
 import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
+import { progressRoutes } from "./evidence/routes.js";
 import { body, type SignedIn, signedIn } from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
 import {
@@ -69,7 +70,8 @@ export function createApp(deps: AppDeps) {
     )
     .route("/", playbookRoutes(db, auth))
     .route("/", workRoutes(db, auth, ai, background))
-    .route("/", mentorRoutes(db, auth, ai));
+    .route("/", mentorRoutes(db, auth, ai))
+    .route("/", progressRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 

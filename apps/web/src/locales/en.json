@@ -550,6 +550,33 @@
       "conclusion": "Conclusion"
     }
   },
+  "progress": {
+    "label": {
+      "strong": "Strong",
+      "strong_or_developing": "Strong or Developing",
+      "developing": "Developing",
+      "developing_or_needs_work": "Developing or Needs work",
+      "needs_work": "Needs work",
+      "early_signal": "Early signal",
+      "not_enough_evidence": "Not enough evidence yet"
+    },
+    "rate": "On first drafts, {{problems}} of {{opportunities}} checks for {{skill}} found a problem ({{rate}}%). Likely between {{low}}% and {{high}}%.",
+    "tooFew_zero": "No checks so far; a rate is shown from 5.",
+    "tooFew_one": "Only {{count}} check so far; a rate is shown from 5.",
+    "tooFew_other": "Only {{count}} checks so far; a rate is shown from 5.",
+    "twoBands": "{{label}}: more checks will narrow this down.",
+    "noBand": "{{label}}: more checks are needed to say how strong this is.",
+    "trend": {
+      "improving": "Improving: down from {{rate}}% in {{period}}.",
+      "slipping": "Slipping: up from {{rate}}% in {{period}}.",
+      "unclear": "No clear change yet.",
+      "unknown": "Trend: not enough evidence yet."
+    },
+    "months": "{{from}} to {{to}}",
+    "measured": "Measured before Groundwork's help. Other tools may have been used.",
+    "coaching_one": "You fixed {{fixed}} of {{count}} problem yourself.",
+    "coaching_other": "You fixed {{fixed}} of {{count}} problems yourself."
+  },
   "notBuiltYet": "This page isn't ready yet.",
   "errorPage": {
     "title": "This page couldn't open"

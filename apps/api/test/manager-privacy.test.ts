@@ -93,6 +93,7 @@ const calls = (): Record<string, Call[]> => {
       password: "not-the-password",
     }),
     "GET /me": one("/me", 200),
+    "GET /me/progress": one("/me/progress", 403),
     "GET /team/juniors": one("/team/juniors", 200),
     "GET /engagements": one("/engagements", 200),
     "GET /playbook": one("/playbook", 200),
