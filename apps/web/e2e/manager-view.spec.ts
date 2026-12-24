@@ -82,7 +82,8 @@ test("the junior shares an email, and both see the same page", async ({ page, br
   await example.getByText("Read the submitted email").click();
 
   // Another month, for both.
-  for (const one of [page, theirs]) await one.getByLabel("Month", { exact: true }).selectOption(before);
+  for (const one of [page, theirs])
+    await one.getByLabel("Month", { exact: true }).selectOption(before);
   expect(await sharedPart(theirs, before)).toBe(await sharedPart(page, before));
   await expect(skill.getByText(/^10 of 20 checks/).first()).toBeVisible();
   await theirs.close();

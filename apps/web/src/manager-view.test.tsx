@@ -277,7 +277,9 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
       open(who);
       const none = await region("No numbers yet");
       expect(
-        none.getByText(/No check has counted for Lena Fischer in the six months up to November 2026/),
+        none.getByText(
+          /No check has counted for Lena Fischer in the six months up to November 2026/,
+        ),
       ).toBeVisible();
       expect(none.getByText(/says nothing about how much or how well/)).toBeVisible();
       expect(none.getByText("Sign-offs")).toBeVisible();
