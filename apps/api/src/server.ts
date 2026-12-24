@@ -7,6 +7,7 @@ import { createAuth, createAuthDatabase } from "./auth/auth.js";
 import { createBackground } from "./background.js";
 import { loadConfig } from "./config.js";
 import { createDatabase, isDatabaseReachable } from "./db/client.js";
+import { runSnapshots } from "./evidence/snapshots.js";
 import { startJobs } from "./jobs/jobs.js";
 import { runRetention } from "./work/retention.js";
 
@@ -41,6 +42,10 @@ const jobs = startJobs(config.DATABASE_URL, {
   retention: async () => {
     const { closed, cleared } = await runRetention(database.db, new Date());
     console.log(`Retention: closed ${closed} untouched items, cleared the text of ${cleared}`);
+  },
+  snapshot: async () => {
+    const { written } = await runSnapshots(database.db, new Date());
+    console.log(`Snapshots: wrote ${written} month-end numbers`);
   },
 });
 

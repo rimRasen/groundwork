@@ -1,0 +1,79 @@
+id: W35
+note: A sensitive exception described in neutral words; complete.
+engagement: TWB-FY26
+file: W35.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: K-3
+    title: Travel expenses of the directors
+    objective: To confirm that directors' travel expenses for 2026 are accurate and business-related by inspecting
+      every claim over €250.
+  lines:
+  - description: Trade fair, Lyon
+    source: Claim 14, receipts
+    per_client: 1430
+    per_audit: 1430
+    difference: 0
+    tick: ✓
+  - description: Supplier visit, Ghent
+    source: Claim 19, receipts
+    per_client: 615
+    per_audit: 615
+    difference: 0
+    tick: ✔
+  - description: Hotel, August
+    source: Claim 22, receipt
+    per_client: 980
+    per_audit: 0
+    difference: 980
+    tick: X
+  totals:
+    per_client: 3025
+    per_audit: 2045
+    difference: 980
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 3025
+    tick: T
+  unreconciled: 980
+  legend:
+  - symbol: ✓
+    meaning: Claim agreed to receipts and to the calendar entry for the trip
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the general ledger account behind B-1
+  conclusion: Claim 22 (€980) is a family holiday that was claimed by mistake; it was paid back on 21 January,
+    which we agreed to the bank statement. After this repayment directors' travel expenses tested of €2,045
+    for 2026 are accurate and business-related.
+  signoff:
+    preparer:
+      initials: AT
+      date: 29.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-01
+    location: wp.lines.tick
+    detail: "'✔' on the supplier visit is not in the legend (the legend has '✓')."

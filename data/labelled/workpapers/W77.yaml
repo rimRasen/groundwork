@@ -1,0 +1,92 @@
+id: W77
+note: Three exceptions, two explained. The missing one has the opposite sign.
+engagement: TWB-FY26
+file: W77.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: Receivables ageing
+    objective: To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing the
+      ageing report to the customer accounts.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Customer account 1001
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: ✓
+  - description: Greenway Stores
+    source: Customer account 1004
+    per_client: 35600
+    per_audit: 34700
+    difference: 900
+    tick: X
+  - description: Millbank Cafés
+    source: Customer account 1012
+    per_client: 22900
+    per_audit: 22400
+    difference: 500
+    tick: X
+  - description: Other customers (14)
+    source: Customer accounts
+    per_client: 41300
+    per_audit: 42150
+    difference: -850
+    tick: X
+  totals:
+    per_client: 140800
+    per_audit: 147450
+    difference: 550
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 148000
+    tick: T
+  unreconciled: 550
+  legend:
+  - symbol: ✓
+    meaning: Agreed to customer account, opening balance and movements recalculated
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'Greenway Stores is €900 too high because of a duplicated invoice, which the client has reversed.
+    Millbank Cafés is €500 too high: a credit note of 30 December was booked in January; clearly trivial, left
+    as is. Overall the ageing report can be relied on.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 19.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-ACC-01
+    location: wp.totals
+    detail: Per client total shows 140,800; the lines add up to 148,000.
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: '"The ageing report can be relied on" is about the report: no word on whether trade receivables are
+      accurately recorded, and no amount concluded on.'
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The third exception, −€850 on other customers, is not mentioned.

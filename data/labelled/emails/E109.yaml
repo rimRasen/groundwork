@@ -1,0 +1,43 @@
+id: E109
+note: Plain over-familiarity, with a repeated exclamation mark.
+engagement: TWB-FY26
+from: SW
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Ledger access'
+body: |
+  Hello Ben,
+
+  My read-only access to the purchase ledger works, thanks for setting it up. Hope the head has recovered from Friday night, you were on fire at that karaoke machine!!
+
+  I will start downloading the December postings this afternoon.
+
+  Best regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-TONE-02
+    location: email.body
+    quote: karaoke machine!!
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: Hope the head has recovered from Friday night, you were on fire at that karaoke machine!!

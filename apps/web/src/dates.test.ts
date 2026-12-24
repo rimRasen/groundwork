@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amount, whenChanged } from "./dates";
+import { amount, monthName, utcDay, whenChanged } from "./dates";
 import i18n from "./i18n";
 
 describe("whenChanged", () => {
@@ -21,5 +21,13 @@ describe("amount", () => {
     [0, "0"],
   ])("%d", (value, text) => {
     expect(amount(value)).toBe(text);
+  });
+});
+
+describe("days and months from the API, in UTC whatever the reader's time zone", () => {
+  it("utcDay", () => expect(utcDay("2026-12-01")).toBe("1 December"));
+  it("monthName", () => {
+    expect(monthName("2026-09")).toBe("September");
+    expect(monthName("2026-09", "short")).toMatch(/^Sept?$/);
   });
 });

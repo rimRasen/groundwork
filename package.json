@@ -16,7 +16,8 @@
     "db:migrate": "pnpm --filter @groundwork/api db:migrate",
     "db:generate": "pnpm --filter @groundwork/api db:generate",
     "test:e2e": "pnpm --filter @groundwork/web test:e2e",
-    "seed": "pnpm --filter @groundwork/api seed"
+    "seed": "pnpm --filter @groundwork/api seed",
+    "job": "pnpm --filter @groundwork/api job"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -1,0 +1,77 @@
+id: W53
+note: Working instructions as objective, and an amount without an explanation.
+engagement: TWB-FY26
+file: W53.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: Get statements from Ben, tie to ledger, list open items, chase anything over €500.
+  lines:
+  - description: Current account 1
+    source: Bank stmt 31.12.26 p.1
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 63240
+    difference: 610
+    tick: X
+  totals:
+    per_client: 184250
+    per_audit: 183640
+    difference: 610
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 184250
+    tick: T
+  unreconciled: 610
+  legend:
+  - symbol: B
+    meaning: Agreed to bank statement
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Difference of €610 on current account 2. Cash at bank of €184,250 at 31 December 2026 exists and
+    is complete.
+  signoff:
+    preparer:
+      initials: OA
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: "A to-do list: it doesn't say what should be established about the bank balances."
+  - rule: WP-SIGN-01
+    location: wp.signoff.preparer
+    detail: "'OA' are not the initials of anyone at the firm (the preparer is OH)."
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The €610 is named but neither explained nor followed up.

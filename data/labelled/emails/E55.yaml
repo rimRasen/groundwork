@@ -1,0 +1,44 @@
+id: E55
+note: '"Everything is in order" is assurance about an area. The return is specific, but "once it has been filed" is no date.'
+engagement: TWB-FY26
+from: CM
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] VAT returns'
+body: |
+  Dear Rachel,
+
+  We have compared your VAT returns for January to September 2026 with the ledger, and everything is in order there. Could you send us the return for the last quarter as well, once it has been filed?
+
+  We received the first three returns from Ben in December. The comparison covers the sales of all shops and the purchases with foreign suppliers.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Could you send us the return for the last quarter as well, once it has been filed?
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: everything is in order there

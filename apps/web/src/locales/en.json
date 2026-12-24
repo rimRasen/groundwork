@@ -550,6 +550,81 @@
       "conclusion": "Conclusion"
     }
   },
+  "progress": {
+    "label": {
+      "strong": "Strong",
+      "strong_or_developing": "Strong or Developing",
+      "developing": "Developing",
+      "developing_or_needs_work": "Developing or Needs work",
+      "needs_work": "Needs work",
+      "early_signal": "Early signal",
+      "not_enough_evidence": "Not enough evidence yet"
+    },
+    "rate": "On first drafts, {{problems}} of {{opportunities}} checks for {{skill}} found a problem ({{rate}}%). Likely between {{low}}% and {{high}}%.",
+    "tooFew_zero": "No checks so far; a rate is shown from 5.",
+    "tooFew_one": "Only {{count}} check so far; a rate is shown from 5.",
+    "tooFew_other": "Only {{count}} checks so far; a rate is shown from 5.",
+    "twoBands": "{{label}}: more checks will narrow this down.",
+    "noBand": "{{label}}: more checks are needed to say how strong this is.",
+    "trend": {
+      "improving": "Improving: down from {{rate}}% in {{period}}.",
+      "slipping": "Slipping: up from {{rate}}% in {{period}}.",
+      "unclear": "No clear change yet.",
+      "unknown": "Trend: not enough evidence yet."
+    },
+    "months": "{{from}} to {{to}}",
+    "measured": "Measured before Groundwork's help. Other tools may have been used.",
+    "coaching_one": "You fixed {{fixed}} of {{count}} problem yourself.",
+    "coaching_other": "You fixed {{fixed}} of {{count}} problems yourself.",
+    "loading": "Loading your progress…",
+    "window": "First drafts of the last 90 days, {{from}} to {{to}}.",
+    "short": {
+      "rate": "{{problems}} of {{opportunities}} checks found a problem ({{rate}}%), likely between {{low}}% and {{high}}%",
+      "tooFew_zero": "No checks",
+      "tooFew_one": "{{count}} check, too few for a rate",
+      "tooFew_other": "{{count}} checks, too few for a rate"
+    },
+    "trendHeading": "Trend",
+    "trendLabel": {
+      "improving": "Improving",
+      "slipping": "Slipping",
+      "no_clear_change": "No clear change yet",
+      "not_enough_evidence": "Not enough evidence yet"
+    },
+    "chart": {
+      "name": "Problem rate by month. {{months}}",
+      "month": "{{month}}: {{numbers}}",
+      "caption": "Problem rate by month, with its likely range as a bar. Lower is better.",
+      "percent": "{{value}}%",
+      "heading": "Month",
+      "numbers": "First drafts"
+    },
+    "explain": "Explain this number",
+    "byMonth": "Numbers by month",
+    "yourself": {
+      "title": "Fixed by yourself",
+      "about": "Only you can see this. It covers the same 90 days. “Short on time” and problems where you saw the worked example don't count as fixed by yourself."
+    },
+    "how": {
+      "title": "How to read these numbers",
+      "firstDraft": "Fixing a problem doesn't change the rate. It counts what the first check of each piece of work found, because the first draft shows the skill before Groundwork's help. What you learn while fixing shows in your next first drafts.",
+      "scored": "Only checks whose rule has been shown to find problems reliably count here. So a skill can show fewer checks than your work has had.",
+      "range": "The likely range shows how sure a number is. More checks make it narrower.",
+      "trend": "A trend compares finished months, so this month joins once it is over. It says “Improving” or “Slipping” only when the evidence is clear. “Slipping” is a hint where to look next."
+    },
+    "managers": {
+      "title": "What your manager sees",
+      "notThis": "Not this page. It is live, and only you can open it.",
+      "later": "Managers will get a page of their own, which isn't ready yet. It will show these skills for finished months only: the label, the checks and problems, the rate with its likely range, and the trend. You will see the same under “What my manager sees”.",
+      "never": "Never on it: a single mistake, a draft, your conversations with the mentor, how many hints you needed, “Short on time”, or a dispute."
+    },
+    "none": {
+      "title": "No numbers yet",
+      "why": "Your progress is measured on first drafts. A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as yours. None of your checks from recent months has counted, even if you have had work checked.",
+      "meanwhile": "Your coaching works as usual in the meantime. Checks from before their rule passed that test won't be added here later.",
+      "skills": "These skills will be here:"
+    }
+  },
   "notBuiltYet": "This page isn't ready yet.",
   "errorPage": {
     "title": "This page couldn't open"

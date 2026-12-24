@@ -1,0 +1,89 @@
+id: W93
+note: One vague entry in the middle of four good ones.
+engagement: TWB-FY26
+file: W93.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: To confirm that trade payables at 31 December 2026 are complete by agreeing the main supplier
+      balances to statements received from the suppliers.
+  lines:
+  - description: Castlegate Flour Mills
+    source: Supplier statement 31.12.26
+    per_client: 41200
+    per_audit: 41200
+    difference: 0
+    tick: S
+  - description: Penrose Dairy
+    source: Supplier statement 31.12.26
+    per_client: 22870
+    per_audit: 23990
+    difference: -1120
+    tick: X
+  - description: Ferrand Equipment
+    source: Supplier statement 31.12.26
+    per_client: 9100
+    per_audit: 9100
+    difference: 0
+    tick: S
+  - description: Other suppliers
+    source: Purchase ledger report
+    per_client: 23230
+    per_audit: 23230
+    difference: 0
+    tick: L
+  totals:
+    per_client: 96400
+    per_audit: 97520
+    difference: -1120
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 96400
+    tick: T
+  unreconciled: -1120
+  legend:
+  - symbol: S
+    meaning: Agreed to supplier statement
+  - symbol: L
+    meaning: Verified
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Penrose Dairy's statement is €1,120 higher than the ledger. This is invoice 4433 for milk
+    delivered on 31 December, which the client booked on 3 January. We inspected the invoice and delivery
+    note; it is below the clearly trivial threshold and has been noted on the list of unadjusted differences.
+    Based on the statements examined, trade payables of €96,400 at 31 December 2026 are complete except for
+    this item.
+  signoff:
+    preparer:
+      initials: CM
+      date: 15.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: L is explained as "Verified", which doesn't say what was done with the other suppliers' balances.

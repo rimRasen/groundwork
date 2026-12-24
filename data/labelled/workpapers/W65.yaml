@@ -1,0 +1,88 @@
+id: W65
+note: Objective describes a procedure without a purpose.
+engagement: TWB-FY26
+file: W65.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: Accruals
+    objective: To agree the accruals listing to supporting invoices and contracts and to tick each amount to the
+      document.
+  lines:
+  - description: Audit fee
+    source: Engagement letter
+    per_client: 12500
+    per_audit: 12500
+    difference: 0
+    tick: ✓
+  - description: Electricity December
+    source: Meter bill Dec 2026
+    per_client: 2980
+    per_audit: 2980
+    difference: 0
+    tick: ✓
+  - description: Rent, Station Road
+    source: ''
+    per_client: 3300
+    per_audit: 3300
+    difference: 0
+    tick: ✓
+  - description: Repairs, line 2
+    source: Quote 14.12.26
+    per_client: 1650
+    per_audit: 1420
+    difference: 230
+    tick: X
+  totals:
+    per_client: 20430
+    per_audit: 20200
+    difference: 230
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 20430
+    tick: T
+  unreconciled: 230
+  legend:
+  - symbol: ✓
+    meaning: Agreed to bill, contract or letter
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The repair accrual was based on a quote of €1,650; the final invoice of 12 January is €1,420, so
+    the accrual is €230 too high. This is clearly trivial and is left as it is. In our view accruals of
+    €20,430 at 31 December 2026 are complete and accurate in all other respects.
+  signoff:
+    preparer:
+      initials: AT
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Names the balance and the procedure, but not what the test is meant to establish.
+  - rule: WP-REF-03
+    location: wp.lines
+    detail: Rent, Station Road has no source reference.

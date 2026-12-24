@@ -1,0 +1,86 @@
+id: W42
+note: Generic objective and vague legend entry above a complete conclusion; also a reference to a missing
+  workpaper.
+engagement: TWB-FY26
+file: W42.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: 'Inventory: lead schedule'
+    objective: To audit inventory in line with the firm's methodology.
+  lines:
+  - description: Raw materials
+    source: E-2
+    per_client: 52300
+    per_audit: 52300
+    difference: 0
+    tick: ✓
+  - description: Finished goods
+    source: E-2
+    per_client: 31800
+    per_audit: 31440
+    difference: 360
+    tick: X
+  - description: Packaging
+    source: E-3
+    per_client: 9400
+    per_audit: 6860
+    difference: 2540
+    tick: X
+  totals:
+    per_client: 93500
+    per_audit: 90600
+    difference: 2900
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 93500
+    tick: T
+  unreconciled: 2900
+  legend:
+  - symbol: ✓
+    meaning: Tested
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Finished goods are €360 too high (three trays of pastry not found at the count) and packaging
+    €2,540 too high (Christmas boxes and old bags that can't be sold). The client has posted both corrections.
+    Inventory of €90,600 at 31 December 2026 exists and is accurately valued.
+  signoff:
+    preparer:
+      initials: LF
+      date: 25.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: 'Generic: no assertion and no method.'
+  - rule: WP-REF-04
+    location: wp.lines
+    detail: Packaging points to E-3, which is not in the engagement index.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: ✓ is explained as "Tested".

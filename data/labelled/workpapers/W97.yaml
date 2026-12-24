@@ -1,0 +1,89 @@
+id: W97
+note: Two differences that cancel out in the total, denied in the conclusion.
+engagement: TWB-FY26
+file: W97.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: Receivables ageing
+    objective: To confirm that trade receivables at 31 December 2026 are valued correctly by recalculating the age
+      of each balance from the invoice dates and looking at receipts after year end.
+  lines:
+  - description: Not yet due
+    source: Aged listing 31.12.26
+    per_client: 96300
+    per_audit: 96300
+    difference: 0
+    tick: A
+  - description: 1 to 30 days late
+    source: Aged listing 31.12.26
+    per_client: 34150
+    per_audit: 31650
+    difference: 2500
+    tick: X
+  - description: 31 to 60 days late
+    source: Aged listing 31.12.26
+    per_client: 11200
+    per_audit: 13700
+    difference: -2500
+    tick: X
+  - description: Over 60 days late
+    source: Aged listing 31.12.26
+    per_client: 6350
+    per_audit: 6350
+    difference: 0
+    tick: A
+  totals:
+    per_client: 148000
+    per_audit: 148000
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 148000
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: A
+    meaning: Age recalculated from the invoice date for ten invoices per band
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The ageing was recalculated and the total did not change. No differences arise and trade
+    receivables of €148,000 at 31 December 2026 are valued correctly, supported by €71,400 of receipts up to
+    20 January.
+  signoff:
+    preparer:
+      initials: OH
+      date: ''
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-SIGN-01
+    location: wp.signoff.preparer
+    detail: Prepared by OH, but no date.
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: €2,500 sits in the wrong age band (two lines marked X, +2,500 and −2,500). The conclusion says no
+      differences arise.

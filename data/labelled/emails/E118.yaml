@@ -1,0 +1,43 @@
+id: E118
+note: Subtle. A backhanded compliment that criticises the files and calls the payables accurate in one sentence.
+engagement: LPG-FY27
+from: AT
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Supplier statements'
+body: |
+  Dear Hannah,
+
+  We have finished comparing the supplier statements for our interim work, 22 in total. To our surprise, given the state of the files, your payables turned out to be accurate.
+
+  We will look at the statements for March 2027 during the final audit, from 12 April.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: your payables turned out to be accurate
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: To our surprise, given the state of the files

@@ -1,0 +1,43 @@
+id: E113
+note: Moderate. Reassurance about an area, worded for the board, among allowed descriptions of work. The request is complete.
+engagement: NGL-FY26
+from: CM
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Payables testing'
+body: |
+  Dear Sofia,
+
+  We finished reading the supplier statements yesterday, and there is nothing in payables for your board to worry about. For the last step, could you send the list of payments made in January 2027 by Monday 1 February?
+
+  We looked at 28 suppliers in France, Belgium and Sweden and compared each statement with your ledger.
+
+  The January payments show us whether invoices for 2026 arrived late. We have planned that work for the first week of February.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: there is nothing in payables for your board to worry about

@@ -1,0 +1,83 @@
+id: W38
+note: Explanations in telegram style; each has amount, cause, evidence and outcome. Legend entry C starts with
+  "Fine" but then gives the comparison.
+engagement: TWB-FY26
+file: W38.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-3
+    title: Receivables confirmations
+    objective: To confirm that trade receivables at 31 December 2026 exist by obtaining written replies from
+      customers and following up each difference.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Reply dated 07.01.27
+    per_client: 48200
+    per_audit: 45100
+    difference: 3100
+    tick: X
+  - description: Greenway Stores
+    source: Reply dated 08.01.27
+    per_client: 35600
+    per_audit: 35600
+    difference: 0
+    tick: C
+  - description: Quayside Hotel
+    source: Reply dated 11.01.27
+    per_client: 9340
+    per_audit: 9020
+    difference: 320
+    tick: X
+  totals:
+    per_client: 93140
+    per_audit: 89720
+    difference: 3420
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 93140
+    tick: T
+  unreconciled: 3420
+  legend:
+  - symbol: C
+    meaning: "Fine: balance in the customer's written reply is the same as in the ledger"
+  - symbol: X
+    meaning: Reply differs (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the selected balances in the ledger behind B-1
+  conclusion: >-
+    Differences:
+
+    - Harbour Foods Ltd, €3,100: payment in transit, seen on the bank statement of 4 January. No adjustment.
+
+    - Quayside Hotel, €320: the hotel had not yet booked our client's last invoice; delivery note signed 31
+    December inspected. No adjustment.
+
+    Trade receivables tested of €93,140 at 31 December 2026 exist.
+  signoff:
+    preparer:
+      initials: LF
+      date: 15.01.2027
+    reviewer:
+      initials: TR
+      date: 18.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

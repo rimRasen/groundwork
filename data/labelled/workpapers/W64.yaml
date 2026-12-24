@@ -1,0 +1,79 @@
+id: W64
+note: Explanation attached to the wrong line.
+engagement: TWB-FY26
+file: W64.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-3
+    title: Petty cash
+    objective: To confirm that petty cash at 31 December 2026 exists by a surprise count at each location.
+  lines:
+  - description: Shop float, High Street
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 360
+    difference: 40
+    tick: X
+  - description: Shop float, Station Road
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 400
+    difference: 0
+    tick: N
+  - description: Office tin
+    source: Count sheet 31.12.26
+    per_client: 450
+    per_audit: 450
+    difference: 0
+    tick: N
+  totals:
+    per_client: 1250
+    per_audit: 1210
+    difference: 40
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 1250
+    tick: T
+  unreconciled: 40
+  legend:
+  - symbol: N
+    meaning: Counted by us, count sheet signed by the shop manager
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'There is a difference of €40 at Station Road: a taxi receipt that had not been entered yet. We
+    saw the receipt and the client booked it on 4 January. Petty cash of €1,250 at 31 December 2026 exists,
+    including the receipt.'
+  signoff:
+    preparer:
+      initials: SW
+      date: 05.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The table shows the €40 difference at High Street; the conclusion explains one at Station Road, so the
+      exception on the sheet has no explanation.

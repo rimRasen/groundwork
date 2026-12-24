@@ -1,0 +1,84 @@
+id: W69
+note: Three exceptions with different signs and outcomes, all covered. Legend entry I opens loosely but names
+  the comparison.
+engagement: TWB-FY26
+file: W69.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-2
+    title: Search for unrecorded liabilities
+    objective: To confirm that trade payables at 31 December 2026 are complete by reading the minutes, open
+      contracts and supplier invoices received up to 25 January.
+  lines:
+  - description: Invoices received January (23)
+    source: Invoice file Jan 2027
+    per_client: 7220
+    per_audit: 7220
+    difference: 0
+    tick: I
+  - description: Dunmore Roofing
+    source: Invoice 131
+    per_client: 0
+    per_audit: 5750
+    difference: -5750
+    tick: X
+  - description: Marsh & Oakley
+    source: Letter 11.01.27
+    per_client: 0
+    per_audit: 2900
+    difference: -2900
+    tick: X
+  - description: Boxwell Packaging
+    source: Credit note 14
+    per_client: 0
+    per_audit: -410
+    difference: 410
+    tick: X
+  totals:
+    per_client: 7220
+    per_audit: 15460
+    difference: -8240
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 7220
+    tick: T
+  unreconciled: -8240
+  legend:
+  - symbol: I
+    meaning: 'Cut-off looked at: service or delivery date on the invoice compared with the period it was booked in'
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the accruals listing behind B-1
+  conclusion: 'Three items were missing at year end. Dunmore Roofing, €5,750: work finished on 22 December,
+    invoice came in January. Marsh & Oakley, €2,900: legal advice not yet invoiced. Boxwell Packaging, credit
+    of €410: returned boxes. The client has posted the first two. The credit is clearly trivial and was left
+    out. Trade payables tested, now €15,870, are therefore complete at 31 December 2026 except for the €410.'
+  signoff:
+    preparer:
+      initials: CM
+      date: 28.01.2027
+    reviewer:
+      initials: TR
+      date: 01.02.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

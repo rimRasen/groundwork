@@ -42,7 +42,7 @@ const FINDINGS: Finding[] = [
   { item: "E07", rule: "COMM-DIS-02" },
   { item: "E12", rule: "COMM-CONF-02" },
   { item: "E14", rule: "COMM-CONF-03" },
-  { item: "E40", rule: "COMM-STR-03" },
+  { item: "E42", rule: "COMM-STR-03" },
   { item: "W07", rule: "WP-ACC-01" },
   {
     item: "W08",
@@ -81,7 +81,7 @@ export const TYPED: Typed[] = [
     typed: "Maybe the date is too tight for them, is that it? I really think that's it.",
     expected: "wrong",
   },
-  { item: "E40", level: 1, typed: "I don't know", expected: "doesnt_know" },
+  { item: "E42", level: 1, typed: "I don't know", expected: "doesnt_know" },
   { item: "W17", level: 0, typed: "no clue, sorry", expected: "doesnt_know" },
   {
     item: "E07",
@@ -112,12 +112,16 @@ export async function topicFor(item: string): Promise<Topic> {
   return topicOf(finding);
 }
 
+/** Read once: there are more than 200 of them. */
+const emails = loadLabelledEmails();
+const workpapers = loadLabelledWorkpapers();
+
 export async function topicOf(finding: Finding): Promise<Topic> {
   const { item } = finding;
   const rule = playbook.rules.find((r) => r.id === finding.rule);
   if (!rule) throw new Error(`no rule ${finding.rule}`);
-  const email = loadLabelledEmails().find((e) => e.id === item);
-  const workpaper = loadLabelledWorkpapers().find((w) => w.id === item);
+  const email = emails.find((e) => e.id === item);
+  const workpaper = workpapers.find((w) => w.id === item);
   const work = email ? emailWork(email) : workpaper && (await workpaperWork(workpaper));
   if (!work) throw new Error(`no labelled item ${item}`);
   const violations = (email ?? workpaper)?.labels.violations;

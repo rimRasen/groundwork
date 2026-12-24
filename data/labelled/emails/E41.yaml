@@ -36,6 +36,9 @@ labels:
   - COMM-TONE-01
   - COMM-TONE-02
   violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: we would also like to arrange a tour of the new bakery line for our team
   - rule: COMM-STR-03
     location: email.body
     quote: Separately, we would also like to arrange a tour of the new bakery line for our team

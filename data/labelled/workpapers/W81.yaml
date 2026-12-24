@@ -1,0 +1,73 @@
+id: W81
+note: Technical language around an empty objective; the legend points to other workpapers without saying what
+  was agreed.
+engagement: TWB-FY26
+file: W81.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-1
+    title: 'Cash and cash equivalents: lead schedule'
+    objective: To perform the audit procedures on cash required to reduce audit risk to an acceptably low level.
+  lines:
+  - description: Bank balances
+    source: C-2
+    per_client: 184250
+    per_audit: 184250
+    difference: 0
+    tick: ✓
+  - description: Petty cash
+    source: C-3
+    per_client: 1250
+    per_audit: 1250
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 185500
+    per_audit: 185500
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 185500
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: See C-2 and C-3
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on our work, cash and cash equivalents of €185,500 at 31 December 2026 exist, are complete
+    and belong to the client.
+  signoff:
+    preparer:
+      initials: CM
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: 'Generic: "reduce audit risk" is true of every test; no assertion and no method.'
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: '✓ is explained as "See C-2 and C-3": a pointer, not what was done with the figures.'

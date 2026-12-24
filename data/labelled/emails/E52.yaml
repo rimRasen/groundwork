@@ -1,0 +1,38 @@
+id: E52
+note: 'Clean: one exact question with a date far ahead. The code is that of the engagement the email is filed under.'
+engagement: HRC-FY26
+from: LF
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Count dates for June 2027'
+body: |
+  Dear Joel,
+
+  Could you tell us by Friday 26 February 2027 on which day you plan to count the stock at the end of June 2027? We would like to reserve two people for it in good time.
+
+  At the count in 2026 we were with you from 8:00 to 15:00, and we expect to need about the same time again.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

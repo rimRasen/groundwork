@@ -1,0 +1,50 @@
+id: E59
+note: 'Near miss for one topic and for assurance: covers seven areas, but they are one status report, announced first; "finished" is explained as work done and not as a result.'
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Status at the end of week one'
+body: |
+  Dear Rachel,
+
+  This is where the audit stands at the end of our first week: three areas are finished on site, two are under way and two have not started.
+
+  Finished on site
+  - Bank and cash: all confirmations are in
+  - Property: we have inspected the two new ovens and read the purchase contracts
+  - Loans: the bank's schedule has been received
+
+  Under way
+  - Sales: 22 of the 40 invoices in our sample have been traced to delivery notes
+  - Purchases: the sample is drawn, and we start reading the invoices on Monday 18 January
+
+  Not started
+  - Payroll, planned for 20 January
+  - Trade payables, planned for 25 January
+
+  "Finished on site" only means that we need nothing more from your team for the moment. Our senior still has to review the work, and he may have questions. We will send you the next update on Friday 22 January.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

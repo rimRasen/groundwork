@@ -6,9 +6,18 @@
 import { PgBoss } from "pg-boss";
 import { createDatabase } from "../db/client.js";
 
-export const RETENTION_QUEUE = "retention";
-/** Every night at 03:00 UTC. */
-const RETENTION_CRON = "0 3 * * *";
+/** When each job runs, in UTC. The name is also that of its queue. */
+const SCHEDULE = {
+  /** Every night at 03:00. */
+  retention: "0 3 * * *",
+  /**
+   * On the first of the month at 04:00. Not at midnight: a check that started in the last
+   * minutes of the month belongs to it and may still be running.
+   */
+  snapshot: "0 4 1 * *",
+};
+export type JobName = keyof typeof SCHEDULE;
+export const JOB_NAMES = Object.keys(SCHEDULE) as JobName[];
 
 export async function setUpJobs(ownerUrl: string, appUrl: string): Promise<void> {
   const boss = new PgBoss({
@@ -21,13 +30,11 @@ export async function setUpJobs(ownerUrl: string, appUrl: string): Promise<void>
   boss.on("error", (error) => console.error(error));
   await boss.start();
   try {
-    await boss.createQueue(RETENTION_QUEUE, {
-      retryLimit: 5,
-      retryDelay: 60,
-      retryBackoff: true,
-    });
-    // `once`: if nothing was running at 03:00, the job runs when the API is next started.
-    await boss.schedule(RETENTION_QUEUE, RETENTION_CRON, null, { tz: "UTC", missed: "once" });
+    for (const name of JOB_NAMES) {
+      await boss.createQueue(name, { retryLimit: 5, retryDelay: 60, retryBackoff: true });
+      // `once`: if nothing was running at that time, it runs when the API is next started.
+      await boss.schedule(name, SCHEDULE[name], null, { tz: "UTC", missed: "once" });
+    }
   } finally {
     await boss.stop();
   }

@@ -2,10 +2,12 @@
 
 Fictional junior work with its known problems: the ground truth the checker (M4.7) and the coaching (M5.7) are measured against. Everything is invented for Quillmont & Ashe LLP (fictional, see `data/firm/`).
 
-- `emails/E01.yaml` … `E48.yaml`: 48 emails (45 to clients, 3 internal).
-- `workpapers/W01.yaml` … `W26.yaml`: 26 workpaper specs for the TWB-FY26 engagement, each with its `.xlsx` built in the firm's template layout.
+- `emails/E01.yaml` … `E123.yaml`: 123 emails (116 to clients, 7 internal). E49 on are from M1.5.
+- `workpapers/W01.yaml` … `W98.yaml`: 98 workpaper specs (W27 on are from M1.5) for the TWB-FY26 engagement, each with its `.xlsx` built in the firm's template layout.
 
-Every rule in `data/firm/playbook.yaml` has at least 3 items that break it and 3 that follow it. `pnpm --filter @groundwork/api test:labels` checks the format, the rule ids, the quotes, this coverage, and that each `.xlsx` matches its spec.
+- `split.yaml`: the ids of the **held-out** part. Results are reported on those items only; prompts, thresholds and rules are tuned on the others.
+
+Every rule in `data/firm/playbook.yaml` has at least 3 items that break it and 3 that follow it. Every AI-judged rule has at least 20 and 40, of which at least 10 and 20 are held out. `pnpm --filter @groundwork/api test:labels` checks the format, the rule ids, the quotes, this coverage, and that each `.xlsx` matches its spec.
 
 **Do not edit these files without saying so in the PR**: changing a label changes every evaluation result (CLAUDE.md "Do not touch without asking").
 
@@ -61,6 +63,9 @@ How opportunities were decided:
 
 ## Known limits
 
-- Labelled by one person (Claude) in one pass. M1.3 asked for a second labelling a few days later; that second pass is still to do (by Rasen or in a later session), and disagreements should be fixed here.
+- **The labels are provisional: an AI made them.** They can show which rules are weak, but not that a target was met (`docs/eval/targets.md`).
+- **Two passes (M1.5).** For the 8 AI-judged rules, a second Claude agent labelled all 214 client emails and workpapers without seeing the first labels or notes. It gave the same verdict in 852 of 856 cases: 180 minus 4 on the older emails, and all of the others. Rasen decided the 4. Both passes used the same kind of model, so this shows that the labels are consistent, not that they are right, and the new items may be more clear-cut than real work.
+- **Changed after the second pass:** the objectives of W44 and W61 (the rule no longer asks how a balance is tested) and the explanation in W95, which ran the wrong way.
+- **Not like real work in its mix:** about 70% of the new items break an AI-judged rule. Use the false-alarm rate, not precision.
 - Everything is TWB-FY26 for workpapers; only that engagement has an index.
 - Whether an email contains "a request" or "an amount from draft work" is a judgment; the `note` on each item explains borderline calls.

@@ -1,0 +1,40 @@
+id: E75
+note: 'Near miss for one topic: the P.S. is about the same visit. Specific request with a date.'
+engagement: LPG-FY27
+from: OH
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Visit to the Mill Lane shop'
+body: |
+  Dear Hannah,
+
+  Could you ask the manager of the Mill Lane shop to confirm by Monday 15 February that we can visit on Thursday 18 February at 9:00? We would like to see how deliveries are checked in.
+
+  The visit takes about an hour, and two of us will come. We do not need a room.
+
+  P.S. If the delivery on that day comes later than 9:00, we can also start at 11:00. The manager can simply mention this in the confirmation.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

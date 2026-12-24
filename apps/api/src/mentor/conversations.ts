@@ -26,6 +26,7 @@ import {
   workItems,
 } from "../db/schema.js";
 import { AppError, reasonOf } from "../errors.js";
+import { recordCoaching } from "../evidence/evidence.js";
 import { hint, type Level, nextLevel, type Topic } from "./hints.js";
 import { changedAt, samePlace } from "./match.js";
 import type { MentorWork } from "./place.js";
@@ -188,14 +189,17 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
     ),
     inArray(mentorThreads.outcome, [FIXED[0], FIXED[1], FIXED[2]]),
   );
-  await tx
+  const revealed = await tx
     .update(mentorThreads)
     .set({ outcome: "revealed" })
-    .where(and(isBack, eq(mentorThreads.level, 3)));
-  await tx
+    .where(and(isBack, eq(mentorThreads.level, 3)))
+    .returning({ id: mentorThreads.id });
+  const reopened = await tx
     .update(mentorThreads)
     .set({ state: "waiting", outcome: null, closedAt: null })
-    .where(isBack);
+    .where(isBack)
+    .returning({ id: mentorThreads.id });
+  for (const { id } of [...revealed, ...reopened]) await recordCoaching(tx, id);
   await tx
     .insert(mentorThreads)
     .values(
@@ -457,15 +461,17 @@ async function show(
   if (said.level === 3 && isGoingOn) await close(tx, thread.id, outcome);
 }
 
-const close = (
+async function close(
   tx: Transaction,
   id: string,
   outcome: NonNullable<(typeof mentorThreads.$inferSelect)["outcome"]>,
-) =>
-  tx
+) {
+  await tx
     .update(mentorThreads)
     .set({ state: "closed", outcome, closedAt: rightNow })
     .where(eq(mentorThreads.id, id));
+  await recordCoaching(tx, id);
+}
 
 /** What the mentor's words are made from. */
 async function topicOf(tx: Transaction, thread: Thread): Promise<Topic> {

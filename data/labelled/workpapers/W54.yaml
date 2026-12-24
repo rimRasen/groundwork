@@ -1,0 +1,80 @@
+id: W54
+note: Exception explained in one line, but the overall conclusion is "All fine". The objective is a question
+  in plain words for existence and completeness.
+engagement: TWB-FY26
+file: W54.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-1
+    title: 'Cash and cash equivalents: lead schedule'
+    objective: 'Cash and cash equivalents at 31 December 2026: is all the money there, and are all accounts and
+      tills included? Agree each component to its detailed workpaper to find out.'
+  lines:
+  - description: Bank balances
+    source: C-2
+    per_client: 224250
+    per_audit: 224250
+    difference: 0
+    tick: ✓
+  - description: Petty cash
+    source: C-3
+    per_client: 1250
+    per_audit: 1235
+    difference: 15
+    tick: X
+  - description: Cash in transit
+    source: Cash collection slip 31.12.26
+    per_client: 6420
+    per_audit: 6420
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 231920
+    per_audit: 231905
+    difference: 15
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 231920
+    tick: T
+  unreconciled: 15
+  legend:
+  - symbol: ✓
+    meaning: Agreed to the detailed workpaper or collection slip
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: All fine. Small €15 shortage in the Station Road till, explained by a receipt found later (C-3),
+    booked by the client in January.
+  signoff:
+    preparer:
+      initials: LF
+      date: 11.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: '"All fine" is vague: no reference to existence or completeness and no balance concluded on.'
