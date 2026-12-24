@@ -16,6 +16,7 @@
     "db:migrate": "pnpm --filter @groundwork/api db:migrate",
     "db:generate": "pnpm --filter @groundwork/api db:generate",
     "test:e2e": "pnpm --filter @groundwork/web test:e2e",
+    "eval:checker": "pnpm --filter @groundwork/api eval:checker",
     "seed": "pnpm --filter @groundwork/api seed"
   },
   "devDependencies": {

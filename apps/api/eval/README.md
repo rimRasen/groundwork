@@ -1,0 +1,15 @@
+# Checker evaluation (M4.7)
+
+`pnpm eval:checker` runs the checker on the labelled items, compares it with the labels and writes `eval/results/checker-<part>.md`. The numbers and targets are defined in `docs/eval/targets.md`.
+
+| Option | What it does |
+|---|---|
+| `--part tuning` (default) or `--part held-out` | Which items the AI-judged rules run on. Deterministic rules always run on all |
+| `--runs 3` | Runs, 1 by default. "Same verdict in 3 runs" needs 3 |
+| `--rule COMM-TONE-01` | Only this rule; can be repeated. Prints the report and leaves the file alone |
+| `--dry-run` | Says how many calls are needed and how long they take. Makes none |
+
+- It replays saved answers. `LLM_MODE=record` asks for what is missing and keeps what is there, so an interrupted recording goes on where it stopped.
+- Each run has its own folder: `cassettes/<part>/run-<n>/`.
+- **Don't look at the held-out answers.** The report on them has counts only, and nobody reads `cassettes/held-out/`: knowing which items went wrong would leak into later tuning.
+- After a prompt, rule or label changes, answers that no longer fit are reported as missing. Delete the old ones.
