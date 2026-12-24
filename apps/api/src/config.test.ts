@@ -22,6 +22,13 @@ describe("loadConfig", () => {
     );
   });
 
+  it("treats a blank line in .env as not set", () => {
+    const blank = { API_PORT: "", WEB_ORIGIN: "", AUTH_SECRET: "" };
+    expect(loadConfig({ DATABASE_URL, ...blank })).toEqual(loadConfig({ DATABASE_URL }));
+    expect(() => loadConfig({ APP_ENV: "prod", DATABASE_URL, ...blank })).toThrow(/AUTH_SECRET/);
+    expect(() => loadConfig({ DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
+  });
+
   it("reads and converts values", () => {
     expect(loadConfig({ APP_ENV: "test", API_PORT: "9100", DATABASE_URL })).toMatchObject({
       APP_ENV: "test",
