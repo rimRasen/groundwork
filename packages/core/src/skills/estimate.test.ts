@@ -313,7 +313,8 @@ describe("an estimate", () => {
       expect(trendStart(days, "2026-11", "2026-07")).toBe("2026-10");
     });
 
-    /** The chance of each label with 20 checks a month, over all but the rarest outcomes. */
+    /** The chance of each label with 20 checks a month. The rarest outcomes, together a few
+     * percent, are left out and count as if they were like the others. */
     function chancesOf(rates: number[]) {
       const binomial = (rate: number) => {
         let all = [1];
@@ -324,6 +325,7 @@ describe("an estimate", () => {
       };
       const months = rates.map(binomial);
       const total = { improving: 0, slipping: 0 } as Record<string, number>;
+      let seen = 0;
       const sums = months.slice(0, 3).reduce((a, b) => {
         const sum = Array<number>(a.length + b.length - 1).fill(0);
         for (const [i, x] of a.entries()) {
@@ -337,7 +339,8 @@ describe("an estimate", () => {
           for (const [k, y] of b.entries()) {
             for (const [l, z] of a.entries()) {
               const chance = w * x * y * z;
-              if (chance < 1e-6) continue;
+              if (chance < 2e-5) continue;
+              seen += chance;
               const days = [
                 ...[on("2026-06-15", i, 60), on("2026-09-15", j, 20)],
                 ...[on("2026-10-15", k, 20), on("2026-11-15", l, 20)],
@@ -348,7 +351,9 @@ describe("an estimate", () => {
           }
         }
       }
-      return total as { improving: number; slipping: number };
+      expect(seen).toBeGreaterThan(0.85);
+      const { improving = 0, slipping = 0 } = total;
+      return { improving: improving / seen, slipping: slipping / seen };
     }
 
     it("finds a steady learner and a sudden slip, and seldom a change that isn't there", () => {
