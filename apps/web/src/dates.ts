@@ -41,3 +41,13 @@ export const amount = (value: number) =>
 
 /** "B11, B12 and B13" */
 export const listOf = (items: string[]) => new Intl.ListFormat(LOCALE).format(items);
+
+/** "4 December 2026", for text that is still read, or printed, in another year. */
+export const fullDate = (moment: string | Date) =>
+  new Date(moment).toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
+
+/** "4 December 2026, 09:14" */
+export const dateAndTime = (moment: string | number | Date) =>
+  `${fullDate(new Date(moment))}, ${new Date(moment).toLocaleTimeString(LOCALE, {
+    ...{ hour: "2-digit", minute: "2-digit" },
+  })}`;
