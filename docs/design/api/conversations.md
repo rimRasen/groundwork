@@ -42,8 +42,8 @@ Before level 3 nothing in any answer names the rule. These fields are **left out
 | `PUT /threads/:id/level` | built | `{ level }`, which must be `nextLevel` | shows the next level. Level 3 closes it as `revealed` |
 | `POST /threads/:id/messages` | built | `{ text }`, 1 to 2,000 characters | stores it and answers with the mentor's reply, within about 5 seconds. "I don't know" goes one level up, asking for the answer goes to 3 |
 | `POST /threads/:id/fine-as-it-is` | built | | closes a `question` without a trace in any number: the outcome is `fine_as_it_is`, which never becomes an evidence event |
-| `POST /threads/:id/short-on-time` | M5.5 | | goes to level 3 and closes as `short_on_time` |
-| `POST /threads/:id/dispute` | M5.5 | `{ reason? }`, up to 1,000 characters | stops the mentor until an admin decides |
+| `POST /threads/:id/short-on-time` | built | | goes to level 3 and closes as `short_on_time` |
+| `POST /threads/:id/dispute` | built | `{ reason? }`, up to 1,000 characters | stops the mentor until an admin decides |
 
 All answer a `CheckView`. Errors: 404 `thread_not_found`; 409 `level_not_next`, `not_a_question`, or the state (`thread_waiting`, `thread_disputed`, `thread_closed`). Repeating a level, a closing or a dispute that already happened changes nothing and is not an error, so a double click can't skip a level. If the model can't reply within 4.5 seconds, a template does. Once the work item is closed: 409 `work_item_closed`.
 
@@ -59,6 +59,9 @@ All answer a `CheckView`. Errors: 404 `thread_not_found`; 409 `level_not_next`, 
 | `disputed` | `thread_disputed` | `thread_disputed` | shows the fix, stays disputed | nothing changes |
 | `closed` | shows more, outcome stays | `thread_closed` | shows the fix, outcome stays | yes, outcome stays until decided |
 
+- **Short on time** shows only the worked example: no flag or question first, also on a `waiting` one. Once level 3 was shown it changes nothing.
+- **A dispute** is one per conversation, for good, and is stored on the first place that the newest check with a result found. That finding and its revision are all an admin can read. The mentor answers with one fixed sentence. No answer repeats the reason. A reason of only spaces counts as none.
+- Pressed at the same moment, short on time and a dispute both count. The first one decides whether the conversation is `closed` or `disputed`.
 - When a conversation closes or is disputed, the next waiting one opens in the same answer.
 - A more severe finding that arrives late goes to the front of the waiting ones. It never replaces an open conversation.
 - **Fixed** needs a result: a thread closes only when the newest check did look at its rule and found nothing, or the rule no longer applies. While `pending` is `true` it stays as it is, also after a check that failed.
@@ -78,9 +81,10 @@ What the next check does to a conversation. The mentor speaks at most once per c
 - **The text didn't change** means its whole paragraph and the words right before and after it, or its whole row in a workpaper. A model that finds the problem elsewhere on unchanged text gets the row "still at one of its places".
 - **A problem of another rule** gets its own conversation.
 - **A fixed problem that comes back** reopens its conversation as `waiting`: the outcome is cleared, the level stays, and its turn starts with an ordinary flag. If the junior has read the worked example since, it stays closed and the outcome becomes `revealed`. `revealed`, `short_on_time` and `fine_as_it_is` always stay closed.
+- **While a dispute is open** no check changes the conversation, whatever it finds: a `disputed` one stays disputed, and a `closed` one keeps its outcome, also when its problem comes back. Its rule keeps the version it was disputed under.
 
 ### On submit
-Submitting runs a new check, and its results close every open and waiting thread:
+Submitting runs a new check, and its results close every open and waiting thread. A disputed one stays disputed:
 
 | The problem | Outcome |
 |---|---|

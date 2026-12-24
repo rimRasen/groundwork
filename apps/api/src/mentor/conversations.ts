@@ -6,7 +6,7 @@
  * never change its conversations at the same time.
  */
 import type { EmailContent, WorkpaperContent } from "@groundwork/core";
-import { and, eq, inArray, lt, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiClient } from "../ai/client.js";
 import type { Person } from "../auth/auth.js";
@@ -15,6 +15,7 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import {
   checks,
+  disputes,
   findings,
   mentorMessages,
   mentorThreads,
@@ -161,7 +162,8 @@ const FIXED = {
 } as const satisfies Record<Level, string>;
 
 /** Every rule with a finding gets a conversation, or keeps the one it has. One that was fixed
- * waits for its turn again, unless the junior has read the worked example since then. */
+ * waits for its turn again, unless the junior has read the worked example since then. One that
+ * an admin still has to decide about stays exactly as it is. */
 async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
   const found = await tx
     .selectDistinct({ ruleId: ruleVersions.ruleId, ruleVersionId: ruleVersions.id })
@@ -169,8 +171,17 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
     .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
     .where(eq(findings.checkId, check.checkId));
   if (found.length === 0) return;
+  const undecided = tx
+    .select({ ruleId: ruleVersions.ruleId })
+    .from(disputes)
+    .innerJoin(findings, eq(findings.id, disputes.findingId))
+    .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
+    .innerJoin(checks, eq(checks.id, findings.checkId))
+    .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+    .where(and(eq(workItemRevisions.workItemId, check.workItemId), eq(disputes.status, "open")));
   const isBack = and(
     eq(mentorThreads.workItemId, check.workItemId),
+    notInArray(mentorThreads.ruleId, undecided),
     inArray(
       mentorThreads.ruleId,
       found.map(({ ruleId }) => ruleId),
@@ -199,8 +210,9 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
     .onConflictDoUpdate({
       target: [mentorThreads.workItemId, mentorThreads.ruleId],
       set: { ruleVersionId: sql`excluded.rule_version_id` },
-      // What a closed conversation said belongs to the version it was about.
-      setWhere: ne(mentorThreads.state, "closed"),
+      // What a closed conversation said belongs to the version it was about, and so does a
+      // dispute.
+      setWhere: notInArray(mentorThreads.state, ["closed", "disputed"]),
     });
 }
 
@@ -244,6 +256,39 @@ export function closeAsFine(db: Database, junior: Person, id: string) {
     if (!thread.unsure) throw new AppError("not_a_question", 409);
     refuseIf(thread, "waiting", "disputed", "closed");
     await close(tx, id, "fine_as_it_is");
+  });
+}
+
+/** "Short on time: show me the fix" (D-014): the worked example at once, from any state and
+ * with no question asked. A closed or disputed one stays that. */
+export function showFix(db: Database, junior: Person, id: string) {
+  return change(db, junior, id, async (tx, thread) => {
+    if (thread.level === 3) return;
+    const fix = hint(3, await topicOf(tx, thread));
+    await show(tx, junior, thread, { ...fix, source: "template" }, "short_on_time");
+  });
+}
+
+/**
+ * "I think this is wrong": the mentor stops until an admin decides (M8.3). One per
+ * conversation, on the first place the newest check found, so that is all an admin can read.
+ * A closed one keeps its state and outcome until then.
+ */
+export function openDispute(db: Database, junior: Person, id: string, reason?: string) {
+  return change(db, junior, id, async (tx, thread) => {
+    if (thread.dispute) return;
+    const [place] = thread.places;
+    if (!place) throw new Error(`thread ${id} has no finding to dispute`);
+    await tx.insert(disputes).values({
+      organizationId: junior.organization.id,
+      juniorId: junior.user.id,
+      findingId: place.id,
+      reason: reason || null,
+    });
+    const text = replies.disputed;
+    await say(tx, junior, thread, { level: thread.level, text, source: "template" });
+    if (thread.state === "closed") return;
+    await tx.update(mentorThreads).set({ state: "disputed" }).where(eq(mentorThreads.id, id));
   });
 }
 
@@ -395,14 +440,21 @@ async function say(tx: Transaction, junior: Person, thread: Thread, said: Said) 
 }
 
 /** Says something and goes to its level. Seeing the worked example closes the conversation;
- * one that was closed before keeps its outcome. */
-async function show(tx: Transaction, junior: Person, thread: Thread, said: Said) {
+ * one that was closed before keeps its outcome, and a disputed one stays disputed. */
+async function show(
+  tx: Transaction,
+  junior: Person,
+  thread: Thread,
+  said: Said,
+  outcome: "revealed" | "short_on_time" = "revealed",
+) {
   await say(tx, junior, thread, said);
   await tx
     .update(mentorThreads)
     .set({ level: said.level })
     .where(and(eq(mentorThreads.id, thread.id), lt(mentorThreads.level, said.level)));
-  if (said.level === 3 && thread.state === "open") await close(tx, thread.id, "revealed");
+  const isGoingOn = thread.state === "open" || thread.state === "waiting";
+  if (said.level === 3 && isGoingOn) await close(tx, thread.id, outcome);
 }
 
 const close = (

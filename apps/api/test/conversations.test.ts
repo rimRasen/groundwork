@@ -162,6 +162,8 @@ type Action = readonly [method: string, path: string, body?: unknown];
 const level = (n: number): Action => ["PUT", "level", { level: n }];
 const type = (text: string): Action => ["POST", "messages", { text }];
 const FINE: Action = ["POST", "fine-as-it-is"];
+const SHORT: Action = ["POST", "short-on-time"];
+const dispute = (reason?: string): Action => ["POST", "dispute", reason ? { reason } : {}];
 const send = (id: string, [method, path, body]: Action, who: Who = "junior") =>
   firm.call(who, method, `/threads/${id}/${path}`, body);
 const act = async (id: string, action: Action) => answerOf(await send(id, action));
@@ -1033,11 +1035,10 @@ describe("the state of a conversation", () => {
     expect(await refusal(id, type("hm"))).toEqual([409, "thread_waiting"]);
 
     const open = (view.threads[0] as Thread).id;
-    // Disputes come with M5.5.
-    await db.update(s.mentorThreads).set({ state: "disputed" }).where(eq(s.mentorThreads.id, open));
-    expect(await refusal(open, level(1))).toEqual([409, "thread_disputed"]);
-    expect(await refusal(open, type("hm"))).toEqual([409, "thread_disputed"]);
-    await db.update(s.mentorThreads).set({ state: "open" }).where(eq(s.mentorThreads.id, open));
+    const disputed = (view.threads[1] as Thread).id;
+    await act(disputed, dispute());
+    expect(await refusal(disputed, level(1))).toEqual([409, "thread_disputed"]);
+    expect(await refusal(disputed, type("hm"))).toEqual([409, "thread_disputed"]);
 
     for (const next of [1, 2, 3]) await act(open, level(next));
     expect(await refusal(open, type("hm"))).toEqual([409, "thread_closed"]);
@@ -1058,7 +1059,7 @@ describe("the state of a conversation", () => {
     const itemId = await newId();
     const [{ id }] = (await check(itemId)).threads as [Thread];
     await db.update(s.workItems).set({ status: "closed" }).where(eq(s.workItems.id, itemId));
-    for (const action of [level(1), type("hm"), FINE]) {
+    for (const action of [level(1), type("hm"), FINE, SHORT, dispute("No.")]) {
       expect(await refusal(id, action)).toEqual([409, "work_item_closed"]);
     }
     expect((await newest(itemId)).threads).toHaveLength(6);
@@ -1171,7 +1172,7 @@ describe("what a conversation reveals", () => {
 });
 
 describe("who can take part", () => {
-  it.each([{ action: level(1) }, { action: type("hm") }, { action: FINE }])(
+  it.each([level(1), type("hm"), FINE, SHORT, dispute("No.")].map((action) => ({ action })))(
     "$action.0 $action.1 is for the junior who owns it",
     async ({ action }) => {
       const itemId = await newId();
@@ -1196,4 +1197,273 @@ describe("who can take part", () => {
       expect(asked).toEqual([]);
     },
   );
+});
+
+const THANKS = "Thanks. Someone will look at it. You can carry on.";
+const disputesOf = (view: View) =>
+  db
+    .select({
+      findingId: s.disputes.findingId,
+      reason: s.disputes.reason,
+      status: s.disputes.status,
+    })
+    .from(s.disputes)
+    .innerJoin(s.findings, eq(s.findings.id, s.disputes.findingId))
+    .where(eq(s.findings.checkId, view.checkId));
+
+describe("short on time", () => {
+  it("shows the worked example at once, closes, and opens the next", async () => {
+    const view = await check(await newId());
+    const [{ id }, , , fourth] = view.threads as [Thread, Thread, Thread, Thread];
+    const after = await act(id, SHORT);
+    const thread = threadIn(after, id);
+    expect(thread).toMatchObject({
+      ...{ state: "closed", outcome: "short_on_time", level: 3, nextLevel: null, dispute: null },
+      rule: { id: "COMM-DIS-01" },
+      section: { document: "CCS", section: "3.1" },
+    });
+    // No question asked, and nothing said about it.
+    expect(thread.messages.map((m) => m.level)).toEqual([0, 3]);
+    expect(texts(thread).at(-1)).toContain(ruleOf("COMM-DIS-01").examples.good.trim());
+    expect(threadIn(after, fourth.id)).toMatchObject({ state: "open", level: 0 });
+    expect(states(after)).toEqual(["open", "open", "open", "waiting", "waiting", "closed"]);
+  });
+
+  it("works on a waiting one, and takes nobody's place", async () => {
+    const view = await check(await newId());
+    const { id } = view.threads[4] as Thread;
+    const after = await act(id, SHORT);
+    expect(threadIn(after, id)).toMatchObject({ state: "closed", outcome: "short_on_time" });
+    expect(threadIn(after, id).messages.map((m) => m.level)).toEqual([3]);
+    expect(states(after)).toEqual(["open", "open", "open", "waiting", "waiting", "closed"]);
+    expect(after.threads.slice(0, 3)).toEqual(view.threads.slice(0, 3));
+  });
+
+  it("works on an uncertain question", async () => {
+    const { view } = await oneQuestion();
+    const thread = only(await act(only(view).id, SHORT));
+    expect(thread).toMatchObject({ state: "closed", outcome: "short_on_time", level: 3 });
+    expect(texts(thread).at(-1)).toMatch(/^I'm not sure about this one\./);
+  });
+
+  it("shows the fix of a disputed one, which stays disputed", async () => {
+    const { threadId } = await begin(INTERNAL);
+    await act(threadId, dispute());
+    const thread = only(await act(threadId, SHORT));
+    expect(thread).toMatchObject({ state: "disputed", dispute: "open", outcome: null, level: 3 });
+    expect(thread.messages.map((m) => m.level)).toEqual([0, 0, 3]);
+    expect(only(await act(threadId, SHORT))).toEqual(thread);
+  });
+
+  it("shows the fix of a closed one, which keeps its outcome", async () => {
+    const { id, threadId } = await begin(INTERNAL);
+    await revise(id, clean());
+    const thread = only(await act(threadId, SHORT));
+    expect(thread).toMatchObject({ state: "closed", outcome: "fixed_after_flag", level: 3 });
+    expect(only(await act(threadId, SHORT))).toEqual(thread);
+  });
+
+  it("changes nothing the second time, or after the worked example", async () => {
+    const view = await check(await newId());
+    const [{ id }] = view.threads as [Thread];
+    const once = await act(id, SHORT);
+    expect(await act(id, SHORT)).toEqual(once);
+    const { threadId } = await begin(INTERNAL, 3);
+    const thread = only(await act(threadId, SHORT));
+    expect(thread).toMatchObject({ state: "closed", outcome: "revealed" });
+    expect(thread.messages).toHaveLength(4);
+  });
+
+  it("counts once when pressed twice at the same moment", async () => {
+    const itemId = await newId();
+    const [{ id }] = (await check(itemId)).threads as [Thread];
+    await Promise.all([act(id, SHORT), act(id, SHORT), act(id, SHORT)]);
+    const view = await newest(itemId);
+    expect(threadIn(view, id).messages.map((m) => m.level)).toEqual([0, 3]);
+    expect(states(view)).toEqual(["open", "open", "open", "waiting", "waiting", "closed"]);
+  });
+
+  it("drops a reply that was on its way", async () => {
+    const { threadId } = await begin(INTERNAL);
+    const { release, isAsked } = hold({ kind: "asks_for_answer", reply: "" });
+    const typed = act(threadId, type("hm"));
+    await isAsked;
+    await act(threadId, SHORT);
+    release();
+    const thread = only(await typed);
+    expect(thread).toMatchObject({ outcome: "short_on_time" });
+    expect(thread.messages.filter((m) => m.level === 3)).toHaveLength(1);
+  });
+
+  it("stays closed when the problem is fixed, comes back or is submitted", async () => {
+    const { id, threadId } = await begin(INTERNAL, 1);
+    const closed = only(await act(threadId, SHORT));
+    for (const sentence of ["Per B-1 it is done.", SENTENCE, "Per C-2 it is done."]) {
+      expect(only(await revise(id, clean(sentence)))).toEqual(closed);
+    }
+    expect(only(await submit(id))).toEqual(closed);
+  });
+});
+
+describe("a dispute", () => {
+  it("stops the mentor, keeps the reason and opens the next", async () => {
+    const view = await check(await newId());
+    const [{ id }, , , fourth] = view.threads as [Thread, Thread, Thread, Thread];
+    await act(id, level(1));
+    const after = await act(id, dispute("  This one is internal.  "));
+    expect(threadIn(after, id)).toMatchObject({
+      ...{ state: "disputed", dispute: "open", outcome: null, level: 1, nextLevel: null },
+      ...{ rule: null, section: null },
+    });
+    expect(threadIn(after, id).messages.at(-1)).toMatchObject({
+      ...{ author: "mentor", level: 1, source: "template", text: THANKS },
+    });
+    expect(threadIn(after, fourth.id)).toMatchObject({ state: "open", level: 0 });
+    expect(states(after)).toEqual(["open", "open", "open", "waiting", "waiting", "disputed"]);
+    const finding = view.findings.find((f) => f.threadId === id);
+    expect(await disputesOf(view)).toEqual([
+      { findingId: finding?.id, reason: "This one is internal.", status: "open" },
+    ]);
+    // The junior wrote it for the admin; no answer repeats it.
+    expect(JSON.stringify(after)).not.toContain("internal");
+  });
+
+  it("works on a waiting one, and takes nobody's place", async () => {
+    const view = await check(await newId());
+    const { id } = view.threads[4] as Thread;
+    const after = await act(id, dispute());
+    expect(threadIn(after, id)).toMatchObject({ state: "disputed", dispute: "open", level: 0 });
+    expect(texts(threadIn(after, id))).toEqual([THANKS]);
+    expect(states(after)).toEqual(["open", "open", "open", "waiting", "waiting", "disputed"]);
+  });
+
+  it("is one per conversation, about its first place", async () => {
+    const id = await newId(clean("Per C-2 and B-1 there is a question."));
+    const view = await check(id);
+    await act(only(view).id, dispute());
+    const first = view.findings.find((f) => f.quote === "C-2");
+    expect(await disputesOf(view)).toEqual([
+      { findingId: first?.id, reason: null, status: "open" },
+    ]);
+  });
+
+  it("changes nothing the second time, also after a revision", async () => {
+    const { id, threadId } = await begin(INTERNAL);
+    const once = await act(threadId, dispute("First."));
+    expect(await act(threadId, dispute("Second."))).toEqual(once);
+    const later = await revise(id, clean("Per B-1 there is a question."));
+    expect(await act(threadId, dispute("Third."))).toEqual(later);
+    expect(await disputesOf(once)).toMatchObject([{ reason: "First." }]);
+    expect(await disputesOf(later)).toEqual([]);
+  });
+
+  it("is stored once when sent twice at the same moment", async () => {
+    const itemId = await newId();
+    const [{ id }] = (await check(itemId)).threads as [Thread];
+    await Promise.all([act(id, dispute("a")), act(id, dispute("b")), act(id, dispute("c"))]);
+    const view = await newest(itemId);
+    expect(texts(threadIn(view, id)).filter((text) => text === THANKS)).toHaveLength(1);
+    expect(await disputesOf(view)).toHaveLength(1);
+    expect(states(view)).toEqual(["open", "open", "open", "waiting", "waiting", "disputed"]);
+  });
+
+  it("and short on time at the same moment both count, in either order", async () => {
+    const { threadId } = await begin(INTERNAL);
+    await Promise.all([act(threadId, SHORT), act(threadId, dispute())]);
+    const thread = only(await act(threadId, SHORT));
+    expect(thread).toMatchObject({ level: 3, dispute: "open" });
+    expect([
+      ["closed", "short_on_time"],
+      ["disputed", null],
+    ]).toContainEqual([thread.state, thread.outcome]);
+    expect(thread.messages).toHaveLength(3);
+  });
+
+  it("on a closed one keeps its state and its outcome, and help still works", async () => {
+    const { id, threadId } = await begin(INTERNAL);
+    await revise(id, clean());
+    const thread = only(await act(threadId, dispute("It was fine.")));
+    expect(thread).toMatchObject({
+      ...{ state: "closed", outcome: "fixed_after_flag", dispute: "open", nextLevel: 1 },
+    });
+    expect(texts(thread).at(-1)).toBe(THANKS);
+    expect(only(await act(threadId, dispute("Again.")))).toEqual(thread);
+    expect(only(await act(threadId, level(1)))).toMatchObject({
+      ...{ state: "closed", outcome: "fixed_after_flag", dispute: "open", level: 1 },
+    });
+  });
+
+  it("stays as it is when the work is checked again and submitted", async () => {
+    const { id, threadId } = await begin(INTERNAL, 1);
+    const disputed = only(await act(threadId, dispute()));
+    for (const sentence of ["Per B-1 it is done.", SENTENCE, "Per C-2 it is done."]) {
+      expect(only(await revise(id, clean(sentence)))).toEqual(disputed);
+    }
+    expect(only(await submit(id))).toEqual(disputed);
+  });
+
+  it.each([0, 3] as const)(
+    "on a fixed one keeps it closed when the problem comes back, at level %i",
+    async (reached) => {
+      const { id, threadId } = await begin(INTERNAL);
+      await revise(id, clean());
+      if (reached === 3) await act(threadId, SHORT);
+      const thread = only(await act(threadId, dispute()));
+      expect(only(await revise(id, INTERNAL))).toEqual(thread);
+      expect(only(await submit(id))).toEqual(thread);
+    },
+  );
+
+  it("doesn't take a place from the others in later checks", async () => {
+    const id = await newId();
+    const [{ id: threadId }] = (await check(id)).threads as [Thread];
+    await act(threadId, dispute());
+    const view = await revise(id, { ...FLAWED, body: `${FLAWED.body}\nAudit Intern` });
+    expect(states(view)).toEqual(["open", "open", "open", "waiting", "waiting", "disputed"]);
+  });
+
+  it("drops a reply that was on its way, also the worked example", async () => {
+    const { threadId } = await begin(INTERNAL);
+    const { release, isAsked } = hold({ kind: "asks_for_answer", reply: "" });
+    const typed = act(threadId, type("just tell me"));
+    await isAsked;
+    await act(threadId, dispute());
+    release();
+    const thread = only(await typed);
+    expect(thread).toMatchObject({ state: "disputed", level: 0 });
+    expect(texts(thread).at(-1)).toBe(THANKS);
+  });
+
+  it("refuses 'fine as it is' on a disputed question", async () => {
+    const { view } = await oneQuestion();
+    await act(only(view).id, dispute());
+    expect(await refusal(only(view).id, FINE)).toEqual([409, "thread_disputed"]);
+  });
+
+  it("takes a reason of up to 1,000 characters, or none", async () => {
+    const { threadId } = await begin(INTERNAL);
+    for (const reason of ["x".repeat(1001), 5, null]) {
+      const res = await send(threadId, ["POST", "dispute", { reason }]);
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: { code: "invalid_input", fields: ["reason"] } });
+    }
+    const view = await act(threadId, ["POST", "dispute", { reason: "   " }]);
+    expect(await disputesOf(view)).toMatchObject([{ reason: null }]);
+    const other = await begin(INTERNAL);
+    await act(other.threadId, dispute("x".repeat(1000)));
+    const third = await begin(INTERNAL);
+    expect(only(await act(third.threadId, ["POST", "dispute"]))).toMatchObject({ dispute: "open" });
+  });
+
+  it("keeps the rule as it was when the finding was made", async () => {
+    const { id, threadId } = await begin(clean("Thx, there is a question."));
+    await act(threadId, dispute());
+    const path = "/admin/playbook/rules/COMM-TONE-02";
+    const rule = { ...ruleOf("COMM-TONE-02"), title: "Another title" };
+    const edited = await firm.call("admin", "PUT", path, { version: 1, rule });
+    expect(edited.status).toBe(200);
+    await revise(id, clean("Thx, there is one question."));
+    const thread = only(await act(threadId, SHORT));
+    expect(thread.rule).toMatchObject({ title: ruleOf("COMM-TONE-02").title });
+  });
 });

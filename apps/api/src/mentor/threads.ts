@@ -8,6 +8,7 @@ import { byPlace } from "../checker/by-place.js";
 import type { Transaction } from "../db/request.js";
 import {
   checks,
+  disputes,
   findings,
   mentorMessages,
   mentorThreads,
@@ -66,11 +67,13 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
       location: findings.location,
       span: findings.span,
       quote: findings.quote,
+      dispute: disputes.status,
     })
     .from(findings)
     .innerJoin(checks, eq(checks.id, findings.checkId))
     .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
     .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
+    .leftJoin(disputes, eq(disputes.findingId, findings.id))
     .where(eq(workItemRevisions.workItemId, check.workItemId))
     .orderBy(desc(checks.createdAt));
   const results = await tx
@@ -98,6 +101,8 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
       places,
       /** Where the check before that one found it. Empty if it was the first. */
       placesBefore: placesIn(earlier),
+      /** Of the one finding that was disputed, which may be from an earlier check. */
+      dispute: ofRule.find((finding) => finding.dispute)?.dispute ?? null,
       unsure: places.every((place) => place.kind === "question"),
       /** The check found the problem. */
       found: places[0]?.checkId === check.checkId,
@@ -128,7 +133,7 @@ export const threadViews = (threads: Thread[]) => [...threads].sort(inOrder).map
 
 /** Before level 3 nothing here may tell which rule it is, so fields are picked, not removed. */
 function viewOf(thread: Thread) {
-  const { id, state, level, pending, outcome, rule } = thread;
+  const { id, state, level, pending, outcome, dispute, rule } = thread;
   const canGoOn = state === "open" || state === "closed";
   return {
     id,
@@ -138,8 +143,7 @@ function viewOf(thread: Thread) {
     nextLevel: canGoOn && level < 3 ? nextLevel(level as 0 | 1 | 2, rule) : null,
     pending,
     outcome,
-    /** Disputes come with M5.5. */
-    dispute: null as "open" | "upheld" | "rejected" | null,
+    dispute,
     messages: thread.messages.map(({ threadId: _, ...message }) => message),
     section: level >= 2 ? { ...rule.source } : null,
     rule:
