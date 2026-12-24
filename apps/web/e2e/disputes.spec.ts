@@ -70,9 +70,7 @@ for (const [decision, open, submit, answer] of [
     const card = admin.getByRole("article", { name: title });
     await expect(card).toContainText(REASON);
     await expect(card.locator("mark")).toHaveText(["C-2", "B-1"]);
-    await admin.screenshot({ path: test.info().outputPath("queue.png"), fullPage: true });
     await card.getByRole("button", { name: `${open}: ${title}` }).click();
-    await admin.screenshot({ path: test.info().outputPath("dialog.png") });
     await admin.getByRole("dialog").getByRole("button", { name: submit }).click();
     await expect(admin.getByText(/^Decided:/)).toBeFocused();
     await expect(admin.getByText("Nothing to decide at the moment.")).toBeVisible();
@@ -82,10 +80,8 @@ for (const [decision, open, submit, answer] of [
     const row = admin.getByRole("row", { name: new RegExp(RULE) });
     // One junior's numbers are held back.
     await expect(row).toContainText("Fewer than 5 juniors");
-    await admin.screenshot({ path: test.info().outputPath("health.png"), fullPage: true });
 
     await page.reload();
     await expect(mentor.getByText(answer)).toBeVisible();
-    await page.screenshot({ path: test.info().outputPath("junior.png"), fullPage: true });
   });
 }

@@ -20,9 +20,11 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
+| Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
+| Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
 | [People](screens/people.html) | admin | M3.2 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `POST` and `DELETE /admin/assignments` |
 
-Not drawn: practice exercises (M6.5), importing rules (M8.1, M8.2) and dispute review (M8.3). Their endpoints are still outlines.
+Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their endpoints are still outlines.
 
 ## The mentor panel
 

@@ -61,16 +61,50 @@ draft → shared → commented → final. Nothing goes back to a draft.
 
 **Who can see it:** the junior and their managers, the same content. As a draft only the managers, but every number in it is already on the junior's page.
 
-## Admin: disputes and rule health (M8, outline)
+## Admin: disputes and rule health
 
-| Endpoint | Slice | What |
-|---|---|---|
-| `GET /admin/disputes?status=` | M8.3 | **paged.** Rule, finding, the revision it is on, the junior's reason. Not who the junior is, though an email's signature may say it |
-| `PUT /admin/disputes/:id` | M8.3 | `{ decision: "upheld" or "rejected" }`; 409 `already_decided` |
-| `GET /admin/rules/health` | M8.3 | per rule: opportunities, findings, disputes, upheld, false alarms, missed. Counts only |
-| `GET /admin/missed-problems`, `PUT /admin/missed-problems/:id` | M8.4 | **paged.** Reports of problems the checker missed, and the decision |
-| `POST /admin/playbook/imports`, `GET /admin/playbook/imports/:id` | M8.1 | upload a document; the proposed rules with their passage |
-| `PUT /admin/playbook/proposals/:id` | M8.2 | edit, approve or reject a proposal |
-| `POST /admin/playbook/rules/test` | M8.2 | run a rule on its own good and bad example |
+| Endpoint | Status | Takes | Answers | Errors |
+|---|---|---|---|---|
+| `GET /admin/disputes` | built | `?status=open` (default), `decided` or `expired`; `?limit=` up to 100; `?after=` an id | `{ items: [Dispute], next }` | |
+| `PUT /admin/disputes/:id` | built | `{ decision: "upheld" or "rejected" }` | `{ id, status }` | 404 `dispute_not_found`; 409 `already_decided`, `dispute_expired` |
+| `GET /admin/rules/health` | built | | `{ month, rules: [RuleHealth] }` | |
+| `GET /admin/missed-problems`, `PUT /admin/missed-problems/:id` | M8.4 | | **paged.** Reports of problems the checker missed, and the decision | |
+| `POST /admin/playbook/imports`, `GET /admin/playbook/imports/:id` | M8.1 | | upload a document; the proposed rules with their passage | |
+| `PUT /admin/playbook/proposals/:id` | M8.2 | | edit, approve or reject a proposal | |
+| `POST /admin/playbook/rules/test` | M8.2 | | run a rule on its own good and bad example | |
 
 **Who can see it:** admins. Managers can call none of these.
+
+```
+Dispute = {
+  id, status: "open" | "upheld" | "rejected" | "expired", disputedOn, reason,
+  rule: { id, version, newestVersion, rule },   // as in the version the work was judged by
+  places: [{ id, kind, location, span, quote }],
+  type: "email" | "workpaper", content          // the one revision; null once deleted
+}
+RuleHealth = {
+  id, enabled, version, scored, title,
+  opportunities, findings,                      // both null below 5 juniors
+  disputes, waiting, upheld,
+  falseAlarms: { rate, range } | null, hardForEveryone
+}
+```
+
+### The queue
+- **Nothing says whose work it is:** no name, no id of the work or the conversation, only the day of the dispute. A signature in the text can still show it.
+- **All places** of the disputed rule in that revision, because a decision is about all of them.
+- `open` has the longest waiting first, since its text is deleted first. The others have the newest first.
+- **`expired`:** the text was deleted before anyone decided (schema.md, "Retention"). Nobody can judge it any more, so it can't be decided, the first draft stays as it was, and it is never counted as upheld or rejected.
+
+### A decision
+Once, for good. Everything happens in one transaction. Of two admins at the same moment one decides, the other gets `already_decided`.
+
+- **Upheld:** the conversation closes as `disputed_upheld`, also one that had closed otherwise. The first draft counts as correct, and its month is corrected unless a final report uses it (D-024).
+- **Rejected:** the conversation goes on where it stopped ([conversations.md](conversations.md#after-a-decision)).
+
+### Rule health
+- **Counted per piece of work**, however often it was checked.
+- **Which versions:** those that check the same as the newest. An edit of the title, severity, source or guiding questions keeps the counts, any other starts again.
+- **Fewer than 5 juniors:** `opportunities`, `findings` and the rate are null. They would be close to one person's error rate. Disputes are always there: an admin sees each one anyway.
+- **`falseAlarms`** is upheld disputes out of findings, from 5 findings on, with the range it is likely in. It is what is *known*: a false alarm nobody disputed isn't in it.
+- `hardForEveryone` is about `month`, the last finished one, as in `GET /playbook/hard-for-everyone`.

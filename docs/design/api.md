@@ -12,7 +12,7 @@ The endpoints are in these parts. The rules below apply to all of them.
 | [Work items and checks](api/work-and-checks.md) | Work items (junior, their own) · Checking |
 | [Conversations with the mentor](api/conversations.md) | Conversations (junior, their own) |
 | [Progress, managers and shared examples](api/progress-and-managers.md) | Skills and progress (junior, their own) · Managers · Shared examples, questions and the view log |
-| [Readiness reports and admin](api/reports-and-admin.md) | Readiness reports · Admin: disputes and rule health (M8, outline) |
+| [Readiness reports and admin](api/reports-and-admin.md) | Readiness reports · Admin: disputes and rule health |
 
 ## Rules for every endpoint
 
