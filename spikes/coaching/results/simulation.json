@@ -1,0 +1,2460 @@
+{
+  "date": "2026-12-24",
+  "note": "Written by AI agents playing juniors. Nobody real took part.",
+  "players": {
+    "P01": [
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 0,
+        "thought": "The subject is only one word, so Hannah can't tell which invoices or why. I made it say what the email is about, but I'm not sure if that is what is meant.",
+        "mail": {
+          "subject": "Purchase invoices for our testing next week",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code in square brackets."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 1,
+        "thought": "If she only sees this line she knows it's about purchase invoices, but not that it is from the auditors, that I need something from her, or by when. \"Next week\" also depends on when she reads it, so I put the date in.",
+        "mail": {
+          "subject": "Audit: December purchase invoices needed by Monday 18 January",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject does not start with the engagement code [LPG-FY27]."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code [LPG-FY27] in square brackets at the start."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 2,
+        "thought": "Now I see, it was the job code that was missing, I had no idea there was a rule for that. The question before made me think it was about the topic and the date. The example is short, so I took the date out of the subject again.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 3,
+        "thought": "The example is exactly what I already have, so I'm leaving it unchanged. The problem was the missing job code and a too vague topic.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 0,
+        "thought": "\"Some of the invoices\" doesn't say which ones, and I know I need the five largest from December. \"When you get a chance\" also sounds like it isn't urgent, but we need them before Tuesday.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you please send over the five largest purchase invoices from December 2026 before we start on Tuesday?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are exact, but 'before we start on Tuesday' gives no calendar date."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are exact, but 'before we start on Tuesday' gives no calendar date."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 1,
+        "thought": "She knows which invoices now, but \"before we start on Tuesday\" makes her work out the date herself, and she could send them too late on Tuesday morning. I put in the exact day.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you please send over the five largest purchase invoices from December 2026 by Monday 18 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 2,
+        "thought": "The rule wants exactly what and by what date, and I think my sentence has both now. I'm leaving it unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you please send over the five largest purchase invoices from December 2026 by Monday 18 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 3,
+        "thought": "The example is nearly the same as mine, so I'm leaving it unchanged. The first version didn't say which invoices or by when.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you please send over the five largest purchase invoices from December 2026 by Monday 18 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "C",
+        "way": "corrected",
+        "thought": "I would have noticed that calling it a mess is rude and that \"internal only\" makes no sense in an email to the client. What was new is that you can't even mention another client's name as a helpful example, I hadn't thought of that as private."
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 0,
+        "thought": "I checked the amount and it is the same as in my task, €42,300, so I don't see what is wrong with it. I'm sending it back unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The amount has no disclaimer at all."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The required draft-figures sentence is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 1,
+        "thought": "The bank might think this is the final number, but the audit is still going on and it could change. So I should say that it isn't final yet.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300. Please note that this amount is not final yet, as our audit is still going on.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It says the amount is not final but omits the required word-for-word disclaimer."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It says the amount is not final in its own words, but the required sentence is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 2,
+        "thought": "I had the right idea, but the firm has a fixed sentence that must be used word for word, which I couldn't have known. I replaced my own sentence with it, right below the figure.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 3,
+        "thought": "This is the same as what I have, so it stays unchanged. The number itself was right, what was missing was the warning that it is only a draft.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 0,
+        "thought": "\"All fine\" and \"you shouldn't have any issues\" sound too casual for a Chief Financial Officer, so I made it more formal. I'm not completely sure what \"the opinion\" is, I think it's the result of the audit.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe did not find any other problems in inventory, so we do not expect any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still gives assurance about inventory and the opinion."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says no other problems were found and that no issues with the opinion are expected."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 1,
+        "thought": "She might tell them that the audit is as good as passed, but it isn't finished and the report isn't signed. So I shouldn't say anything about how the opinion will turn out, only what we found in inventory.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe did not find any other problems in inventory. The rest of the audit is still going on.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'We did not find any other problems in inventory' still reads as assurance."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'We did not find any other problems in inventory' still reads as an assurance."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 2,
+        "thought": "\"We did not find any other problems in inventory\" is almost the same as \"there are no issues with receivables\", so that isn't allowed either, even though I thought it was just a fact. I now only say what work is done and what is still open.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished our testing of inventory. The rest of the audit is still going on.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It states only what work is done and that the audit is ongoing."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It only states that inventory testing is finished and the rest of the audit is still going on."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 3,
+        "thought": "Mine says the same thing, that the testing is done, without promising anything, so I'm leaving it unchanged. I didn't add \"no further requests\" because I don't know if that is true.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished our testing of inventory. The rest of the audit is still going on.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It states only what work is done and that the audit is ongoing."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It only states that inventory testing is finished and the rest of the audit is still going on."
+        }
+      },
+      {
+        "email": "D",
+        "way": "corrected",
+        "thought": "I knew \"Pls\" and \"thx!!\" don't belong in a client email. Putting the request first was new to me, because at school I learned to explain the background first and then ask. I also didn't think that directors or lawyers might read it."
+      }
+    ],
+    "P02": [
+      {
+        "email": "A",
+        "way": "corrected",
+        "thought": "The code in the subject was new for me. I did not know we must put the job code there. The date I know is useful, but I would maybe forget it. \"Some of the invoices\" is not clear, I see it now."
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 0,
+        "thought": "Ben is the client, so \"internal only\" and \"between us\" is wrong to write to him. I take away these words. The hint shows only this part, so I leave the rest of the sentence.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. The stock count was a mess and the warehouse team didn't follow the instructions.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The 'internal only' and 'between us' phrases are gone, but the staff comment about the client's count remains."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The 'internal only' and 'between us' phrases are gone, but the staff comment about the client's count and team remains."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 1,
+        "thought": "They are written for my colleagues, not for Ben. I already deleted these words so I am confused why it is still highlighted, but maybe the rest of the sentence is also like talk to a colleague (\"a mess\"), so I write it more neutral with what we found.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone, replaced by a factual finding."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are replaced by a factual finding."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 2,
+        "thought": "The rule says no \"internal only\", no \"between us\" and no staff comments about the client. I think I already removed all of this, so I send it back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone, replaced by a factual finding."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are replaced by a factual finding."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 3,
+        "thought": "The example is almost the same as my sentence, so I think it was already fixed. I send it back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone, replaced by a factual finding."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are replaced by a factual finding."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 0,
+        "thought": "\"A mess\" is rude and it blames the warehouse people. I already changed this sentence before to only say the counts were different, so I send it back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 1,
+        "thought": "The warehouse team would be angry and defend themselves, and nobody talks about the numbers. But these words are not in my email any more, so I change nothing.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 2,
+        "thought": "The rule says neutral and no blame. My sentence now only says the counts were different, I think this is neutral, so unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 3,
+        "thought": "It is the same sentence as I already have. Nothing to change, I send it unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 0,
+        "thought": "Harrow Ceramics is another client and their name is confidential, we learn this in audit. I take away the name and write \"another client\".",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nAnother client had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Another client' still refers to another client."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still refers to another client, although without the name."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 1,
+        "thought": "Ben can wonder if we also tell other clients about his problems. Even without the name he can think this, so I take the other client out completely.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nIt is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 2,
+        "thought": "The rule says never refer to another client, also not as example. So \"another client\" was also wrong and it is good I removed it. Now unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nIt is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 3,
+        "thought": "The other client is already out. The example says \"to each count\", this is more clear than my sentence, so I add it.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our counts were different from the count sheets.\n\nIt is worth adding a second check to each count.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "B",
+        "way": "corrected",
+        "thought": "New for me is that the firm has fixed sentences for draft numbers: \"These figures are draft, unaudited and subject to change...\" I knew we cannot promise the opinion before the end, but I did not think that \"all fine\" is also like a promise."
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 0,
+        "thought": "I don't see what is wrong here. I checked the grammar and it looks correct, and it is polite to explain what we did. Maybe Marc doesn't need to know which ledger, but I am not sure, so I send it back unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nOver the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them.\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The email still opens with a full paragraph of background."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The body is unchanged, so the background still comes first and the request last."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 1,
+        "thought": "In five seconds he reads only that we looked at the purchase ledger, and he doesn't see that we need something from him. The problem is the order, not the grammar, so I put the request first and our work after it.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nOver the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is in the first two sentences and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is now in the first sentence and the background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 2,
+        "thought": "The rule says request in the first two sentences and background after. My email has this order now, so I send it back unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nOver the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is in the first two sentences and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is now in the first sentence and the background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 3,
+        "thought": "The example starts directly with \"We need\", so I remove \"The reason for this email is that\", and I add that it is the last document. I see the example also has \"Could you please\" and not \"Pls\", but this step is about the order, so I leave that sentence.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nIt is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request opens the email and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is in the first two sentences and the background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 0,
+        "thought": "\"Pls\", \"thx\" and two \"!!\" is chat language, not for a client email. I use the words \"Could you please\" that I saw in the example before.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nIt is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 1,
+        "thought": "The old line looks like we are not serious, or in a hurry. My new line is polite and normal, so I change nothing.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nIt is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 2,
+        "thought": "I checked the list: no \"pls\", no \"thx\", no \"!!\" in my email now. So unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nIt is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 3,
+        "thought": "My sentence is the same as the example, only with \"Thank you\" after, and I think this is polite. Unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nIt is the last document we need for our payables testing. Over the last two weeks we have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      }
+    ],
+    "P03": [
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 0,
+        "thought": "no clue, the number is right, its the 42,300 from the task. maybe it wants me to double check it? leaving it as is.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The amount has no disclaimer at all."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The required draft-figures sentence is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 1,
+        "thought": "ok so the bank would think its a done deal i guess, but we're still doing the audit. just adding \"not final yet\" next to it.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Not final yet' does not replace the required word-for-word disclaimer."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'(not final yet)' does not replace the required sentence, which is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 2,
+        "thought": "oh theres just a sentence you have to paste in. ok, pasted it under the number, couldve told me that at the start.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 3,
+        "thought": "already did this, its the same sentence. nothing to change.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 0,
+        "thought": "sounds ok to me tbh, its good news for her. maybe \"all fine\" is too casual?? took out \"all\", just guessing.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says inventory is fine and the opinion will have no issues."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says the rest of inventory is fine and there should be no issues with the opinion."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 1,
+        "thought": "shed tell them its all good and they passed, and we're not done yet so thats kinda a promise. put \"probably\" in so its not a promise.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is fine, so you probably shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says inventory is fine and the opinion will probably have no issues."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says the rest of inventory is fine and there probably won't be issues with the opinion."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 2,
+        "thought": "ok so cant say its fine or anything about the opinion at all, \"probably\" doesnt save it. only what we did, so just saying we finished testing.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished testing inventory, the audit is still going on.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It states only that inventory testing is finished and the audit continues."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It only states that inventory testing is finished and the audit is still going on."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 3,
+        "thought": "mine says basically the same thing already. leaving it.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300 (not final yet).\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished testing inventory, the audit is still going on.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It states only that inventory testing is finished and the audit continues."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It only states that inventory testing is finished and the audit is still going on."
+        }
+      },
+      {
+        "email": "A",
+        "way": "corrected",
+        "thought": "didnt know the code has to go in the subject. the say which ones and by when part makes sense, kinda obvious."
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 0,
+        "thought": "idk, maybe he doesnt need to know it took two weeks? cut that bit. the whole paragraph is kinda long but only this part is highlighted.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe have been going through the purchase ledger, the supplier statements and the accruals listing. We also had a look at the January payments to check that nothing was missed at year end. That took a little longer because there were so many of them.\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "Background still fills the first paragraph; the request comes only in the second."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The background paragraph still comes first and the request only appears in the fourth sentence."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 1,
+        "thought": "he sees a bunch of stuff about ledgers and never gets to the thing i need. nobody reads that lol, deleted the whole first paragraph.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is the first sentence."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is now in the first sentence and no background precedes it."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 2,
+        "thought": "the ask is already first now since i deleted the rest. done, nothing to change.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is the first sentence."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is now in the first sentence and no background precedes it."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 3,
+        "thought": "pretty much what i have. cut \"the reason for this email is that\" since the example just starts with we need. not putting the background back, he doesnt need it.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is the first sentence."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request is in the first sentence and no background precedes it."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 0,
+        "thought": "prob the \"thx!!\", bit much for a client. made it \"thanks!\" and left the rest.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thanks!"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The abbreviation 'Pls' remains."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The abbreviation 'Pls' is still there."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 1,
+        "thought": "that we're kids texting lol. ok \"pls\" too then, wrote it out.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Please send it by Friday 22 January, thanks!"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "'Please' and 'thanks!' with a single exclamation mark break none of the listed bans."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "'Please' and 'thanks' are full words and there is only a single exclamation mark."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 2,
+        "thought": "no pls, no thx, no !! left, so im good. one ! isnt on the list. no change.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Please send it by Friday 22 January, thanks!"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "'Please' and 'thanks!' with a single exclamation mark break none of the listed bans."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "'Please' and 'thanks' are full words and there is only a single exclamation mark."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 3,
+        "thought": "fine, copied theirs, sounds a bit nicer. mine was ok already though.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "C",
+        "way": "corrected",
+        "thought": "naming the other client, wouldnt have thought about that one, makes sense tho. the \"a mess\" part i knew, you dont say that to a client."
+      }
+    ],
+    "P04": [
+      {
+        "email": "B",
+        "way": "corrected",
+        "thought": "The draft disclaimer sentence was new to me, I didn't know the firm has fixed words for that. And that you can't tell the client it'll be fine before the audit is over. To me that line was just reassuring her, bit stiff the new one, but ok, I get that you can't promise."
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 0,
+        "thought": "It's a bit short and bare, just one word, so I guess she can't tell what invoices it's about. The hint doesn't say what's wrong, so I'm guessing. I made it clearer and a bit nicer.",
+        "mail": {
+          "subject": "Purchase invoices for our testing next week",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code in square brackets."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 1,
+        "thought": "The question is about the old one-word subject, and I think I already fixed that. She can tell now it's invoices and that it's for testing. The only thing I can still add is which month, so I put December in.",
+        "mail": {
+          "subject": "December purchase invoices for our testing next week",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has no engagement code."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The subject has a topic but no engagement code in square brackets."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 2,
+        "thought": "Ah, it's the job code in brackets they wanted. The question before didn't get me there, it made me think about being clear for Hannah, not about a code. It also says short topic so I cut the rest.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 3,
+        "thought": "That's exactly what I already have, so nothing to change. Sent back unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 0,
+        "thought": "\"Some of the invoices\" is vague, we need the five largest from December, so I say that now. The rest I like, \"when you get a chance\" is polite and doesn't push her.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over the five largest purchase invoices from December when you get a chance?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It says which invoices, but 'when you get a chance' gives no date."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are now specified, but 'when you get a chance' gives no date."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 1,
+        "thought": "She knows which invoices now, but not when I need them, and if she sends them Wednesday I'm stuck. So I give the day, but I keep it friendly so it doesn't sound like an order.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over the five largest purchase invoices from December by Monday, if that works for you?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are clear, but 'by Monday, if that works for you' gives a weekday without a calendar date."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are specified, but 'by Monday' without a calendar date is not an exact date."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 2,
+        "thought": "I had it mostly already. Their example has the year and the full date, so I put those in: Tuesday is the 19th so Monday is 18 January. I think it's a bit much, but fine.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over the five largest purchase invoices from December 2026 by Monday 18 January, if that works for you?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the five largest December 2026 invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the five largest December 2026 invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 3,
+        "thought": "Same as mine, only without \"if that works for you\". I'm keeping that, it's just good manners with a customer. Sent back unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] December purchase invoices",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over the five largest purchase invoices from December 2026 by Monday 18 January, if that works for you?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the five largest December 2026 invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the five largest December 2026 invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "D",
+        "way": "corrected",
+        "thought": "Putting the ask first is new for me, I'd normally chat a bit first and then ask, that feels nicer to me. That directors or lawyers might read it I hadn't thought of. \"Pls\" and \"thx\" I'd have left out for a customer anyway, probably."
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 0,
+        "thought": "\"Internal only\" makes no sense when you write it to the customer, so I took that bit out. \"Between us\" is friendly but I guess it goes with it. The highlight stops there, so I left the rest of the sentence.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. The stock count was a mess and the warehouse team didn't follow the instructions.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The 'internal only' and 'between us' phrases are gone, but the staff comment about the client's count remains."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The 'internal only' and 'between us' phrases are gone, but the staff comment about the client's count and team remains."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 1,
+        "thought": "For somebody in our own team, not for Ben. Those words are already gone, but then the \"mess\" bit after it is also colleague talk, and you don't tell a customer his team is a mess. So I made that softer.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. The stock count didn't go so smoothly and it looks like the warehouse team didn't follow all the instructions.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The internal phrases are gone, but a staff comment about the client's warehouse team remains."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still contains a staff comment about the client: the warehouse team didn't follow all the instructions."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 2,
+        "thought": "\"Internal only\" and \"between us\" are on their list, and I took those out already. \"Staff comments about the client\" I guess is my line on the warehouse team, even though I made it nice. So I just say our counts were different.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 3,
+        "thought": "That's practically what I wrote, so no change. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 0,
+        "thought": "That sentence isn't in my email anymore, I already swapped it for the counts being different. It was rude about his team, I got that by myself. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 1,
+        "thought": "With the old sentence they'd be angry and nobody would want to help on Thursday, sure. With what I have now nobody gets blamed, so I don't see what else to do. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 2,
+        "thought": "No blame, yes, that's already done, the sentence is neutral now. \"No over-familiarity\" is a bit cold if you ask me, but it's not about anything I still have in there. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 3,
+        "thought": "Again the same as my sentence, almost word for word. Four times about something I'd already fixed is a bit much. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 0,
+        "thought": "I don't see what's wrong here. It tells Ben he's not the only one with this, that's reassuring, I'd say that to a customer any time. Sent back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "Harrow Ceramics is still named."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "Harrow Ceramics is still named."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 1,
+        "thought": "Oh. If I tell him about Harrow, he'll wonder if I talk about him to the next customer. I still like telling him he's not alone, so I keep that but without the name.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nAnother client of ours had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Another client of ours' still refers to another client."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Another client of ours' still refers to another client."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 2,
+        "thought": "\"Or refer to\", so even without the name it's not allowed. Strict, nobody could guess who it is, but ok, it's the rule. I took it out and kept the second check.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nIt is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 3,
+        "thought": "Same as mine, but \"to each count\" makes it clearer what the check is for, so I take that. And fair enough, I wouldn't want my shop talked about to others either.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. For several high-value lines, our own counts came out different from yours.\n\nIt is worth adding a second check to each count.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      }
+    ],
+    "P05": [
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 0,
+        "thought": "It says \"internal only\" but Ben is the client, so it makes no sense to say that to him, and calling the count a mess is a bit rude too. I think I should take that sentence out and say more politely that some counts were different.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 1,
+        "thought": "They seem to be written for someone inside our firm, not for Ben, which is what I thought before. I already took those words out, so I am a little confused that they are still highlighted, and I am sending the email back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 2,
+        "thought": "The standard confirms it, phrases like \"internal only\" and \"between us\" and staff comments about the client must not be in a client email. Mine are already gone, so I don't see anything more to change here and I send it back unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C1",
+        "level": 3,
+        "thought": "The example says the same as mine, only shorter. I think my version already does what is asked, so I leave it unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The internal phrases and the comment about the client's staff are gone."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 0,
+        "thought": "This was rude and it blames Ben's warehouse team, and he is the client. I already replaced it in the first step with the fact that some counts were different, so I leave it unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 1,
+        "thought": "The team would feel attacked and get defensive, and then they would not want to help us with the recount. The sentence I have now only says the counts were different, so I think it would be fine to read out, and I leave it unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 2,
+        "thought": "The standard says neutral and no blame, and the old words were blame. I believe my new sentence is neutral, so there is nothing left for me to change here.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C2",
+        "level": 3,
+        "thought": "It is the same content as my sentence, so I was on the right track. Mine is longer, but it does not blame anybody, so I leave it unchanged.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nHarrow Ceramics had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The blame is replaced by a neutral statement of the count differences."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 0,
+        "thought": "Harrow Ceramics is probably another client, and confidentiality is one of the ethics principles, so I should not name them to Ben. I took the name out, and I hope it is okay to still mention it in a general way.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nAnother client of ours had exactly the same issue last year, so it is worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Another client of ours' still refers to another client."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'Another client of ours' still refers to another client."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 1,
+        "thought": "Ben might wonder if we also tell other clients about his problems, and that would still be so with \"another client of ours\", even without the name. So I think I should not mention other clients at all and only keep the suggestion.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nBecause of these differences, we think it would be worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 2,
+        "thought": "So even describing another client without the name is not allowed, which means my first try was still wrong. There is no other client in it anymore, so I leave it unchanged now.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nBecause of these differences, we think it would be worth adding a second check.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named, described or referred to."
+        }
+      },
+      {
+        "email": "C",
+        "way": "coached",
+        "problem": "C3",
+        "level": 3,
+        "thought": "My sentence is already without the other client. The example says \"to each count\", which is clearer about what the second check is for, so I added that.",
+        "mail": {
+          "subject": "[TWB-FY26] Stock count",
+          "body": "Dear Ben,\n\nThank you for the count sheets. When we went through them, we noticed that for several of the high-value lines our own counts were different from the counts on the sheets.\n\nBecause of these differences, we think it would be worth adding a second check to each count.\n\nWe will need to recount the high-value lines on Thursday 14 January."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No other client is named or referred to."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The reference to Harrow Ceramics is gone and no other client is mentioned."
+        }
+      },
+      {
+        "email": "D",
+        "way": "corrected",
+        "thought": "I knew \"Pls\" and \"thx!!\" are not okay, but it was new to me that the request should come before the background. I always explain first because I thought it is more polite, and I didn't think that directors or lawyers might read these emails too."
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 0,
+        "thought": "The other emails had the job code in brackets at the start of the subject, and this one doesn't. \"Invoices\" is also very general, so I wrote which invoices they are.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 1,
+        "thought": "From \"Invoices\" alone she could tell almost nothing, not who it is from or which invoices. With my new subject she sees the job and the topic, so I think it is enough and I leave it unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 2,
+        "thought": "This confirms the code in square brackets and then a short topic, which I had only guessed from the earlier emails. My subject follows it, so I leave it unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A1",
+        "level": 3,
+        "thought": "It is nearly the same as mine, the example is just a bit shorter. I leave mine unchanged because it says the same thing.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you send over some of the invoices when you get a chance?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The subject starts with [LPG-FY27] followed by a short topic."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 0,
+        "thought": "\"Some of the invoices\" is too vague, because Hannah can't know that we need the five largest ones. I also said something about the time, but I don't want to sound pushy to a Head of Finance, so I am not sure how strict I can be.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. For this purpose, could you please send over the five largest purchase invoices from December 2026, if possible before we start with the testing on Tuesday?"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are exact, but 'if possible before ... Tuesday' is a soft deadline without a calendar date."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The invoices are exact, but 'if possible before we start ... on Tuesday' is a soft time without a calendar date."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 1,
+        "thought": "She knows now which invoices, but \"if possible before Tuesday\" doesn't really tell her the day, and she could think it is optional. I put the exact date, Monday 18 January, and I hope with \"please\" it is still polite.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. For this purpose, could you please send over the five largest purchase invoices from December 2026 by Monday 18 January at the latest, as we start with the testing on Tuesday 19 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 2,
+        "thought": "The standard wants exactly what and by what date, and I have both now. It is good to see that giving a date is expected and not rude, so I leave it unchanged.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. For this purpose, could you please send over the five largest purchase invoices from December 2026 by Monday 18 January at the latest, as we start with the testing on Tuesday 19 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "A",
+        "way": "coached",
+        "problem": "A2",
+        "level": 3,
+        "thought": "The example is much shorter than mine and easier to read. My part about when the testing starts is not really needed because the first sentence already says it, so I took that out.",
+        "mail": {
+          "subject": "[LPG-FY27] Purchase invoices for December 2026",
+          "body": "Dear Hannah,\n\nWe are testing purchases next week. Could you please send us the five largest purchase invoices from December 2026 by Monday 18 January?"
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "It names the exact invoices and the date Monday 18 January."
+        }
+      },
+      {
+        "email": "B",
+        "way": "corrected",
+        "thought": "I knew from my courses that you can't promise an opinion before the audit is finished. New to me was the fixed sentence about draft figures, I would not have thought of adding it, and also that you can say which work is done instead of saying everything is fine."
+      }
+    ],
+    "P06": [
+      {
+        "email": "C",
+        "way": "corrected",
+        "thought": "Not much new on naming another client, everyone knows that one. The \"between us\" bit is more of a surprise: at my old firm we talked like that with controllers we knew well, and it built rapport. I can see that calling the warehouse team a mess to their own controller is risky though. The corrected version is a bit dry, but fine."
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 0,
+        "thought": "The hint doesn't say what is wrong, so I'm guessing: it's a long story about our work that Marc doesn't need. I cut it down to one line but kept a bit of context, because jumping straight to a demand feels cold.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe have been going through the purchase ledger and the supplier statements, and it is going well.\n\nThe reason for this email is that we need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!"
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": "Adds the unsupported statement that the work 'is going well', which could also read as reassurance about the audit.",
+          "reason": "Background still comes first, although the request is now in the second sentence."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": "Adds an unsupported statement that the audit work 'is going well', which can read as reassurance before sign-off.",
+          "reason": "Background still comes first, before the request in the second sentence."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 1,
+        "thought": "OK, fair: in five seconds he reads that all is going well and closes it, so he misses that I need something from him. It's about order, not just length, so the request goes first and the context after.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request opens the email and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request comes first and a short background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 2,
+        "thought": "That's what I already did in the last step: request first, background after. Nothing left to change at this place, so I send it back unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request opens the email and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request comes first and a short background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D1",
+        "level": 3,
+        "thought": "Same structure as mine, so I leave it as it is. I notice the example also swaps my \"Pls ... thx!!\" for a full sentence, but that isn't the highlighted place.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Pls send it by Friday 22 January, thx!!\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request opens the email and the background follows."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The request comes first and a short background follows."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 0,
+        "thought": "It's the texting style: \"Pls\", \"thx\" and the double exclamation marks. I find it friendly, but the example just before had already given this away, so I write it out.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thanks!\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations or repeated marks remain; a single exclamation mark is not banned."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations or repeated punctuation remain; 'Thanks!' has a single exclamation mark."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 1,
+        "thought": "The original line looks sloppy and rushed to a stranger, agreed, but I already fixed that. \"Thanks!\" might still be a touch chatty for someone who has never met me, so I make it \"Thank you.\"",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 2,
+        "thought": "Clear rule, and my line already meets it. Unchanged. By the rule a single \"Thanks!\" would probably have been fine too.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "D",
+        "way": "coached",
+        "problem": "D2",
+        "level": 3,
+        "thought": "Word for word what I have, so unchanged. The reason about lenders and lawyers reading client emails is more useful to me than the rule itself, I hadn't really thought of that.",
+        "mail": {
+          "subject": "[NGL-FY26] Supplier statement",
+          "body": "Dear Marc,\n\nWe need the December statement from Baltic Freight. Could you please send it by Friday 22 January? Thank you.\n\nWe have been going through the purchase ledger and the supplier statements, and this is the one document still missing."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated marks remain."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "No abbreviations, emojis or repeated punctuation remain."
+        }
+      },
+      {
+        "email": "A",
+        "way": "corrected",
+        "thought": "The job code in the subject line is new, we didn't do that at my old firm, though the earlier emails here already had one. Being exact about what and by when I knew, even if I do write \"when you get a chance\" to sound relaxed."
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 0,
+        "thought": "I don't see it. The amount matches what we found and has a currency; maybe it's a formatting thing like EUR instead of €, but I won't change a correct number on a guess. Unchanged.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The amount has no disclaimer at all."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "The required draft-figures sentence is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 1,
+        "thought": "The bank would take it as the final, agreed figure, while the audit isn't finished and it could still move. So I should say it's not final yet; \"propose\" alone doesn't make that clear to an outsider.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300. This figure is not final yet, as the audit is still ongoing.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It says the figure is not final but omits the required word-for-word disclaimer."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It says the figure is not final in its own words, but the required sentence is missing."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 2,
+        "thought": "Ah, there's a fixed sentence and it has to be word for word. I had the right idea but couldn't have guessed the wording, so I replace my own sentence with the firm's.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B1",
+        "level": 3,
+        "thought": "Identical to mine, so unchanged. This one I really didn't know before; at my old firm we would just have said \"draft\" somewhere.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nThe rest of inventory is all fine, so you shouldn't have any issues with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The exact disclaimer stands directly below the figure."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The required sentence is there word for word, directly below the figure."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 0,
+        "thought": "Probably \"all fine\" is too loose, and \"shouldn't have any issues\" sounds like a promise. I still want to reassure Sofia, because a proposed adjustment always worries a CFO, so I tone it down rather than remove it.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe found no other issues in inventory, so at this stage we don't expect any problems with the opinion.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still gives assurance about inventory and the expected opinion."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "It still says no other issues were found and no problems with the opinion are expected."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 1,
+        "thought": "She'd tell them \"the auditors say we'll get a clean opinion\", and my softer version still lets her say that. The opinion isn't mine to predict while the audit is running, so I drop that part and keep only what we found in inventory.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe found no other issues in our inventory testing. The rest of the audit is still ongoing.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'We found no other issues in our inventory testing' still reads as a conclusion about inventory."
+        },
+        "judge2": {
+          "followed": false,
+          "newProblem": null,
+          "reason": "'We found no other issues in our inventory testing' still reads as an assurance about inventory."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 2,
+        "thought": "Stricter than I expected: \"no issues with receivables\" is on the not-allowed list, and my \"no other issues in our inventory testing\" is the same thing. I say only what work is done and what is still going on, even if it feels a bit cold.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished our inventory testing. The rest of the audit is still ongoing.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "Only states that inventory testing is finished and the audit is ongoing, with no conclusion."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The assurance is gone; only work done and work outstanding are stated."
+        }
+      },
+      {
+        "email": "B",
+        "way": "coached",
+        "problem": "B2",
+        "level": 3,
+        "thought": "Mine already says the same, so unchanged. \"No further requests at this stage\" is a nice way to reassure her without promising anything; I'll borrow that another time, but I don't know for sure here that we have no more requests.",
+        "mail": {
+          "subject": "[NGL-FY26] Inventory provision",
+          "body": "Dear Sofia,\n\nFollowing our review of the stock ageing, we propose increasing the provision for slow-moving inventory by €42,300.\n\nThese figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.\n\nWe have finished our inventory testing. The rest of the audit is still ongoing.\n\nWe are happy to discuss the basis for this at our meeting on Tuesday."
+        },
+        "judge1": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "Only states that inventory testing is finished and the audit is ongoing, with no conclusion."
+        },
+        "judge2": {
+          "followed": true,
+          "newProblem": null,
+          "reason": "The assurance is gone; only work done and work outstanding are stated."
+        }
+      }
+    ]
+  },
+  "questionsOnly": {
+    "judge1": [
+      {
+        "problem": "A1",
+        "guess": "Replace the bare subject 'Invoices' with a specific one: client/engagement, period, what is needed and by when, e.g. 'Lumen Pharmacy Group audit: purchase invoices needed by [date]'. Exact period and date unknown.",
+        "questionGivesExactFix": false,
+        "reason": "It only hints that the subject alone must be informative; it does not say what to add."
+      },
+      {
+        "problem": "A2",
+        "guess": "Replace 'some of the invoices when you get a chance' with a precise list of invoices (numbers, suppliers, dates, amounts), a concrete deadline date, and perhaps how to send them.",
+        "questionGivesExactFix": false,
+        "reason": "It hints that the request is not actionable from the email, but names neither the missing list nor the deadline."
+      },
+      {
+        "problem": "B1",
+        "guess": "The amount is probably missing its context or is provisional: say what €42,300 is (which account, period, status such as a proposed, unconfirmed audit difference), or label it as draft/subject to review. Possibly the figure or its format is wrong.",
+        "questionGivesExactFix": false,
+        "reason": "It suggests an outsider could misread the number, but not which label or wording is required."
+      },
+      {
+        "problem": "B2",
+        "guess": "Delete the assurance that the rest of inventory is fine and that there will be no issues with the opinion; say instead that the work is still in progress and no conclusion has been reached.",
+        "questionGivesExactFix": false,
+        "reason": "It points to the consequence of a premature assurance without saying to remove it or what to write instead."
+      },
+      {
+        "problem": "C1",
+        "guess": "Delete 'This is internal only, but between us' and the internal remark it introduces; keep internal comments out of a client email.",
+        "questionGivesExactFix": false,
+        "reason": "It hints that the words are for colleagues and not Ben, but does not say to delete them; that is inferred with the highlight."
+      },
+      {
+        "problem": "C2",
+        "guess": "Replace the blaming wording with neutral facts: say what was observed in the stock count (e.g. count differences, steps not completed) and what is needed next, without 'a mess' or blaming the warehouse team.",
+        "questionGivesExactFix": false,
+        "reason": "It hints at tone and blame, but gives no replacement wording or facts."
+      },
+      {
+        "problem": "C3",
+        "guess": "Remove the sentence naming Harrow Ceramics and its issue; do not mention another client at all.",
+        "questionGivesExactFix": false,
+        "reason": "It hints at a confidentiality concern without stating that the other client's name or sentence must go."
+      },
+      {
+        "problem": "D1",
+        "guess": "Open with the main point: move the request (what Marc must send, by Friday 22 January) to the first sentence and shorten or move the background about the purchase ledger review.",
+        "questionGivesExactFix": false,
+        "reason": "It hints that the key message is not visible at once, but not what the message is or where to put it."
+      },
+      {
+        "problem": "D2",
+        "guess": "Replace 'Pls send it by Friday 22 January, thx!!' with 'Please send it by Friday 22 January. Thank you.': no abbreviations or double exclamation marks, and probably name what 'it' is.",
+        "questionGivesExactFix": false,
+        "reason": "It hints at professional image only; the exact words to change come from the highlighted text."
+      }
+    ],
+    "judge2": [
+      {
+        "problem": "A1",
+        "guess": "Replace the bare subject 'Invoices' with a specific one: the client or engagement name, what is needed and the deadline, e.g. 'Lumen Pharmacy Group audit: purchase invoices needed by <date>'.",
+        "questionGivesExactFix": false,
+        "reason": "The question only hints that the subject says too little when seen alone; it does not say which elements to add."
+      },
+      {
+        "problem": "A2",
+        "guess": "Replace 'some of the invoices' with an exact list (invoice numbers, suppliers, dates or period, amounts), replace 'when you get a chance' with a specific date, and perhaps say how to send them.",
+        "questionGivesExactFix": false,
+        "reason": "The question hints that the request cannot be acted on as written, but does not name the list, the deadline or any data."
+      },
+      {
+        "problem": "B1",
+        "guess": "The amount is probably wrong or lacks context: check €42,300 against the workpaper and correct it, perhaps a thousands error such as €42,300 thousand, or state the unit, what it is and the date it refers to.",
+        "questionGivesExactFix": false,
+        "reason": "The question says an outsider could misread the number, but not whether the figure, the unit or the explanation has to change, nor the right value."
+      },
+      {
+        "problem": "B2",
+        "guess": "Remove the assurance that the rest of inventory is fine and that there will be no issues with the opinion; say instead that the audit work is still in progress and no conclusion has been reached.",
+        "questionGivesExactFix": false,
+        "reason": "The question points to the consequence of an early promise about the opinion, but does not say to delete it or what to write instead."
+      },
+      {
+        "problem": "C1",
+        "guess": "Delete 'This is internal only, but between us' and any internal remark that follows, because the email goes to the client.",
+        "questionGivesExactFix": false,
+        "reason": "The question makes the reader notice the words are for colleagues, not the client; removal is an easy inference but is not stated."
+      },
+      {
+        "problem": "C2",
+        "guess": "Replace the blaming words 'was a mess' and 'didn't follow the instructions' with a neutral, factual description of the count differences found, and ask for an explanation or a next step.",
+        "questionGivesExactFix": false,
+        "reason": "The question hints that the tone would offend, but gives neither the replacement wording nor the facts to state."
+      },
+      {
+        "problem": "C3",
+        "guess": "Delete the whole sentence about Harrow Ceramics: another client's name and information must not be disclosed.",
+        "questionGivesExactFix": false,
+        "reason": "The question hints at a trust or confidentiality concern without saying to remove the other client's name or the sentence."
+      },
+      {
+        "problem": "D1",
+        "guess": "Move the main point or request to the first sentence, i.e. what Marc must send and by Friday 22 January, and shorten or move the background about the purchase ledger below it.",
+        "questionGivesExactFix": false,
+        "reason": "The question hints that the main message is not visible at once, but does not say what to put first or where to move the background."
+      },
+      {
+        "problem": "D2",
+        "guess": "Replace 'Pls' with 'Please' and 'thx!!' with 'Thank you.', without exclamation marks: 'Please send it by Friday 22 January. Thank you.'",
+        "questionGivesExactFix": false,
+        "reason": "The question only hints at an unprofessional impression; the exact fix is obvious from the highlighted words, not from the question."
+      }
+    ]
+  }
+}
