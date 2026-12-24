@@ -28,6 +28,7 @@ const JUNIOR_ONLY: PgTable[] = [
   s.mentorMessages,
   s.evidenceEvents,
   s.disputes,
+  s.sharedExamples,
 ];
 const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports];
 

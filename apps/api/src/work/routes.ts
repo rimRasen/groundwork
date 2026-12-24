@@ -11,6 +11,12 @@ import type { Database } from "../db/client.js";
 import { body, form, maxSize, type SignedIn, signedIn } from "../http.js";
 import { MAX_FILE_BYTES, readWorkpaper } from "./excel.js";
 import {
+  listSharedExamples,
+  NewSharedExample,
+  shareExample,
+  unshareExample,
+} from "./shared-examples.js";
+import {
   createEmail,
   createWorkpaper,
   listEngagements,
@@ -91,5 +97,15 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
     )
     .post("/work-items/:id/submit", junior, async (c) =>
       c.json(await check(c.var.person, c.req.param("id"), "submit")),
-    );
+    )
+    .get("/me/shared-examples", junior, async (c) =>
+      c.json({ examples: await listSharedExamples(db, c.var.person) }),
+    )
+    .post("/me/shared-examples", junior, body(NewSharedExample), async (c) =>
+      c.json(await shareExample(db, c.var.person, c.req.valid("json")), 201),
+    )
+    .delete("/me/shared-examples/:id", junior, async (c) => {
+      await unshareExample(db, c.var.person, c.req.param("id"));
+      return c.json({ deleted: true as const });
+    });
 }

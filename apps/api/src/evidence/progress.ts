@@ -98,7 +98,8 @@ export function myProgress(db: Database, junior: Person, now = new Date()) {
 /**
  * The rules most juniors of the organization struggle with, and how many had enough checks
  * to say so. Nothing in the answer is about one of them. Needs a transaction that acts as
- * the system: a person reads nobody else's events. How a request gets there is for M7.1.
+ * the system: a person reads nobody else's events. A request asks the database function
+ * `app_hard_for_everyone` instead, which a test compares with this one.
  */
 export async function rulesHardForEveryone(tx: Transaction, window: Days) {
   const perJunior = await tx
