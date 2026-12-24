@@ -39,7 +39,7 @@ const label = z.enum([
 ]);
 const Statement = z.strictObject({
   ...{ skill: Skill, ...numbers, label, reason: z.enum(["level", "change"]) },
-  hardForMost: z.boolean(),
+  hardForMany: z.boolean(),
   change: z
     .strictObject({ label: z.enum(["improving", "slipping"]), before: Period, now: Period })
     .nullable(),
@@ -58,7 +58,7 @@ const Report = z.strictObject({
   ),
   skills: z.array(
     z.strictObject({
-      ...{ skill: Skill, ...numbers, label, hardForMost: z.boolean() },
+      ...{ skill: Skill, ...numbers, label, hardForMany: z.boolean() },
       trend: z.strictObject({
         label: z.enum(["improving", "slipping", "no_clear_change", "not_enough_evidence"]),
         ...{ now: Period.nullable(), before: Period.nullable() },
@@ -810,12 +810,12 @@ describe("a skill in which most juniors find a rule hard", () => {
   /** The skills with the note, in each part of the report. */
   const noted = ({ skills, strengths, needsSupport }: Report) =>
     [skills, strengths, needsSupport].map((part) =>
-      part.filter((one) => one.hardForMost).map((one) => one.skill.id),
+      part.filter((one) => one.hardForMany).map((one) => one.skill.id),
     );
   const NOWHERE = [[], [], []];
   const withoutNote = ({ skills, strengths, needsSupport }: Report) =>
     [skills, strengths, needsSupport].map((part) =>
-      part.map(({ hardForMost: _, ...rest }) => rest),
+      part.map(({ hardForMany: _, ...rest }) => rest),
     );
 
   it("says so from 5 juniors on, not with 4", async () => {
@@ -894,9 +894,9 @@ describe("a skill in which most juniors find a rule hard", () => {
     const id = await reportIn("final");
     const { id: _id, ...row } = (await stored(id)) as typeof s.readinessReports.$inferSelect;
     const content = JSON.parse(JSON.stringify(row.content), (key, value) =>
-      key === "hardForMost" ? undefined : value,
+      key === "hardForMany" ? undefined : value,
     );
-    expect(JSON.stringify(content)).not.toContain("hardForMost");
+    expect(JSON.stringify(content)).not.toContain("hardForMany");
     const [old] = await db
       .insert(s.readinessReports)
       .values({ ...row, content })

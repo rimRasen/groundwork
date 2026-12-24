@@ -225,7 +225,7 @@ export function hardForEveryoneIn(db: Database, person: Person, chosen?: Month, 
 }
 
 /** The skills with such a rule (D-029), and nothing about which rule or how many juniors. */
-export async function skillsHardForMost(
+export async function skillsHardForMany(
   tx: Transaction,
   organizationId: string,
   month: Month,

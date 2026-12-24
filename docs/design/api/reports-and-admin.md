@@ -20,7 +20,7 @@ Report = {
   from, to, state: "draft" | "shared" | "commented" | "final",
   notes: ["measured_before_groundworks_help", "other_tools_may_have_been_used", "people_decide",
           "junior_has_not_commented"?],
-  skills: [Estimate & { hardForMost }],
+  skills: [Estimate & { hardForMany }],
   strengths: [Statement], needsSupport: [Statement],
   comments: [{ section: "skills" | "strengths" | "needs_support", text }],
   questions: [{ id, skill, text, answer }],     // [] until M7.7
@@ -30,7 +30,7 @@ Statement = {
   skill, opportunities, problems, rate, range, label,        // the whole period
   reason: "level" | "change",
   change: { label: "improving" | "slipping", before: Period, now: Period } | null,
-  hardForMost
+  hardForMany
 }                                                            // M7.5 adds the text
 ```
 - 404 `report_not_found`, also for the junior while it is a draft.
@@ -38,7 +38,7 @@ Statement = {
 - No score and no recommendation: there is no field for one.
 - **`notes`** are what a reader must always be told; the web app has the sentences. The first three are always there (D-016, D-020).
 - **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
-- **`hardForMost`** (D-029): `true` when most juniors find a rule in this skill hard. See [below](#when-most-juniors-find-a-rule-hard).
+- **`hardForMany`** (D-029): `true` when at least half of the juniors find a rule in this skill hard. See [below](#when-many-juniors-find-a-rule-hard).
 - `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered.
 - A PDF is the browser's print of the page, not an endpoint.
 
@@ -52,10 +52,10 @@ Fixed rules (`packages/core/src/skills/readiness.ts`) over the period's frozen c
 
 "Clearly" is the test of a trend (D-018). With an odd number of months the first half has one more. Everything else is in `skills` only: too little evidence, an early signal, or in between.
 
-### When most juniors find a rule hard
-A skill can need support because of the standard or the training, and not because of the person. So `hardForMost` is `true` for a skill when at least one of its rules was hard for everyone (`skill-model.md`) in the 90 days up to the end of the period's last month.
+### When many juniors find a rule hard
+A skill can need support because of the standard or the training, and not because of the person. So `hardForMany` is `true` for a skill when at least one of its rules was hard for everyone (`skill-model.md`) in the 90 days up to the end of the period's last month.
 
-Proposed sentence, for M7.5 and M7.6: "Most juniors find a rule in this skill hard. That can be the standard or the training, and not the person."
+Proposed sentence, for M7.5 and M7.6: "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person." (Not "most": the rule is flagged from exactly half on.)
 
 - **Wherever the skill is:** in `skills` and in its statement, whichever list that is in. It never decides or changes the list.
 - **Yes or no only:** not which rule, how many juniors or who. It needs at least 5 juniors with enough checks.
