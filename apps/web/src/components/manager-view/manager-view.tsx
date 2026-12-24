@@ -7,26 +7,17 @@ import { useTranslation } from "react-i18next";
 import { Note } from "@/components/note";
 import { Area, SkillNames } from "@/components/progress/area";
 import { byArea, hasEvidence } from "@/components/progress/progress";
-import { SelectField } from "@/components/select-field";
 import { monthAndYear } from "@/dates";
+import { MonthField, type Shown } from "./month-of";
 import type { ManagerView as View } from "./queries";
 import { SharedWork } from "./shared-work";
 
-type Props = {
-  view: View;
-  /** Another month was chosen, and its numbers aren't here yet. */
-  waitingFor?: string | undefined;
-  onMonth: (month: string) => void;
-};
-
-export function ManagerView({ view, waitingFor, onMonth }: Props) {
+export function ManagerView(shown: Shown<View>) {
   const { t } = useTranslation();
+  const { view, waitingFor } = shown;
   const { junior, months, skills, sharedExamples } = view;
   const { name } = junior;
   const month = monthAndYear(view.month);
-  const chosen = waitingFor ?? view.month;
-  // The month shown may not be recorded, and still has to be in the list.
-  const choices = [...new Set([...months, view.month, chosen])].sort().reverse();
   return (
     <section
       aria-label={t("managerView.name", { name, month })}
@@ -42,13 +33,7 @@ export function ManagerView({ view, waitingFor, onMonth }: Props) {
             {t("managerView.window", { month })} {t("progress.measured")}
           </p>
         </div>
-        <SelectField
-          label={t("managerView.month")}
-          name="month"
-          value={chosen}
-          onChange={(event) => onMonth(event.target.value)}
-          options={choices.map((one) => ({ value: one, text: monthAndYear(one) }))}
-        />
+        <MonthField {...shown} />
       </div>
       {skills.length === 0 ? (
         <Note title={t("managerView.notRecorded.title", { month })}>
