@@ -1,7 +1,7 @@
 /** Word for word as in "What each number says" of docs/design/skill-model.md. */
 import { describe, expect, it } from "vitest";
 import i18n from "@/i18n";
-import { type Estimate, explainCoaching, explainEstimate } from "./sentences";
+import { type Estimate, explainCoaching, explainEstimate, sayNumbers } from "./sentences";
 
 const MEASURED = "Measured before Groundwork's help. Other tools may have been used.";
 const NO_TREND: Estimate["trend"] = { label: "no_clear_change", now: null, before: null };
@@ -95,4 +95,14 @@ describe("explainCoaching", () => {
   ])("%i of %i", (fixedYourself, closed, sentence) => {
     expect(explainCoaching(i18n.t, { fixedYourself, closed })).toBe(sentence);
   });
+});
+
+describe("sayNumbers", () => {
+  const november = { opportunities: 20, problems: 3, range: { low: 0.0599, high: 0.3239 } };
+  it.each([
+    [november, "3 of 20 checks found a problem (15%), likely between 6% and 32%"],
+    [{ opportunities: 4, problems: 4, range: null }, "4 checks, too few for a rate"],
+    [{ opportunities: 1, problems: 0, range: null }, "1 check, too few for a rate"],
+    [{ opportunities: 0, problems: 0, range: null }, "No checks"],
+  ])("%o", (numbers, text) => expect(sayNumbers(i18n.t, numbers)).toBe(text));
 });

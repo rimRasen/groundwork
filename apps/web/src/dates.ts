@@ -21,6 +21,14 @@ export function dayOf(moment: string | Date, now = new Date()): string {
   return date.toLocaleDateString(LOCALE, { day: "numeric", month: "long", ...year });
 }
 
+/** "4 December", for a day as the API names it: "2026-12-04", in UTC. */
+export const utcDay = (day: string) =>
+  new Date(day).toLocaleDateString(LOCALE, { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** "October", or "Oct", for a month as the API names it: "2026-10". */
+export const monthName = (month: string, style: "long" | "short" = "long") =>
+  new Date(`${month}-01`).toLocaleDateString(LOCALE, { month: style, timeZone: "UTC" });
+
 /** Every digit a spreadsheet would show, with thousands separators. */
 export const amount = (value: number) =>
   value.toLocaleString(LOCALE, { maximumSignificantDigits: 15 });
