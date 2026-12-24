@@ -101,6 +101,49 @@ describe("a junior's own work", () => {
     }));
 });
 
+describe("a conversation with the mentor", () => {
+  const others = ["manager", "otherManager", "otherJunior", "admin", "outsider"] as const;
+
+  it.each(others)("can't be read, changed, deleted or added to by the %s", (who) =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      // A dispute opens the finding to an admin, never the conversation.
+      await dispute(tx, f);
+      const actor = { userId: f.people[who], organizationId: f.org.id };
+      await as(tx, actor, async () => {
+        for (const table of [s.mentorThreads, s.mentorMessages]) {
+          expect(await tx.select().from(table)).toEqual([]);
+          expect(await tx.delete(table).returning()).toEqual([]);
+        }
+        expect(await tx.update(s.mentorThreads).set({ level: 3 }).returning()).toEqual([]);
+        expect(await tx.update(s.mentorMessages).set({ body: "x" }).returning()).toEqual([]);
+      });
+      const added = await refused(tx, actor, (inner) =>
+        inner.insert(s.mentorMessages).values({
+          organizationId: f.org.id,
+          juniorId: f.people.junior,
+          threadId: f.thread.id,
+          author: "mentor",
+          level: 0,
+          source: "template",
+          body: "x",
+        }),
+      );
+      expect(added).toMatch(/row-level security/);
+    }),
+  );
+
+  it("exists once per rule and work item", () =>
+    inRollback(async (tx) => {
+      const { thread } = await seed(tx);
+      const { organizationId, juniorId, workItemId, ruleId, ruleVersionId } = thread;
+      const again = { organizationId, juniorId, workItemId, ruleId, ruleVersionId };
+      await expect(
+        tx.transaction((inner) => inner.insert(s.mentorThreads).values(again)),
+      ).rejects.toThrow();
+    }));
+});
+
 describe("what managers see", () => {
   it("shows progression of assigned juniors only", () =>
     inRollback(async (tx) => {
@@ -137,7 +180,10 @@ describe("what managers see", () => {
 });
 
 describe("organizations", () => {
-  const everything = [...JUNIOR_ONLY, ...SHARED_WITH_MANAGER, s.rules, s.clients, s.members];
+  const everything = [
+    ...[...JUNIOR_ONLY, ...SHARED_WITH_MANAGER],
+    ...[s.rules, s.clients, s.members, s.playbookDocuments, s.playbookSections],
+  ];
 
   it("hides every row from another organization, whichever organization id is claimed", () =>
     inRollback(async (tx) => {
@@ -230,6 +276,18 @@ describe("evidence events", () => {
           ),
         ).rejects.toThrow();
       }
+    }));
+});
+
+describe("an uncertain question closed as fine", () => {
+  it("can't become an event, so it counts in no number", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const event = { ...f.event, kind: "coaching" as const, threadId: f.thread.id };
+      const add = (outcome: "fine_as_it_is" | "revealed") =>
+        tx.transaction((inner) => inner.insert(s.evidenceEvents).values({ ...event, outcome }));
+      await expect(add("fine_as_it_is")).rejects.toThrow();
+      await add("revealed");
     }));
 });
 

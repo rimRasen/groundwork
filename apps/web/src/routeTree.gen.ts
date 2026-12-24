@@ -19,7 +19,8 @@ import { Route as SignedInPlaybookRouteImport } from './routes/_signed-in/playbo
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
 import { Route as SignedInReportsRouteImport } from './routes/_signed-in/reports'
 import { Route as SignedInTeamRouteImport } from './routes/_signed-in/team'
-import { Route as SignedInWorkRouteImport } from './routes/_signed-in/work'
+import { Route as SignedInWorkIndexRouteImport } from './routes/_signed-in/work/index'
+import { Route as SignedInWorkIdRouteImport } from './routes/_signed-in/work/$id'
 
 const SignedInRoute = SignedInRouteImport.update({
   id: '/_signed-in',
@@ -70,9 +71,14 @@ const SignedInTeamRoute = SignedInTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInWorkRoute = SignedInWorkRouteImport.update({
-  id: '/work',
-  path: '/work',
+const SignedInWorkIndexRoute = SignedInWorkIndexRouteImport.update({
+  id: '/work/',
+  path: '/work/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInWorkIdRoute = SignedInWorkIdRouteImport.update({
+  id: '/work/$id',
+  path: '/work/$id',
   getParentRoute: () => SignedInRoute,
 } as any)
 
@@ -86,7 +92,8 @@ export interface FileRoutesByFullPath {
   '/progress': typeof SignedInProgressRoute
   '/reports': typeof SignedInReportsRoute
   '/team': typeof SignedInTeamRoute
-  '/work': typeof SignedInWorkRoute
+  '/work/$id': typeof SignedInWorkIdRoute
+  '/work/': typeof SignedInWorkIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -97,8 +104,9 @@ export interface FileRoutesByTo {
   '/progress': typeof SignedInProgressRoute
   '/reports': typeof SignedInReportsRoute
   '/team': typeof SignedInTeamRoute
-  '/work': typeof SignedInWorkRoute
   '/': typeof SignedInIndexRoute
+  '/work/$id': typeof SignedInWorkIdRoute
+  '/work': typeof SignedInWorkIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,8 +119,9 @@ export interface FileRoutesById {
   '/_signed-in/progress': typeof SignedInProgressRoute
   '/_signed-in/reports': typeof SignedInReportsRoute
   '/_signed-in/team': typeof SignedInTeamRoute
-  '/_signed-in/work': typeof SignedInWorkRoute
   '/_signed-in/': typeof SignedInIndexRoute
+  '/_signed-in/work/$id': typeof SignedInWorkIdRoute
+  '/_signed-in/work/': typeof SignedInWorkIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,7 +135,8 @@ export interface FileRouteTypes {
     | '/progress'
     | '/reports'
     | '/team'
-    | '/work'
+    | '/work/$id'
+    | '/work/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -137,8 +147,9 @@ export interface FileRouteTypes {
     | '/progress'
     | '/reports'
     | '/team'
-    | '/work'
     | '/'
+    | '/work/$id'
+    | '/work'
   id:
     | '__root__'
     | '/_signed-in'
@@ -150,8 +161,9 @@ export interface FileRouteTypes {
     | '/_signed-in/progress'
     | '/_signed-in/reports'
     | '/_signed-in/team'
-    | '/_signed-in/work'
     | '/_signed-in/'
+    | '/_signed-in/work/$id'
+    | '/_signed-in/work/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -232,11 +244,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInTeamRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signed-in/work': {
-      id: '/_signed-in/work'
+    '/_signed-in/work/': {
+      id: '/_signed-in/work/'
       path: '/work'
-      fullPath: '/work'
-      preLoaderRoute: typeof SignedInWorkRouteImport
+      fullPath: '/work/'
+      preLoaderRoute: typeof SignedInWorkIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/work/$id': {
+      id: '/_signed-in/work/$id'
+      path: '/work/$id'
+      fullPath: '/work/$id'
+      preLoaderRoute: typeof SignedInWorkIdRouteImport
       parentRoute: typeof SignedInRoute
     }
   }
@@ -249,8 +268,9 @@ interface SignedInRouteChildren {
   SignedInProgressRoute: typeof SignedInProgressRoute
   SignedInReportsRoute: typeof SignedInReportsRoute
   SignedInTeamRoute: typeof SignedInTeamRoute
-  SignedInWorkRoute: typeof SignedInWorkRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
+  SignedInWorkIdRoute: typeof SignedInWorkIdRoute
+  SignedInWorkIndexRoute: typeof SignedInWorkIndexRoute
 }
 
 const SignedInRouteChildren: SignedInRouteChildren = {
@@ -260,8 +280,9 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInProgressRoute: SignedInProgressRoute,
   SignedInReportsRoute: SignedInReportsRoute,
   SignedInTeamRoute: SignedInTeamRoute,
-  SignedInWorkRoute: SignedInWorkRoute,
   SignedInIndexRoute: SignedInIndexRoute,
+  SignedInWorkIdRoute: SignedInWorkIdRoute,
+  SignedInWorkIndexRoute: SignedInWorkIndexRoute,
 }
 
 const SignedInRouteWithChildren = SignedInRoute._addFileChildren(

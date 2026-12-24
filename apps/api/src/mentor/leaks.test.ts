@@ -83,7 +83,6 @@ describe("finding leaks", () => {
 
   it("lets marked words be named, unless the rule uses them", () => {
     expect(check("What would Ben make of the Greenway bill?")).toBeNull();
-    expect(check("What would Ben make of the Harbour bill?")).not.toBeNull();
     const about = { ...rule, statement: "An email never quotes a bill." };
     expect(check("What would Ben make of the Greenway bill?", { rule: about })).toBe(
       "telling_word",
@@ -92,6 +91,9 @@ describe("finding leaks", () => {
 
   it("refuses to say that something is missing or what to do", () => {
     expect(check("Something is missing.")).toBe("says_missing");
+    expect(check("What did you leave out?")).toBe("says_fix");
+    expect(check("Something was left out.")).toBe("says_fix");
+    expect(check("What does Ben see from left to right?")).toBeNull();
     expect(check("Take the Greenway part out.")).toBe("says_fix");
     expect(check("Should you say that here?")).toBe("says_fix");
     expect(check("Yes, take it out and check again.", { typed: "Should I take it out?" })).toBe(

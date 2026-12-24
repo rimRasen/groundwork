@@ -80,6 +80,160 @@
       "assigned": "{{manager}} now manages {{junior}}."
     }
   },
+  "work": {
+    "write": "Write an email",
+    "upload": "Upload a workpaper",
+    "loading": "Loading your work…",
+    "empty": "You have no work here yet. Write an email or upload a workpaper to start.",
+    "title": "Title",
+    "kind": "Kind",
+    "engagement": "Engagement",
+    "state": "State",
+    "changed": "Last changed",
+    "privacy": "Only you can see this list and what is in it. The text is deleted 90 days after an item is closed.",
+    "kinds": {
+      "email": "Email",
+      "workpaper": "Workpaper"
+    },
+    "states": {
+      "draft": "Draft",
+      "checked": "Checked",
+      "submitted": "Submitted",
+      "closed": "Closed"
+    },
+    "untitled": {
+      "email": "No subject yet",
+      "workpaper": "No title yet",
+      "cleared": "Text deleted"
+    },
+    "today": "Today, {{time}}",
+    "yesterday": "Yesterday, {{time}}",
+    "about": "{{code}} · {{client}}",
+    "engagements": {
+      "loading": "Loading engagements…",
+      "none": "Your firm has no engagements in Groundwork yet, so you can't start here. Ask your firm's admin."
+    },
+    "aiAssisted": "Another AI tool helped me with this (only you see this)",
+    "newEmail": {
+      "about": "Choose the engagement the email is about. You write it on the next page.",
+      "submit": "Start writing"
+    },
+    "newWorkpaper": {
+      "about": "Groundwork reads the sheet named WP in the firm's workpaper template. The file itself isn't kept.",
+      "submit": "Upload"
+    },
+    "newVersion": {
+      "open": "Upload a new version",
+      "about": "The new file replaces what you see here.",
+      "done": "This is the new version."
+    },
+    "file": {
+      "label": "File (.xlsx, up to 2 MB)",
+      "fix": "This file doesn't follow the workpaper template. Fix these places in your spreadsheet, save it, and choose it again:",
+      "issues": {
+        "sheet_missing": "There should be a sheet named “{{expected}}”.",
+        "label_expected": "{{cell}} should say “{{expected}}”.",
+        "number_expected": "{{cell}} should be a number.",
+        "section_missing": "The section “{{expected}}” is missing. Column A should have this label, in the template's order.",
+        "no_lines": "{{cell}} should be the first line of the table. The table has no lines.",
+        "text_too_long": "A cell has too much text. Use up to 5,000 characters.",
+        "other": "Something in {{cell}} doesn't fit the template.",
+        "otherFile": "Something in the file doesn't fit the template."
+      }
+    },
+    "item": {
+      "back": "Back to my work",
+      "loading": "Opening…",
+      "notFound": "This work isn't here",
+      "notFoundAbout": "It was deleted, or it belongs to another account.",
+      "submitted": "Submitted {{when}}. It can't be changed any more.",
+      "closed": "This is closed. It can't be changed any more.",
+      "cleared": "The text of this work has been deleted, because it was closed more than 90 days ago."
+    },
+    "check": {
+      "check": "Check my work",
+      "submit": "Submit",
+      "notYet": "Checking and submitting aren't available yet."
+    },
+    "mentor": {
+      "title": "Mentor",
+      "notYet": "Guided feedback on your work will appear here. It isn't available yet."
+    },
+    "email": {
+      "to": "To",
+      "toClient": "Someone at {{client}}",
+      "toColleague": "A colleague",
+      "name": "Name",
+      "subject": "Subject",
+      "body": "Message",
+      "attachmentsShort": "Attachments",
+      "attachments": "Attachments, one file name per line",
+      "attachmentsAbout": "Only the names. The files themselves aren't uploaded.",
+      "noAttachments": "None",
+      "noName": "No name yet",
+      "wrong": {
+        "name": "Use up to 120 characters.",
+        "client": "This client isn't in the firm's register any more. Choose another one.",
+        "subject": "Use up to 300 characters.",
+        "body": "Use up to 20,000 characters.",
+        "attachments": "Use up to 20 names, each up to 200 characters."
+      }
+    },
+    "save": {
+      "status": {
+        "saved": "Saved",
+        "waiting": "Not saved yet",
+        "saving": "Saving…",
+        "failed": "Not saved"
+      },
+      "failed": "Your latest changes aren't saved. Groundwork keeps trying.",
+      "tryNow": "Try now",
+      "refused": "Your latest changes aren't saved, because something in the email doesn't fit. Change it, and saving goes on.",
+      "signedOut": "Your session has ended, so your latest changes aren't saved.",
+      "kept": "They are kept in this browser tab. Don't close it.",
+      "keptSignIn": "They are kept in this browser tab, and you get them back here after signing in. Don't close it.",
+      "notKept": "This browser can't keep them either. Copy your text before you leave this page.",
+      "signIn": "Sign in",
+      "conflict": "This email was changed somewhere else, for example in another tab. Nothing is saved here until you choose a version. The other one is then gone.",
+      "showOther": "Show the other version",
+      "keepMine": "Keep what I have here",
+      "takeOther": "Use the other version",
+      "locked": "This email was submitted or closed somewhere else before your latest changes were saved. Below is your unsaved text. Copy what you need.",
+      "discard": "Delete my unsaved text",
+      "gone": "This email was deleted, or someone else has signed in in this browser. Your latest changes can't be saved. Copy what you need.",
+      "restored": "Here is your text that wasn't saved last time.",
+      "updated": "This is the newest version, saved in another tab or on another device."
+    },
+    "leave": {
+      "title": "Your latest changes aren't saved",
+      "about": "If you leave now, they are lost.",
+      "stay": "Stay here",
+      "leave": "Leave without saving"
+    },
+    "sheet": {
+      "label": "The workpaper, read-only",
+      "readOnly": "Read-only: change it in your spreadsheet and upload it again.",
+      "row": "Row",
+      "client": "Client",
+      "periodEnd": "Period end",
+      "reference": "Workpaper ref",
+      "title": "Title",
+      "objective": "Objective",
+      "preparedBy": "Prepared by",
+      "reviewedBy": "Reviewed by",
+      "description": "Description",
+      "source": "Source ref",
+      "perClient": "Per client",
+      "perAudit": "Per audit",
+      "difference": "Difference",
+      "tick": "Tick",
+      "total": "Total",
+      "trialBalance": "Per trial balance",
+      "unreconciled": "Unreconciled difference",
+      "legend": "Tick mark legend",
+      "conclusion": "Conclusion"
+    }
+  },
   "notBuiltYet": "This page isn't ready yet.",
   "errorPage": {
     "title": "This page couldn't open"
@@ -98,6 +252,13 @@
     "email_taken": "Someone with this email already has an account.",
     "invalid_assignment": "One of these people was changed or deleted. Reload the page and try again.",
     "cannot_delete_yourself": "You can't delete your own account.",
+    "file_too_large": "This file is too large. Choose one of up to 2 MB.",
+    "not_an_xlsx_file": "This isn't an Excel file that Groundwork can read. Save it as .xlsx and choose it again.",
+    "not_the_template": "This file doesn't follow the workpaper template.",
+    "file_unreadable": "Your browser couldn't read this file. If you changed it after choosing it, choose it again. If it's open in another program, close it there first.",
+    "already_submitted": "This was submitted, so it can't be changed any more.",
+    "work_item_closed": "This is closed, so it can't be changed any more.",
+    "work_item_not_found": "This work was deleted, or it belongs to another account.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."
   },

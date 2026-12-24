@@ -1,0 +1,368 @@
+/**
+ * The hint ladder (M5.2, docs/design/mentor-policy.md): which conversations are open and what
+ * each action of the junior does. The levels are decided here, never by the model.
+ *
+ * Every change locks the work item first, so two actions, or an action and a check that ends,
+ * never change its conversations at the same time.
+ */
+import type { EmailContent, WorkpaperContent } from "@groundwork/core";
+import { and, eq, lt, ne, sql } from "drizzle-orm";
+import { z } from "zod";
+import type { AiClient } from "../ai/client.js";
+import type { Person } from "../auth/auth.js";
+import { newestCheck, viewOfNewest } from "../checker/check-view.js";
+import type { Database } from "../db/client.js";
+import { asPerson, type Transaction } from "../db/request.js";
+import {
+  checks,
+  findings,
+  mentorMessages,
+  mentorThreads,
+  playbookDocuments,
+  playbookSections,
+  ruleVersions,
+  workItemRevisions,
+  workItems,
+} from "../db/schema.js";
+import { AppError, reasonOf } from "../errors.js";
+import { hint, type Level, nextLevel, type Topic } from "./hints.js";
+import type { MentorWork } from "./place.js";
+import { noAnswer, type Reply, type ReplyInput, replyToJunior } from "./reply.js";
+import type { Section } from "./section.js";
+import { byPriority, loadThreads, type SeenFrom, type Thread } from "./threads.js";
+
+export const MOST_OPEN = 3;
+
+/**
+ * How long the model may take for one reply, retries included. Then a template answers. It
+ * leaves half a second for the rest of the 5 seconds in docs/eval/targets.md.
+ */
+export const REPLY_LIMIT_MS = 4_500;
+
+/** Not `now()`, the start of the transaction: messages of one transaction need an order. */
+const rightNow = sql`clock_timestamp()`;
+
+// --- After a check ---------------------------------------------------------------------
+
+/**
+ * Brings the item's conversations in line with what the check has found so far. Only the
+ * newest check changes them. The caller has locked the item (checker.ts).
+ *
+ * A problem that is still there keeps its conversation and its level. What more happens after
+ * a revision (telling old from new places, the mentor's words, closing on submit) is M5.4.
+ */
+export async function followCheck(tx: Transaction, junior: Person, checkId: string) {
+  const [item] = await tx
+    .select({ id: workItemRevisions.workItemId })
+    .from(checks)
+    .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+    .where(eq(checks.id, checkId));
+  if (!item) return;
+  const check = await newestCheck(tx, item.id);
+  if (check.checkId !== checkId) return;
+
+  await linkFindings(tx, junior, check);
+  for (const thread of await loadThreads(tx, check)) {
+    const isActive = thread.state === "open" || thread.state === "waiting";
+    if (!isActive || thread.found || thread.pending) continue;
+    await close(tx, thread.id, FIXED[thread.level]);
+  }
+  await openNext(tx, junior, check);
+}
+
+/** Level 3 closes a conversation, so only a dispute could leave one there. */
+const FIXED = {
+  0: "fixed_after_flag",
+  1: "fixed_after_question",
+  2: "fixed_after_pointer",
+  3: "revealed",
+} as const satisfies Record<Level, string>;
+
+/** Every rule with a finding gets a conversation, or keeps the one it has. */
+async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
+  const found = await tx
+    .selectDistinct({ ruleId: ruleVersions.ruleId, ruleVersionId: ruleVersions.id })
+    .from(findings)
+    .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
+    .where(eq(findings.checkId, check.checkId));
+  if (found.length === 0) return;
+  await tx
+    .insert(mentorThreads)
+    .values(
+      found.map((rule) => ({
+        organizationId: junior.organization.id,
+        juniorId: junior.user.id,
+        workItemId: check.workItemId,
+        ...rule,
+        state: "waiting" as const,
+      })),
+    )
+    .onConflictDoUpdate({
+      target: [mentorThreads.workItemId, mentorThreads.ruleId],
+      set: { ruleVersionId: sql`excluded.rule_version_id` },
+      // What a closed conversation said belongs to the version it was about.
+      setWhere: ne(mentorThreads.state, "closed"),
+    });
+}
+
+/** Fills the free places. A waiting one whose rule has no result yet stays where it is. */
+async function openNext(tx: Transaction, junior: Person, check: SeenFrom) {
+  const threads = await loadThreads(tx, check);
+  const free = MOST_OPEN - threads.filter((thread) => thread.state === "open").length;
+  const next = threads
+    .filter((thread) => thread.state === "waiting" && thread.found)
+    .sort(byPriority)
+    .slice(0, Math.max(0, free));
+  for (const thread of next) {
+    await tx.update(mentorThreads).set({ state: "open" }).where(eq(mentorThreads.id, thread.id));
+    const flag = hint(0, await topicOf(tx, thread));
+    await say(tx, junior, thread, { ...flag, source: "template" });
+  }
+}
+
+// --- What the junior does ----------------------------------------------------------------
+
+/** Shows the next level. One that was already shown changes nothing. */
+export function showLevel(db: Database, junior: Person, id: string, level: 1 | 2 | 3) {
+  return change(db, junior, id, async (tx, thread) => {
+    if (level <= thread.level) return;
+    refuseIf(thread, "waiting", "disputed");
+    if (level !== nextLevel(thread.level as 0 | 1 | 2, thread.rule)) {
+      throw new AppError("level_not_next", 409);
+    }
+    const next = hint(level, await topicOf(tx, thread));
+    if (!next) throw new Error(`thread ${id} has no hint for level ${level}`);
+    await show(tx, junior, thread, { ...next, source: "template" });
+  });
+}
+
+/** "It's fine as it is": closes an uncertain question. The outcome counts nowhere. */
+export function closeAsFine(db: Database, junior: Person, id: string) {
+  return change(db, junior, id, async (tx, thread) => {
+    if (thread.outcome === "fine_as_it_is") return;
+    if (!thread.unsure) throw new AppError("not_a_question", 409);
+    refuseIf(thread, "waiting", "disputed", "closed");
+    await close(tx, id, "fine_as_it_is");
+  });
+}
+
+/**
+ * Stores what the junior typed, asks the model outside any transaction, and then stores the
+ * reply, unless the conversation has moved on by then.
+ */
+export async function sendMessage(
+  db: Database,
+  ai: AiClient,
+  junior: Person,
+  id: string,
+  typed: string,
+  signal = AbortSignal.timeout(REPLY_LIMIT_MS),
+) {
+  const asked = await asPerson(db, junior, (tx) => storeTyped(tx, junior, id, typed));
+  const reply = asked && (await replyWithin(ai, id, asked, signal));
+  return change(db, junior, id, async (tx, thread) => {
+    if (reply && fits(reply, asked, thread)) await show(tx, junior, thread, reply);
+  });
+}
+
+/** Undefined when the same message is already being answered (a double click). */
+async function storeTyped(
+  tx: Transaction,
+  junior: Person,
+  id: string,
+  typed: string,
+): Promise<ReplyInput | undefined> {
+  const { thread } = await lock(tx, id);
+  refuseIf(thread, "waiting", "disputed", "closed");
+  const last = thread.messages.at(-1);
+  // Unanswered: the reply is on its way, or the server stopped before it came.
+  const again = last?.author === "junior" && last.text === typed ? last : undefined;
+  if (again && (await isBeingAnswered(tx, again.id))) return undefined;
+  if (!again) {
+    await say(tx, junior, thread, {
+      level: thread.level,
+      text: typed,
+      source: "typed",
+      author: "junior",
+    });
+  }
+  return {
+    ...(await topicOf(tx, thread)),
+    level: thread.level as 0 | 1 | 2,
+    conversation: thread.messages
+      .filter((message) => message !== again)
+      .map(({ author, text }) => ({ author, text: text ?? "" })),
+    typed,
+  };
+}
+
+/** Twice the time a reply may take: after that nobody is working on it any more. */
+async function isBeingAnswered(tx: Transaction, messageId: string): Promise<boolean> {
+  const seconds = (2 * REPLY_LIMIT_MS) / 1000;
+  const [message] = await tx
+    .select({
+      recent: sql<boolean>`${mentorMessages.createdAt} > now() - make_interval(secs => ${seconds})`,
+    })
+    .from(mentorMessages)
+    .where(eq(mentorMessages.id, messageId));
+  return message?.recent === true;
+}
+
+/** Whatever goes wrong, the junior gets an answer. */
+async function replyWithin(
+  ai: AiClient,
+  id: string,
+  input: ReplyInput,
+  signal: AbortSignal,
+): Promise<Reply> {
+  const failed = (reason: string) => console.error(`thread ${id}: no reply: ${reason}`);
+  try {
+    const reply = await replyToJunior(ai, input, undefined, signal);
+    if (reply.failure) failed(reply.failure);
+    return reply;
+  } catch (error) {
+    failed(reasonOf(error));
+    return noAnswer(input);
+  }
+}
+
+/** False when the conversation closed or went up a level while the model was busy: the reply
+ * is about a level that is no longer the current one. Only a higher level still helps. */
+const fits = (reply: Reply, asked: ReplyInput | undefined, thread: Thread) =>
+  thread.state === "open" &&
+  (reply.level > thread.level || (reply.level === thread.level && asked?.level === thread.level));
+
+// --- Building blocks ---------------------------------------------------------------------
+
+type State = Thread["state"];
+
+const refuseIf = ({ state }: Thread, ...states: State[]) => {
+  if (states.includes(state)) throw new AppError(`thread_${state}`, 409);
+};
+
+/** One change by the junior. Afterwards a free place is filled, in the same answer. */
+function change(
+  db: Database,
+  junior: Person,
+  id: string,
+  act: (tx: Transaction, thread: Thread) => Promise<void>,
+) {
+  return asPerson(db, junior, async (tx) => {
+    const { thread, check } = await lock(tx, id);
+    await act(tx, thread);
+    await openNext(tx, junior, check);
+    return viewOfNewest(tx, check.workItemId);
+  });
+}
+
+/** Locks the item and reads the conversation as it is then. */
+async function lock(tx: Transaction, id: string) {
+  if (!z.uuid().safeParse(id).success) throw new AppError("thread_not_found", 404);
+  const [item] = await tx
+    .select({ id: workItems.id, status: workItems.status })
+    .from(mentorThreads)
+    .innerJoin(workItems, eq(workItems.id, mentorThreads.workItemId))
+    .where(eq(mentorThreads.id, id))
+    .for("update", { of: workItems });
+  if (!item) throw new AppError("thread_not_found", 404);
+  // Its text is cleared some time after it closes, and nothing new may be added to it.
+  if (item.status === "closed") throw new AppError("work_item_closed", 409);
+  const check = await newestCheck(tx, item.id);
+  const thread = (await loadThreads(tx, check)).find((one) => one.id === id);
+  if (!thread) throw new AppError("thread_not_found", 404);
+  return { thread, check };
+}
+
+type Said = {
+  level: Level;
+  text: string;
+  source: "template" | "generated" | "typed";
+  author?: "mentor" | "junior";
+};
+
+async function say(tx: Transaction, junior: Person, thread: Thread, said: Said) {
+  await tx.insert(mentorMessages).values({
+    organizationId: junior.organization.id,
+    juniorId: junior.user.id,
+    threadId: thread.id,
+    author: said.author ?? "mentor",
+    level: said.level,
+    source: said.source,
+    body: said.text,
+    createdAt: rightNow,
+  });
+}
+
+/** Says something and goes to its level. Seeing the worked example closes the conversation;
+ * one that was closed before keeps its outcome. */
+async function show(tx: Transaction, junior: Person, thread: Thread, said: Said) {
+  await say(tx, junior, thread, said);
+  await tx
+    .update(mentorThreads)
+    .set({ level: said.level })
+    .where(and(eq(mentorThreads.id, thread.id), lt(mentorThreads.level, said.level)));
+  if (said.level === 3 && thread.state === "open") await close(tx, thread.id, "revealed");
+}
+
+const close = (
+  tx: Transaction,
+  id: string,
+  outcome: NonNullable<(typeof mentorThreads.$inferSelect)["outcome"]>,
+) =>
+  tx
+    .update(mentorThreads)
+    .set({ state: "closed", outcome, closedAt: rightNow })
+    .where(eq(mentorThreads.id, id));
+
+/** What the mentor's words are made from. */
+async function topicOf(tx: Transaction, thread: Thread): Promise<Topic> {
+  const { rule, places, unsure } = thread;
+  const [work] = await tx
+    .select({ type: workItems.type, content: workItemRevisions.content })
+    .from(workItemRevisions)
+    .innerJoin(workItems, eq(workItems.id, workItemRevisions.workItemId))
+    .where(eq(workItemRevisions.id, places[0]?.revisionId ?? ""));
+  if (!work?.content) throw new Error(`thread ${thread.id} has no work`);
+  return {
+    rule,
+    places,
+    unsure,
+    // Written by the work item service only, so it fits the type.
+    work: work as MentorWork & { content: EmailContent & WorkpaperContent },
+    section: await sectionOf(tx, rule.source),
+    question: await timesBefore(tx, thread),
+  };
+}
+
+/** The pointer only needs the names, so a section that isn't stored doesn't stop it. */
+async function sectionOf(tx: Transaction, source: Topic["rule"]["source"]): Promise<Section> {
+  const [stored] = await tx
+    .select({
+      name: playbookDocuments.name,
+      title: playbookSections.title,
+      text: playbookSections.text,
+    })
+    .from(playbookDocuments)
+    .leftJoin(
+      playbookSections,
+      and(
+        eq(playbookSections.documentId, playbookDocuments.id),
+        eq(playbookSections.section, source.section),
+      ),
+    )
+    .where(eq(playbookDocuments.key, source.document));
+  return {
+    document: { id: source.document, name: stored?.name ?? source.document },
+    section: source.section,
+    title: stored?.title ?? "",
+    text: stored?.text ?? "",
+  };
+}
+
+/** How often the junior had this rule in earlier work: the next time they get the rule's
+ * other question, if it has two. */
+const timesBefore = (tx: Transaction, thread: Thread) =>
+  tx.$count(
+    mentorThreads,
+    and(eq(mentorThreads.ruleId, thread.ruleId), lt(mentorThreads.createdAt, thread.createdAt)),
+  );

@@ -95,6 +95,19 @@ describe("the leak guard", () => {
     expect(result.asked[0]?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it("ends with the caller's limit, so the answer and the opinion share one", async () => {
+    const { ai, asked } = model({
+      ...opinion(false),
+      "mentor.reply": { kind: "wrong", reply: FINE },
+    });
+    const caller = new AbortController();
+    await replyToJunior(ai, input, undefined, caller.signal);
+    const guard = asked.at(-1)?.signal;
+    expect(guard?.aborted).toBe(false);
+    caller.abort();
+    expect(guard?.aborted).toBe(true);
+  });
+
   it("doesn't hide a missing recording", async () => {
     const missing = { "mentor.guard": new CassetteMissingError("abc") };
     await expect(guarded(FINE, missing)).rejects.toThrow(CassetteMissingError);

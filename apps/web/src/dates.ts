@@ -1,0 +1,26 @@
+/** Dates and times as text, in the reader's own time zone. */
+import type { TFunction } from "i18next";
+
+/** The interface is in British English (D-009). */
+const LOCALE = "en-GB";
+
+/** "Today, 09:14", "Yesterday, 16:40", "4 December", "4 December 2025". */
+export function whenChanged(t: TFunction, moment: string, now = new Date()): string {
+  const date = new Date(moment);
+  const time = date.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (date.toDateString() === now.toDateString()) return t("work.today", { time });
+  if (date.toDateString() === yesterday.toDateString()) return t("work.yesterday", { time });
+  return dayOf(date, now);
+}
+
+/** "4 December", with the year when it isn't this one. */
+export function dayOf(moment: string | Date, now = new Date()): string {
+  const date = new Date(moment);
+  const year = date.getFullYear() === now.getFullYear() ? {} : ({ year: "numeric" } as const);
+  return date.toLocaleDateString(LOCALE, { day: "numeric", month: "long", ...year });
+}
+
+/** Every digit a spreadsheet would show, with thousands separators. */
+export const amount = (value: number) =>
+  value.toLocaleString(LOCALE, { maximumSignificantDigits: 15 });

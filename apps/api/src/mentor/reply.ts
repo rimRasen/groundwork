@@ -50,6 +50,7 @@ export type ReplyGuard = (
   reply: string,
   input: ReplyInput,
   kind: AnswerKind,
+  signal?: AbortSignal,
 ) => boolean | Promise<boolean>;
 
 const MOST_SENTENCES = 2;
@@ -59,6 +60,8 @@ export async function replyToJunior(
   ai: AiClient,
   input: ReplyInput,
   guard: ReplyGuard = leakGuard(ai),
+  /** Ends the wait for the model, retries and the guard's opinion included. */
+  signal?: AbortSignal,
 ): Promise<Reply> {
   let answer: z.infer<typeof Answer>;
   try {
@@ -69,13 +72,14 @@ export async function replyToJunior(
       schema: Answer,
       temperature: 0,
       maxOutputTokens: 2000,
+      signal,
     });
     answer = output;
   } catch (error) {
     // A test without its recording must fail, not pass with a template.
     if (error instanceof CassetteMissingError) throw error;
     const failure = error instanceof Error ? error.name : "unknown";
-    return { ...template(input, `${words.cannotAnswer} ${offer(input)}`), kind: null, failure };
+    return { ...noAnswer(input), failure };
   }
 
   const { kind } = answer;
@@ -83,7 +87,7 @@ export async function replyToJunior(
     case "right_idea":
     case "wrong": {
       const text = answer.reply.trim();
-      if (isShort(text) && (await guard(text, input, kind))) {
+      if (isShort(text) && (await guard(text, input, kind, signal))) {
         return { kind, level: input.level, text, source: "generated" };
       }
       const confirm = input.unsure ? words.rightIdeaUnsure : words.rightIdea;
@@ -102,6 +106,12 @@ export async function replyToJunior(
     }
   }
 }
+
+/** When the model can't answer: the offer of the next step. */
+export const noAnswer = (input: ReplyInput): Reply => ({
+  ...template(input, `${words.cannotAnswer} ${offer(input)}`),
+  kind: null,
+});
 
 const offer = ({ level, rule }: ReplyInput) => words.offer[nextLevel(level, rule)];
 

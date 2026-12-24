@@ -35,4 +35,4 @@ export async function forTheModel(): Promise<Message[]> {
 }
 
 export const opinionOn = async (ai: AiClient, message: Message, timeoutMs?: number) =>
-  secondOpinion(ai, message.reply, await inputOf(message), timeoutMs);
+  secondOpinion(ai, message.reply, await inputOf(message), undefined, timeoutMs);

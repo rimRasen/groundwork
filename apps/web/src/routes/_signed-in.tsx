@@ -4,6 +4,7 @@ import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/re
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/error-text";
+import { mayLeave } from "@/leaving";
 import { loginSearch, NAVIGATION, personQuery, signOut } from "@/session";
 
 export const Route = createFileRoute("/_signed-in")({
@@ -23,8 +24,14 @@ function SignedInLayout() {
   const router = useRouter();
   const { person, queryClient } = Route.useRouteContext();
   const leave = useMutation({
-    mutationFn: signOut,
-    onSuccess: () => {
+    mutationFn: async () => {
+      // Unsaved text can only be saved while the session lasts.
+      if (!(await mayLeave())) return false;
+      await signOut();
+      return true;
+    },
+    onSuccess: (left) => {
+      if (!left) return;
       queryClient.clear();
       return router.navigate({ to: "/login" });
     },

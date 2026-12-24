@@ -4,7 +4,14 @@ import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { body, type SignedIn, signedIn } from "../http.js";
-import { addRule, editRule, readPlaybook, readRule, switchRule } from "./playbook.js";
+import {
+  addRule,
+  editRule,
+  readPlaybook,
+  readRule,
+  readStoredSection,
+  switchRule,
+} from "./playbook.js";
 
 /** The rule itself is checked against the playbook, which this can't see. */
 const RawRule = z.record(z.string(), z.unknown());
@@ -18,6 +25,10 @@ export function playbookRoutes(db: Database, auth: Auth) {
     .get("/playbook/rules/:id", signedIn(auth), async (c) =>
       c.json(await readRule(db, c.var.person, c.req.param("id"))),
     )
+    .get("/playbook/sections/:document/:section", signedIn(auth), async (c) => {
+      const { document, section } = c.req.param();
+      return c.json(await readStoredSection(db, c.var.person, document, section));
+    })
     .post("/admin/playbook/rules", admin, body(RawRule), async (c) =>
       c.json(await addRule(db, c.var.person, c.req.valid("json")), 201),
     )

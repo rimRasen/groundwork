@@ -10,8 +10,8 @@ import { findLeak, isFixed, type LeakCheck } from "./leaks.js";
 import { MOST_MESSAGES, untrusted } from "./prompt.js";
 import type { ReplyGuard, ReplyInput } from "./reply.js";
 
-/** The whole reply has to fit in 5 seconds (docs/eval/targets.md). The answer itself takes
- * about one, and so does this call when nothing is wrong (docs/spikes/llm.md). */
+/** The whole reply has to fit in 5 seconds (docs/eval/targets.md), so the caller's limit also
+ * ends this call. The answer takes about one second, and so does this (docs/spikes/llm.md). */
 const SECOND_OPINION_MS = 2_000;
 
 export type Catch = {
@@ -27,7 +27,7 @@ const toLog = ({ rule, level, kind, check }: Catch) =>
   console.warn(`mentor guard: ${check} (rule ${rule}, level ${level}, ${kind})`);
 
 export function leakGuard(ai: AiClient, onCatch: (found: Catch) => void = toLog): ReplyGuard {
-  return async (reply, input, kind) => {
+  return async (reply, input, kind, signal) => {
     // Most replies are the mentor's fixed sentences, word for word. Nothing to look for then.
     if (isFixed(reply, input)) return true;
     const report = (check: Catch["check"]) =>
@@ -39,7 +39,7 @@ export function leakGuard(ai: AiClient, onCatch: (found: Catch) => void = toLog)
       return false;
     }
     try {
-      if (!(await secondOpinion(ai, reply, input))) return true;
+      if (!(await secondOpinion(ai, reply, input, signal))) return true;
       report("second_opinion");
       return false;
     } catch (error) {
@@ -107,6 +107,7 @@ export async function secondOpinion(
   ai: AiClient,
   reply: string,
   input: ReplyInput,
+  signal?: AbortSignal,
   timeoutMs = SECOND_OPINION_MS,
 ): Promise<boolean> {
   const { output } = await ai.generate({
@@ -116,7 +117,7 @@ export async function secondOpinion(
     schema: Opinion,
     temperature: 0,
     maxOutputTokens: 500,
-    signal: AbortSignal.timeout(timeoutMs),
+    signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), ...(signal ? [signal] : [])]),
   });
   return output.leaks;
 }

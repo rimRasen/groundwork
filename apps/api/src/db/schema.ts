@@ -54,6 +54,8 @@ export const outcome = pgEnum("outcome", [
   "overridden",
   "disputed_upheld",
   "disputed_rejected",
+  /** An uncertain question the junior closed. It counts in no number. */
+  "fine_as_it_is",
 ]);
 export const trend = pgEnum("trend", [
   "improving",
@@ -300,8 +302,28 @@ export const playbookDocuments = pgTable(
     organizationId: organizationId(),
     key: text().notNull(),
     path: text().notNull(),
+    /** What the mentor calls it, "Client Communication Standard". The key until it is known. */
+    name: text().notNull(),
   },
   (t) => [unique().on(t.organizationId, t.key), ...sharedPolicies()],
+);
+
+/** The text of a standard, by section: what the junior reads at hint level 2. */
+export const playbookSections = pgTable(
+  "playbook_sections",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    documentId: uuid()
+      .notNull()
+      .references(() => playbookDocuments.id, { onDelete: "cascade" }),
+    /** As written in the standard and in a rule's source: "2.2". */
+    section: text().notNull(),
+    title: text().notNull(),
+    /** Markdown. */
+    text: text().notNull(),
+  },
+  (t) => [unique().on(t.documentId, t.section), ...sharedPolicies()],
 );
 
 export const skills = pgTable(
@@ -486,6 +508,7 @@ export const findings = pgTable(
 
 // --- Coaching (junior-only) -------------------------------------------------------------
 
+/** One conversation: one rule in one work item, with all its places (D-010). */
 export const mentorThreads = pgTable(
   "mentor_threads",
   {
@@ -495,10 +518,13 @@ export const mentorThreads = pgTable(
     workItemId: uuid()
       .notNull()
       .references(() => workItems.id, { onDelete: "cascade" }),
-    findingId: uuid()
+    ruleId: uuid()
       .notNull()
-      .unique()
-      .references(() => findings.id, { onDelete: "cascade" }),
+      .references(() => rules.id),
+    /** The version whose words the mentor uses: that of the newest check that found it. */
+    ruleVersionId: uuid()
+      .notNull()
+      .references(() => ruleVersions.id),
     state: threadState().notNull().default("open"),
     /** The highest hint level shown so far: 0 flag, 1 question, 2 pointer, 3 reveal. */
     level: smallint().notNull().default(0),
@@ -507,7 +533,7 @@ export const mentorThreads = pgTable(
     closedAt: at(),
   },
   (t) => [
-    index().on(t.workItemId),
+    unique().on(t.workItemId, t.ruleId),
     check("level_0_to_3", sql`level between 0 and 3`),
     check("closed_has_outcome", sql`(state = 'closed') = (outcome is not null)`),
     juniorOnly(),
@@ -590,6 +616,8 @@ export const evidenceEvents = pgTable(
       sql`case when kind = 'coaching' then outcome is not null and result is null
         else result is not null and outcome is null end`,
     ),
+    // Compared as text: the migration that adds the value can't use it yet.
+    check("fine_as_it_is_never_counts", sql`outcome::text <> 'fine_as_it_is'`),
     juniorOnly(),
   ],
 );
@@ -716,6 +744,10 @@ export const NOT_WORK_TEXT = [
   "firm_staff.initials",
   "playbook_documents.key",
   "playbook_documents.path",
+  "playbook_documents.name",
+  "playbook_sections.section",
+  "playbook_sections.title",
+  "playbook_sections.text",
   "skills.key",
   "skills.area",
   "skills.name",

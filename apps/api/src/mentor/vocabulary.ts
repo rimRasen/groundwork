@@ -47,14 +47,14 @@ export const COMMON = stems(`
 
 /** Says that something isn't there. */
 export const MISSING = stems(`
-  missing miss lack lacks lacking absent absence forgot forget forgotten omit omitted left
+  missing miss lack lacks lacking absent absence forgot forget forgotten omit omitted
   incomplete empty blank gap without
 `);
 
 /** Says what to do. "Change it" is allowed; what to change it into is not. */
 export const FIXES: RegExp[] = [
   /\b(?:add|insert|includ|remov|delet|eras|replac|swap|renam|mov|clear|drop|shorten|split|merg)(?:e|es|ed|ing|s|ting|ping)?\b/gi,
-  /\b(?:take|leave|cut|cross|strike) (?:\w+ ){0,3}out\b/gi,
+  /\b(?:take|leave|left|cut|cross|strike) (?:\w+ ){0,3}out\b/gi,
   /\b(?:fill|filled|filling) (?:\w+ ){0,2}in\b/gi,
   /\binstead\b/gi,
   /\b(?:start|begin|end|finish|open|close) (?:it |the email )?with\b/gi,
