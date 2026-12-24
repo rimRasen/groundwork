@@ -15,6 +15,7 @@
     "record:exercises": "tsx --env-file-if-exists=../../.env scripts/record-exercises.ts",
     "record:mentor": "tsx --env-file-if-exists=../../.env scripts/record-mentor.ts",
     "record:guard": "tsx --env-file-if-exists=../../.env scripts/record-guard.ts",
+    "eval:checker": "tsx --env-file-if-exists=../../.env eval/checker.ts",
     "build:workpapers": "tsx scripts/build-workpapers.ts",
     "test:labels": "vitest run src/labelled",
     "test:exercises": "vitest run exercises",

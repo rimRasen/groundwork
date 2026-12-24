@@ -57,8 +57,11 @@ function wilson({ opportunities: n, problems }: Counts, z: number): Range {
   };
 }
 
+/** The likely range of a share of 1 or more, however few they are. */
+export const likelyRange = (counts: Counts): Range => wilson(counts, Z_RATE);
+
 export const rangeOf = (counts: Counts): Range | null =>
-  counts.opportunities < MIN_OPPORTUNITIES ? null : wilson(counts, Z_RATE);
+  counts.opportunities < MIN_OPPORTUNITIES ? null : likelyRange(counts);
 
 /** The one or two neighbouring bands the likely range touches (D-018). */
 export function labelOf(counts: Counts): SkillLabel {

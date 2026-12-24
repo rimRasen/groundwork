@@ -17,6 +17,7 @@
       "!**/test-results",
       "!**/playwright-report",
       "!apps/api/cassettes",
+      "!apps/api/eval/cassettes",
       "!data",
       "!!**/.claude/worktrees"
     ]
