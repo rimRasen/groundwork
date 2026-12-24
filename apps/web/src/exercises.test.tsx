@@ -252,7 +252,7 @@ describe("the result", () => {
       Response.json(finished("send", [], [{ ...before, level: 1, nextLevel: 2, messages }]));
     const user = await open(finished("send", [], [before]));
     expect(screen.getByText("You would have sent it, with 1 problem still in it.")).toBeVisible();
-    const missed = within(screen.getByRole("region", { name: "You missed 1 problem." }));
+    const missed = within(screen.getByRole("region", { name: "What you missed" }));
     expect(missed.getByText("Take another look at the first paragraph.")).toBeInTheDocument();
     await user.click(missed.getByRole("button", { name: "Go to this place" }));
     expect(document.activeElement).toHaveTextContent(NORTHGATE);

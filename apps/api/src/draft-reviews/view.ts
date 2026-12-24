@@ -6,7 +6,6 @@ import type { Rule } from "@groundwork/core";
 import type { draftReviewMarks, draftReviewProblems, draftReviews } from "../db/schema.js";
 import type { ExerciseWork, Plant } from "../exercises/plant.js";
 import { hint, type Level, nextLevel, type Topic } from "../mentor/hints.js";
-import { hints as words } from "../mentor/words.js";
 
 export type Review = typeof draftReviews.$inferSelect;
 type Mark = typeof draftReviewMarks.$inferSelect;
@@ -75,8 +74,8 @@ function problemView(problem: Problem, known: Known, work: ExerciseWork, attempt
   };
 }
 
-/** The mentor's prepared words, the same as for real work. At level 3 the planted change
- * itself is the example. */
+/** The mentor's prepared words, the same as for real work. At level 3 the solution speaks for
+ * itself: it shows the planted change. */
 function messagesUpTo(level: Level, known: Known, work: ExerciseWork, attempt: number) {
   const { rule, plant, document } = known;
   const topic: Topic = {
@@ -93,10 +92,10 @@ function messagesUpTo(level: Level, known: Known, work: ExerciseWork, attempt: n
     // The next time, the rule's other question.
     question: attempt - 1,
   };
-  return ([0, 1, 2, 3] as const)
+  return ([0, 1, 2] as const)
     .filter((step) => step <= level)
     .flatMap((step) => {
-      const text = step === 3 ? words.example : hint(step, topic)?.text;
+      const text = hint(step, topic)?.text;
       return text ? [{ level: step, text }] : [];
     });
 }

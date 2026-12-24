@@ -193,7 +193,8 @@ function MarkedSheet({ content, shown, onPick }: SheetProps) {
         onPick && "cursor-pointer hover:bg-muted",
         (onPick || look) && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
         look && `relative ${CELL[look]}`,
-        number && `${NUMBER} before:top-0.5 before:right-0.5`,
+        number &&
+          `${NUMBER} before:top-0.5 before:right-0.5 [&.text-right]:before:right-auto [&.text-right]:before:left-0.5`,
       ),
       ...(number && { "data-number": number }),
       ...(look && {

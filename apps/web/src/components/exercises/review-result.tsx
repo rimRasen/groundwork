@@ -62,7 +62,7 @@ export function ReviewResult({ exercise, review, step }: Props) {
         <DecisionText result={result} missed={missed.length} />
       </div>
       {missed.length > 0 && (
-        <Part title={t("exercises.result.missed", { count: missed.length })}>
+        <Part title={t("exercises.result.missedTitle")}>
           {missed.map((problem, i) => (
             <li key={problem.id} className="grid gap-2">
               <MarkLine
@@ -77,7 +77,7 @@ export function ReviewResult({ exercise, review, step }: Props) {
         </Part>
       )}
       {found.length > 0 && (
-        <Part title={t("exercises.result.found")}>
+        <Part title={t("exercises.result.foundTitle")}>
           <li className="text-muted-foreground">{t("exercises.result.compare")}</li>
           {found.map((problem) => (
             <li key={problem.id} className="grid gap-2">
@@ -224,7 +224,11 @@ function Solution({ problem: { solution } }: { problem: Problem }) {
         ? undefined
         : partName(t, `email.${change.in}`);
   return (
-    <div className="grid gap-3 rounded-md border px-3 py-2">
+    <div
+      data-message="solution"
+      tabIndex={-1}
+      className="grid scroll-my-20 gap-3 rounded-md border px-3 py-2 outline-none"
+    >
       <div className="grid gap-1">
         <p className="font-medium">{t("exercises.result.problem", { title: rule.title })}</p>
         <p>{rule.statement}</p>

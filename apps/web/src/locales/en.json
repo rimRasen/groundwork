@@ -655,8 +655,8 @@
         "fixMissed_other": "You would have fixed it. That was right, but {{count}} problems that you didn't mark would still have been in it.",
         "reject": "You would have rejected it. Nothing wrong would have gone out, but this draft didn't have to be written again: what was wrong can be put right in its place."
       },
-      "found": "What you found",
-      "missed": "What you missed",
+      "foundTitle": "What you found",
+      "missedTitle": "What you missed",
       "notWrong": "Marked, but no problem planted",
       "compare": "Groundwork compares only the places, not your reasons. Read what you wrote beside the problem, and see for yourself whether you meant the same.",
       "onlyPlanted": "Groundwork knows only the problems that were planted here. If you still think that something is wrong, ask someone at your firm.",
@@ -670,7 +670,7 @@
       "next": "Show me what was wrong",
       "legend": "In the draft: a solid line is a problem you found, a dashed line is one you missed, and a thin line is a place without a planted problem.",
       "again": "Review it again",
-      "againAbout": "You have seen the answers now, or can see them here. Reviewing it again puts them away and starts without marks."
+      "againAbout": "If you review it again, you start without marks and no longer see this result."
     }
   },
   "progress": {
