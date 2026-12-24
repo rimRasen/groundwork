@@ -25,6 +25,10 @@ export function dayOf(moment: string | Date, now = new Date()): string {
 export const utcDay = (day: string) =>
   new Date(day).toLocaleDateString(LOCALE, { day: "numeric", month: "long", timeZone: "UTC" });
 
+/** "4 December 2026", for a day in a list that can go back years. */
+export const utcDate = (day: string) =>
+  new Date(day).toLocaleDateString(LOCALE, { dateStyle: "long", timeZone: "UTC" });
+
 /** "October", or "Oct", for a month as the API names it: "2026-10". */
 export const monthName = (month: string, style: "long" | "short" = "long") =>
   new Date(`${month}-01`).toLocaleDateString(LOCALE, { month: style, timeZone: "UTC" });

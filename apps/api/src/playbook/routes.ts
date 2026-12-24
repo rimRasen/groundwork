@@ -17,7 +17,7 @@ import {
 /** The rule itself is checked against the playbook, which this can't see. */
 const RawRule = z.record(z.string(), z.unknown());
 const Edit = z.object({ version: z.int().min(1), rule: RawRule });
-const Switch = z.object({ enabled: z.boolean() });
+const Switch = z.object({ enabled: z.boolean(), version: z.int().min(1).optional() });
 
 export function playbookRoutes(db: Database, auth: Auth) {
   const admin = signedIn(auth, "admin");
@@ -40,7 +40,8 @@ export function playbookRoutes(db: Database, auth: Auth) {
       const { version, rule } = c.req.valid("json");
       return c.json(await editRule(db, c.var.person, c.req.param("id"), version, rule));
     })
-    .put("/admin/playbook/rules/:id/enabled", admin, body(Switch), async (c) =>
-      c.json(await switchRule(db, c.var.person, c.req.param("id"), c.req.valid("json").enabled)),
-    );
+    .put("/admin/playbook/rules/:id/enabled", admin, body(Switch), async (c) => {
+      const { enabled, version } = c.req.valid("json");
+      return c.json(await switchRule(db, c.var.person, c.req.param("id"), enabled, version));
+    });
 }

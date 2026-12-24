@@ -73,6 +73,10 @@ export const replies = {
   /** The model found a problem, and later doesn't, on text that didn't change. */
   fineAfterAll: "I looked at this again, and it's fine as it is.",
   disputed: "Thanks. Someone will look at it. You can carry on.",
+  /** What an admin decided. `goOn` only follows when there is something left to do. */
+  upheld: "You were right, this is fine as it is. Thanks for telling us.",
+  rejected: "Someone looked at this, and the rule does apply here. It was good to ask.",
+  goOn: "Let's go on from here.",
   rightIdea: "Yes, that's it. Change it and check again.",
   /** For a finding the checker isn't certain about. */
   rightIdeaUnsure: "That could be it. If you agree, change it and check again.",

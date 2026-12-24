@@ -9,6 +9,7 @@ import type { AiClient } from "./ai/client.js";
 import type { Auth } from "./auth/auth.js";
 import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
+import { disputeRoutes } from "./disputes/routes.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
 import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
 import { body, type SignedIn, signedIn } from "./http.js";
@@ -69,7 +70,8 @@ export function createApp(deps: AppDeps) {
     .route("/", mentorRoutes(db, auth, ai))
     .route("/", progressRoutes(db, auth))
     .route("/", teamRoutes(db, auth))
-    .route("/", reportRoutes(db, auth));
+    .route("/", reportRoutes(db, auth))
+    .route("/", disputeRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 
