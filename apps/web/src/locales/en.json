@@ -168,11 +168,36 @@
         "email": "Part of the check of your email didn't work, so something can be missing here. Check again to complete it.",
         "workpaper": "Part of the check of your workpaper didn't work, so something can be missing here. Check again to complete it."
       },
+      "old": {
+        "email": "You changed this email after its last check.",
+        "workpaper": "This version hasn't been checked yet."
+      },
       "nothing": "There is nothing to look at again.",
       "marked_one": "There is {{count}} place to look at again.",
       "marked_other": "There are {{count}} places to look at again.",
       "unsure_one": "{{count}} of them has a question mark: Groundwork isn't sure about it.",
-      "unsure_other": "{{count}} of them have a question mark: Groundwork isn't sure about them."
+      "unsure_other": "{{count}} of them have a question mark: Groundwork isn't sure about them.",
+      "gone_one": "{{count}} marked place has changed since. Check again to see whether it works now.",
+      "gone_other": "{{count}} marked places have changed since. Check again to see whether they work now.",
+      "places": {
+        "label": "Places to look at again",
+        "words": {
+          "subject": "“{{words}}” in the subject",
+          "body": "“{{words}}” in the message"
+        },
+        "subject": "The subject",
+        "whole": "The whole message",
+        "end": "The end of the message",
+        "attachments": "The attachments",
+        "cells_one": "Cell {{cells}}",
+        "cells_other": "Cells {{cells}}",
+        "cell": {
+          "problem": "(look at this again)",
+          "question": "(look at this again, not sure)"
+        },
+        "several": "({{count}} things)",
+        "unsure": "? Not sure"
+      }
     },
     "submit": {
       "title": {

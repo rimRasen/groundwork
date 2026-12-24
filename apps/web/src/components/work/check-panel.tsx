@@ -4,32 +4,37 @@ import { useTranslation } from "react-i18next";
 import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/error-text";
+import { type PlaceItem, PlaceList } from "./place-list";
 import type { Check } from "./use-check";
 
 type Props = {
   kind: "email" | "workpaper";
   check: Check;
+  /** One for each finding that still stands. */
+  places: PlaceItem[];
   /** Left of the buttons. */
   actions?: ReactNode;
 };
 
-export function CheckPanel({ kind, check, actions }: Props) {
+export function CheckPanel({ kind, check, places, actions }: Props) {
   const { t } = useTranslation();
   const result = useRef<HTMLParagraphElement>(null);
   const { view, error, isChecking } = check;
-  const open = view?.findings ?? [];
-  const unsure = open.filter((finding) => finding.kind === "question").length;
+  const unsure = places.filter((place) => place.unsure).length;
 
   const news = () => {
     if (isChecking) return [t("work.check.checking")];
     if (!view) return [];
-    const count = open.length;
-    const nothing = count === 0 && view.status === "done";
+    const count = places.length;
+    const found = view.findings.length;
+    // Finished, and then the text was changed: the result is about the text before.
+    const isOld = check.isDraft && view.status !== "running";
     return [
-      t(`work.check.${view.status}.${kind}`),
-      nothing && t("work.check.nothing"),
+      t(`work.check.${isOld ? "old" : view.status}.${kind}`),
+      found === 0 && view.status === "done" && !isOld && t("work.check.nothing"),
       count > 0 && t("work.check.marked", { count }),
       unsure > 0 && t("work.check.unsure", { count: unsure }),
+      count < found && kind === "email" && t("work.check.gone", { count: found - count }),
     ];
   };
   return (
@@ -38,6 +43,7 @@ export function CheckPanel({ kind, check, actions }: Props) {
       <p ref={result} tabIndex={-1} aria-live="polite" className="outline-none empty:hidden">
         {news().filter(Boolean).join(" ")}
       </p>
+      <PlaceList places={places} />
       {error && !isChecking && (
         <p role="alert" className="text-destructive">
           {errorText(t, error)}

@@ -10,6 +10,7 @@ import { PageTitle } from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { dayOf } from "@/dates";
 import { CheckPanel } from "./check-panel";
+import type { PlaceItem } from "./place-list";
 import type { Check } from "./use-check";
 import { engagementsQuery, type ItemState, isLocked } from "./work-items";
 
@@ -27,12 +28,22 @@ type Props = {
   status?: ReactNode;
   /** Without it, the work can't be checked or submitted. */
   check?: Check;
+  places?: PlaceItem[];
   /** Left of the buttons. */
   actions?: ReactNode;
   children: ReactNode;
 };
 
-export function ItemFrame({ title, tab, item, status, check, actions, children }: Props) {
+export function ItemFrame({
+  title,
+  tab,
+  item,
+  status,
+  check,
+  places = [],
+  actions,
+  children,
+}: Props) {
   const { t } = useTranslation();
   const { data: engagements } = useQuery(engagementsQuery);
   const { code, client } = item.engagement;
@@ -65,7 +76,7 @@ export function ItemFrame({ title, tab, item, status, check, actions, children }
             </p>
           )}
           {children}
-          {check && <CheckPanel kind={item.type} check={check} actions={actions} />}
+          {check && <CheckPanel kind={item.type} check={check} places={places} actions={actions} />}
         </section>
         {/* M5.6 puts the conversations here. */}
         <aside aria-label={t("work.mentor.title")} className="rounded-lg border">

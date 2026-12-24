@@ -3,7 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
+import { listOf } from "@/dates";
 import { ItemFrame } from "./item-frame";
+import { markedCells } from "./marked-cells";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
 import { useCheck } from "./use-check";
@@ -26,6 +28,7 @@ export function WorkpaperPage({
   const queryClient = useQueryClient();
   // An object, so that a second new version is news again.
   const [replaced, setReplaced] = useState<object>();
+  const sheet = useRef<HTMLDivElement>(null);
   const notice = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (replaced) notice.current?.focus();
@@ -48,6 +51,15 @@ export function WorkpaperPage({
     },
     onChecked: readAgain,
   });
+  // A new version is another sheet: nobody checked it yet, so nothing in it is marked.
+  const isOld = item.state === "draft" || check.view?.revision !== item.revision;
+  const marks = check.view && !isOld ? markedCells(check.view.findings, content) : [];
+  const places = marks.map(({ kind, cells }) => ({
+    key: [kind, ...cells].join(),
+    name: t("work.check.places.cells", { count: cells.length, cells: listOf(cells) }),
+    unsure: kind === "question",
+    goTo: () => sheet.current?.querySelector<HTMLElement>(`[data-cell="${cells[0]}"]`)?.focus(),
+  }));
   const { reference, title } = content.header;
   const name = [reference, title].filter(Boolean).join(" ") || t("work.untitled.workpaper");
   // Stays after a new version, whose notice gets the focus instead of the heading.
@@ -58,6 +70,7 @@ export function WorkpaperPage({
       tab={tab}
       item={item}
       check={check}
+      places={places}
       actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
     >
       {replaced && (
@@ -68,7 +81,9 @@ export function WorkpaperPage({
       {!isLocked(item.state) && (
         <p className="text-sm text-muted-foreground">{t("work.sheet.readOnly")}</p>
       )}
-      <Sheet content={content} />
+      <div ref={sheet} className="min-w-0">
+        <Sheet content={content} marks={marks} />
+      </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
     </ItemFrame>
   );

@@ -35,12 +35,14 @@ type Options = {
   /** Saves what isn't saved, and makes sure that the stored work is the one on the page.
    * Throws if that didn't work: then nothing is checked. */
   prepare: () => Promise<void>;
+  /** The answer is here, and will be on the page in a moment. */
+  onAnswer?: (checkId: string) => void;
   /** After the answer: the work has another state now. */
   onChecked: () => Promise<unknown>;
 };
 export type Check = ReturnType<typeof useCheck>;
 
-export function useCheck({ item: work, prepare, onChecked }: Options) {
+export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) {
   const { id } = work;
   const queryClient = useQueryClient();
   const { queryKey } = checkQuery(id);
@@ -54,6 +56,7 @@ export function useCheck({ item: work, prepare, onChecked }: Options) {
     // An answer that is on its way is about an older check.
     await queryClient.cancelQueries({ queryKey });
     const view: CheckView = await answer(item[action].$post({ param: { id } }));
+    onAnswer?.(view.checkId);
     queryClient.setQueryData(queryKey, view);
     return view;
   }
@@ -78,5 +81,7 @@ export function useCheck({ item: work, prepare, onChecked }: Options) {
     /** After the dialog closed. */
     onSubmitted: () => onChecked().catch(() => {}),
     isLocked: isLocked(work.state),
+    /** Not checked since the last change. */
+    isDraft: work.state === "draft",
   };
 }

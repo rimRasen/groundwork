@@ -773,3 +773,151 @@ describe("checking and submitting", () => {
     expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
   });
 });
+
+describe("marks", () => {
+  const TEXT = "Dear Ben,\n\nThx for the ledger. Hurry up please.\n\nKind regards,\nLena";
+  const words = (quote: string, part: Partial<Finding> = {}) => {
+    const start = TEXT.indexOf(quote);
+    return finding({ id: quote, span: { start, end: start + quote.length }, quote, ...part });
+  };
+  const found = [
+    finding({ id: "code", location: "email.subject" }),
+    words("Thx"),
+    words("Hurry up", { kind: "question" }),
+    finding({ id: "notice", location: "email.footer" }),
+  ];
+  const marked = () =>
+    [...document.querySelectorAll("[data-mark]")].map((mark) => [
+      mark.getAttribute("data-kind"),
+      mark.firstChild?.textContent,
+    ]);
+  const places = () =>
+    within(screen.getByRole("list", { name: "Places to look at again" }))
+      .getAllByRole("listitem")
+      .map((line) => line.textContent);
+  const start = (part: Partial<Item> = {}) => {
+    items = [item({ content: emailWith({ body: TEXT }), state: "checked", ...part })];
+    checked = checkOf(found);
+    return open("/work/mail");
+  };
+  const ready = () => waitFor(() => expect(marked().length).toBeGreaterThan(0));
+  const button = (name: string) => screen.getByRole("button", { name });
+
+  it("lie behind the text, show questions differently, and are listed in words", async () => {
+    start();
+    await ready();
+    expect(marked()).toEqual([
+      ["problem", "Thx"],
+      ["question", "Hurry up"],
+    ]);
+    const layer = document.querySelector("[data-layer]");
+    expect(layer).toHaveAttribute("aria-hidden", "true");
+    expect(layer?.textContent?.replace(/[?\u200b]/g, "")).toBe(TEXT);
+    expect(await body()).toHaveValue(TEXT);
+    expect(document.querySelectorAll("[data-line=beside]")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-line=below]")).toHaveLength(1);
+    expect(places()).toEqual([
+      "The subject",
+      "“Thx” in the message",
+      "“Hurry up” in the message? Not sure",
+      "The end of the message",
+    ]);
+  });
+
+  it("lead to their words with the keyboard", async () => {
+    start();
+    await ready();
+    button("“Hurry up” in the message").focus();
+    await user.keyboard("{Enter}");
+    const box = (await body()) as HTMLTextAreaElement;
+    expect(box).toHaveFocus();
+    expect(box.value.slice(box.selectionStart, box.selectionEnd)).toBe("Hurry up");
+    await user.click(button("The subject"));
+    expect(screen.getByLabelText("Subject")).toHaveFocus();
+  });
+
+  it("go away with their words, move with the others, and stay away after a reload", async () => {
+    const { unmount } = start();
+    await ready();
+    const better = TEXT.replace("Thx", "Many thanks");
+    await write(better);
+    expect(marked()).toEqual([["question", "Hurry up"]]);
+    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "[TWB-FY26] Sheets" } });
+    expect(places()).toEqual(["“Hurry up” in the message? Not sure", "The end of the message"]);
+    expect(screen.getByText(/2 marked places have changed since/)).toBeVisible();
+    // The old words come back, but nobody checked them.
+    await write(`${better} Thx`);
+    await wait();
+    expect(marked()).toEqual([["question", "Hurry up"]]);
+    unmount();
+    open("/work/mail");
+    await ready();
+    expect(places()).toEqual(["“Hurry up” in the message? Not sure"]);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("Hurry");
+  });
+
+  it("start again with the next check, also of the same text", async () => {
+    start();
+    await ready();
+    await write("Something else");
+    await write(TEXT);
+    expect(marked()).toEqual([]);
+    nextCheck = checkOf(found);
+    await user.click(button("Check my work"));
+    await waitFor(() => expect(marked()).toHaveLength(2));
+  });
+
+  it("find their place when the answer comes after more was typed", async () => {
+    items = [item({ content: emailWith({ body: TEXT }) })];
+    nextCheck = checkOf([words("Thx")], { status: "running", finishedAt: null });
+    open("/work/mail");
+    await body();
+    await user.click(button("Check my work"));
+    await waitFor(() => expect(marked()).toEqual([["problem", "Thx"]]));
+    await write(TEXT.replace("Dear Ben,", "Dear Mr Clarke,").replace("Thx", "Thanks"));
+    checked = checkOf(found);
+    await wait(ASK_AGAIN_MS);
+    await waitFor(() => expect(marked()).toEqual([["question", "Hurry up"]]));
+  });
+
+  it("stay on the text once it is submitted", async () => {
+    start({ state: "submitted" });
+    await ready();
+    expect(marked()).toHaveLength(2);
+    expect(document.querySelector("[data-layer]")).toBeNull();
+    await user.click(button("“Thx” in the message"));
+    expect(document.activeElement).toHaveAttribute("data-mark", "Thx");
+    await user.click(button("The end of the message"));
+    expect(document.activeElement).toHaveAttribute("data-field", "body");
+  });
+
+  it("are on the cells of a sheet, until there is a new version", async () => {
+    items = [paper({ state: "checked" })];
+    checked = checkOf([
+      finding({ location: "wp.lines", span: { cells: ["B10"] } }),
+      finding({ location: "wp.totals", span: { cells: ["D12", "D13"] }, kind: "question" }),
+    ]);
+    open("/work/paper");
+    await waitFor(() => expect(places()).toEqual(["Cell B10", "Cells D12 and D13? Not sure"]));
+    const cells = () =>
+      [...document.querySelectorAll("[data-cell][data-kind]")].map((cell) => [
+        cell.getAttribute("data-cell"),
+        cell.getAttribute("data-kind"),
+      ]);
+    expect(cells()).toEqual([
+      ["B10", "problem"],
+      ["D12", "question"],
+      ["D13", "question"],
+    ]);
+    await user.click(button("Cells D12 and D13"));
+    expect(document.activeElement).toHaveAttribute("data-cell", "D12");
+    expect(document.activeElement).toHaveTextContent("0 (look at this again, not sure)");
+
+    await user.click(button("Upload a new version"));
+    await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "wp.xlsx"));
+    items = [paper({ revision: 2 })];
+    await user.click(button("Upload"));
+    expect(await screen.findByText("This version hasn't been checked yet.")).toBeVisible();
+    expect(cells()).toEqual([]);
+  });
+});
