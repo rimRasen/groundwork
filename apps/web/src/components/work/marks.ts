@@ -5,6 +5,7 @@
  * are still there, and where they are now. A mark moves along with its words, and goes away
  * for good once they change: words that were removed and typed again are new words.
  */
+import type { Look } from "./conversations";
 import type { Finding } from "./use-check";
 import type { EmailContent } from "./work-items";
 
@@ -18,7 +19,15 @@ export type Mark = {
   /** Without a span, this place is marked as a whole. */
   place: "words" | "subject" | "whole" | "end" | "attachments";
   span?: Span;
+  look?: Look;
 };
+
+/** The place that a finding without words is about. */
+export function wholePlace(location: string): Exclude<Mark["place"], "words"> {
+  if (location === "email.subject") return "subject";
+  if (location === "email.body") return "whole";
+  return location === "email.attachments" ? "attachments" : "end";
+}
 
 /** The checked text from `from` to `to` starts at `at` now. */
 type Piece = { from: number; to: number; at: number };

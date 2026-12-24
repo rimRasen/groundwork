@@ -208,7 +208,61 @@
     },
     "mentor": {
       "title": "Mentor",
-      "notYet": "Guided feedback on your work will appear here. It isn't available yet."
+      "start": "Press “Check my work” when you want feedback.",
+      "open": "{{count}} open",
+      "waiting": "{{count}} waiting",
+      "running": "Still reading. More may appear here in a few seconds.",
+      "failed": "Part of the check didn't work, so there may be more than you see here.",
+      "nothing": "Nothing found in this check.",
+      "nothingAbout": "The check covers the firm's written standards, not everything that can go wrong. Read it once more yourself before you submit.",
+      "moreWaiting": "{{count}} more waiting",
+      "moreWaitingAbout": "The next one opens when one above is done. They are already marked in your work.",
+      "name": "Problem {{number}}",
+      "mark": "Open conversation {{number}}",
+      "morePlaces_one": "{{place}} and {{count}} more place",
+      "morePlaces_other": "{{place}} and {{count}} more places",
+      "goTo": "Go to this place",
+      "changed": "You changed this place. Check again to see if it works now.",
+      "again": "Looking at this again…",
+      "waits": "This one opens when one above is done.",
+      "steps": {
+        "label": "Where you are",
+        "flag": "Flag",
+        "question": "Question",
+        "section": "Section",
+        "example": "Example"
+      },
+      "you": "You",
+      "byAi": "Mentor · reply written by AI",
+      "reply": "Your reply",
+      "replyShort": "Type a reply",
+      "send": "Send",
+      "typing": "The mentor is typing…",
+      "hint": "Another hint",
+      "example": "Show me a worked example",
+      "fine": "It's fine as it is",
+      "shortOnTime": "Short on time: show me the fix",
+      "wrong": "I think this is wrong",
+      "dispute": {
+        "reason": "Why? You can leave this empty.",
+        "about": "An admin of your firm reads this, together with the text you checked. Your manager doesn't see it.",
+        "send": "Send to an admin"
+      },
+      "section": {
+        "name": "Section {{section}}",
+        "nameTitle": "Section {{section}}: {{title}}",
+        "loading": "Opening the section…"
+      },
+      "rule": "The rule: {{title}}",
+      "tags": {
+        "unsure": "Not sure",
+        "admin": "With an admin",
+        "fixed": "Fixed",
+        "shown": "Example shown",
+        "asItWas": "Submitted as it was",
+        "fine": "Fine as it is",
+        "closed": "Closed"
+      }
     },
     "email": {
       "to": "To",
@@ -311,6 +365,13 @@
     "not_saved": "Your latest changes aren't saved, so nothing was checked or submitted.",
     "changed_elsewhere": "This was changed somewhere else, so nothing was checked or submitted. You see the newest version now. Look at it, then try again.",
     "work_item_closed": "This is closed, so it can't be changed any more.",
+    "thread_not_found": "This conversation has changed in the meantime. You see the newest version now.",
+    "thread_waiting": "This conversation has changed in the meantime. You see the newest version now.",
+    "thread_disputed": "This conversation has changed in the meantime. You see the newest version now.",
+    "thread_closed": "This conversation has changed in the meantime. You see the newest version now.",
+    "level_not_next": "This conversation has changed in the meantime. You see the newest version now.",
+    "not_a_question": "This conversation has changed in the meantime. You see the newest version now.",
+    "section_not_found": "This section isn't stored in Groundwork. Look it up in your firm's standard.",
     "work_item_not_found": "This work was deleted, or it belongs to another account.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."

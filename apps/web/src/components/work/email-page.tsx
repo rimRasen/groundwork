@@ -12,10 +12,11 @@ import { AiAssisted } from "./ai-assisted";
 import { createAutosave, type Draft } from "./autosave";
 import { EmailText } from "./email-text";
 import { ItemFrame } from "./item-frame";
-import { goToBox, goToReading, MarkedBox } from "./marked-text";
-import type { Mark } from "./marks";
+import { goToBox, goToReading, MarkedBox, marksAt, showMark } from "./marked-text";
+import { type Mark, wholePlace } from "./marks";
 import { SaveProblem, troubleOf } from "./save-problem";
-import { useCheck } from "./use-check";
+import { type Finding, useCheck } from "./use-check";
+import { useConversations } from "./use-conversations";
 import { useLeaving } from "./use-leaving";
 import { useMarks } from "./use-marks";
 import {
@@ -99,7 +100,12 @@ export function EmailPage({ item, content, personId }: Props) {
     if (isSaved) check.forgetError();
   }, [isSaved]);
 
-  const { marks, begin, answered } = useMarks({
+  const conversations = useConversations(check);
+  const {
+    marks: all,
+    begin,
+    answered,
+  } = useMarks({
     view: check.view,
     content: text,
     item,
@@ -110,7 +116,10 @@ export function EmailPage({ item, content, personId }: Props) {
     body: useRef<HTMLTextAreaElement>(null),
     attachments: useRef<HTMLTextAreaElement>(null),
   };
-  const places = marks.map((mark) => ({
+  const marks = conversations.dress(all);
+  const goTo = (mark: Mark) =>
+    locked ? goToReading(mark) : goToBox(boxes[mark.field].current, mark);
+  const places = marks.filter(conversations.isListed).map((mark) => ({
     key: [mark.kind, mark.field, mark.place, mark.span].join(),
     name:
       mark.span && mark.field !== "attachments"
@@ -119,8 +128,23 @@ export function EmailPage({ item, content, personId }: Props) {
           })
         : t(`work.check.places.${mark.place === "words" ? "whole" : mark.place}`),
     unsure: mark.kind === "question",
-    goTo: () => (locked ? goToReading(mark) : goToBox(boxes[mark.field].current, mark)),
+    goTo: () => {
+      conversations.chooseMark([mark.id]);
+      goTo(mark);
+    },
   }));
+  /** From the finding, so it stays the same while the text changes. */
+  const nameOf = (findings: Finding[]) => {
+    const [first] = findings;
+    if (!first) return "";
+    const { location, quote } = first;
+    const field = location === "email.subject" ? "subject" : "body";
+    const place = quote
+      ? t(`work.check.places.words.${field}`, { words: quote })
+      : t(`work.check.places.${wholePlace(location)}`);
+    const count = findings.length - 1;
+    return count > 0 ? t("work.mentor.morePlaces", { place, count }) : place;
+  };
 
   const trouble = troubleOf(now);
   const status = now.status === "saving" || now.status === "waiting" ? now.status : "saved";
@@ -129,8 +153,20 @@ export function EmailPage({ item, content, personId }: Props) {
       title={now.draft.content.subject || t("work.untitled.email")}
       tab={tab}
       item={{ ...item, state: now.state }}
-      check={check}
-      places={places}
+      coaching={{
+        check,
+        conversations,
+        places,
+        work: {
+          nameOf,
+          marked: marks,
+          goTo: (id) => {
+            const mark = marks.find((one) => one.id === id);
+            if (mark) goTo(mark);
+          },
+          show: showMark,
+        },
+      }}
       status={
         (!locked || trouble) && (
           <span
@@ -154,11 +190,12 @@ export function EmailPage({ item, content, personId }: Props) {
         onChosen={() => statusRef.current?.focus()}
       />
       {locked ? (
-        <EmailText content={now.saved.content} marks={marks} />
+        <EmailText content={now.saved.content} marks={marks} onChoose={conversations.chooseMark} />
       ) : (
         <EmailFields
           draft={now.draft}
           marks={marks}
+          onChoose={conversations.chooseMark}
           boxes={boxes}
           readOnly={now.status === "gone"}
           wrong={now.status === "refused" ? (now.error?.fields ?? []) : []}
@@ -185,6 +222,7 @@ type Boxes = {
 type FieldsProps = {
   draft: Draft;
   marks: Mark[];
+  onChoose: (findingIds: string[]) => void;
   boxes: Boxes;
   readOnly: boolean;
   /** The fields the API refused, by their path. */
@@ -193,7 +231,8 @@ type FieldsProps = {
 };
 
 /** There is no `maxLength`: it would silently cut off pasted text. The API names what's too long. */
-function EmailFields({ draft, marks, boxes, readOnly, wrong, onChange }: FieldsProps) {
+function EmailFields(props: FieldsProps) {
+  const { draft, marks, onChoose, boxes, readOnly, wrong, onChange } = props;
   const { t } = useTranslation();
   const { data: engagements = [] } = useQuery(engagementsQuery);
   const { content } = draft;
@@ -257,6 +296,7 @@ function EmailFields({ draft, marks, boxes, readOnly, wrong, onChange }: FieldsP
           <MarkedBox
             marks={marks}
             field="subject"
+            onChoose={onChoose}
             text={content.subject}
             box={boxes.subject}
             isLine
@@ -269,13 +309,22 @@ function EmailFields({ draft, marks, boxes, readOnly, wrong, onChange }: FieldsP
         value={content.subject}
         error={error("subject")}
         onChange={(event) => change({ subject: event.target.value })}
+        onClick={({ currentTarget }) =>
+          onChoose(marksAt("subject", marks, currentTarget.selectionStart))
+        }
       />
       <TextAreaField
         label={t("work.email.body")}
         ref={boxes.body}
         className="relative min-h-72"
         around={(box) => (
-          <MarkedBox marks={marks} field="body" text={content.body} box={boxes.body}>
+          <MarkedBox
+            marks={marks}
+            field="body"
+            onChoose={onChoose}
+            text={content.body}
+            box={boxes.body}
+          >
             {box}
           </MarkedBox>
         )}
@@ -283,13 +332,16 @@ function EmailFields({ draft, marks, boxes, readOnly, wrong, onChange }: FieldsP
         value={content.body}
         error={error("body")}
         onChange={(event) => change({ body: event.target.value })}
+        onClick={({ currentTarget }) =>
+          onChoose(marksAt("body", marks, currentTarget.selectionStart))
+        }
       />
       <TextAreaField
         label={t("work.email.attachments")}
         hint={t("work.email.attachmentsAbout")}
         ref={boxes.attachments}
         around={(box) => (
-          <MarkedBox marks={marks} field="attachments" box={boxes.attachments}>
+          <MarkedBox marks={marks} field="attachments" onChoose={onChoose} box={boxes.attachments}>
             {box}
           </MarkedBox>
         )}

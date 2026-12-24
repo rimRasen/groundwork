@@ -44,6 +44,19 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 | Something is missing, so there are no words to mark | a line beside the whole text, and "Take another look at the text of this email." |
 | Submitted | conversations closed, their help still readable |
 
+What a mark does, by its conversation (M5.6):
+
+| Conversation | Mark in the work | In the list "Places to look at again" |
+|---|---|---|
+| open | full | yes |
+| waiting | light: only its line or border | yes |
+| closed: example shown, or submitted as it was | full, because the text is still the same. The next check removes it | yes |
+| closed: fixed | none, the check doesn't find it any more | no |
+| closed: fine as it is | none | no |
+| disputed | light, so the conversation keeps its place | no, the junior has answered |
+
+Any mark also goes away once its words change (M4.6). Numbers stay the same while the page is open, although the order of the conversations changes.
+
 ## One email, from first draft to fixed
 
 The whole path with pictures: [walkthrough](screens/walkthrough.html). Lena asks a client for count sheets. Two things are wrong with the email.

@@ -1,6 +1,10 @@
 /**
- * Checking and submitting (M4.6). The exact checks answer at once; the model's part follows,
- * so a running check is asked for again until it is done or counts as failed.
+ * Checking and submitting (M4.6), and what the junior does in a conversation (M5.6). The exact
+ * checks answer at once; the model's part follows, so a running check is asked for again until
+ * it is done or counts as failed.
+ *
+ * Everything answers a whole `CheckView`, and there is one copy of it here. Answers can cross:
+ * see `take`.
  */
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
@@ -14,6 +18,17 @@ export type Finding = CheckView["findings"][number];
 /** How often a running check is asked for (docs/design/api/work-and-checks.md). */
 export const ASK_AGAIN_MS = 2_000;
 
+/** Longer than the mentor takes for a reply. */
+const REPLY_MS = 10_000;
+
+/** The page was reloaded, or the connection failed, before the mentor's reply came. */
+const isReplyDue = ({ threads }: CheckView) =>
+  threads.some(({ state, messages }) => {
+    const last = messages.at(-1);
+    const isAsked = state === "open" && last?.author === "junior";
+    return isAsked && Date.now() - Date.parse(last.createdAt) < REPLY_MS;
+  });
+
 /** The newest check. Like the work itself, it is never read again behind the page's back. */
 const checkQuery = (id: string) =>
   queryOptions({
@@ -23,12 +38,23 @@ const checkQuery = (id: string) =>
         if (error instanceof ApiError && error.code === "not_checked_yet") return null;
         throw error;
       }),
-    refetchInterval: ({ state }) => (state.data?.status === "running" ? ASK_AGAIN_MS : false),
+    refetchInterval: ({ state: { data } }) =>
+      data && (data.status === "running" || isReplyDue(data)) ? ASK_AGAIN_MS : false,
     gcTime: 0,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+
+/** Refusals that say the conversation isn't as this page shows it. */
+const NOT_AS_SHOWN = [
+  "thread_waiting",
+  "thread_disputed",
+  "thread_closed",
+  "thread_not_found",
+  "level_not_next",
+  "not_a_question",
+];
 
 type Options = {
   item: { id: string; state: ItemState; revision: number };
@@ -51,14 +77,41 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
   const known = queryClient.getQueryData(queryKey) !== undefined;
   const newest = useQuery({ ...checkQuery(id), enabled: known || !neverChecked });
 
+  async function readNow() {
+    await queryClient.cancelQueries({ queryKey });
+    await queryClient.fetchQuery({ ...checkQuery(id), staleTime: 0 });
+  }
+  /**
+   * Waits for a request and shows its answer. If another answer came in the meantime, nothing
+   * tells which of the two is newer: a reply of the mentor takes seconds, and a new check can
+   * be here by then. Then neither is trusted, and the check is read again.
+   */
+  async function take(request: () => Promise<CheckView>, onView?: (view: CheckView) => void) {
+    const stored = () => queryClient.getQueryState<CheckView | null>(queryKey);
+    const before = stored()?.dataUpdateCount ?? 0;
+    const view = await request();
+    // One that is on its way was asked for before this happened.
+    await queryClient.cancelQueries({ queryKey });
+    onView?.(view);
+    const now = stored();
+    if ((now?.dataUpdateCount ?? 0) === before) {
+      queryClient.setQueryData(queryKey, view);
+      return view;
+    }
+    await readNow().catch(() => {
+      if (view.startedAt >= (now?.data?.startedAt ?? "")) queryClient.setQueryData(queryKey, view);
+    });
+    return view;
+  }
+
   async function send(action: "check" | "submit") {
     await prepare();
     // An answer that is on its way is about an older check.
     await queryClient.cancelQueries({ queryKey });
-    const view: CheckView = await answer(item[action].$post({ param: { id } }));
-    onAnswer?.(view.checkId);
-    queryClient.setQueryData(queryKey, view);
-    return view;
+    return take(
+      () => answer(item[action].$post({ param: { id } })),
+      (view) => onAnswer?.(view.checkId),
+    );
   }
   const press = useMutation({
     mutationFn: () => send("check"),
@@ -82,6 +135,16 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
       if (!press.isPending) press.mutate();
     },
     submit: () => send("submit"),
+    /** Something the junior does in a conversation. Throws if it didn't work. */
+    act: (request: () => Promise<CheckView>) =>
+      take(request).catch(async (error) => {
+        if (error instanceof ApiError && NOT_AS_SHOWN.includes(error.code)) {
+          await readNow().catch(() => {});
+        }
+        throw error;
+      }),
+    /** Whether the page doesn't know yet if there is a check. */
+    isReading: newest.isLoading,
     /** After the dialog closed. */
     onSubmitted: () => onChecked().catch(() => {}),
     isLocked: isLocked(work.state),
