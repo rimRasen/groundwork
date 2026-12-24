@@ -432,6 +432,7 @@ describe("upholding", () => {
       outcome: "disputed_upheld",
       dispute: "upheld",
     });
+    expect(closed.messages.at(-1)).toMatchObject({ author: "mentor", text: UPHELD });
     expect(await stored(disputeId)).toMatchObject({
       ...{ status: "upheld", decidedBy: firm.ids.admin, decidedAt: expect.any(Date) },
     });
@@ -555,6 +556,10 @@ describe("a decision", () => {
   });
 });
 
+const UPHELD = "You were right, this is fine as it is. Thanks for telling us.";
+const REJECTED = "Someone looked at this, and the rule does apply here. It was good to ask.";
+const GO_ON = `${REJECTED} Let's go on from here.`;
+
 describe("rejecting", () => {
   it.each([0, 1, 2])("lets the junior go on where they were, at level %i", async (reached) => {
     const id = await newEmail();
@@ -568,7 +573,8 @@ describe("rejecting", () => {
     await reject(await disputeOf(id));
     const thread = threadIn(await newest(id), threadId);
     expect(thread).toMatchObject({ state: "open", dispute: "rejected", outcome: null, level });
-    // An ordinary flag, as for any conversation whose turn it is.
+    // The answer, and then an ordinary flag, as for any conversation whose turn it is.
+    expect(thread.messages.at(-2)).toMatchObject({ author: "mentor", text: GO_ON });
     expect(thread.messages.at(-1)).toMatchObject({
       ...{ level: 0, text: "Take another look at the first paragraph." },
     });
@@ -590,8 +596,10 @@ describe("rejecting", () => {
     const before = threadIn(await newest(id), threadId);
     expect(before).toMatchObject({ state: "disputed", level: 3, outcome: null });
     await reject(disputeId);
+    // It is over, so there is nothing to go on with.
     expect(threadIn(await newest(id), threadId)).toEqual({
       ...{ ...before, state: "closed", dispute: "rejected", outcome: "short_on_time" },
+      messages: [...before.messages, expect.objectContaining({ level: 3, text: REJECTED })],
     });
     expect(await events(id)).toEqual([
       ...["first_draft error counted", "coaching short_on_time counted"],
@@ -605,18 +613,23 @@ describe("rejecting", () => {
     await dispute(threadId);
     await reject(await disputeOf(id));
     const view = await newest(id);
-    expect(threadIn(view, threadId)).toMatchObject({ state: "waiting", dispute: "rejected" });
+    const thread = threadIn(view, threadId);
+    expect(thread).toMatchObject({ state: "waiting", dispute: "rejected" });
+    expect(thread.messages.at(-1)).toMatchObject({ text: GO_ON });
     expect(view.threads.filter(({ state }) => state === "open")).toHaveLength(3);
   });
 
-  it("closes one that was fixed in the meantime, without a word", async () => {
+  it("closes one that was fixed in the meantime, and only answers", async () => {
     const { id, threadId, disputeId } = await disputed();
     const before = threadIn(await revise(id, email()), threadId);
     expect(before.state).toBe("disputed");
     await reject(disputeId);
     const after = threadIn(await newest(id), threadId);
     expect(after).toMatchObject({ state: "closed", outcome: "fixed_after_flag" });
-    expect(after.messages).toEqual(before.messages);
+    expect(after.messages).toEqual([
+      ...before.messages,
+      expect.objectContaining({ author: "mentor", text: REJECTED }),
+    ]);
   });
 
   it("closes one that was submitted in the meantime as overridden", async () => {

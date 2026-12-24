@@ -142,8 +142,10 @@ export function Conversation(props: Props) {
       {!isUnfolded && isOpen && !isChanged && flag && (
         <p className="line-clamp-1 text-muted-foreground">{flag}</p>
       )}
-      {/* Also on a folded one: the junior asked, so the answer has to be easy to find. */}
-      {isDecided && <p className="text-foreground">{t(`work.mentor.decided.${dispute}`)}</p>}
+      {/* The mentor says it too. The junior asked, so the answer isn't hidden by folding it. */}
+      {isDecided && !isUnfolded && (
+        <p className="text-foreground">{t(`work.mentor.decided.${dispute}`)}</p>
+      )}
       {isUnfolded && (
         <>
           {state !== "disputed" && state !== "waiting" && <Steps level={level} />}

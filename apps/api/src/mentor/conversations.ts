@@ -252,6 +252,8 @@ async function openNext(tx: Transaction, junior: Owner, check: SeenFrom) {
  * the only way to level 3 while a dispute is open. Then the newest check has its say, because
  * the ones since the dispute left the conversation alone.
  *
+ * Either way the mentor says what was decided, before anything else it says now.
+ *
  * The caller has locked the item, stored the decision and acts as the system.
  */
 export async function followDecision(
@@ -267,22 +269,33 @@ export async function followDecision(
     );
   if (!thread) throw new Error("a dispute without a conversation");
   const isThis = eq(mentorThreads.id, thread.id);
+  const junior = { user: { id: thread.juniorId }, organization: { id: thread.organizationId } };
+  const level = thread.level as Level;
   if (decision === "upheld") {
     const closedAt = sql`coalesce(${mentorThreads.closedAt}, ${rightNow})`;
     await tx
       .update(mentorThreads)
       .set({ state: "closed", outcome: "disputed_upheld", closedAt })
       .where(isThis);
+    await say(tx, junior, thread, { level, text: replies.upheld, source: "template" });
     await recordCoaching(tx, thread.id);
     return;
   }
+  const [answer] = await say(tx, junior, thread, {
+    ...{ level, text: replies.rejected, source: "template" },
+  });
   if (thread.state === "disputed") {
     if (thread.level === 3) await close(tx, thread.id, "short_on_time");
     else await tx.update(mentorThreads).set({ state: "waiting" }).where(isThis);
   }
-  const junior = { user: { id: thread.juniorId }, organization: { id: thread.organizationId } };
   const { checkId } = await newestCheck(tx, about.workItemId);
   await followCheck(tx, junior, checkId, new Set());
+  // Only now is it known whether the conversation goes on.
+  const [now] = await tx.select({ state: mentorThreads.state }).from(mentorThreads).where(isThis);
+  if (answer && now?.state !== "closed") {
+    const body = `${replies.rejected} ${replies.goOn}`;
+    await tx.update(mentorMessages).set({ body }).where(eq(mentorMessages.id, answer.id));
+  }
 }
 
 // --- What the junior does ----------------------------------------------------------------
@@ -478,17 +491,20 @@ type Said = {
   author?: "mentor" | "junior";
 };
 
-async function say(tx: Transaction, junior: Owner, thread: Thread, said: Said) {
-  await tx.insert(mentorMessages).values({
-    organizationId: junior.organization.id,
-    juniorId: junior.user.id,
-    threadId: thread.id,
-    author: said.author ?? "mentor",
-    level: said.level,
-    source: said.source,
-    body: said.text,
-    createdAt: rightNow,
-  });
+function say(tx: Transaction, junior: Owner, thread: Pick<Thread, "id">, said: Said) {
+  return tx
+    .insert(mentorMessages)
+    .values({
+      organizationId: junior.organization.id,
+      juniorId: junior.user.id,
+      threadId: thread.id,
+      author: said.author ?? "mentor",
+      level: said.level,
+      source: said.source,
+      body: said.text,
+      createdAt: rightNow,
+    })
+    .returning({ id: mentorMessages.id });
 }
 
 /** Says something and goes to its level. Seeing the worked example closes the conversation;
