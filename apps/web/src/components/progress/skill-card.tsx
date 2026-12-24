@@ -12,13 +12,29 @@ import {
 import { monthName } from "@/dates";
 import { MonthChart } from "./month-chart";
 import { hasMonths, hasNumbers } from "./progress";
-import { type Estimate, explainEstimate, type Month, sayNumbers } from "./sentences";
+import {
+  type Estimate,
+  explainEstimate,
+  explainFinishedMonth,
+  isWithoutPeriods,
+  type Month,
+  sayMonth,
+  sayNumbers,
+  trendSentence,
+} from "./sentences";
 
-export function SkillCard({ estimate }: { estimate: Estimate }) {
+type Props = {
+  estimate: Estimate;
+  /** For numbers of a finished month: the months that were recorded. Without it they are live. */
+  recorded?: readonly string[] | undefined;
+};
+
+export function SkillCard({ estimate, recorded }: Props) {
   const { t } = useTranslation();
   const { skill, range, trend, months } = estimate;
-  const { label, sentences } = explainEstimate(t, estimate);
+  const { label, sentences } = (recorded ? explainFinishedMonth : explainEstimate)(t, estimate);
   const id = `skill-${skill.id}`;
+  const doubt = isWithoutPeriods(trend) ? trendSentence(t, trend) : null;
   const drawn = hasMonths(estimate);
   return (
     <section
@@ -38,6 +54,8 @@ export function SkillCard({ estimate }: { estimate: Estimate }) {
             <dt className="text-muted-foreground">{t("progress.trendHeading")}</dt>
             <dd className="font-medium">{t(`progress.trendLabel.${trend.label}`)}</dd>
           </dl>
+          {/* The chart can seem to say something else, so this doesn't wait to be unfolded. */}
+          {doubt && <p className="text-sm">{doubt}</p>}
         </>
       ) : (
         // Without a rate the whole explanation is one sentence, so nothing needs unfolding.
@@ -50,7 +68,7 @@ export function SkillCard({ estimate }: { estimate: Estimate }) {
       {drawn && (
         <div className="grid gap-1">
           <p className="text-xs text-muted-foreground">{t("progress.chart.caption")}</p>
-          <MonthChart months={months} />
+          <MonthChart months={months} recorded={recorded} />
         </div>
       )}
       {hasNumbers(estimate) && (
@@ -59,8 +77,11 @@ export function SkillCard({ estimate }: { estimate: Estimate }) {
             {t(range ? "progress.explain" : "progress.byMonth")}
           </summary>
           <div className="mt-2 grid gap-2">
-            {range && sentences.map((sentence) => <p key={sentence}>{sentence}</p>)}
-            <Months months={months} />
+            {range &&
+              sentences
+                .filter((sentence) => sentence !== doubt)
+                .map((sentence) => <p key={sentence}>{sentence}</p>)}
+            <Months months={months} recorded={recorded} />
           </div>
         </details>
       )}
@@ -69,7 +90,7 @@ export function SkillCard({ estimate }: { estimate: Estimate }) {
 }
 
 /** The chart's numbers as a table. */
-function Months({ months }: { months: readonly Month[] }) {
+function Months({ months, recorded }: { months: readonly Month[] } & Pick<Props, "recorded">) {
   const { t } = useTranslation();
   return (
     <Table>
@@ -83,7 +104,7 @@ function Months({ months }: { months: readonly Month[] }) {
         {months.map((month) => (
           <TableRow key={month.month}>
             <TableHead scope="row">{monthName(month.month)}</TableHead>
-            <TableCell className="whitespace-normal">{sayNumbers(t, month)}</TableCell>
+            <TableCell className="whitespace-normal">{sayMonth(t, month, recorded)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

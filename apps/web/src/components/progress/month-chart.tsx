@@ -6,7 +6,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { monthName } from "@/dates";
-import { type Month, sayNumbers } from "./sentences";
+import { type Month, sayMonth } from "./sentences";
 
 const WIDTH = 340;
 const HEIGHT = 116;
@@ -27,12 +27,17 @@ function runsOf(months: readonly Month[], x: (index: number) => number): Point[]
   return runs.filter((run) => run.length > 0);
 }
 
-export function MonthChart({ months }: { months: readonly Month[] }) {
+type Props = { months: readonly Month[]; recorded?: readonly string[] | undefined };
+
+export function MonthChart({ months, recorded }: Props) {
   const { t } = useTranslation();
   const slot = (WIDTH - LEFT) / months.length;
   const x = (index: number) => LEFT + slot * (index + 0.5);
   const say = (month: Month) =>
-    t("progress.chart.month", { month: monthName(month.month), numbers: sayNumbers(t, month) });
+    t("progress.chart.month", {
+      month: monthName(month.month),
+      numbers: sayMonth(t, month, recorded),
+    });
   const runs = runsOf(months, x);
   return (
     <svg

@@ -1,0 +1,53 @@
+/** What a manager sees of a junior, and what the junior shares with them. */
+import { type QueryClient, queryOptions } from "@tanstack/react-query";
+import type { InferResponseType } from "hono/client";
+import { answer, api } from "@/api";
+
+export type ManagerView = InferResponseType<(typeof api.me)["manager-view"]["$get"], 200>;
+export type SharedExample = ManagerView["sharedExamples"][number];
+/** Before it is shared it has no id. Each kind of work keeps its own content. */
+type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
+export type NewExample = WithoutId<SharedExample>;
+
+const query = (month?: string) => ({ query: month === undefined ? {} : { month } });
+
+export const juniorsQuery = queryOptions({
+  queryKey: ["team", "juniors"],
+  queryFn: async () => (await answer(api.team.juniors.$get())).juniors,
+});
+
+/** For a manager, about one of their juniors. */
+export const juniorQuery = (id: string, month?: string) =>
+  queryOptions({
+    queryKey: ["team", "junior", id, month],
+    queryFn: (): Promise<ManagerView> =>
+      answer(api.team.juniors[":id"].$get({ param: { id }, ...query(month) })),
+  });
+
+/** For the junior, about themselves: the same answer. */
+export const myManagerViewQuery = (month?: string) =>
+  queryOptions({
+    queryKey: ["manager-view", month],
+    queryFn: (): Promise<ManagerView> => answer(api.me["manager-view"].$get(query(month))),
+  });
+
+/** The junior's own list, with the work each one belongs to. */
+export const mySharedQuery = queryOptions({
+  queryKey: ["shared-examples"],
+  queryFn: async () => (await answer(api.me["shared-examples"].$get())).examples,
+});
+
+/** After sharing or stopping. */
+export const readSharedAgain = (queryClient: QueryClient) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: mySharedQuery.queryKey }),
+    queryClient.invalidateQueries({ queryKey: ["manager-view"] }),
+  ]);
+
+export type MonthSearch = { month?: string | undefined };
+
+/** For `validateSearch`: something that can't be a month is as good as none. */
+export const monthSearch = ({ month }: Record<string, unknown>): MonthSearch =>
+  typeof month === "string" && /^2\d{3}-(0[1-9]|1[0-2])$/.test(month)
+    ? { month }
+    : { month: undefined };

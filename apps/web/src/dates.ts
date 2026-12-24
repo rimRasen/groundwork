@@ -29,6 +29,12 @@ export const utcDay = (day: string) =>
 export const monthName = (month: string, style: "long" | "short" = "long") =>
   new Date(`${month}-01`).toLocaleDateString(LOCALE, { month: style, timeZone: "UTC" });
 
+/** "October 2026", for a month as the API names it: "2026-10". */
+export const monthAndYear = (month: string) =>
+  new Date(`${month}-01`).toLocaleDateString(LOCALE, {
+    ...{ month: "long", year: "numeric", timeZone: "UTC" },
+  });
+
 /** Every digit a spreadsheet would show, with thousands separators. */
 export const amount = (value: number) =>
   value.toLocaleString(LOCALE, { maximumSignificantDigits: 15 });

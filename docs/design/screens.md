@@ -11,13 +11,13 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | Screen | For | Built in | Uses |
 |---|---|---|---|
 | [Login](screens/login.html) | everyone | M3.2 | `POST /auth/sign-in/email`, `GET /me`; sign out: `POST /auth/sign-out` |
-| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper`, `POST` and `DELETE /me/shared-examples` |
-| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit` |
-| [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6 | the same, with `PUT /work-items/:id/workpaper` |
+| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
+| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
+| [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
 | [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...`, `PUT /work-items/:id/self-review` |
 | [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
-| [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET /me/views`, `POST /me/number-questions` |
+| [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
 | [People](screens/people.html) | admin | M3.2 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `POST` and `DELETE /admin/assignments` |
@@ -88,12 +88,22 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 
 **Only for the junior:** live numbers of the last 90 days, "You fixed 6 of 8 problems yourself", practice, the mark "Another AI tool helped me".
 
+## Sharing an example (M7.3)
+
+- **The button is on the page of the submitted work**, below the text, not in the list "My work": the junior decides with the text in front of them.
+- **Before sharing**, the dialog shows the example as the manager will get it, drawn by the same component, with the note as it is typed. It names what isn't shown, says that problems still in the text can be seen, and says when it ends.
+- **To stop:** in the same place, or under "What my manager sees". That deletes the note.
+- **The manager reads it** without marks, findings or a date of sharing or submitting.
+
 ## How numbers are shown
 
 - Always together: the label, "3 of 20", the rate and its likely range. In the team table the sentence opens under the label.
 - Below 5 checks: "Not enough evidence yet" and "3 of 5 needed". No rate, no chart, never 0%.
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
 - Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
+- In a finished month below 5 checks: "3 checks, too few for a rate", because "so far" would be wrong. A trend that rests on three months is still named.
+- "No checks" and "Not recorded" are different: the second is a month from before the junior started, or one whose numbers aren't there yet.
+- A trend whose two periods are missing keeps its name, and a sentence says why there is no earlier rate.
 - With no evidence in any skill, the page says once why, instead of an empty card per skill.
 - The team table has a row per skill, not per area: the skill model has no number for an area.
 - No colours for good and bad, and no ranking of juniors.
