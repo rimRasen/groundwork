@@ -16,7 +16,7 @@ Groundwork is an in-workflow AI coaching platform for junior professionals (inte
 - No single sign-on, billing or several organizations in use at once (the schema allows them; M14).
 
 ## Constraints
-- Personal project, solo and self-paced, no deadline (D-008). The MVP is the line to reach before anything in M11–M16.
+- Personal project, solo and self-paced, no deadline (D-008). The MVP is the line to reach before anything else in M11–M16 (M15.1 and M15.2 are part of it, D-025).
 - Free tools and free or local LLMs by default (D-004).
 - The backend owns validation, permissions and every database write. AI components receive data and return structured results; they never write or decide visibility.
 - All LLM calls go through one provider interface, with recorded responses for repeatable tests and evaluation. Nothing is tuned to one model.
@@ -40,7 +40,7 @@ Groundwork is an in-workflow AI coaching platform for junior professionals (inte
 A rule followed on the first draft is a `first_draft: correct` event, not an outcome. Coaching outcomes (`docs/design/skill-model.md`): `fixed_after_flag`, `fixed_after_question`, `fixed_after_pointer`, `revealed`, `short_on_time`, `overridden`, `disputed_upheld`, `disputed_rejected`.
 
 ## Definition of done (MVP)
-0. Before the platform is built around it, a few people have tried the coaching and the result was a go (M2.9).
+0. The coaching has been tried with simulated juniors and what it showed is fixed (M2.9: "change"). No real person has tried it, and nothing may claim otherwise.
 1. The fictional firm is set up with a playbook of ≥20 rules across ≥6 skills, juniors, a manager and an admin.
 2. A junior writes a client email and uploads a workpaper; "Check my work" returns findings that cite rules and evidence.
 3. For each finding the mentor coaches with the hint ladder; no message before level 3 gives away the fix unless the junior asked; "short on time" and "I think this is wrong" work.
@@ -48,9 +48,11 @@ A rule followed on the first draft is a `first_draft: correct` event, not an out
 5. The manager sees a monthly team and individual skill view with confidence and generates a readiness report; the junior sees both and can comment on the report. No per-incident alert exists anywhere.
    Juniors can look for problems before checking (M5.8), help fades as they improve (M6.7), and repeat problems after coaching are measured (M6.8).
 6. Checker recall and false-alarm rate per rule, and the mentor's leak rate and relevance, are measured and written down with their likely ranges, on enough examples to fail (M1.5).
-7. `docker compose up -d db && pnpm demo` gives a working demo with months of simulated history.
+7. A junior reviews an AI-written draft with planted problems and sees what they caught, missed and wrongly marked (M15.1, M15.2).
+8. `docker compose up -d db && pnpm demo` gives a working demo with months of simulated history.
 
 ## Changelog
+- v0.6: reviewing AI drafts is part of the MVP (D-025); the coaching was tried with simulated juniors instead of people.
 - v0.5: trends only on clear evidence, unreliable rules coached but not scored, no claim of unaided work, no senior review in the MVP (D-018 to D-021); engagements record when the audit report was signed (D-022).
 - v0.4: early tryout, self-review, fading help, repeat-problem measure, enough labelled examples; M15 and M16 added; outcome list matches the skill model.
 - v0.3: TypeScript stack and row-level security (D-003).

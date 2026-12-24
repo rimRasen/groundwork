@@ -67,11 +67,11 @@ Non-AI foundation first, then AI where it can be measured. Milestones follow dep
 3. **Contracts and the risky spike (M2).** Can an LLM ask a guiding question without giving away the answer? Then fix the rule model, skill model, mentor policy, schema and API.
 4. **Core platform (M3).** Users and roles, playbook admin, email composer, workpaper upload.
 5. **Checker (M4).** Deterministic and AI-judged checks, measured against the labelled set.
-6. **Mentor (M5).** Hint ladder, leak guard, revision loop, "short on time", disputes. This is the first point where the idea can be tried end to end.
+6. **Mentor (M5).** Hint ladder, leak guard, revision loop, "short on time", disputes. This is the first point where the idea can be tried end to end. Then juniors review AI-written drafts with known problems (M15.1, M15.2).
 7. **Skills (M6).** Evidence events, estimates, junior progress, simulated juniors to produce months of data.
 8. **Manager side (M7).** Dashboard, monthly summary, readiness report.
 9. **Playbook import (M8).** AI-proposed rules from a checklist document.
 10. **Evaluation (M9).** Checker accuracy, mentor leak rate and usefulness, and an optional small learning trial.
 11. **Polish and run (M10).** One-command local demo, docs.
-12. **Judging the AI's work (M15).** First after the MVP: juniors review AI drafts with known problems.
+12. **Judging the AI's work, second half (M15.3, M15.4).** First after the MVP: reviewing becomes a measured skill.
 13. **Beyond (M11–M14, M16).** Web email extension, spreadsheet add-in, more task types, enterprise features, learning from senior review. Optional, in any order.
