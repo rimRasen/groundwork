@@ -77,4 +77,4 @@ One shape for everything the workspace needs. Every action on a conversation ans
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
-- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone.
+- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.

@@ -72,6 +72,10 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     error: press.error ?? newest.error,
     isChecking: press.isPending,
     canRetry: press.error === null && newest.error !== null,
+    /** The reason for it is gone. */
+    forgetError: () => {
+      if (press.isError) press.reset();
+    },
     /** Asks for the check again. */
     readAgain: () => void newest.refetch(),
     check: () => {

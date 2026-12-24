@@ -93,6 +93,12 @@ export function EmailPage({ item, content, personId }: Props) {
     onChecked: autosave.settle,
   });
 
+  const isSaved = now.status === "saved";
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only at the moment a save worked
+  useEffect(() => {
+    if (isSaved) check.forgetError();
+  }, [isSaved]);
+
   const { marks, begin, answered } = useMarks({
     view: check.view,
     content: text,

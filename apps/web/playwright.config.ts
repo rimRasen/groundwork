@@ -14,6 +14,8 @@ export default defineConfig({
   webServer: [
     {
       command: "pnpm --filter @groundwork/api start",
+      // Saved answers only, whatever .env says: a browser test never asks a real model.
+      env: { LLM_MODE: "replay" },
       url: "http://localhost:8000/health",
       reuseExistingServer: !process.env.CI,
       cwd: "../..",

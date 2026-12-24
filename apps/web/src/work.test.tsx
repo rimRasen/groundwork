@@ -616,7 +616,7 @@ describe("checking and submitting", () => {
     await wait(0);
     expect(mail().body).toBe("Just typed");
     expect(requests.indexOf("PUT /work-items/mail")).toBeLessThan(requests.indexOf(POST_CHECK));
-    expect(result()).toHaveTextContent("Your email has been checked. There are 3 places");
+    expect(result()).toHaveTextContent("Your email has been checked. There are 3 things");
     expect(result()).toHaveTextContent("1 of them has a question mark");
     expect(screen.getByText("Checked")).toBeVisible();
   });
@@ -641,13 +641,13 @@ describe("checking and submitting", () => {
     await press();
     await wait(0);
     expect(result()).toHaveTextContent("Still reading your email.");
-    expect(result()).toHaveTextContent("There is 1 place to look at again.");
+    expect(result()).toHaveTextContent("There is 1 thing to look at again.");
     const asked = () => requests.filter((one) => one === "GET /work-items/mail/check").length;
     await wait(ASK_AGAIN_MS * 2);
     expect(asked()).toBe(2);
     checked = checkOf([finding(), finding()]);
     await wait(ASK_AGAIN_MS);
-    await waitFor(() => expect(result()).toHaveTextContent("checked. There are 2 places"));
+    await waitFor(() => expect(result()).toHaveTextContent("checked. There are 2 things"));
     await wait(ASK_AGAIN_MS * 5);
     expect(asked()).toBe(3);
   });
@@ -660,7 +660,7 @@ describe("checking and submitting", () => {
     await waitFor(() => expect(result()).toHaveTextContent("Still reading"));
     checked = checkOf([finding()]);
     await wait(ASK_AGAIN_MS);
-    await waitFor(() => expect(result()).toHaveTextContent("There is 1 place"));
+    await waitFor(() => expect(result()).toHaveTextContent("There is 1 thing"));
   });
 
   it.each(["check", "submit"])("does nothing when the text can't be saved: %s", async (action) => {
@@ -676,6 +676,11 @@ describe("checking and submitting", () => {
     await waitFor(() => expect(screen.getByText(/nothing was checked or submitted/)).toBeVisible());
     expect(requests).not.toContain(POST_CHECK);
     expect(requests).not.toContain(POST_SUBMIT);
+
+    if (action === "submit") await user.click(await button("Cancel"));
+    instead = {};
+    await user.click(await button("Try now"));
+    await waitFor(() => expect(screen.queryByText(/nothing was checked/)).toBeNull());
   });
 
   it.each(["check", "submit"])("does nothing while there are two versions: %s", async (action) => {
@@ -725,7 +730,7 @@ describe("checking and submitting", () => {
     expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
-    expect(result()).toHaveTextContent("There is 1 place");
+    expect(result()).toHaveTextContent("There is 1 thing");
     expect(result()).toHaveFocus();
   });
 
@@ -759,7 +764,7 @@ describe("checking and submitting", () => {
     open("/work/paper");
     await press();
     await wait(0);
-    expect(result()).toHaveTextContent("Your workpaper has been checked. There is 1 place");
+    expect(result()).toHaveTextContent("Your workpaper has been checked. There is 1 thing");
     const content = { ...sheet, header: { ...sheet.header, title: "From another tab" } };
     items = [paper({ content, updatedAt: later(item().updatedAt) })];
     await press("Submit");
@@ -844,7 +849,7 @@ describe("marks", () => {
     expect(marked()).toEqual([["question", "Hurry up"]]);
     fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "[TWB-FY26] Sheets" } });
     expect(places()).toEqual(["“Hurry up” in the message? Not sure", "The end of the message"]);
-    expect(screen.getByText(/2 marked places have changed since/)).toBeVisible();
+    expect(screen.getByText(/2 marked places have changed since the check/)).toBeVisible();
     // The old words come back, but nobody checked them.
     await write(`${better} Thx`);
     await wait();
