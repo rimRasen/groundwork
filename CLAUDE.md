@@ -81,6 +81,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - The rule form (`apps/web/src/components/playbook/rule-form.ts`) names each field by its path in the rule, the path the API refuses it with. A new setting in `CHECK_PARAMS` needs a line in its `PARAMS`; a test compares the two.
 - AI components never write to the database and never decide who sees what. They return zod-validated results; services persist them.
 - The mentor's words are content, not labels: every fixed sentence is in `apps/api/src/mentor/words.ts`, prepared questions are in the playbook. The API sends them as text.
+- Evidence events (`docs/design/skill-model.md`) are written only by `apps/api/src/evidence/evidence.ts`, in the transaction of what caused them: `recordFirstDraft` when the first check stores results, `recordCoaching` after every change of a conversation's outcome, `correctFirstDraft` for an upheld dispute (called from M8.3 on, acting as the system).
 - Every finding cites its rule (with version) and an evidence span.
 - Visibility (D-013) is enforced twice: in API handlers and by row-level security in PostgreSQL. The tables and who sees what: `docs/design/schema.md`. A new table needs policies, a place in `test/db/fixture.ts`, and its text columns in `WORK_TEXT_COLUMNS` or `NOT_WORK_TEXT`.
 
@@ -99,4 +100,4 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M2.9 (with simulated juniors), M3.1, M3.2, M3.3, M3.4, M3.5, M3.6, M3.7, M3.8, M4.1, M4.2, M4.3, M4.4, M4.5, M4.6, M5.2, M5.3, M5.4, M5.5, M5.6. M5.1 is done except that a person must read the samples (`docs/review/mentor-samples.md`). M2.1 is done except that a person must confirm the hint labels. Still open in M1: M1.5. The rest of M4 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M2.9 (with simulated juniors), M3.1, M3.2, M3.3, M3.4, M3.5, M3.6, M3.7, M3.8, M4.1, M4.2, M4.3, M4.4, M4.5, M4.6, M5.2, M5.3, M5.4, M5.5, M5.6, M6.1. M5.1 is done except that a person must read the samples (`docs/review/mentor-samples.md`). M2.1 is done except that a person must confirm the hint labels. Still open in M1: M1.5. The rest of M4 and later not started.
