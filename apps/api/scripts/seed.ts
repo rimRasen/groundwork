@@ -5,11 +5,14 @@
  *   pnpm seed register          clients, engagements, workpaper index and staff
  *   pnpm seed playbook [file]   the rules (default data/firm/playbook.yaml)
  *   pnpm seed firm              all three
+ *   pnpm seed history           a separate, simulated firm: juniors with months of work
+ *   pnpm seed history --remove  deletes that firm again
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parsePlaybookYaml } from "@groundwork/core";
+import { createHistory, removeHistory } from "../simulation/history.js";
 import { createDatabase } from "../src/db/client.js";
 import { loadRegister, parseRegister } from "../src/firm/register.js";
 import { seedPeople } from "../src/people/seed.js";
@@ -37,6 +40,40 @@ const people = [
   { name: "Chloe Martin", email: at("chloe"), role: "junior", manager: at("maya") },
 ] as const;
 
+const loadStandards = (documents: Record<string, string>) =>
+  Object.fromEntries(Object.entries(documents).map(([key, path]) => [key, read(path)]));
+
+/** `file` is `--remove` or nothing. The demo firm isn't touched. */
+async function history(ownerUrl: string) {
+  if (file === "--remove") {
+    const removed = await removeHistory(ownerUrl);
+    console.log(removed ? "history: removed" : "history: there was none");
+    return;
+  }
+  if (file !== undefined) throw new Error("usage: pnpm seed history [--remove]");
+  const appUrl = process.env.DATABASE_URL;
+  if (!appUrl) throw new Error("DATABASE_URL is not set (copy .env.example to .env).");
+  const playbook = parsePlaybookYaml(read("data/firm/playbook.yaml"));
+  const { juniors } = await createHistory({
+    ownerUrl,
+    appUrl,
+    now: new Date(),
+    password: DEMO_PASSWORD,
+    playbook,
+    standards: loadStandards(playbook.documents),
+    register: parseRegister(read("data/firm/register.yaml")),
+  });
+  for (const { person, items } of juniors) {
+    console.log(`${person.user.name}: ${items.length} pieces of work, ${person.user.email}`);
+  }
+  console.log("history: done. The demo password is in apps/api/scripts/seed.ts.");
+}
+
+if (what === "history") {
+  await history(url);
+  process.exit();
+}
+
 const { db, close } = createDatabase(url, { maxConnections: 1 });
 try {
   for (const step of steps) {
@@ -47,10 +84,9 @@ try {
       await loadRegister(db, id, parseRegister(read("data/firm/register.yaml")));
     } else if (step === "playbook") {
       const playbook = parsePlaybookYaml(read(file ?? "data/firm/playbook.yaml"));
-      const standards = Object.entries(playbook.documents).map(([key, path]) => [key, read(path)]);
-      await loadPlaybook(db, id, playbook, Object.fromEntries(standards));
+      await loadPlaybook(db, id, playbook, loadStandards(playbook.documents));
     } else if (step !== "people") {
-      throw new Error("usage: pnpm seed people | register | playbook [file] | firm");
+      throw new Error("usage: pnpm seed people | register | playbook [file] | firm | history");
     }
     console.log(`${step}: done`);
   }

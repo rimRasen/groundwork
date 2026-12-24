@@ -32,12 +32,14 @@ const firstDay = (month: Month) => wholeMonths(month).from;
  * Freezes the finished months that aren't yet, back to when each junior started, or only
  * `month`. There is no limit to looking back: evidence is kept as long as the account, so a
  * month missed long ago can still be filled in, and a limit would leave a hole for good.
- * Safe to run at any time, any number of times. `now` is passed in for the tests.
+ * Safe to run at any time, any number of times. `now` is passed in for the tests. With
+ * `organizationId` only that organization's: for the simulated one (M6.6).
  */
 export async function runSnapshots(
   db: CanTransact,
   now: Date,
   month?: Month,
+  organizationId?: string,
 ): Promise<{ written: number }> {
   const last = lastFinishedMonth(now);
   if (month !== undefined) {
@@ -47,7 +49,10 @@ export async function runSnapshots(
     if (month > last) throw new Error(`${month} is not over yet`);
   }
   const all = await asSystem(db, null, (tx) =>
-    tx.select({ id: organizations.id }).from(organizations),
+    tx
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(organizationId === undefined ? undefined : eq(organizations.id, organizationId)),
   );
   let written = 0;
   let failed = 0;
