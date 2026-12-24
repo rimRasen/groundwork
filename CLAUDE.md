@@ -59,7 +59,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - First time: `cp .env.example .env`
 - Database: `docker compose up -d --wait db` (PostgreSQL 17 on port 5433) · migrate: `pnpm db:migrate` (also sets up the job queue; needs both database URLs) · new migration after changing `apps/api/src/db/schema.ts`: `pnpm db:generate`
 - Demo firm: `pnpm seed firm` (people, clients, playbook; safe to run again; sign-in emails and the demo password are in `apps/api/scripts/seed.ts`) · one part: `pnpm seed people`, `register` or `playbook [file]`
-- Simulated juniors: `pnpm seed history` (about a minute; a separate, simulated firm with five juniors and 4 to 6 finished months; needs both database URLs; again: replaces it; `--remove`: deletes it). Sign in as `fast@`, `steady@`, `plateau@`, `hard-rule@`, `slipping@`, `manager@` or `admin@simulated.example` with the demo password
+- Simulated juniors: `pnpm seed history` (1 to 2 minutes; a separate, simulated firm with five juniors and 4 to 6 finished months; needs both database URLs; again: replaces it; `--remove`: deletes it). Sign in as `fast@`, `steady@`, `plateau@`, `hard-rule@`, `slipping@`, `manager@` or `admin@simulated.example` with the demo password
 - Month-end numbers by hand: `pnpm job snapshot --month 2026-11` (a finished month; without `--month` every missing one; safe to run again; connects as the app role). The API does this itself on the 1st of each month
 - Tests: `pnpm test` (all packages; the API's tests need the database running and use `groundwork_test`) · watch: `pnpm test:watch`
 - API: `pnpm --filter @groundwork/api dev` (watches) → http://localhost:8000/health
