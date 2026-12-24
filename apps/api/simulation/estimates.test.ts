@@ -21,6 +21,7 @@ import {
 } from "@groundwork/core";
 import { describe, expect, it } from "vitest";
 import { playbook } from "../src/labelled/work.js";
+import { distribution, mostOf } from "./chance.js";
 import { type Opportunity, planItems } from "./plan.js";
 import { HARD_RULE, PROFILES, type Profile, trueRate } from "./profiles.js";
 
@@ -42,17 +43,6 @@ function monthsOf(profile: Profile, skill: string): Opportunity[][] {
       .filter((one) => one.skill === skill),
   );
 }
-
-/** The chance of 0, 1, 2, ... hits when each has its own chance. */
-const distribution = (chances: number[]) =>
-  chances.reduce(
-    (before, chance) =>
-      Array.from(
-        { length: before.length + 1 },
-        (_, k) => (before[k] ?? 0) * (1 - chance) + (before[k - 1] ?? 0) * chance,
-      ),
-    [1],
-  );
 
 type Cell = { missed: boolean; chanceOfMiss: number };
 
@@ -78,13 +68,7 @@ function compareWithTruth(worker: Profile, truth: Profile): Cell[] {
 }
 
 /** The most misses that a right model stays within, but for 1 time in 1,000. */
-function limitOf(cells: Cell[]): number {
-  let left = 1;
-  return distribution(cells.map((cell) => cell.chanceOfMiss)).findIndex((chance) => {
-    left -= chance;
-    return left < 0.001;
-  });
-}
+const limitOf = (cells: Cell[]) => mostOf(cells.map((cell) => cell.chanceOfMiss));
 const missesOf = (cells: Cell[]) => cells.filter((cell) => cell.missed).length;
 
 describe("the reported ranges", () => {
