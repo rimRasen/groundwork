@@ -135,6 +135,7 @@ function Open({ exercise, review, step }: OpenProps) {
           marks={marks}
           editing={editing}
           onEdit={setEditing}
+          fallback={heading}
           onSave={async (place, about, markId) => {
             const { location, span } = place;
             await saving.mutateAsync(() =>
@@ -158,7 +159,6 @@ function Open({ exercise, review, step }: OpenProps) {
               answer(reviews.marks[":markId"].$delete({ param: { ...param, markId } })),
             );
             setNews(t("exercises.marks.removed"));
-            heading.current?.focus();
           }}
         />
       }

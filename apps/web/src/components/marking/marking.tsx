@@ -3,7 +3,7 @@
  * is missing, then say why and how sure. It knows nothing about right or wrong, so it can't
  * give anything away. Made to be used for a junior's own work too (M5.8).
  */
-import { useState } from "react";
+import { type RefObject, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MarkForm } from "./mark-form";
@@ -29,9 +29,11 @@ type Props = {
   /** The mark whose form was opened from outside, for example from a list. */
   editing: Mark | undefined;
   onEdit: (mark: Mark | undefined) => void;
+  /** Gets the focus after the form when the place it was opened from is gone. */
+  fallback: RefObject<HTMLElement | null>;
 };
 
-export function Marking({ work, marks, onSave, onRemove, editing, onEdit }: Props) {
+export function Marking({ work, marks, onSave, onRemove, editing, onEdit, fallback }: Props) {
   const { t } = useTranslation();
   /** A place that isn't marked yet, or the question which part something is missing in. */
   const [chosen, setChosen] = useState<Place | "missing">();
@@ -75,6 +77,7 @@ export function Marking({ work, marks, onSave, onRemove, editing, onEdit }: Prop
           isMissing={isMissing}
           parts={place ? [] : PARTS[work.type]}
           mark={editing}
+          fallback={fallback}
           onClose={close}
           onSave={(about, location) =>
             onSave(place ?? { location: location ?? "", span: null }, about, editing?.id)

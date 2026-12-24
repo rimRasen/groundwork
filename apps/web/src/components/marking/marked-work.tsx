@@ -110,7 +110,9 @@ function Sentences({ text, label, howId, shown, units, onPick }: SentencesProps)
     }[event.key];
     if (to === undefined) return;
     event.preventDefault();
-    const all = event.currentTarget.parentElement?.querySelectorAll<HTMLElement>("[data-unit]");
+    const all = event.currentTarget
+      .closest("[role=group]")
+      ?.querySelectorAll<HTMLElement>("[data-unit]");
     all?.[Math.min(Math.max(to, 0), last)]?.focus();
   };
   const seen = new Set<string>();

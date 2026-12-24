@@ -1,6 +1,6 @@
 /** The small form about one marked place: why, and how sure. */
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, useId, useRef, useState } from "react";
+import { type FormEvent, type RefObject, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -26,9 +26,20 @@ type Props = {
   onClose: () => void;
   onSave: (about: About, location: string | undefined) => Promise<unknown>;
   onRemove: (() => Promise<unknown>) | undefined;
+  /** Gets the focus when what had it before is gone, as after removing a mark. */
+  fallback: RefObject<HTMLElement | null>;
 };
 
-export function MarkForm({ name, isMissing, parts, mark, onClose, onSave, onRemove }: Props) {
+export function MarkForm({
+  name,
+  isMissing,
+  parts,
+  mark,
+  onClose,
+  onSave,
+  onRemove,
+  fallback,
+}: Props) {
   const { t } = useTranslation();
   const [wrong, setWrong] = useState({ reason: false, certainty: false });
   const form = useRef<HTMLFormElement>(null);
@@ -60,7 +71,8 @@ export function MarkForm({ name, isMissing, parts, mark, onClose, onSave, onRemo
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
-          if (before?.isConnected) before.focus();
+          const isThere = before?.isConnected && before !== document.body;
+          (isThere ? before : fallback.current)?.focus();
         }}
       >
         <DialogHeader>
