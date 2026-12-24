@@ -5,9 +5,9 @@
  */
 import { PgBoss } from "pg-boss";
 import { logError } from "../errors.js";
-import { RETENTION_QUEUE } from "./setup.js";
+import { JOB_NAMES, type JobName } from "./setup.js";
 
-export type Jobs = { retention: () => Promise<void> };
+export type Jobs = Record<JobName, () => Promise<void>>;
 
 export function startJobs(url: string, jobs: Jobs, onError: (error: unknown) => void = logError) {
   const boss = new PgBoss({ connectionString: url, max: 2, migrate: false, createSchema: false });
@@ -17,15 +17,17 @@ export function startJobs(url: string, jobs: Jobs, onError: (error: unknown) => 
   const started = (async () => {
     // Waits for a database that is not up or migrated yet, up to 30 seconds between tries.
     await boss.start({ attempts: 100 });
-    await boss.work(RETENTION_QUEUE, async () => {
-      try {
-        await jobs.retention();
-      } catch (error) {
-        onError(error);
-        // pg-boss stores the error with the job, and a database error can quote a row.
-        throw new Error("retention failed; the API log has the details");
-      }
-    });
+    for (const name of JOB_NAMES) {
+      await boss.work(name, async () => {
+        try {
+          await jobs[name]();
+        } catch (error) {
+          onError(error);
+          // pg-boss stores the error with the job, and a database error can quote a row.
+          throw new Error(`${name} failed; the API log has the details`);
+        }
+      });
+    }
   })();
   // The API keeps answering without its jobs, like it does without its database.
   started.catch((error) => {

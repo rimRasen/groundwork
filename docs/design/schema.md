@@ -75,8 +75,17 @@ So an abandoned item keeps its text for about 180 days after the last activity: 
 
 The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.
 
+### The snapshot job (M6.3)
+Runs on the 1st of each month at 04:00 UTC (`apps/api/src/evidence/snapshots.ts`), four hours after the month ends because a check started in its last minutes may still be running. By hand: `pnpm job snapshot --month 2026-11`.
+
+- **One row per junior and skill for each finished month**, with zeros when there was no evidence. So "nothing happened" and "not written yet" look different, and evidence that arrives later can't add a row.
+- **A written month is frozen**: once a junior has any row for it, no later run adds or changes one, whatever happens to evidence, rules or skills.
+- **It catches up** on every missing month, back to the month the junior joined, or to their first evidence if that is older (simulated history). Evidence is kept as long as the account, so there is no other limit.
+- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where it compares with that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
+- **Reading reports:** no policy lets a job read `readiness_reports`. For that one query it also sets `app.user_id` to the junior, who can read their own final reports.
+
 ### The job queue
-pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and upgrades them as the owner, plans the job, and gives the app role only what running jobs needs (`apps/api/src/jobs/setup.ts`). They hold no personal data: jobs carry no data, and a failed job stores no details.
+pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and upgrades them as the owner, plans the jobs, and gives the app role only what running jobs needs (`apps/api/src/jobs/setup.ts`). They hold no personal data: jobs carry no data, and a failed job stores no details.
 
 ## Signing in (M3.1)
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
