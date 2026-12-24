@@ -1,7 +1,8 @@
 /**
  * Readiness reports (M7.4, D-016): what the frozen months of a period show about a junior,
  * for a decision that people make. There is no score, no total and no recommendation, and
- * nothing in it comes from anywhere but `skill_snapshots` and the junior's own comments.
+ * nothing in it comes from anywhere but `skill_snapshots`, the junior's own comments and, as
+ * a yes or no for each skill, whether most juniors find a rule in it hard (D-029).
  *
  * draft (managers only) → shared → commented → final. Until it is final a report has no
  * numbers of its own: each reading takes them from the snapshots, so a month corrected after
@@ -24,7 +25,7 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { readinessReports, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { MonthText, monthsIn, readSnapshots, skillsIn } from "./manager-view.js";
+import { MonthText, monthsIn, readSnapshots, skillsHardForMost, skillsIn } from "./manager-view.js";
 import type { Estimate } from "./progress.js";
 
 export const ReportPeriod = z.object({ from: MonthText, to: MonthText });
@@ -48,9 +49,31 @@ export const ReportComments = z.object({
 });
 export type ReportComments = z.infer<typeof ReportComments>;
 
+/**
+ * Whether most juniors find a rule in this skill hard, so that a reader looks at the standard
+ * and the training too. `false` claims nothing: there may be too few juniors to say it. It
+ * never decides which list a skill is in.
+ */
+type HardForMost = { hardForMost: boolean };
 /** A skill in one of the two lists, with the evidence for it. The sentence comes in M7.5. */
-export type Statement = { skill: Estimate["skill"] } & Readiness;
-type Content = { skills: Estimate[]; strengths: Statement[]; needsSupport: Statement[] };
+export type Statement = { skill: Estimate["skill"] } & Readiness & HardForMost;
+type Content = {
+  skills: (Estimate & HardForMost)[];
+  strengths: Statement[];
+  needsSupport: Statement[];
+};
+
+/** What a final report froze. One from before D-029 doesn't have the field. */
+function frozenContent(stored: unknown): Content {
+  const { skills, strengths, needsSupport } = stored as Content;
+  const complete = <T extends HardForMost>(all: T[]) =>
+    all.map((one) => ({ ...one, hardForMost: one.hardForMost ?? false }));
+  return {
+    skills: complete(skills),
+    strengths: complete(strengths),
+    needsSupport: complete(needsSupport),
+  };
+}
 
 /** What a reader must always be told next to the numbers. The web app has the sentences. */
 const NOTES = [
@@ -63,11 +86,13 @@ type Note = (typeof NOTES)[number] | "junior_has_not_commented";
 /** The report's numbers, from the months as they are now. Skills are in the usual order. */
 async function contentOf(
   tx: Transaction,
+  { organization }: Person,
   juniorId: string,
   { from, to }: ReportPeriod,
   now: Date,
 ): Promise<Content> {
   const rows = await readSnapshots(tx, [juniorId], now);
+  const hard = await skillsHardForMost(tx, organization.id, to);
   const content: Content = { skills: [], strengths: [], needsSupport: [] };
   // The trend is the one frozen for the last month, as on the junior's page.
   for (const { skill, trend } of skillsIn(to, rows)) {
@@ -76,11 +101,12 @@ async function contentOf(
       .map(({ month, opportunities, problems }) => ({ month, opportunities, problems }));
     const { list, statement } = readinessOf(months);
     const { opportunities, problems, rate, range, label } = statement;
+    const hardForMost = hard.has(skill.id);
     content.skills.push({
-      ...{ skill, opportunities, problems, rate, range, label, trend },
+      ...{ skill, opportunities, problems, rate, range, label, trend, hardForMost },
       months: months.map((one) => ({ ...one, rate: rateOf(one), range: rangeOf(one) })),
     });
-    if (list) content[list].push({ skill, ...statement });
+    if (list) content[list].push({ skill, ...statement, hardForMost });
   }
   return content;
 }
@@ -136,8 +162,8 @@ export function readReport(db: Database, person: Person, id: string, now = new D
     const period = periodOf(report);
     const { skills, strengths, needsSupport } =
       report.state === "final"
-        ? (report.content as Content)
-        : await contentOf(tx, junior.id, period, now);
+        ? frozenContent(report.content)
+        : await contentOf(tx, person, junior.id, period, now);
     const comments = report.comments as ReportComments["comments"];
     // Final without a comment only means that time passed, so the report says so itself.
     const notes: Note[] = [
@@ -270,7 +296,7 @@ export function finalizeReport(db: Database, person: Person, id: string, now = n
     // Read again: it may have become final while this waited.
     const { report } = await findReport(tx, id);
     if (report.state === "final") throw new AppError("report_final", 409);
-    const content = await contentOf(tx, junior.id, periodOf(report), now);
+    const content = await contentOf(tx, person, junior.id, periodOf(report), now);
     // The junior may take a comment back at this moment, so the condition is in the update.
     const [final] = await tx
       .update(readinessReports)

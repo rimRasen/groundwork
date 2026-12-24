@@ -198,26 +198,37 @@ export function myManagerView(db: Database, junior: Person, chosen?: Month, now 
 }
 
 /**
- * The rules that were hard for everyone in the 90 days up to the end of the month. The
- * database counts, because no person can read the events of others, and it leaves out rules
- * with too few juniors (`app_hard_for_everyone` in migration `manager_visibility`).
+ * The rules that were hard for everyone in the 90 days up to the end of the month, by their
+ * id. The database counts, because no person can read the events of others, and it leaves out
+ * rules with too few juniors (`app_hard_for_everyone` in migration `manager_visibility`).
  */
+async function readHardRules(tx: Transaction, organizationId: string, month: Month) {
+  const hard = await tx.execute<{ rule: string; juniors: number }>(
+    sql`select rule, juniors from app_hard_for_everyone(${wholeMonths(month).from}::date)`,
+  );
+  const juniors = new Map([...hard].map((one) => [one.rule, one.juniors]));
+  const rules = await latestVersions(tx, organizationId);
+  return rules.flatMap(({ ruleId, id, rule }) => {
+    const count = juniors.get(ruleId);
+    return count === undefined
+      ? []
+      : [{ id, title: rule.title, skill: rule.skill, juniors: count }];
+  });
+}
+
 export function hardForEveryoneIn(db: Database, person: Person, chosen?: Month, now = new Date()) {
   const month = finishedMonth(now, chosen);
-  return asPerson(db, person, async (tx) => {
-    const hard = await tx.execute<{ rule: string; juniors: number }>(
-      sql`select rule, juniors from app_hard_for_everyone(${wholeMonths(month).from}::date)`,
-    );
-    const juniors = new Map([...hard].map((one) => [one.rule, one.juniors]));
-    const rules = await latestVersions(tx, person.organization.id);
-    return {
-      month,
-      rules: rules.flatMap(({ ruleId, id, rule }) => {
-        const count = juniors.get(ruleId);
-        return count === undefined
-          ? []
-          : [{ id, title: rule.title, skill: rule.skill, juniors: count }];
-      }),
-    };
-  });
+  return asPerson(db, person, async (tx) => ({
+    month,
+    rules: await readHardRules(tx, person.organization.id, month),
+  }));
+}
+
+/** The skills with such a rule (D-029), and nothing about which rule or how many juniors. */
+export async function skillsHardForMost(
+  tx: Transaction,
+  organizationId: string,
+  month: Month,
+): Promise<ReadonlySet<string>> {
+  return new Set((await readHardRules(tx, organizationId, month)).map((rule) => rule.skill));
 }

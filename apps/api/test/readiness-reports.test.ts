@@ -39,6 +39,7 @@ const label = z.enum([
 ]);
 const Statement = z.strictObject({
   ...{ skill: Skill, ...numbers, label, reason: z.enum(["level", "change"]) },
+  hardForMost: z.boolean(),
   change: z
     .strictObject({ label: z.enum(["improving", "slipping"]), before: Period, now: Period })
     .nullable(),
@@ -57,7 +58,7 @@ const Report = z.strictObject({
   ),
   skills: z.array(
     z.strictObject({
-      ...{ skill: Skill, ...numbers, label },
+      ...{ skill: Skill, ...numbers, label, hardForMost: z.boolean() },
       trend: z.strictObject({
         label: z.enum(["improving", "slipping", "no_clear_change", "not_enough_evidence"]),
         ...{ now: Period.nullable(), before: Period.nullable() },
@@ -762,6 +763,165 @@ describe("a month that is corrected after an upheld dispute", () => {
       expect((await read(id)).state).toBe("final");
     },
   );
+});
+
+// --- A rule that most juniors find hard (D-029) ---------------------------------------------
+
+describe("a skill in which most juniors find a rule hard", () => {
+  const HARD = "HARD-RULE-01";
+  const others: string[] = [];
+  let version: { ruleId: string; ruleVersionId: string; skillId: string };
+
+  beforeAll(async () => {
+    const { organizationId } = firm;
+    for (let i = 0; i < 5; i++) {
+      const user = { name: `Colleague ${i}`, email: `colleague${i}@readiness-reports.test` };
+      const [added] = await db.insert(s.users).values(user).returning();
+      others.push(added?.id ?? "");
+      const member = { organizationId, userId: added?.id ?? "", role: "junior" as const };
+      await db.insert(s.members).values(member);
+    }
+    const skillId = skill["comm.tone"] ?? "";
+    const [rule] = await db.insert(s.rules).values({ organizationId, key: HARD }).returning();
+    const ruleId = rule?.id ?? "";
+    // The part of a rule that is read here.
+    const content = { title: "Hard", skill: "comm.tone" } as never;
+    const [added] = await db
+      .insert(s.ruleVersions)
+      .values({ organizationId, ruleId, skillId, version: 1, content })
+      .returning();
+    version = { ruleId, skillId, ruleVersionId: added?.id ?? "" };
+  });
+  afterAll(() => db.delete(s.users).where(inArray(s.users.id, others)));
+
+  /** First drafts of one junior on the 15th of a month: this many checks and problems. */
+  const drafts = (juniorId: string, checks: number, problems: number, month = TO) =>
+    db.insert(s.evidenceEvents).values(
+      Array.from({ length: checks }, (_, i) => ({
+        ...{ organizationId: firm.organizationId, juniorId, ...version },
+        ...{ kind: "first_draft" as const, occurredAt: new Date(`${month}-15T09:00:00Z`) },
+        result: i < problems ? ("error" as const) : ("correct" as const),
+      })),
+    );
+  /** The report's junior is the last of so many who all break the rule every time. */
+  const hardFor = async (juniors: number, month = TO) => {
+    for (const id of [firm.ids.junior, ...others].slice(0, juniors)) await drafts(id, 3, 3, month);
+  };
+  /** The skills with the note, in each part of the report. */
+  const noted = ({ skills, strengths, needsSupport }: Report) =>
+    [skills, strengths, needsSupport].map((part) =>
+      part.filter((one) => one.hardForMost).map((one) => one.skill.id),
+    );
+  const NOWHERE = [[], [], []];
+  const withoutNote = ({ skills, strengths, needsSupport }: Report) =>
+    [skills, strengths, needsSupport].map((part) =>
+      part.map(({ hardForMost: _, ...rest }) => rest),
+    );
+
+  it("says so from 5 juniors on, not with 4", async () => {
+    const id = await draft();
+    await hardFor(4);
+    expect(noted(await read(id))).toEqual(NOWHERE);
+    await drafts(others[3] ?? "", 3, 3);
+    expect(noted(await read(id))).toEqual([["comm.tone"], [], ["comm.tone"]]);
+  });
+
+  it("says it wherever the skill is, and never moves a skill", async () => {
+    const id = await draft();
+    const lists: [string, [number, number], string[][]][] = [
+      ["a strength", [0, 20], [["comm.tone"], ["comm.tone"], []]],
+      ["in no list", [4, 20], [["comm.tone"], [], []]],
+      ["too little evidence", [0, 0], [["comm.tone"], [], []]],
+    ];
+    for (const [name, [problems, opportunities], expected] of lists) {
+      await db.delete(s.evidenceEvents).where(inFirm(s.evidenceEvents));
+      await db
+        .update(s.skillSnapshots)
+        .set({ problems, opportunities })
+        .where(eq(s.skillSnapshots.skillId, version.skillId));
+      const before = await read(id);
+      expect(noted(before), name).toEqual(NOWHERE);
+      await hardFor(5);
+      const after = await read(id);
+      expect(noted(after), name).toEqual(expected);
+      expect(withoutNote(after), name).toEqual(withoutNote(before));
+    }
+  });
+
+  it("is about the 90 days up to the end of the period's last month", async () => {
+    await hardFor(5);
+    const earlier = await draft({ from: FROM, to: addMonths(TO, -1) });
+    expect(noted(await read(earlier))).toEqual(NOWHERE);
+    await db.delete(s.evidenceEvents).where(inFirm(s.evidenceEvents));
+    await hardFor(5, addMonths(TO, -4));
+    expect(noted(await read(await draft()))).toEqual(NOWHERE);
+    expect(noted(await read(await draft({ from: FROM, to: FROM })))[0]).toEqual(["comm.tone"]);
+  });
+
+  it.each(["shared", "commented", "final"] as const)(
+    "is the same for the junior and the manager, byte by byte, as %s",
+    async (state) => {
+      await hardFor(5);
+      const id = await reportIn(state);
+      const text = await (await open(id)).text();
+      expect(noted(JSON.parse(text))[0]).toEqual(["comm.tone"]);
+      expect(await (await open(id, "junior")).text()).toBe(text);
+    },
+  );
+
+  it("is live until the report is final, and then stays", async () => {
+    await hardFor(5);
+    const id = await reportIn("commented");
+    const colleague = eq(s.evidenceEvents.juniorId, others[3] ?? "");
+    await db.delete(s.evidenceEvents).where(colleague);
+    expect(noted(await read(id))).toEqual(NOWHERE);
+    await drafts(others[3] ?? "", 3, 3);
+    await json(await finalize(id));
+    const text = await (await open(id)).text();
+    expect(noted(JSON.parse(text))[0]).toEqual(["comm.tone"]);
+    await db.delete(s.evidenceEvents).where(inFirm(s.evidenceEvents));
+    expect(await (await open(id)).text()).toBe(text);
+
+    // One made final without it doesn't get it later.
+    await db.delete(s.readinessReports).where(inFirm(s.readinessReports));
+    const without = await reportIn("final");
+    await hardFor(5);
+    expect(noted(await read(without))).toEqual(NOWHERE);
+  });
+
+  it("isn't claimed by a final report from before there was such a note", async () => {
+    await hardFor(5);
+    const id = await reportIn("final");
+    const { id: _id, ...row } = (await stored(id)) as typeof s.readinessReports.$inferSelect;
+    const content = JSON.parse(JSON.stringify(row.content), (key, value) =>
+      key === "hardForMost" ? undefined : value,
+    );
+    expect(JSON.stringify(content)).not.toContain("hardForMost");
+    const [old] = await db
+      .insert(s.readinessReports)
+      .values({ ...row, content })
+      .returning();
+    for (const who of ["manager", "junior"] as const) {
+      const report = await read(old?.id ?? "", who);
+      expect(Report.safeParse(report).error?.issues ?? []).toEqual([]);
+      expect(noted(report)).toEqual(NOWHERE);
+      expect(withoutNote(report)).toEqual(withoutNote(await read(id, who)));
+    }
+  });
+
+  it("tells nothing about the other juniors, or which rule it is", async () => {
+    await hardFor(5);
+    const id = await reportIn("shared");
+    const text = await (await open(id, "junior")).text();
+    for (const hidden of [HARD, version.ruleId, "Colleague", ...others]) {
+      expect(text).not.toContain(hidden);
+    }
+    // One more junior, one who does well, or one with fewer problems: not a letter changes.
+    await drafts(others[4] ?? "", 9, 0);
+    expect(await (await open(id, "junior")).text()).toBe(text);
+    await drafts(others[0] ?? "", 9, 0);
+    expect(await (await open(id, "junior")).text()).toBe(text);
+  });
 });
 
 // --- Deleted accounts -----------------------------------------------------------------------
