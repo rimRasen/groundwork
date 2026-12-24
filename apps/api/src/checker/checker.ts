@@ -34,12 +34,14 @@ import {
   workItems,
 } from "../db/schema.js";
 import { reasonOf } from "../errors.js";
+import { recordFirstDraft } from "../evidence/evidence.js";
 import { followCheck } from "../mentor/conversations.js";
 import { latestVersions } from "../playbook/playbook.js";
 import { judge } from "./judge.js";
 
-type RuleVersion = { ruleId: string; versionId: string };
-type ToJudge = RuleVersion & { rule: Rule; scored: boolean };
+/** `scored` as it was when the run began: later changes are for later checks (D-019). */
+type RuleVersion = { ruleId: string; versionId: string; scored: boolean };
+type ToJudge = RuleVersion & { rule: Rule };
 /** One time a rule applied. No findings means the junior followed it. */
 type Result = RuleVersion & {
   findings: (Problem & { kind: "problem" | "question"; confidence?: number })[];
@@ -135,7 +137,7 @@ async function checkWithCode(
     const outcome = runRule(rule, work);
     if (outcome.kind !== "applied") continue;
     const findings = outcome.problems.map((problem) => ({ kind: "problem" as const, ...problem }));
-    results.push({ ruleId, versionId, findings, lines: outcome.lines });
+    results.push({ ruleId, versionId, scored, findings, lines: outcome.lines });
   }
   const checked = await store(tx, junior, checkId, results);
   if (toJudge.length === 0) await succeed(tx, checkId);
@@ -158,12 +160,15 @@ async function askModel(
     toJudge.map(async ({ rule, scored, ruleId, versionId }) => {
       try {
         const judgment = await judge(ai, rule, work, signal);
-        if (judgment.kind === "followed") results.push({ ruleId, versionId, findings: [] });
+        if (judgment.kind === "followed") {
+          results.push({ ruleId, versionId, scored, findings: [] });
+        }
         if (judgment.kind === "broken") {
           // Until the rule's accuracy is proven, the mentor asks and doesn't assert, however
           // sure the model says it is (docs/eval/targets.md).
           const kind = scored ? judgment.finding.kind : "question";
-          results.push({ ruleId, versionId, findings: [{ ...judgment.finding, kind }] });
+          const finding = { ...judgment.finding, kind };
+          results.push({ ruleId, versionId, scored, findings: [finding] });
         }
         if (judgment.kind === "rejected") {
           complete = false;
@@ -179,8 +184,8 @@ async function askModel(
   return { results, complete };
 }
 
-/** Adds the results of rules that have none yet, and returns those rules. The check must be
- * locked. */
+/** Adds the results of rules that have none yet, with their evidence if this is the first
+ * check, and returns those rules. The check must be locked. */
 async function store(
   tx: Transaction,
   junior: Person,
@@ -201,6 +206,7 @@ async function store(
       await tx.insert(findings).values({ ...owner, ruleVersionId, ...finding });
     }
   }
+  await recordFirstDraft(tx, owner, checkId, added);
   return new Set(added.map(({ ruleId }) => ruleId));
 }
 
