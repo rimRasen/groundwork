@@ -13,6 +13,8 @@ import {
   type Month,
   monthOf,
   type SkillNumbers,
+  trendStart,
+  wholeMonths,
 } from "@groundwork/core";
 import { and, asc, between, eq, inArray, sql } from "drizzle-orm";
 import type { Person } from "../auth/auth.js";
@@ -35,6 +37,32 @@ const counts = {
 const isScored = inArray(evidenceEvents.status, ["counted", "corrected"]);
 const firstDrafts = and(eq(evidenceEvents.kind, "first_draft"), isScored);
 
+/** The junior's first drafts per skill and day, and the month of the first one of all. */
+async function readFirstDrafts(tx: Transaction, juniorId: string) {
+  const days = await tx
+    .select({ skill: evidenceEvents.skillId, day, ...counts })
+    .from(evidenceEvents)
+    .where(and(eq(evidenceEvents.juniorId, juniorId), firstDrafts))
+    .groupBy(evidenceEvents.skillId, sql`2`)
+    .orderBy(sql`2`);
+  return { days, since: days[0] ? monthOf(days[0].day) : null };
+}
+
+/** One skill's numbers for a finished month, and the first month its trend depends on. */
+export async function estimateMonth(
+  tx: Transaction,
+  juniorId: string,
+  skillId: string,
+  month: Month,
+) {
+  const { days, since } = await readFirstDrafts(tx, juniorId);
+  const own = days.filter((one) => one.skill === skillId);
+  return {
+    ...estimate(own, wholeMonths(month), month, since),
+    trendStart: trendStart(own, month, since),
+  };
+}
+
 /**
  * One estimate for every skill of the organization, also without evidence. `month` is the
  * finished month the trend is about: for a snapshot (M6.3) the month that is the window.
@@ -50,13 +78,7 @@ export async function estimateSkills(
     .select({ uuid: skills.id, id: skills.key, area: skills.area, name: skills.name })
     .from(skills)
     .orderBy(asc(skills.key));
-  const days = await tx
-    .select({ skill: evidenceEvents.skillId, day, ...counts })
-    .from(evidenceEvents)
-    .where(and(eq(evidenceEvents.juniorId, juniorId), firstDrafts))
-    .groupBy(evidenceEvents.skillId, sql`2`)
-    .orderBy(sql`2`);
-  const since = days[0] ? monthOf(days[0].day) : null;
+  const { days, since } = await readFirstDrafts(tx, juniorId);
   return all.map(({ uuid, ...skill }) => ({
     skill,
     ...estimate(
