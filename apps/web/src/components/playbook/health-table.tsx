@@ -34,7 +34,10 @@ export function HealthTable({ health: { month, rules } }: { health: Health }) {
       <TableBody>
         {rules.map((rule) => (
           <TableRow key={rule.id}>
-            <TableHead scope="row" className="min-w-56 py-2 whitespace-normal max-sm:sticky max-sm:left-0 max-sm:min-w-40 max-sm:bg-background">
+            <TableHead
+              scope="row"
+              className="min-w-56 py-2 whitespace-normal max-sm:sticky max-sm:left-0 max-sm:min-w-40 max-sm:bg-background"
+            >
               <Link
                 to="/playbook/$id"
                 params={{ id: rule.id }}
