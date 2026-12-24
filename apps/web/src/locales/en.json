@@ -653,8 +653,38 @@
   },
   "team": {
     "loading": "Loading your team…",
-    "later": "The overview of the whole team isn't ready yet. You can open the page of each junior.",
-    "none": "No junior is assigned to you. Your firm's admin can change that."
+    "none": "No junior is assigned to you. Your firm's admin can change that.",
+    "name": "Team, {{month}}",
+    "about": "First drafts of {{month}}. Finished months only. Each junior sees the same numbers about themselves.",
+    "juniors": "Your juniors",
+    "hard": {
+      "title": "Hard for everyone: is the standard clear?",
+      "loading": "Loading the rules…",
+      "rule": "{{skill}}. At least half of the {{count}} juniors with enough checks had a problem more than half of the time.",
+      "ask": "When a rule is hard for most people, ask first whether it is clear as it is written, and whether the training covered it. Your firm's admin can change a rule in the playbook.",
+      "scope": "This looks at all juniors of the firm, not only your team, over the 90 days up to the end of {{month}}. It never says who.",
+      "none": "There is no rule to name for {{month}}. Either no rule was hard for at least half of the juniors, or fewer than 5 juniors had enough checks (3 for the same rule) to tell. This page can't say which."
+    },
+    "grid": {
+      "title": "Skills in {{month}}",
+      "compare": "Juniors get different work, so the same rate can mean different things. The names are in alphabetical order, and this table isn't a ranking.",
+      "chart": "The small charts show the rate of problems per month, for up to six months: the bottom line is 0%, the top line 100%, and a bar is the likely range. An empty month has no rate; the junior's page says why.",
+      "open": "Select a label to read what it means, and a name to open the junior's page.",
+      "skill": "Skill",
+      "junior": "Junior",
+      "counts": "{{problems}} of {{opportunities}} checks found a problem",
+      "of": ": {{skill}}, {{name}}"
+    },
+    "noNumbers": {
+      "title": "No numbers yet",
+      "why": "A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as a junior's. No check has counted for any of your juniors in the six months up to {{month}}.",
+      "meaning": "This says nothing about how much or how well they worked. Coaching works as usual in the meantime, and you can read what your juniors chose to share on their pages."
+    },
+    "notRecorded": {
+      "title": "Nothing recorded for {{month}}",
+      "about": "This doesn't mean that nothing was checked. A month's numbers are recorded in the first hours after it ends, and only from the month in which a junior started.",
+      "meaning": "“Not recorded” means that a junior has no numbers for this month, for example because they started later. It says nothing about their work."
+    }
   },
   "managerView": {
     "loading": "Loading the numbers…",
@@ -664,6 +694,7 @@
     "wrongMonth": "This month isn't over yet, so there are no numbers for it.",
     "lastMonth": "Show the last finished month",
     "same": "This is the page your manager opens about you, made from the same data. You both see everything in the frame below, word for word.",
+    "team": "Your manager also has a page about the whole team. It shows your labels, numbers, trends and months from this page next to those of the other juniors, and nothing more about you.",
     "sharing": {
       "title": "What you share",
       "about": "Your manager can read this work until you stop sharing it or its text is deleted.",

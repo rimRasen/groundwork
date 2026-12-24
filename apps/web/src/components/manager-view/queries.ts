@@ -1,9 +1,11 @@
-/** What a manager sees of a junior, and what the junior shares with them. */
+/** What a manager sees of their team and of a junior, and what the junior shares with them. */
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { answer, api } from "@/api";
 
 export type ManagerView = InferResponseType<(typeof api.me)["manager-view"]["$get"], 200>;
+export type TeamOverview = InferResponseType<typeof api.team.overview.$get, 200>;
+export type HardRules = InferResponseType<(typeof api.playbook)["hard-for-everyone"]["$get"], 200>;
 export type SharedExample = ManagerView["sharedExamples"][number];
 /** Before it is shared it has no id. Each kind of work keeps its own content. */
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
@@ -15,6 +17,20 @@ export const juniorsQuery = queryOptions({
   queryKey: ["team", "juniors"],
   queryFn: async () => (await answer(api.team.juniors.$get())).juniors,
 });
+
+/** For a manager: a month of all their juniors. */
+export const teamQuery = (month?: string) =>
+  queryOptions({
+    queryKey: ["team", "overview", month],
+    queryFn: (): Promise<TeamOverview> => answer(api.team.overview.$get(query(month))),
+  });
+
+/** The rules that were hard for everyone in the firm, up to the end of a month. No names. */
+export const hardRulesQuery = (month: string) =>
+  queryOptions({
+    queryKey: ["hard-for-everyone", month],
+    queryFn: (): Promise<HardRules> => answer(api.playbook["hard-for-everyone"].$get(query(month))),
+  });
 
 /** For a manager, about one of their juniors. */
 export const juniorQuery = (id: string, month?: string) =>

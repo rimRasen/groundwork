@@ -98,6 +98,11 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   }
   if (path === "/team/juniors") return Response.json({ juniors: [view.junior] });
   const [page, chosen] = path.split("?month=");
+  if (page === "/team/overview") {
+    const { month, months, skills, junior } = view;
+    return Response.json({ month, months, juniors: [{ ...junior, skills }], summary: null });
+  }
+  if (page === "/playbook/hard-for-everyone") return Response.json({ month: chosen, rules: [] });
   if (page === (role === "manager" ? "/team/juniors/lena" : "/me/manager-view")) {
     return Response.json(chosen ? { ...view, month: chosen } : view);
   }
