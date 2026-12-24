@@ -372,9 +372,12 @@ describe("what an admin decided", () => {
   });
 
   it("says that asking was fine, and lets the junior go on: the rule applies", async () => {
-    await open(viewOf([thread("one", { dispute: "rejected", level: 1, nextLevel: 2 })]));
+    const messages = [said("Take another look at one."), said("The rule applies. Let's go on.")];
+    await open(viewOf([thread("one", { dispute: "rejected", level: 1, nextLevel: 2, messages })]));
     expect(inside("one").getByText("Answered")).toBeVisible();
-    expect(inside("one").getByText(/It was fine to ask/)).toBeVisible();
+    // The mentor says it, so the page doesn't say it too, except while it is folded.
+    expect(inside("one").getByText("The rule applies. Let's go on.")).toBeVisible();
+    expect(inside("one").queryByText(/It was fine to ask/)).toBeNull();
     expect(inside("one").getByRole("button", { name: /^Short on time/ })).toBeVisible();
     // One dispute per conversation.
     expect(inside("one").queryByRole("button", { name: "I think this is wrong" })).toBeNull();

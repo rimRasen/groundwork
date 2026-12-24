@@ -49,7 +49,7 @@ async function checkedEmail() {
 
 for (const [decision, open, submit, answer] of [
   ["upheld", "The junior is right about", "Yes, the junior is right", /agrees with you/],
-  ["rejected", "The rule applies here", "Yes, the rule applies", /It was fine to ask/],
+  ["rejected", "The rule applies here", "Yes, the rule applies", /It was good to ask/],
 ] as const) {
   test(`a junior asks, an admin decides (${decision}), the junior reads it`, async ({
     page,
