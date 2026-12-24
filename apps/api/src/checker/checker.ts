@@ -85,9 +85,9 @@ export async function beginCheck(
       const { results, complete } = await askModel(ai, toJudge, work, checkId, signal);
       await asPerson(db, junior, async (tx) => {
         if (!(await lockUnfinished(tx, checkId))) return;
-        await store(tx, junior, checkId, results);
+        const judged = await store(tx, junior, checkId, results);
         await (complete ? succeed(tx, checkId) : fail(tx, checkId, startedAt));
-        await followCheck(tx, junior, checkId);
+        await followCheck(tx, junior, checkId, judged);
       });
     } catch (error) {
       await giveUp(error, startedAt);
@@ -137,9 +137,9 @@ async function checkWithCode(
     const findings = outcome.problems.map((problem) => ({ kind: "problem" as const, ...problem }));
     results.push({ ruleId, versionId, findings, lines: outcome.lines });
   }
-  await store(tx, junior, checkId, results);
+  const checked = await store(tx, junior, checkId, results);
   if (toJudge.length === 0) await succeed(tx, checkId);
-  await followCheck(tx, junior, checkId);
+  await followCheck(tx, junior, checkId, checked);
   if (toJudge.length === 0) return undefined;
   return { work, toJudge, startedAt: check.startedAt };
 }
@@ -179,12 +179,18 @@ async function askModel(
   return { results, complete };
 }
 
-/** Adds the results of rules that have none yet. The check must be locked. */
-async function store(tx: Transaction, junior: Person, checkId: string, results: Result[]) {
+/** Adds the results of rules that have none yet, and returns those rules. The check must be
+ * locked. */
+async function store(
+  tx: Transaction,
+  junior: Person,
+  checkId: string,
+  results: Result[],
+): Promise<Set<string>> {
   const owner = { organizationId: junior.organization.id, juniorId: junior.user.id, checkId };
   const stored = await rulesWithResult(tx, checkId);
-  for (const { ruleId, versionId: ruleVersionId, findings: found, lines } of results) {
-    if (stored.has(ruleId)) continue;
+  const added = results.filter(({ ruleId }) => !stored.has(ruleId));
+  for (const { versionId: ruleVersionId, findings: found, lines } of added) {
     await tx.insert(opportunities).values({
       ...owner,
       ruleVersionId,
@@ -195,6 +201,7 @@ async function store(tx: Transaction, junior: Person, checkId: string, results: 
       await tx.insert(findings).values({ ...owner, ruleVersionId, ...finding });
     }
   }
+  return new Set(added.map(({ ruleId }) => ruleId));
 }
 
 /** By rule and not by version: a rule may be edited before a failed check runs again. */

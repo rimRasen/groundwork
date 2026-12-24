@@ -61,9 +61,34 @@ All answer a `CheckView`. Errors: 404 `thread_not_found`; 409 `level_not_next`, 
 
 - When a conversation closes or is disputed, the next waiting one opens in the same answer.
 - A more severe finding that arrives late goes to the front of the waiting ones. It never replaces an open conversation.
-- **Until M5.4:** a closed conversation whose problem comes back stays closed, and the mentor says nothing itself after a revision ("That works now.", or the same hint once more).
 - **Fixed** needs a result: a thread closes only when the newest check did look at its rule and found nothing, or the rule no longer applies. While `pending` is `true` it stays as it is, also after a check that failed.
 - **Order of `threads`:** open ones in the order they opened, then waiting ones in the order they will open, then the rest. A waiting one whose rule is still `pending` isn't opened.
-- **Submitting** (M5.4) closes open and waiting threads as `overridden`. Their hints stay readable, and help still works as in the row `closed`.
+
+### After a revision
+What the next check does to a conversation. The mentor speaks at most once per conversation and check, when the result of its rule comes in.
+
+| The problem | `open` | `waiting` |
+|---|---|---|
+| is gone | "That works now.", closes as `fixed_after_*`, by its level | closes the same way, without a word |
+| is gone, but the text there didn't change (AI-judged rules only) | "I looked at this again, and it's fine as it is.", closes as `fine_as_it_is` | closes the same way, without a word |
+| is still at one of its places | the same hint again, once per level, then nothing | nothing |
+| is only at new places | "That works now." and a flag for the new place, in the same conversation; the level stays | nothing |
+
+- **The same place** is a best guess (`apps/api/src/mentor/match.ts`): in an email the words that took the place of the old ones, in a workpaper the same column of the same line (by its description) or legend entry (by its symbol). If something is missing, it is the same `location`.
+- **The text didn't change** means its whole paragraph and the words right before and after it, or its whole row in a workpaper. A model that finds the problem elsewhere on unchanged text gets the row "still at one of its places".
+- **A problem of another rule** gets its own conversation.
+- **A fixed problem that comes back** reopens its conversation as `waiting`: the outcome is cleared, the level stays, and its turn starts with an ordinary flag. If the junior has read the worked example since, it stays closed and the outcome becomes `revealed`. `revealed`, `short_on_time` and `fine_as_it_is` always stay closed.
+
+### On submit
+Submitting runs a new check, and its results close every open and waiting thread:
+
+| The problem | Outcome |
+|---|---|
+| is found | `overridden`, without a word |
+| is found, but only as an uncertain question | `fine_as_it_is`, which counts nowhere (mentor policy, "Outcomes") |
+| is gone | as after a revision |
+| has no result yet, or the check failed | none: it stays as it is until the check, or its retry, has one |
+
+Nothing opens any more. The hints stay readable, and help still works as in the row `closed`.
 
 **Who can see it:** the junior only. An admin sees a disputed finding, never the messages.

@@ -59,7 +59,7 @@ const overlap = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
 const shift = (span: Span, by: number) => ({ start: span.start + by, end: span.end + by });
 
 /** Blocks of text with an empty line between them. */
-function paragraphs(body: string): Span[] {
+export function paragraphs(body: string): Span[] {
   return [...body.matchAll(/\S[\s\S]*?(?=\r?\n[ \t]*\r?\n|\s*$)/g)].map((match) => ({
     start: match.index,
     end: match.index + match[0].length,
