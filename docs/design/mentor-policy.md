@@ -82,6 +82,7 @@ A reply is at most two sentences and follows the limits of the current level. If
 ## Always available
 - **"Short on time: show me the fix"** (D-014) goes straight to level 3, on every finding, with no question asked. Counted as `short_on_time`. The junior's manager never sees it, not even as a number. Bad: "Are you sure? You learn more by trying."
 - **"I think this is wrong"** opens a dispute with an optional reason. The mentor stops on that finding until an admin decides. Good: "Thanks. Someone will look at it. You can carry on." Bad: defending the finding.
+  - The admin decides once. If the junior was right, the conversation is over. If the rule does apply, it goes on where it stopped, with every hint still ahead, and the junior reads that it was fine to ask. Asking never counts against anyone.
 
 ## When the checker isn't sure
 A finding marked "question" is asked, never stated, at every level.

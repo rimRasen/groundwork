@@ -31,6 +31,9 @@ The policies look the role up in `members` through `app_role()`. The role is nev
   - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
   - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors. Readiness reports turn it into a yes or no per skill (D-029).
 - **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
+- **Two functions are for admins** (M8.3), and answer anyone else with nothing, like the two behind the policies (`app_finding_disputed`, `app_revision_disputed`):
+  - `app_disputed_work(dispute)`: the revision and every place of the disputed rule in it. The policy on `findings` stays at the one disputed.
+  - `app_rule_health()`: counts per rule. How often a rule applied and found something only from 5 juniors on.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
 - **A report's steps are checked by a trigger** (`readiness_report_steps`, M7.4), because a policy can't compare a row with what it was. Each step may change only its own columns, and `shared_at` and `finalized_at` are set by the database. A final report can't be changed by anyone, the owner of the tables included; only the name of a deleted manager is emptied. Nobody can delete a report: it goes with the junior's account.
 - **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists. `junior_comment` is not used: comments are per section, in `comments`.
@@ -79,7 +82,7 @@ So an abandoned item keeps its text for about 180 days after the last activity: 
 
 - **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
 - **Shared examples are deleted** in step 2, note included. Sharing isn't activity, so it doesn't keep the text any longer.
-- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone.
+- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
 - **Not covered:** database backups, and anything written to the API's log.
 
 The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.

@@ -28,6 +28,9 @@ function PlaybookPage() {
       <div className="grid gap-1">
         <PageTitle tab={t("nav.playbook")}>{t("nav.playbook")}</PageTitle>
         <p className="text-sm text-muted-foreground">{t("playbook.about")}</p>
+        <Link to="/playbook/health" className="w-fit text-sm underline underline-offset-4">
+          {t("playbook.health.open")}
+        </Link>
       </div>
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!playbook && !error && <p>{t("playbook.loading")}</p>}

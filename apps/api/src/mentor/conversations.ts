@@ -43,6 +43,9 @@ export const MOST_OPEN = 3;
  */
 export const REPLY_LIMIT_MS = 4_500;
 
+/** Whose conversations they are. An admin's decision changes them too. */
+type Owner = { user: { id: string }; organization: { id: string } };
+
 /** Not `now()`, the start of the transaction: messages of one transaction need an order. */
 const rightNow = sql`clock_timestamp()`;
 
@@ -57,7 +60,7 @@ const rightNow = sql`clock_timestamp()`;
  */
 export async function followCheck(
   tx: Transaction,
-  junior: Person,
+  junior: Owner,
   checkId: string,
   newRules: Set<string>,
 ) {
@@ -86,15 +89,16 @@ export async function followCheck(
 
 /**
  * The check no longer finds the problem. An exact rule is then satisfied, but a model may
- * also have changed its mind: without a change in the text that is no fix. About a waiting
- * one the mentor never spoke, so it says nothing now either.
+ * also have changed its mind: without a change in the text that is no fix. Neither is a rule
+ * that an admin switched off: nobody looked. About a waiting one the mentor never spoke, so
+ * it says nothing now either.
  */
-async function closeGone(tx: Transaction, junior: Person, thread: Thread, checkId: string) {
+async function closeGone(tx: Transaction, junior: Owner, thread: Thread, checkId: string) {
   const [now] = await tx
     .select({ id: checks.revisionId })
     .from(checks)
     .where(eq(checks.id, checkId));
-  const isFixed = await hasChanged(tx, thread, thread.places, now?.id);
+  const isFixed = !thread.isOff && (await hasChanged(tx, thread, thread.places, now?.id));
   if (thread.state === "open") {
     const text = isFixed ? replies.fixed : replies.fineAfterAll;
     await say(tx, junior, thread, { level: thread.level, text, source: "template" });
@@ -105,7 +109,7 @@ async function closeGone(tx: Transaction, junior: Person, thread: Thread, checkI
 /** The problem is still there after a revision. If it is only at new places now, the old ones
  * are confirmed and the new ones flagged. Otherwise the same hint comes again, once per level,
  * and only if the junior tried: they may have worked on another problem first. */
-async function followUp(tx: Transaction, junior: Person, thread: Thread) {
+async function followUp(tx: Transaction, junior: Owner, thread: Thread) {
   const { places, placesBefore, level } = thread;
   const topic = await topicOf(tx, thread);
   const was = await workOf(tx, placesBefore[0]?.revisionId);
@@ -165,7 +169,7 @@ const FIXED = {
 /** Every rule with a finding gets a conversation, or keeps the one it has. One that was fixed
  * waits for its turn again, unless the junior has read the worked example since then. One that
  * an admin still has to decide about stays exactly as it is. */
-async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
+async function linkFindings(tx: Transaction, junior: Owner, check: SeenFrom) {
   const found = await tx
     .selectDistinct({ ruleId: ruleVersions.ruleId, ruleVersionId: ruleVersions.id })
     .from(findings)
@@ -222,7 +226,7 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
 
 /** Fills the free places, from what the newest check found: a waiting one whose rule has no
  * result yet stays where it is. After submitting nothing opens any more. */
-async function openNext(tx: Transaction, junior: Person, check: SeenFrom) {
+async function openNext(tx: Transaction, junior: Owner, check: SeenFrom) {
   if (check.trigger === "submit") return;
   const threads = await loadThreads(tx, check);
   const free = MOST_OPEN - threads.filter((thread) => thread.state === "open").length;
@@ -235,6 +239,50 @@ async function openNext(tx: Transaction, junior: Person, check: SeenFrom) {
     const flag = hint(0, await topicOf(tx, thread));
     await say(tx, junior, thread, { ...flag, source: "template" });
   }
+}
+
+// --- After an admin's decision -----------------------------------------------------------
+
+/**
+ * Upheld: there was no problem, so the conversation is over, whatever had become of it.
+ *
+ * Rejected: it goes on as if the dispute had never stopped it. One that waited for the admin
+ * waits for its turn again and keeps its level. If the junior looked at the fix in the
+ * meantime there is nothing left to say, so it closes like any other "short on time": that is
+ * the only way to level 3 while a dispute is open. Then the newest check has its say, because
+ * the ones since the dispute left the conversation alone.
+ *
+ * The caller has locked the item, stored the decision and acts as the system.
+ */
+export async function followDecision(
+  tx: Transaction,
+  about: { workItemId: string; ruleId: string },
+  decision: "upheld" | "rejected",
+) {
+  const [thread] = await tx
+    .select()
+    .from(mentorThreads)
+    .where(
+      and(eq(mentorThreads.workItemId, about.workItemId), eq(mentorThreads.ruleId, about.ruleId)),
+    );
+  if (!thread) throw new Error("a dispute without a conversation");
+  const isThis = eq(mentorThreads.id, thread.id);
+  if (decision === "upheld") {
+    const closedAt = sql`coalesce(${mentorThreads.closedAt}, ${rightNow})`;
+    await tx
+      .update(mentorThreads)
+      .set({ state: "closed", outcome: "disputed_upheld", closedAt })
+      .where(isThis);
+    await recordCoaching(tx, thread.id);
+    return;
+  }
+  if (thread.state === "disputed") {
+    if (thread.level === 3) await close(tx, thread.id, "short_on_time");
+    else await tx.update(mentorThreads).set({ state: "waiting" }).where(isThis);
+  }
+  const junior = { user: { id: thread.juniorId }, organization: { id: thread.organizationId } };
+  const { checkId } = await newestCheck(tx, about.workItemId);
+  await followCheck(tx, junior, checkId, new Set());
 }
 
 // --- What the junior does ----------------------------------------------------------------
@@ -274,8 +322,8 @@ export function showFix(db: Database, junior: Person, id: string) {
 }
 
 /**
- * "I think this is wrong": the mentor stops until an admin decides (M8.3). One per
- * conversation, on the first place the newest check found, so that is all an admin can read.
+ * "I think this is wrong": the mentor stops until an admin decides (disputes.ts). One per
+ * conversation, stored on the first place the newest check found. It is about all of them.
  * A closed one keeps its state and outcome until then.
  */
 export function openDispute(db: Database, junior: Person, id: string, reason?: string) {
@@ -430,7 +478,7 @@ type Said = {
   author?: "mentor" | "junior";
 };
 
-async function say(tx: Transaction, junior: Person, thread: Thread, said: Said) {
+async function say(tx: Transaction, junior: Owner, thread: Thread, said: Said) {
   await tx.insert(mentorMessages).values({
     organizationId: junior.organization.id,
     juniorId: junior.user.id,
@@ -528,5 +576,9 @@ async function sectionOf(tx: Transaction, source: Topic["rule"]["source"]): Prom
 const timesBefore = (tx: Transaction, thread: Thread) =>
   tx.$count(
     mentorThreads,
-    and(eq(mentorThreads.ruleId, thread.ruleId), lt(mentorThreads.createdAt, thread.createdAt)),
+    and(
+      eq(mentorThreads.juniorId, thread.juniorId),
+      eq(mentorThreads.ruleId, thread.ruleId),
+      lt(mentorThreads.createdAt, thread.createdAt),
+    ),
   );

@@ -56,11 +56,11 @@ All answer a `CheckView`. Errors: 404 `thread_not_found`; 409 `level_not_next`, 
 |---|---|---|---|---|
 | `waiting` | `thread_waiting` | `thread_waiting` | yes | yes |
 | `open` | yes | yes | yes | yes |
-| `disputed` | `thread_disputed` | `thread_disputed` | shows the fix, stays disputed | nothing changes |
+| `disputed` | `thread_disputed` | `thread_disputed` | shows the fix, stays disputed until decided | nothing changes |
 | `closed` | shows more, outcome stays | `thread_closed` | shows the fix, outcome stays | yes, outcome stays until decided |
 
 - **Short on time** shows only the worked example: no flag or question first, also on a `waiting` one. Once level 3 was shown it changes nothing.
-- **A dispute** is one per conversation, for good, and is stored on the first place that the newest check with a result found. That finding and its revision are all an admin can read. The mentor answers with one fixed sentence. No answer repeats the reason. A reason of only spaces counts as none.
+- **A dispute** is one per conversation, for good, and is stored on the first place that the newest check with a result found. An admin can read that revision and every place where its check found the rule, nothing else. The mentor answers with one fixed sentence. No answer repeats the reason. A reason of only spaces counts as none.
 - Pressed at the same moment, short on time and a dispute both count. The first one decides whether the conversation is `closed` or `disputed`.
 - When a conversation closes or is disputed, the next waiting one opens in the same answer.
 - A more severe finding that arrives late goes to the front of the waiting ones. It never replaces an open conversation.
@@ -83,6 +83,16 @@ What the next check does to a conversation. The mentor speaks at most once per c
 - **A fixed problem that comes back** reopens its conversation as `waiting`: the outcome is cleared, the level stays, and its turn starts with an ordinary flag. If the junior has read the worked example since, it stays closed and the outcome becomes `revealed`. `revealed`, `short_on_time` and `fine_as_it_is` always stay closed.
 - **While a dispute is open** no check changes the conversation, whatever it finds: a `disputed` one stays disputed, and a `closed` one keeps its outcome, also when its problem comes back. Its rule keeps the version it was disputed under.
 
+### After a decision
+An admin decides once ([reports-and-admin.md](reports-and-admin.md#a-decision)). `dispute` says how, and the web app has the sentence for it; the mentor says nothing of its own.
+
+- **Upheld:** closed as `disputed_upheld`, for good. No later check opens it again, also not for a new problem of the same rule in this piece of work.
+- **Rejected, still `disputed`:** it becomes `waiting` at the level it had, and the newest check decides as for any other: its turn starts with an ordinary flag, it closes as fixed if the problem is gone, or as `overridden` if the work was submitted with it. If the junior had read the fix meanwhile ("short on time"), there is nothing left to hint at, so it closes as `short_on_time`.
+- **Rejected, already `closed`:** it keeps its outcome. A fixed one whose problem came back while the dispute was open reopens now.
+
+### A rule that is switched off
+Its open and waiting conversations close at the next check as `fine_as_it_is`: the junior fixed nothing, and it counts nowhere.
+
 ### On submit
 Submitting runs a new check, and its results close every open and waiting thread. A disputed one stays disputed:
 
@@ -95,4 +105,4 @@ Submitting runs a new check, and its results close every open and waiting thread
 
 Nothing opens any more. The hints stay readable, and help still works as in the row `closed`.
 
-**Who can see it:** the junior only. An admin sees a disputed finding, never the messages.
+**Who can see it:** the junior only. An admin sees a disputed finding, never the messages. Managers and other juniors never learn that there was a dispute.
