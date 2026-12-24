@@ -24,9 +24,10 @@ const HEADINGS: Record<Horizon, string> = {
   twoWeeks: "After 2 weeks (the first one from day 14, before day 28)",
   sixWeeks: "After 6 weeks (the first one from day 42, before day 70)",
 };
-const HEAD = [
-  "| | Coached | Answered | Juniors | Repeated | Not coached again in between | Before → after | No answer yet | Too late | Shared |",
-  "|---|---|---|---|---|---|---|---|---|---|",
+/** At the next opportunity nothing can have happened in between, so that column is left out. */
+const headOf = (horizon: Horizon) => [
+  `| | Coached | Answered | Juniors | Repeated |${horizon === "next" ? "" : " Not coached again in between |"} Before → after | No answer yet | Too late | Shared |`,
+  `|${"---|".repeat(horizon === "next" ? 9 : 10)}`,
 ];
 
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`;
@@ -56,7 +57,8 @@ function row(name: string, problems: Problem[], horizon: Horizon): string {
   const cells = [
     ...[name, all.coached, all.answered, people.size],
     sayCounts({ opportunities: all.answered, problems: all.repeated }),
-    ...[sayCounts(all.alone), compared, all.waiting, all.missed, all.shared],
+    ...(horizon === "next" ? [] : [sayCounts(all.alone)]),
+    ...[compared, all.waiting, all.missed, all.shared],
   ];
   return `| ${cells.join(" | ")} |`;
 }
@@ -83,7 +85,7 @@ export function renderCoachingReport({ histories, now, unscored, rule }: ReportI
   if (problems.length === 0) return `No coached problem of a scored rule yet. ${left}\n`;
   const ruleIds = [...new Set(problems.map(({ ruleId }) => ruleId))].sort();
   const table = (horizon: Horizon) => [
-    ...HEAD,
+    ...headOf(horizon),
     row("**All**", problems, horizon),
     ...COACHED_OUTCOMES.map((outcome) =>
       row(

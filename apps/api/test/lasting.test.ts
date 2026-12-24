@@ -216,9 +216,7 @@ describe("the owner's report", () => {
       }),
     );
     // Four of the five problems came back in the next first draft, for each of the two.
-    expect(report).toContain(
-      "| COMM-DIS-01 | 10 | 10 | 2 | 8 of 10, 80% (54%–93%) | 8 of 10, 80% (54%–93%) |",
-    );
+    expect(report).toContain("| COMM-DIS-01 | 10 | 10 | 2 | 8 of 10, 80% (54%–93%) |");
     expect(report).toContain("1 coached problem(s) are left out");
     expect(report).not.toMatch(/junior-|lasting-test|@/);
     for (const id of Object.values(firm.ids)) expect(report).not.toContain(id);

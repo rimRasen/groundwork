@@ -35,6 +35,10 @@ test("a junior's page matches the worked example", async ({ page }) => {
     "3 of 20 checks found a problem (15%), likely between 6% and 32%",
   );
   await expect(page.getByText("You fixed 2 of 3 problems yourself.")).toBeVisible();
+  // Coached last month, so nothing can have lasted six weeks yet.
+  await expect(page.getByRole("region", { name: "What you've made stick" })).toContainText(
+    "No rule to name yet.",
+  );
   const tone = page.getByRole("region", { name: "Professional tone" });
   await expect(tone).toContainText("Not enough evidence yet");
   await expect(tone).not.toContainText("%");
