@@ -92,7 +92,7 @@ function RulePage({ id }: { id: string }) {
       {/* A new title takes the focus when it arrives, so the notice then takes it back. */}
       {notice && <Notice key={title} text={notice} />}
       {error && <LoadError error={error} onRetry={() => void one.refetch()} />}
-      <RuleSwitch rule={rule} />
+      <RuleSwitch rule={rule} title={title} />
       {!rule.scored && (
         <p className="text-sm text-muted-foreground">{t("playbook.notScoredAbout")}</p>
       )}

@@ -22,6 +22,7 @@
     "team": "Team",
     "people": "People",
     "playbook": "Playbook",
+    "disputes": "Disputes",
     "who": "{{name}} · {{role}}",
     "signOut": "Sign out"
   },
@@ -112,10 +113,40 @@
     "notScoredAbout": "Juniors are coached on this rule, but it doesn't count in any rate until the check is shown to be reliable for this version.",
     "switch": {
       "label": "Rule is on",
+      "labelFor": "{{title}} is on",
       "onAbout": "New work is checked against this rule.",
       "offAbout": "New work isn't checked against this rule, and nothing is counted for it. Its history stays.",
       "turnedOn": "{{title}} is on.",
       "turnedOff": "{{title}} is off."
+    },
+    "health": {
+      "open": "See how each rule does",
+      "title": "Rule health",
+      "about": "A rule with many upheld disputes is wrong, not the juniors. Rewrite it, or switch it off until it is better.",
+      "loading": "Counting…",
+      "opportunities": "Used on",
+      "findings": "Found a problem in",
+      "disputes": "Disputed",
+      "upheld": "Upheld",
+      "falseAlarms": "Known false alarms",
+      "waiting_one": "{{count}} to decide",
+      "waiting_other": "{{count}} to decide",
+      "heldBack": "Fewer than 5 juniors",
+      "hard": "Hard for everyone in {{month}}",
+      "rate": {
+        "known": "{{upheld}} of {{findings}} ({{rate}}%), likely between {{low}}% and {{high}}%",
+        "tooFew_zero": "Nothing found yet",
+        "tooFew_one": "{{upheld}} of {{count}}, too few for a rate",
+        "tooFew_other": "{{upheld}} of {{count}}, too few for a rate",
+        "heldBack": "Not shown for fewer than 5 juniors"
+      },
+      "how": {
+        "title": "How to read this table",
+        "counts": "Each piece of work counts once per rule, however often it was checked. Counting starts again when an edit changes what the rule checks. A new title, severity, source or guiding question keeps the counts.",
+        "falseAlarms": "A false alarm is known only when a junior disputed it and an admin agreed. Others may have gone unnoticed, so the real share can be higher. A rate is shown from 5 pieces of work with a problem, with the range it is likely in.",
+        "heldBack": "When fewer than 5 juniors had a rule checked, how often it found something would say too much about one person. So that isn't shown. Disputes are, because you see each of them anyway.",
+        "off": "A rule that is off isn't checked in new work, and nothing is counted for it. Its history stays. Open conversations about it close at the next check of a changed text, without counting for or against anyone."
+      }
     },
     "details": "The rule in detail",
     "appliesWhen": "Applies when",
@@ -289,6 +320,56 @@
       "wp-totals": "The totals",
       "wp-legend": "The legend",
       "wp-conclusion": "The conclusion"
+    }
+  },
+  "disputes": {
+    "about": "Problems that Groundwork found and a junior thinks aren't any. You decide about the rule in this one case. Managers never see a dispute, nor what was decided.",
+    "who": "Groundwork doesn't tell you who asked. The work is shown as it was checked, so a signature or initials can still give it away. Judge the rule, not the person.",
+    "which": "Which disputes",
+    "queues": {
+      "open": "To decide",
+      "decided": "Decided",
+      "expired": "Never decided"
+    },
+    "expiredAbout": "The text of these was deleted 90 days after the work was closed, before anyone had decided. Nobody can judge them any more, so nothing changes: the finding still counts as it did, and the rule's false alarms don't include it.",
+    "loading": "Loading the disputes…",
+    "none": {
+      "open": "Nothing to decide at the moment.",
+      "decided": "Nothing has been decided yet.",
+      "expired": "None. Every dispute was decided in time, or still can be."
+    },
+    "more": "Show more",
+    "on": "Disputed on {{day}}",
+    "states": {
+      "upheld": "The junior was right",
+      "rejected": "The rule applied",
+      "expired": "Never decided"
+    },
+    "changed": "This rule has been changed since. You see the version this work was checked with.",
+    "now": "See the rule as it is now",
+    "wholeRule": "Read the whole rule",
+    "reason": "The junior says:",
+    "quote": "“{{reason}}”",
+    "noReason": "No reason was given.",
+    "places_one": "This rule found {{count}} place, marked below.",
+    "places_other": "This rule found {{count}} places, marked below. Your decision is about all of them.",
+    "unsure": "Groundwork asked the junior about it, because it was not sure.",
+    "textGone": "The text of this work has been deleted.",
+    "upheld": {
+      "open": "The junior is right",
+      "openFor": "The junior is right about: {{title}}",
+      "title": "This was not a problem?",
+      "about": "The conversation closes, and the junior reads that you agree. If the first check had found this too, it now counts as correct there, also in the numbers of its month unless a final report uses them. You can't change this later.",
+      "submit": "Yes, the junior is right",
+      "done": "Decided: the junior was right about “{{title}}”. It counts as a false alarm of the rule."
+    },
+    "rejected": {
+      "open": "The rule applies",
+      "openFor": "The rule applies here: {{title}}",
+      "title": "The rule applies here?",
+      "about": "The finding stays, and the conversation goes on where it stopped. The junior reads that an admin looked at it, not who. You can't change this later.",
+      "submit": "Yes, the rule applies",
+      "done": "Decided: the rule “{{title}}” applies there. The junior can go on."
     }
   },
   "work": {
@@ -479,8 +560,12 @@
       "wrong": "I think this is wrong",
       "dispute": {
         "reason": "Why? You can leave this empty.",
-        "about": "An admin of your firm reads this, together with the text you checked. Your manager doesn't see it.",
+        "about": "An admin of your firm reads this, together with the text you checked. They aren't told who you are, but a signature in the text can show it. Your manager doesn't see any of this.",
         "send": "Send to an admin"
+      },
+      "decided": {
+        "upheld": "An admin looked at this and agrees with you: it isn't a problem. You don't need to change it. Thank you for saying so.",
+        "rejected": "An admin looked at this and thinks the rule does apply here. It was fine to ask, and asking never counts against you."
       },
       "section": {
         "name": "Section {{section}}",
@@ -491,6 +576,8 @@
       "tags": {
         "unsure": "Not sure",
         "admin": "With an admin",
+        "upheld": "You were right",
+        "rejected": "Answered",
         "fixed": "Fixed",
         "shown": "Example shown",
         "asItWas": "Submitted as it was",
@@ -787,6 +874,9 @@
     "junior_not_found": "This junior has another manager now, or the address is wrong.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
+    "already_decided": "Another admin has decided about this in the meantime, and that counts. You find it under “Decided”.",
+    "dispute_expired": "The text of this work has been deleted in the meantime, so nobody can decide about it any more.",
+    "dispute_not_found": "This dispute isn't here any more. Reload the page.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."
   },

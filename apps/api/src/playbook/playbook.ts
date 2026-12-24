@@ -280,8 +280,22 @@ export async function editRule(
   }
 }
 
-export function switchRule(db: Database, admin: Person, key: string, enabled: boolean) {
+/**
+ * `from` is the version the admin was looking at. Someone who switches a rule off because of
+ * its false alarms must not hit a version that has just been repaired.
+ */
+export function switchRule(
+  db: Database,
+  admin: Person,
+  key: string,
+  enabled: boolean,
+  from?: number,
+) {
   return asPerson(db, admin, async (tx) => {
+    if (from !== undefined) {
+      const [latest] = await latestVersions(tx, admin.organization.id, key);
+      if (latest && latest.version !== from) throw new AppError("rule_changed", 409);
+    }
     const changed = await tx
       .update(rules)
       .set({ enabled })

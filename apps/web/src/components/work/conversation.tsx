@@ -84,14 +84,20 @@ export function Conversation(props: Props) {
   const error = step.error ?? send.error;
   const isOpen = state === "open";
   const isClosed = state === "closed";
+  const { dispute } = thread;
+  const isDecided = dispute === "upheld" || dispute === "rejected";
   const tag =
-    thread.dispute === "open"
+    dispute === "open"
       ? "admin"
-      : isClosed
-        ? outcomeOf(thread, isFound)
-        : thread.kind === "question"
-          ? "unsure"
-          : undefined;
+      : dispute === "upheld"
+        ? "upheld"
+        : isClosed
+          ? outcomeOf(thread, isFound)
+          : dispute === "rejected"
+            ? "rejected"
+            : thread.kind === "question"
+              ? "unsure"
+              : undefined;
   const isReadAgain = isOpen && thread.pending && check.view?.status === "running";
   const always = (isUnfolded || !isClosed) && (level < 3 || !thread.dispute) && !isDisputing;
   const flag = thread.messages[0]?.text;
@@ -135,6 +141,10 @@ export function Conversation(props: Props) {
 
       {!isUnfolded && isOpen && !isChanged && flag && (
         <p className="line-clamp-1 text-muted-foreground">{flag}</p>
+      )}
+      {/* The mentor says it too. The junior asked, so the answer isn't hidden by folding it. */}
+      {isDecided && !isUnfolded && (
+        <p className="text-foreground">{t(`work.mentor.decided.${dispute}`)}</p>
       )}
       {isUnfolded && (
         <>

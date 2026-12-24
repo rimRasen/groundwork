@@ -39,6 +39,26 @@ export function sayNumbers(
   });
 }
 
+/** How often a rule is known to have been wrong, for admins (M8.3). `findings` is null when it
+ * is held back, because it would be about too few people. */
+export function sayFalseAlarms(
+  t: TFunction,
+  rule: {
+    findings: number | null;
+    upheld: number;
+    falseAlarms: { range: { low: number; high: number } } | null;
+  },
+) {
+  const { findings, upheld, falseAlarms } = rule;
+  if (findings === null) return t("playbook.health.rate.heldBack");
+  if (!falseAlarms) return t("playbook.health.rate.tooFew", { count: findings, upheld });
+  const { low, high } = falseAlarms.range;
+  return t("playbook.health.rate.known", {
+    ...{ upheld, findings, rate: rateOf({ problems: upheld, opportunities: findings }) },
+    ...{ low: percent(low), high: percent(high) },
+  });
+}
+
 /**
  * The same for one month of a list. `recorded` has the months whose numbers were frozen: a
  * month outside it isn't a month without checks. The live page has no such list.

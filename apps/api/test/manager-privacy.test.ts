@@ -158,6 +158,9 @@ const calls = (): Record<string, Call[]> => {
       403,
       { enabled: true },
     ),
+    "GET /admin/disputes": one("/admin/disputes", 403),
+    "PUT /admin/disputes/:id": one(`/admin/disputes/${work.id}`, 403, { decision: "upheld" }),
+    "GET /admin/rules/health": one("/admin/rules/health", 403),
     "GET /work-items": one("/work-items", 403),
     "POST /work-items": one("/work-items", 403, {}),
     "POST /work-items/workpaper": one("/work-items/workpaper", 403, new FormData()),
@@ -298,4 +301,29 @@ describe("what a manager can learn", () => {
     const manager = await everyRow("manager");
     for (const table of COACHING) expect(manager[table], table).toEqual([]);
   });
+
+  it.each(["rejected", "upheld"])(
+    "is the same after an admin decided: %s, and so for another junior",
+    async (decision) => {
+      const { view } = await checkedEmail();
+      const twoPlaces = view.threads.find(
+        ({ id }) => view.findings.filter(({ threadId }) => threadId === id).length === 2,
+      );
+      const seen = async () => ({
+        manager: [await everyAnswer("manager"), await everyRow("manager")],
+        otherJunior: await everyAnswer("otherJunior"),
+      });
+      const before = await seen();
+      const change = { reason: REASON };
+      const after = await asJunior("POST", `/threads/${twoPlaces?.id}/dispute`, change);
+      expect(await seen()).toEqual(before);
+      const list = await firm.call("admin", "GET", "/admin/disputes");
+      const { items } = (await list.json()) as { items: { id: string }[] };
+      const id = items.at(-1)?.id;
+      const res = await firm.call("admin", "PUT", `/admin/disputes/${id}`, { decision });
+      expect(res.status).toBe(200);
+      expect(after.threads.find((t) => t.id === twoPlaces?.id)?.dispute).toBe("open");
+      expect(await seen()).toEqual(before);
+    },
+  );
 });

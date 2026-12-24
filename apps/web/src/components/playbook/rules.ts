@@ -26,6 +26,14 @@ export const ruleQuery = (id: string) =>
     queryFn: () => answer(api.playbook.rules[":id"].$get({ param: { id } })),
   });
 
+export type Health = InferResponseType<(typeof api.admin.rules.health)["$get"], 200>;
+
+/** How each rule does. Part of the playbook, so switching a rule reads it again. */
+export const healthQuery = queryOptions({
+  queryKey: [...PLAYBOOK, "health"],
+  queryFn: () => answer(api.admin.rules.health.$get()),
+});
+
 /** The text of one section of a standard. */
 export const sectionQuery = ({ document, section }: Rule["source"]) =>
   queryOptions({

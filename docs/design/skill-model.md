@@ -59,13 +59,13 @@ When a thread on a finding closes, it writes one `coaching` event with its outco
 | `short_on_time` | the junior pressed "Short on time" (D-014) |
 | `overridden` | the work was submitted with the finding still open |
 | `disputed_upheld` | the junior's dispute was accepted: the finding was wrong |
-| `disputed_rejected` | the dispute was rejected; the thread reopens and closes later with another outcome |
+| `disputed_rejected` | not used: after a rejected dispute the thread reopens and closes later with another outcome. The dispute itself says it was rejected |
 
 A first draft without the problem is `first_draft: correct`; there is no coaching event because there was nothing to coach.
 
 ### Disputes
 
-An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's false-positive count goes up (M8.3). The snapshot of the month the work belongs to is calculated again, so managers and the junior both see the corrected number. The one exception: a month used by a readiness report that is already final stays as it was (D-024).
+An upheld dispute means the junior was right. Its finding's `first_draft` event changes from `error` to `correct` with status `corrected`, and the rule's count of false alarms goes up ([rule health](api/reports-and-admin.md#rule-health)). The snapshot of the month the work belongs to is calculated again, so managers and the junior both see the corrected number. The one exception: a month used by a readiness report that is already final stays as it was (D-024).
 
 ## The skill estimate
 

@@ -7,19 +7,27 @@ import { Label } from "@/components/ui/label";
 import { errorText } from "@/error-text";
 import { PLAYBOOK, type RuleNow } from "./rules";
 
-export function RuleSwitch({ rule }: { rule: Pick<RuleNow, "id" | "enabled" | "rule"> }) {
+type Props = {
+  rule: Pick<RuleNow, "id" | "enabled" | "version">;
+  title: string;
+  /** In a table: the page around it says what the switch does. */
+  compact?: boolean;
+};
+
+export function RuleSwitch({ rule, title, compact = false }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const client = useQueryClient();
   const change = useMutation({
     mutationFn: async (enabled: boolean) => {
       const param = { id: rule.id };
-      await answer(api.admin.playbook.rules[":id"].enabled.$put({ param, json: { enabled } }));
-      await client.invalidateQueries({ queryKey: PLAYBOOK });
+      const json = { enabled, version: rule.version };
+      await answer(api.admin.playbook.rules[":id"].enabled.$put({ param, json }));
     },
+    // Also when it was refused: someone else may have changed the rule.
+    onSettled: () => client.invalidateQueries({ queryKey: PLAYBOOK }),
   });
   const on = change.isPending ? change.variables : rule.enabled;
-  const { title } = rule.rule;
   return (
     <div className="grid gap-1 text-sm">
       <div className="flex items-center gap-2">
@@ -31,22 +39,28 @@ export function RuleSwitch({ rule }: { rule: Pick<RuleNow, "id" | "enabled" | "r
           className="size-4 shrink-0"
           checked={on}
           aria-checked={on}
-          aria-describedby={`${id}-about`}
+          {...(compact
+            ? { "aria-label": t("playbook.switch.labelFor", { title }) }
+            : { "aria-describedby": `${id}-about` })}
           onChange={(event) => {
             if (!change.isPending) change.mutate(event.target.checked);
           }}
         />
-        <Label htmlFor={id}>{t("playbook.switch.label")}</Label>
+        <Label htmlFor={id}>
+          {compact ? t(on ? "playbook.on" : "playbook.off") : t("playbook.switch.label")}
+        </Label>
       </div>
-      <p id={`${id}-about`} className="text-muted-foreground">
-        {t(on ? "playbook.switch.onAbout" : "playbook.switch.offAbout")}
-      </p>
+      {!compact && (
+        <p id={`${id}-about`} className="text-muted-foreground">
+          {t(on ? "playbook.switch.onAbout" : "playbook.switch.offAbout")}
+        </p>
+      )}
       <p role="status" className="sr-only">
         {change.isSuccess &&
           t(rule.enabled ? "playbook.switch.turnedOn" : "playbook.switch.turnedOff", { title })}
       </p>
       {change.error && (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="whitespace-normal text-destructive">
           {errorText(t, change.error)}
         </p>
       )}
