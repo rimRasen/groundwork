@@ -686,16 +686,45 @@ export const readinessReports = pgTable(
     periodStart: date().notNull(),
     periodEnd: date().notNull(),
     state: reportState().notNull().default("draft"),
-    /** Skill numbers and rule-based statements. Never a score or a recommendation (D-016). */
+    /**
+     * Skill numbers and rule-based statements, frozen when the report becomes final; `{}`
+     * until then. Never a score or a recommendation (D-016).
+     */
     content: jsonb().notNull(),
+    /** Not used: comments are per section. The policies and the trigger keep it empty. */
     juniorComment: text(),
+    /** The junior's words, `[{ section, text }]`. */
+    comments: jsonb().notNull().default([]),
     createdAt: createdAt(),
+    /** Set by the database, like `finalizedAt`: the waiting time counts from here. */
+    sharedAt: at(),
     finalizedAt: at(),
   },
+  // What may change in which state is decided by the trigger `readiness_report_steps`
+  // (migration readiness_reports). There is no delete policy: a report goes with the junior.
   (t) => [
     index().on(t.juniorId),
-    write("manager_writes", sql`${inOrganization} and app_manages(junior_id)`),
+    read("managers_read", sql`${inOrganization} and app_manages(junior_id)`),
+    pgPolicy("managers_add_drafts", {
+      for: "insert",
+      withCheck: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
+        and state = 'draft' and period_start <= period_end and content = '{}'::jsonb
+        and comments = '[]'::jsonb and junior_comment is null
+        and shared_at is null and finalized_at is null`,
+    }),
+    pgPolicy("managers_share_and_finalize", {
+      for: "update",
+      using: sql`${inOrganization} and app_manages(junior_id) and state <> 'final'`,
+      withCheck: sql`${inOrganization} and app_manages(junior_id)`,
+    }),
     read("junior_reads_shared", sql`${isOwner} and state <> 'draft'`),
+    pgPolicy("junior_comments", {
+      for: "update",
+      using: sql`${isOwner} and state in ('shared', 'commented')`,
+      withCheck: sql`${isOwner} and state in ('shared', 'commented')`,
+    }),
+    /** An upheld dispute leaves the months of a final report alone (D-024). */
+    read("jobs_read_final", sql`${system} and state = 'final'`),
   ],
 );
 
@@ -780,4 +809,5 @@ export const NOT_WORK_TEXT = [
   "findings.span",
   "readiness_reports.content",
   "readiness_reports.junior_comment",
+  "readiness_reports.comments",
 ];

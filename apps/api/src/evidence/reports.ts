@@ -1,0 +1,289 @@
+/**
+ * Readiness reports (M7.4, D-016): what the frozen months of a period show about a junior,
+ * for a decision that people make. There is no score, no total and no recommendation, and
+ * nothing in it comes from anywhere but `skill_snapshots` and the junior's own comments.
+ *
+ * draft (managers only) → shared → commented → final. Until it is final a report has no
+ * numbers of its own: each reading takes them from the snapshots, so a month corrected after
+ * an upheld dispute is right everywhere. Final freezes them (D-024). Which step is allowed,
+ * and by whom, is enforced by the database as well (migration `readiness_reports`).
+ */
+import {
+  monthOf,
+  type Readiness,
+  rangeOf,
+  rateOf,
+  readinessOf,
+  wholeMonths,
+} from "@groundwork/core";
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { z } from "zod";
+import type { Person } from "../auth/auth.js";
+import type { Database } from "../db/client.js";
+import { asPerson, type Transaction } from "../db/request.js";
+import { readinessReports, users } from "../db/schema.js";
+import { AppError } from "../errors.js";
+import { MonthText, monthsIn, readSnapshots, skillsIn } from "./manager-view.js";
+import type { Estimate } from "./progress.js";
+
+export const ReportPeriod = z.object({ from: MonthText, to: MonthText });
+export type ReportPeriod = z.infer<typeof ReportPeriod>;
+
+export const ReportComments = z.object({
+  comments: z
+    .array(
+      z.object({
+        section: z.enum(["skills", "strengths", "needs_support"]),
+        // PostgreSQL can't store the null character.
+        text: z
+          .string()
+          .trim()
+          .min(1)
+          .max(2_000)
+          .refine((text) => !text.includes(String.fromCharCode(0))),
+      }),
+    )
+    .refine((all) => new Set(all.map((one) => one.section)).size === all.length),
+});
+export type ReportComments = z.infer<typeof ReportComments>;
+
+/** A skill in one of the two lists, with the evidence for it. The sentence comes in M7.5. */
+export type Statement = { skill: Estimate["skill"] } & Readiness;
+type Content = { skills: Estimate[]; strengths: Statement[]; needsSupport: Statement[] };
+
+/** What a reader must always be told next to the numbers. The web app has the sentences. */
+const NOTES = [
+  "measured_before_groundworks_help",
+  "other_tools_may_have_been_used",
+  "people_decide",
+] as const;
+type Note = (typeof NOTES)[number] | "junior_has_not_commented";
+
+/** The report's numbers, from the months as they are now. Skills are in the usual order. */
+async function contentOf(
+  tx: Transaction,
+  juniorId: string,
+  { from, to }: ReportPeriod,
+  now: Date,
+): Promise<Content> {
+  const rows = await readSnapshots(tx, [juniorId], now);
+  const content: Content = { skills: [], strengths: [], needsSupport: [] };
+  // The trend is the one frozen for the last month, as on the junior's page.
+  for (const { skill, trend } of skillsIn(to, rows)) {
+    const months = rows
+      .filter((row) => row.skill.id === skill.id && row.month >= from && row.month <= to)
+      .map(({ month, opportunities, problems }) => ({ month, opportunities, problems }));
+    const { list, statement } = readinessOf(months);
+    const { opportunities, problems, rate, range, label } = statement;
+    content.skills.push({
+      ...{ skill, opportunities, problems, rate, range, label, trend },
+      months: months.map((one) => ({ ...one, rate: rateOf(one), range: rangeOf(one) })),
+    });
+    if (list) content[list].push({ skill, ...statement });
+  }
+  return content;
+}
+
+const manager = alias(users, "manager");
+/** The reports this person can read: row-level security leaves out all others. */
+function findReports(tx: Transaction, where?: SQL) {
+  return tx
+    .select({
+      report: readinessReports,
+      junior: { id: users.id, name: users.name },
+      manager: { id: manager.id, name: manager.name },
+    })
+    .from(readinessReports)
+    .innerJoin(users, eq(users.id, readinessReports.juniorId))
+    .leftJoin(manager, eq(manager.id, readinessReports.managerId))
+    .where(where)
+    .orderBy(desc(readinessReports.createdAt), desc(readinessReports.id));
+}
+
+const isUuid = (id: string) => z.uuid().safeParse(id).success;
+const notFound = () => new AppError("report_not_found", 404);
+
+/** One that isn't theirs, a draft for the junior, and one that doesn't exist: all the same. */
+async function findReport(tx: Transaction, id: string) {
+  const [found] = isUuid(id) ? await findReports(tx, eq(readinessReports.id, id)) : [];
+  if (!found) throw notFound();
+  return found;
+}
+
+const periodOf = (report: { periodStart: string; periodEnd: string }): ReportPeriod => ({
+  from: monthOf(report.periodStart),
+  to: monthOf(report.periodEnd),
+});
+
+export function listReports(db: Database, person: Person, juniorId?: string) {
+  return asPerson(db, person, async (tx) => {
+    if (juniorId !== undefined && !isUuid(juniorId)) return [];
+    const found = await findReports(
+      tx,
+      juniorId === undefined ? undefined : eq(readinessReports.juniorId, juniorId),
+    );
+    return found.map(({ report, junior }) => ({
+      ...{ id: report.id, junior, ...periodOf(report), state: report.state },
+    }));
+  });
+}
+
+/** The same answer for the junior and their managers, made by the same function (D-013). */
+export function readReport(db: Database, person: Person, id: string, now = new Date()) {
+  return asPerson(db, person, async (tx) => {
+    const { report, junior, manager } = await findReport(tx, id);
+    const period = periodOf(report);
+    const { skills, strengths, needsSupport } =
+      report.state === "final"
+        ? (report.content as Content)
+        : await contentOf(tx, junior.id, period, now);
+    const comments = report.comments as ReportComments["comments"];
+    // Final without a comment only means that time passed, so the report says so itself.
+    const notes: Note[] = [
+      ...NOTES,
+      ...(report.state !== "draft" && comments.length === 0
+        ? (["junior_has_not_commented"] as const)
+        : []),
+    ];
+    return {
+      ...{ id: report.id, junior, manager, ...period, state: report.state },
+      ...{ notes, skills, strengths, needsSupport, comments },
+      /** Questions about a number come with M7.7. */
+      questions: [],
+      createdAt: report.createdAt,
+      sharedAt: report.sharedAt,
+      finalizedAt: report.finalizedAt,
+    };
+  });
+}
+
+/**
+ * Whoever writes or uses a junior's months waits for the others who do (`lockMember` in
+ * snapshots.ts takes the same lock). False when the junior isn't this manager's.
+ */
+async function lockJunior(tx: Transaction, juniorId: string): Promise<boolean> {
+  const [row] = await tx.execute<{ locked: boolean }>(
+    sql`select app_lock_junior(${juniorId}::uuid) as locked`,
+  );
+  return row?.locked ?? false;
+}
+
+/**
+ * A draft. Both months must be frozen for this junior, so a report never quietly leaves out
+ * a month. A draft for the same months is answered again, since it would say the same:
+ * pressing twice, or two managers at once, makes one.
+ */
+export function createReport(
+  db: Database,
+  person: Person,
+  juniorId: string,
+  { from, to }: ReportPeriod,
+  now = new Date(),
+) {
+  return asPerson(db, person, async (tx) => {
+    if (!isUuid(juniorId) || !(await lockJunior(tx, juniorId))) {
+      throw new AppError("junior_not_found", 404);
+    }
+    const months = monthsIn(await readSnapshots(tx, [juniorId], now));
+    const wrong = Object.entries({ from, to })
+      .filter(([field, month]) => !months.includes(month) || (field === "to" && month < from))
+      .map(([field]) => field);
+    if (wrong.length > 0) throw new AppError("invalid_input", 422, undefined, { fields: wrong });
+
+    const { from: periodStart, to: periodEnd } = wholeMonths(from, to);
+    const [same] = await tx
+      .select({ id: readinessReports.id })
+      .from(readinessReports)
+      .where(
+        and(
+          eq(readinessReports.juniorId, juniorId),
+          eq(readinessReports.state, "draft"),
+          eq(readinessReports.periodStart, periodStart),
+          eq(readinessReports.periodEnd, periodEnd),
+        ),
+      );
+    if (same) return same;
+    const [report] = await tx
+      .insert(readinessReports)
+      .values({
+        ...{ organizationId: person.organization.id, juniorId, managerId: person.user.id },
+        ...{ periodStart, periodEnd, content: {} },
+      })
+      .returning({ id: readinessReports.id });
+    if (!report) throw new Error("the report was not stored");
+    return report;
+  });
+}
+
+/** From here on the junior reads and comments on it. There is no way back to a draft. */
+export function shareReport(db: Database, person: Person, id: string) {
+  return asPerson(db, person, async (tx) => {
+    const { report } = await findReport(tx, id);
+    const [shared] = await tx
+      .update(readinessReports)
+      .set({ state: "shared" })
+      .where(and(eq(readinessReports.id, report.id), eq(readinessReports.state, "draft")))
+      .returning({ id: readinessReports.id });
+    if (!shared) throw new AppError("report_not_a_draft", 409);
+    return { state: "shared" as const };
+  });
+}
+
+/**
+ * Replaces the junior's comments. With none left the report is "shared" again, because
+ * "commented" would claim that they had said something.
+ */
+export function commentOnReport(
+  db: Database,
+  person: Person,
+  id: string,
+  { comments }: ReportComments,
+) {
+  return asPerson(db, person, async (tx) => {
+    const { report } = await findReport(tx, id);
+    const state = comments.length > 0 ? ("commented" as const) : ("shared" as const);
+    const [commented] = await tx
+      .update(readinessReports)
+      .set({ comments, state })
+      .where(
+        and(
+          eq(readinessReports.id, report.id),
+          inArray(readinessReports.state, ["shared", "commented"]),
+        ),
+      )
+      .returning({ id: readinessReports.id });
+    if (!commented) throw new AppError("report_final", 409);
+    return { state };
+  });
+}
+
+/**
+ * Freezes the numbers. The junior is locked before they are read, so a dispute about these
+ * months is either decided already, and in them, or finds a final report and leaves the
+ * months alone (D-024).
+ */
+export function finalizeReport(db: Database, person: Person, id: string, now = new Date()) {
+  return asPerson(db, person, async (tx) => {
+    const { junior } = await findReport(tx, id);
+    if (!(await lockJunior(tx, junior.id))) throw notFound();
+    // Read again: it may have become final while this waited.
+    const { report } = await findReport(tx, id);
+    if (report.state === "final") throw new AppError("report_final", 409);
+    const content = await contentOf(tx, junior.id, periodOf(report), now);
+    // The junior may take a comment back at this moment, so the condition is in the update.
+    const [final] = await tx
+      .update(readinessReports)
+      .set({ state: "final", content })
+      .where(
+        and(
+          eq(readinessReports.id, report.id),
+          sql`(${readinessReports.state} = 'commented' or (${readinessReports.state} = 'shared'
+            and ${readinessReports.sharedAt} <= now() - interval '7 days'))`,
+        ),
+      )
+      .returning({ id: readinessReports.id });
+    if (!final) throw new AppError("waiting_for_comment", 409);
+    return { state: "final" as const };
+  });
+}

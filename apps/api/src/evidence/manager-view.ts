@@ -24,12 +24,8 @@ import { AppError } from "../errors.js";
 import { latestVersions } from "../playbook/playbook.js";
 import type { Estimate } from "./progress.js";
 
-export const ChosenMonth = z.object({
-  month: z
-    .string()
-    .regex(/^2\d{3}-(0[1-9]|1[0-2])$/)
-    .optional(),
-});
+export const MonthText = z.string().regex(/^2\d{3}-(0[1-9]|1[0-2])$/);
+export const ChosenMonth = z.object({ month: MonthText.optional() });
 
 /** The last finished month, unless another finished one was chosen. */
 function finishedMonth(now: Date, chosen?: Month): Month {
@@ -41,7 +37,7 @@ function finishedMonth(now: Date, chosen?: Month): Month {
 }
 
 /** The frozen months of these juniors, up to the last finished one. */
-async function readSnapshots(tx: Transaction, juniorIds: string[], now: Date) {
+export async function readSnapshots(tx: Transaction, juniorIds: string[], now: Date) {
   const last = lastFinishedMonth(now);
   const rows = await tx
     .select({
@@ -60,10 +56,10 @@ async function readSnapshots(tx: Transaction, juniorIds: string[], now: Date) {
     .map((row) => ({ ...row, month: monthOf(row.month) }))
     .filter((row) => row.month <= last);
 }
-type Snapshot = Awaited<ReturnType<typeof readSnapshots>>[number];
+export type Snapshot = Awaited<ReturnType<typeof readSnapshots>>[number];
 
 /** The months to choose from, newest first. */
-const monthsIn = (rows: Snapshot[]): Month[] =>
+export const monthsIn = (rows: Snapshot[]): Month[] =>
   [...new Set(rows.map((row) => row.month))].sort().reverse();
 
 /**
@@ -75,7 +71,7 @@ const monthsIn = (rows: Snapshot[]): Month[] =>
  * was named from; when they no longer lead to the same name, the periods are left out
  * instead of contradicting it.
  */
-function skillsIn(month: Month, rows: Snapshot[]): Estimate[] {
+export function skillsIn(month: Month, rows: Snapshot[]): Estimate[] {
   const since = rows
     .filter((row) => row.opportunities > 0)
     .map((row) => row.month)
