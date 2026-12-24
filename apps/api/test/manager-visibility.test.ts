@@ -231,7 +231,11 @@ describe("every answer to a manager", () => {
 
   it("covers every route under /team", () => {
     const routes = new Set(firm.app.routes.map((r) => r.path).filter((p) => p.startsWith("/team")));
-    expect([...routes].sort()).toEqual(["/team/juniors", "/team/juniors/:id", "/team/overview"]);
+    // A new report answers only its id; reports have their own list of fields
+    // (readiness-reports.test.ts).
+    expect([...routes].sort()).toEqual([
+      ...["/team/juniors", "/team/juniors/:id", "/team/juniors/:id/reports", "/team/overview"],
+    ]);
   });
 
   it("has no day, no moment and none of the coaching in its raw text", async () => {
