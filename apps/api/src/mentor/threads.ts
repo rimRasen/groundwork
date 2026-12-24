@@ -17,7 +17,12 @@ import {
 } from "../db/schema.js";
 import { type Level, nextLevel } from "./hints.js";
 
-export type SeenFrom = { workItemId: string; checkId: string; status: string };
+export type SeenFrom = {
+  workItemId: string;
+  checkId: string;
+  status: string;
+  trigger: "check" | "submit";
+};
 export type Thread = Awaited<ReturnType<typeof loadThreads>>[number];
 
 export async function loadThreads(tx: Transaction, check: SeenFrom) {
@@ -78,12 +83,21 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
   return rows.map((row) => {
     const ofRule = found.filter((finding) => finding.ruleId === row.ruleId);
     // The places of the last check that found the problem: a newer one may still be busy.
-    const places = ofRule.filter((finding) => finding.checkId === ofRule[0]?.checkId).sort(byPlace);
+    const newest = ofRule[0]?.checkId;
+    const earlier = ofRule.find((finding) => finding.checkId !== newest)?.checkId;
+    const placesIn = (checkId: string | undefined) =>
+      ofRule
+        .filter((finding) => finding.checkId === checkId)
+        .sort(byPlace)
+        .map((place) => ({ ...place, location: place.location as Location }));
+    const places = placesIn(newest);
     return {
       ...row,
       level: row.level as Level,
       messages: messages.filter((message) => message.threadId === row.id),
-      places: places.map((place) => ({ ...place, location: place.location as Location })),
+      places,
+      /** Where the check before that one found it. Empty if it was the first. */
+      placesBefore: placesIn(earlier),
       unsure: places.every((place) => place.kind === "question"),
       /** The check found the problem. */
       found: places[0]?.checkId === check.checkId,

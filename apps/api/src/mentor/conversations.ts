@@ -6,7 +6,7 @@
  * never change its conversations at the same time.
  */
 import type { EmailContent, WorkpaperContent } from "@groundwork/core";
-import { and, eq, lt, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiClient } from "../ai/client.js";
 import type { Person } from "../auth/auth.js";
@@ -26,10 +26,12 @@ import {
 } from "../db/schema.js";
 import { AppError, reasonOf } from "../errors.js";
 import { hint, type Level, nextLevel, type Topic } from "./hints.js";
+import { changedAt, samePlace } from "./match.js";
 import type { MentorWork } from "./place.js";
 import { noAnswer, type Reply, type ReplyInput, replyToJunior } from "./reply.js";
 import type { Section } from "./section.js";
 import { byPriority, loadThreads, type SeenFrom, type Thread } from "./threads.js";
+import { replies } from "./words.js";
 
 export const MOST_OPEN = 3;
 
@@ -48,10 +50,15 @@ const rightNow = sql`clock_timestamp()`;
  * Brings the item's conversations in line with what the check has found so far. Only the
  * newest check changes them. The caller has locked the item (checker.ts).
  *
- * A problem that is still there keeps its conversation and its level. What more happens after
- * a revision (telling old from new places, the mentor's words, closing on submit) is M5.4.
+ * This runs twice in most checks: after the exact rules and after the model. `newRules` are
+ * the rules whose result came in just now, so the mentor doesn't speak twice about the others.
  */
-export async function followCheck(tx: Transaction, junior: Person, checkId: string) {
+export async function followCheck(
+  tx: Transaction,
+  junior: Person,
+  checkId: string,
+  newRules: Set<string>,
+) {
   const [item] = await tx
     .select({ id: workItemRevisions.workItemId })
     .from(checks)
@@ -63,11 +70,86 @@ export async function followCheck(tx: Transaction, junior: Person, checkId: stri
 
   await linkFindings(tx, junior, check);
   for (const thread of await loadThreads(tx, check)) {
-    const isActive = thread.state === "open" || thread.state === "waiting";
-    if (!isActive || thread.found || thread.pending) continue;
-    await close(tx, thread.id, FIXED[thread.level]);
+    if (thread.state !== "open" && thread.state !== "waiting") continue;
+    if (!thread.found) {
+      if (!thread.pending) await closeGone(tx, junior, thread, checkId);
+    } else if (check.trigger === "submit") {
+      await close(tx, thread.id, thread.unsure ? "fine_as_it_is" : "overridden");
+    } else if (thread.state === "open" && newRules.has(thread.ruleId)) {
+      await followUp(tx, junior, thread);
+    }
   }
   await openNext(tx, junior, check);
+}
+
+/**
+ * The check no longer finds the problem. An exact rule is then satisfied, but a model may
+ * also have changed its mind: without a change in the text that is no fix. About a waiting
+ * one the mentor never spoke, so it says nothing now either.
+ */
+async function closeGone(tx: Transaction, junior: Person, thread: Thread, checkId: string) {
+  const [now] = await tx
+    .select({ id: checks.revisionId })
+    .from(checks)
+    .where(eq(checks.id, checkId));
+  const isFixed = await hasChanged(tx, thread, thread.places, now?.id);
+  if (thread.state === "open") {
+    const text = isFixed ? replies.fixed : replies.fineAfterAll;
+    await say(tx, junior, thread, { level: thread.level, text, source: "template" });
+  }
+  await close(tx, thread.id, isFixed ? FIXED[thread.level] : "fine_as_it_is");
+}
+
+/** The problem is still there after a revision. If it is only at new places now, the old ones
+ * are confirmed and the new ones flagged. Otherwise the same hint comes again, once per level,
+ * and only if the junior tried: they may have worked on another problem first. */
+async function followUp(tx: Transaction, junior: Person, thread: Thread) {
+  const { places, placesBefore, level } = thread;
+  const topic = await topicOf(tx, thread);
+  const was = await workOf(tx, placesBefore[0]?.revisionId);
+  const isThere = placesBefore.some((old) =>
+    places.some((place) => samePlace(old, place, was, topic.work)),
+  );
+  if (!isThere && (await hasChanged(tx, thread, placesBefore, places[0]?.revisionId))) {
+    const flag = hint(0, topic);
+    const text = `${replies.fixed} ${flag.text}`;
+    await say(tx, junior, thread, { level: 0, text, source: "template" });
+    return;
+  }
+  const hasTried = placesBefore.some((place) => changedAt(place, was, topic.work));
+  const again = hint(level, topic);
+  if (again && hasTried && !wasRepeated(thread)) {
+    await say(tx, junior, thread, { ...again, source: "template" });
+  }
+}
+
+/** Whether the text at all these places is different in the later revision. Only asked for a
+ * rule judged by a model: an exact rule can also be fixed somewhere else. */
+async function hasChanged(
+  tx: Transaction,
+  { rule }: Thread,
+  places: Thread["places"],
+  revisionId: string | undefined,
+): Promise<boolean> {
+  if (rule.check.type !== "ai_judged") return true;
+  const was = await workOf(tx, places[0]?.revisionId);
+  const is = await workOf(tx, revisionId);
+  return places.every((place) => changedAt(place, was, is));
+}
+
+/** Whether this level's hint was already given a second time. An answer to the junior follows
+ * the junior's own message, so it doesn't count, and neither does a confirmed fix. */
+function wasRepeated({ messages, level }: Thread): boolean {
+  const byMentor = (message?: Thread["messages"][number]) => message?.author === "mentor";
+  const first = messages.findIndex((message) => byMentor(message) && message.level === level);
+  return messages.some(
+    (message, i) =>
+      i > first &&
+      byMentor(message) &&
+      byMentor(messages[i - 1]) &&
+      message.level === level &&
+      message.text !== replies.fixed,
+  );
 }
 
 /** Level 3 closes a conversation, so only a dispute could leave one there. */
@@ -78,7 +160,8 @@ const FIXED = {
   3: "revealed",
 } as const satisfies Record<Level, string>;
 
-/** Every rule with a finding gets a conversation, or keeps the one it has. */
+/** Every rule with a finding gets a conversation, or keeps the one it has. One that was fixed
+ * waits for its turn again, unless the junior has read the worked example since then. */
 async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
   const found = await tx
     .selectDistinct({ ruleId: ruleVersions.ruleId, ruleVersionId: ruleVersions.id })
@@ -86,6 +169,22 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
     .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
     .where(eq(findings.checkId, check.checkId));
   if (found.length === 0) return;
+  const isBack = and(
+    eq(mentorThreads.workItemId, check.workItemId),
+    inArray(
+      mentorThreads.ruleId,
+      found.map(({ ruleId }) => ruleId),
+    ),
+    inArray(mentorThreads.outcome, [FIXED[0], FIXED[1], FIXED[2]]),
+  );
+  await tx
+    .update(mentorThreads)
+    .set({ outcome: "revealed" })
+    .where(and(isBack, eq(mentorThreads.level, 3)));
+  await tx
+    .update(mentorThreads)
+    .set({ state: "waiting", outcome: null, closedAt: null })
+    .where(isBack);
   await tx
     .insert(mentorThreads)
     .values(
@@ -105,8 +204,10 @@ async function linkFindings(tx: Transaction, junior: Person, check: SeenFrom) {
     });
 }
 
-/** Fills the free places. A waiting one whose rule has no result yet stays where it is. */
+/** Fills the free places, from what the newest check found: a waiting one whose rule has no
+ * result yet stays where it is. After submitting nothing opens any more. */
 async function openNext(tx: Transaction, junior: Person, check: SeenFrom) {
+  if (check.trigger === "submit") return;
   const threads = await loadThreads(tx, check);
   const free = MOST_OPEN - threads.filter((thread) => thread.state === "open").length;
   const next = threads
@@ -317,21 +418,26 @@ const close = (
 /** What the mentor's words are made from. */
 async function topicOf(tx: Transaction, thread: Thread): Promise<Topic> {
   const { rule, places, unsure } = thread;
-  const [work] = await tx
-    .select({ type: workItems.type, content: workItemRevisions.content })
-    .from(workItemRevisions)
-    .innerJoin(workItems, eq(workItems.id, workItemRevisions.workItemId))
-    .where(eq(workItemRevisions.id, places[0]?.revisionId ?? ""));
-  if (!work?.content) throw new Error(`thread ${thread.id} has no work`);
   return {
     rule,
     places,
     unsure,
-    // Written by the work item service only, so it fits the type.
-    work: work as MentorWork & { content: EmailContent & WorkpaperContent },
+    work: await workOf(tx, places[0]?.revisionId),
     section: await sectionOf(tx, rule.source),
     question: await timesBefore(tx, thread),
   };
+}
+
+async function workOf(tx: Transaction, revisionId: string | undefined): Promise<MentorWork> {
+  if (!revisionId) throw new Error("a conversation without a place in the work");
+  const [work] = await tx
+    .select({ type: workItems.type, content: workItemRevisions.content })
+    .from(workItemRevisions)
+    .innerJoin(workItems, eq(workItems.id, workItemRevisions.workItemId))
+    .where(eq(workItemRevisions.id, revisionId));
+  if (!work?.content) throw new Error(`revision ${revisionId} has no text`);
+  // Written by the work item service only, so it fits the type.
+  return work as MentorWork & { content: EmailContent & WorkpaperContent };
 }
 
 /** The pointer only needs the names, so a section that isn't stored doesn't stop it. */

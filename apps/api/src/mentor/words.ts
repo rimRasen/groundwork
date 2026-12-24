@@ -70,6 +70,8 @@ export const hints = {
 /** What the mentor says when the junior types something, revises or disagrees. */
 export const replies = {
   fixed: "That works now.",
+  /** The model found a problem, and later doesn't, on text that didn't change. */
+  fineAfterAll: "I looked at this again, and it's fine as it is.",
   disputed: "Thanks. Someone will look at it. You can carry on.",
   rightIdea: "Yes, that's it. Change it and check again.",
   /** For a finding the checker isn't certain about. */
