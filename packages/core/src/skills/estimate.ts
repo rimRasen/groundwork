@@ -11,8 +11,10 @@ export const MIN_OPPORTUNITIES = 5;
 const ENOUGH_FOR_MONTHS = 20;
 /** How many months the longer comparison covers, and how many are listed. */
 const MONTHS = 6;
-/** For a 90% range. */
-const Z = 1.645;
+/** The likely range of a rate is a 90% range. */
+const Z_RATE = 1.645;
+/** A trend has to be more certain: 95%, or an unchanged junior gets one too often (D-018). */
+const Z_CHANGE = 1.96;
 
 /** How often rules applied to first drafts, and how often those had a problem. */
 export type Counts = { opportunities: number; problems: number };
@@ -42,12 +44,12 @@ export type SkillNumbers = Counts & {
 export const rateOf = ({ opportunities, problems }: Counts): number | null =>
   opportunities < MIN_OPPORTUNITIES ? null : problems / opportunities;
 
-/** The 90% Wilson score interval. */
-function wilson({ opportunities: n, problems }: Counts): Range {
+/** The Wilson score interval; `z` is how certain it is. */
+function wilson({ opportunities: n, problems }: Counts, z: number): Range {
   const rate = problems / n;
-  const scale = 1 + Z ** 2 / n;
-  const centre = (rate + Z ** 2 / (2 * n)) / scale;
-  const half = (Z * Math.sqrt((rate * (1 - rate)) / n + Z ** 2 / (4 * n ** 2))) / scale;
+  const scale = 1 + z ** 2 / n;
+  const centre = (rate + z ** 2 / (2 * n)) / scale;
+  const half = (z * Math.sqrt((rate * (1 - rate)) / n + z ** 2 / (4 * n ** 2))) / scale;
   // With no problems the lower end is exactly 0, and with only problems the upper end is 1.
   return {
     low: problems === 0 ? 0 : centre - half,
@@ -56,7 +58,7 @@ function wilson({ opportunities: n, problems }: Counts): Range {
 }
 
 export const rangeOf = (counts: Counts): Range | null =>
-  counts.opportunities < MIN_OPPORTUNITIES ? null : wilson(counts);
+  counts.opportunities < MIN_OPPORTUNITIES ? null : wilson(counts, Z_RATE);
 
 /** The one or two neighbouring bands the likely range touches (D-018). */
 export function labelOf(counts: Counts): SkillLabel {
@@ -70,12 +72,12 @@ export function labelOf(counts: Counts): SkillLabel {
   return "developing";
 }
 
-/** The 90% range of the change of a rate: Newcombe's method. */
+/** The 95% range of the change of a rate: Newcombe's method. */
 export function changeRange(before: Counts, now: Counts): Range {
   const b = before.problems / before.opportunities;
   const a = now.problems / now.opportunities;
-  const ofB = wilson(before);
-  const ofA = wilson(now);
+  const ofB = wilson(before, Z_CHANGE);
+  const ofA = wilson(now, Z_CHANGE);
   return {
     low: a - b - Math.hypot(a - ofA.low, ofB.high - b),
     high: a - b + Math.hypot(ofA.high - a, b - ofB.low),
