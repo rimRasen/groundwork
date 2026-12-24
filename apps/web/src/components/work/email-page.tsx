@@ -31,14 +31,20 @@ export function EmailPage({ item, content, personId }: Props) {
   const { id } = item;
   const [autosave] = useState(() =>
     createAutosave({
-      opened: { draft: { content, aiAssisted: item.aiAssisted }, state: item.state },
+      opened: {
+        draft: { content, aiAssisted: item.aiAssisted },
+        state: item.state,
+        updatedAt: item.updatedAt,
+      },
       load: async () => {
         const stored = await readItem(id);
         // An email without text is closed, and so shows as closed.
         const text = stored.type === "email" && stored.content ? stored.content : content;
-        return { draft: { content: text, aiAssisted: stored.aiAssisted }, state: stored.state };
+        const { aiAssisted, state, updatedAt } = stored;
+        return { draft: { content: text, aiAssisted }, state, updatedAt };
       },
-      save: (draft) => answer(api["work-items"][":id"].$put({ param: { id }, json: draft })),
+      save: (draft, updatedAt) =>
+        answer(api["work-items"][":id"].$put({ param: { id }, json: { ...draft, updatedAt } })),
       copyKey: `groundwork:unsaved:${personId}:${id}`,
     }),
   );

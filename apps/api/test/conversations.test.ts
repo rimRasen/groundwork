@@ -140,8 +140,11 @@ async function check(id: string) {
   await firm.background.idle();
   return newest(id);
 }
-const save = (id: string, content: EmailContent) =>
-  firm.call("junior", "PUT", `/work-items/${id}`, { content });
+async function save(id: string, content: EmailContent) {
+  const item = await firm.call("junior", "GET", `/work-items/${id}`);
+  const { updatedAt } = (await item.json()) as { updatedAt: string };
+  return firm.call("junior", "PUT", `/work-items/${id}`, { content, updatedAt });
+}
 async function revise(id: string, content: EmailContent) {
   await save(id, content);
   return check(id);

@@ -29,6 +29,8 @@ const NewEmail = z.object({
 });
 const EmailChange = z.object({
   content: EmailContentSchema,
+  /** The version this change is based on, as an earlier answer gave it. */
+  updatedAt: z.iso.datetime(),
   aiAssisted: z.boolean().optional(),
 });
 

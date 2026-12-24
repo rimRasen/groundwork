@@ -72,6 +72,7 @@ const item = (part: Partial<Item> = {}): Item => ({
 const paper = (part: Partial<Item> = {}) =>
   item({ id: "paper", type: "workpaper", content: sheet, ...part });
 const mail = () => items[0]?.content as EmailContent;
+const later = (moment: string) => new Date(Date.parse(moment) + 1).toISOString();
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const refuse =
@@ -122,8 +123,11 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const found = items.find(({ id }) => path === `/work-items/${id}`);
   if (!found) return refuse(404, "work_item_not_found")();
   if (method === "PUT") {
-    Object.assign(found, body, { state: "draft" });
-    return json({ revision: 1 });
+    if (found.state === "submitted") return refuse(409, "already_submitted")();
+    if (found.updatedAt !== body.updatedAt) return refuse(409, "changed_elsewhere")();
+    const updatedAt = later(found.updatedAt);
+    Object.assign(found, body, { state: "draft", updatedAt });
+    return json({ revision: 1, updatedAt });
   }
   const submittedAt = found.state === "submitted" ? found.updatedAt : null;
   return json({
@@ -309,7 +313,8 @@ describe("the composer", () => {
     items = [item()];
     open("/work/mail");
     await body();
-    items = [item({ content: emailWith({ body: "From the other tab" }) })];
+    const updatedAt = later(item().updatedAt);
+    items = [item({ content: emailWith({ body: "From the other tab" }), updatedAt })];
     await write("From this tab");
     await wait();
     expect(screen.getByRole("alert")).toHaveTextContent("changed somewhere else");

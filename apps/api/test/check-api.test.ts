@@ -92,8 +92,11 @@ const finished = async (id: string) => {
   await firm.background.idle();
   return poll(id);
 };
-const save = (id: string, content: EmailContent) =>
-  firm.call("junior", "PUT", `/work-items/${id}`, { content });
+async function save(id: string, content: EmailContent) {
+  const item = await firm.call("junior", "GET", `/work-items/${id}`);
+  const { updatedAt } = (await item.json()) as { updatedAt: string };
+  return firm.call("junior", "PUT", `/work-items/${id}`, { content, updatedAt });
+}
 const quotes = (check: View) => check.findings.map((f) => f.quote);
 
 /** Holds the model's answers back until `release` is called. */

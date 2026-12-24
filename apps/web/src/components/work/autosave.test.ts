@@ -13,6 +13,13 @@ const text = (body: string, aiAssisted = false): Draft => ({
 let stored: Draft;
 let state: ItemState;
 let saves: string[];
+let loads: number;
+/** Every stored text is a version of its own, also when a test stores it. */
+let versions: Draft[];
+const version = () => {
+  if (versions.at(-1) !== stored) versions.push(stored);
+  return `version ${versions.length}`;
+};
 /** Set by tests: what happens to the next request of a kind, before or instead of its work. */
 let onLoad: (() => Promise<void>) | undefined;
 let onSave: ((work: () => void) => Promise<void>) | undefined;
@@ -35,18 +42,22 @@ function start(
   options: { opened?: Draft; storage?: Pick<Storage, "getItem" | "setItem" | "removeItem"> } = {},
 ) {
   const autosave = createAutosave({
-    opened: { draft: options.opened ?? stored, state },
+    opened: { draft: options.opened ?? stored, state, updatedAt: version() },
     load: async () => {
+      loads++;
       await onLoad?.();
-      return { draft: stored, state };
+      return { draft: stored, state, updatedAt: version() };
     },
-    save: async (draft) => {
+    save: async (draft, basedOn) => {
       const work = () => {
-        stored = draft;
+        if (state === "submitted") throw new ApiError("already_submitted");
+        if (basedOn !== version()) throw new ApiError("changed_elsewhere");
+        stored = { ...draft };
         state = "draft";
         saves.push(draft.content.body);
       };
       await (onSave ? onSave(work) : work());
+      return { updatedAt: version() };
     },
     copyKey: "copy",
     storage: options.storage ?? {
@@ -67,6 +78,8 @@ beforeEach(() => {
   stored = text("first");
   state = "draft";
   saves = [];
+  loads = 0;
+  versions = [];
   onLoad = undefined;
   onSave = undefined;
   kept = new Map();
@@ -89,6 +102,16 @@ describe("autosave", () => {
     expect(autosave.read().status).toBe("saved");
     expect(autosave.isSafe()).toBe(true);
     expect(kept.size).toBe(0);
+  });
+
+  it("doesn't read the email before it saves", async () => {
+    const autosave = start();
+    for (const body of ["second", "third"]) {
+      autosave.change(text(body));
+      await wait();
+    }
+    expect(saves).toEqual(["second", "third"]);
+    expect(loads).toBe(0);
   });
 
   it("saves during steady typing, not only after a pause", async () => {
@@ -209,7 +232,7 @@ describe("a save whose answer got lost", () => {
     autosave.change(text("third"));
     await wait(2_000);
     expect(stored.content.body).toBe("third");
-    arrive();
+    expect(arrive).toThrow("changed_elsewhere");
     autosave.look();
     await settle();
     expect(stored.content.body).toBe("third");
@@ -219,7 +242,7 @@ describe("a save whose answer got lost", () => {
 
 describe("a session that ends", () => {
   it("keeps the text in this tab, and brings it back after signing in", async () => {
-    onLoad = fails("not_signed_in");
+    onSave = fails("not_signed_in");
     const before = start();
     before.change(text("typed after the session ended"));
     await wait();
@@ -227,7 +250,7 @@ describe("a session that ends", () => {
     before.change(text("and a little more"));
     before.stop();
 
-    onLoad = undefined;
+    onSave = undefined;
     const after = start();
     expect(after.read()).toMatchObject({ status: "waiting", restored: true });
     expect(after.read().draft.content.body).toBe("and a little more");
@@ -237,18 +260,18 @@ describe("a session that ends", () => {
   });
 
   it("saves as soon as someone looks again and the session is back", async () => {
-    onLoad = fails("not_signed_in");
+    onSave = fails("not_signed_in");
     const autosave = start();
     autosave.change(text("second"));
     await wait();
-    onLoad = undefined;
+    onSave = undefined;
     autosave.look();
     await settle();
     expect(stored.content.body).toBe("second");
   });
 
   it("doesn't promise a copy that the browser refused to keep", async () => {
-    onLoad = fails("not_signed_in");
+    onSave = fails("not_signed_in");
     const autosave = start({
       storage: {
         getItem: () => null,
@@ -344,6 +367,42 @@ describe("the same email open twice", () => {
     });
   });
 
+  it("notices another tab that saves in the same moment", async () => {
+    const [one, two] = [start(), start()];
+    one.change(text("one"));
+    two.change(text("two"));
+    await wait();
+    expect(saves).toEqual(["one"]);
+    expect(one.read().status).toBe("saved");
+    expect(two.read()).toMatchObject({ status: "conflict", other: text("one") });
+  });
+
+  it("goes on when the other one saved the same text, or put the old one back", async () => {
+    const autosave = start();
+    stored = text("first");
+    autosave.change(text("second"));
+    await wait();
+    expect(saves).toEqual(["second"]);
+    stored = text("third");
+    autosave.change(text("third"));
+    await wait();
+    expect(autosave.read().status).toBe("saved");
+    expect(saves).toEqual(["second"]);
+  });
+
+  it("tries again later when it can't read what the other one saved", async () => {
+    const autosave = start();
+    stored = text("from the other tab");
+    onLoad = fails("unreachable");
+    autosave.change(text("from this tab"));
+    await wait();
+    expect(autosave.read()).toMatchObject({ status: "failed", error: { code: "unreachable" } });
+    onLoad = undefined;
+    await wait(2_000);
+    expect(autosave.read().status).toBe("conflict");
+    expect(saves).toEqual([]);
+  });
+
   it("asks when a copy kept in this tab and the saved text both changed", () => {
     kept.set("copy", JSON.stringify({ draft: text("mine"), saved: text("first"), sent: [] }));
     stored = text("from the other tab");
@@ -373,7 +432,7 @@ describe("the same email open twice", () => {
   });
 
   it.each(["work_item_not_found", "forbidden"])("stops when it is gone: %s", async (code) => {
-    onLoad = fails(code);
+    onSave = fails(code);
     const autosave = start();
     autosave.change(text("second"));
     await wait(60_000);

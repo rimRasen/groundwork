@@ -3,9 +3,9 @@
  * shows what `read` answers.
  *
  * - One request at a time, and the newest text after it, so answers can't arrive out of order.
- * - Before each save it reads the stored email. If that isn't a text from here, someone changed
- *   it in another tab: nothing is saved until the junior chose a version. The API can't check
- *   this itself, so a change between the read and the save would still be overwritten.
+ * - Each save says which version it is based on, and the API refuses it if there is a newer
+ *   one. Then it reads the stored email. If that isn't a text from here, someone changed it in
+ *   another tab: nothing is saved until the junior chose a version.
  * - Text that isn't saved yet is also kept in this tab (sessionStorage), so it survives a
  *   reload and signing in again.
  */
@@ -13,7 +13,8 @@ import { ApiError } from "@/api";
 import { type EmailContent, type ItemState, isLocked } from "./work-items";
 
 export type Draft = { content: EmailContent; aiAssisted: boolean };
-type Stored = { draft: Draft; state: ItemState };
+/** `updatedAt` is the version, as the API gives it. */
+type Stored = { draft: Draft; state: ItemState; updatedAt: string };
 
 export type SaveStatus =
   | "saved"
@@ -35,6 +36,8 @@ export type SaveStatus =
 export const SAVE_AFTER_MS = 1_500;
 const FIRST_RETRY_MS = 2_000;
 const LONGEST_RETRY_MS = 30_000;
+/** Refusals that say the stored email isn't the one this tab knows. */
+const NOT_THE_NEWEST = ["changed_elsewhere", "already_submitted", "work_item_closed"];
 
 type TabStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 /** Only asking for `sessionStorage` already fails when a browser blocks it. */
@@ -47,7 +50,8 @@ const thisTab: TabStorage = {
 type Options = {
   opened: Stored;
   load: () => Promise<Stored>;
-  save: (draft: Draft) => Promise<unknown>;
+  /** Refused with `changed_elsewhere` if `updatedAt` isn't the stored version. */
+  save: (draft: Draft, updatedAt: string) => Promise<{ updatedAt: string }>;
   /** Names the copy in this tab: one per person and work item. */
   copyKey: string;
   storage?: TabStorage;
@@ -64,6 +68,7 @@ export type Autosave = ReturnType<typeof createAutosave>;
 export function createAutosave({ opened, load, save, copyKey, storage = thisTab }: Options) {
   let draft = opened.draft;
   let state = opened.state;
+  let version = opened.updatedAt;
   /** The text the API holds, as far as we know. */
   let saved = opened.draft;
   /** Texts that were sent without an answer whether they arrived. They may turn up later. */
@@ -153,36 +158,24 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
     }
     let sending: Draft | undefined;
     try {
-      const stored = await load();
-      state = stored.state;
-      const wasSaved = isSaved();
-      const isOurs = [saved, ...sent].some((text) => same(text, stored.draft));
-      if (isLocked(state)) {
-        saved = stored.draft;
-        if (wasSaved || isSaved()) draft = saved;
-        status = "locked";
-      } else if (!isOurs && wasSaved) {
-        saved = stored.draft;
-        draft = saved;
-        updated = true;
-        status = "saved";
-      } else if (!isOurs && !same(draft, stored.draft)) {
-        other = stored.draft;
-        status = "conflict";
-      } else {
-        saved = stored.draft;
-        sent = without(saved);
-        if (!isSaved() && !givenUp) {
-          sending = draft;
-          sent = [...sent, sending];
-          keepCopy();
-          await save(sending);
+      let mayContinue = !isSaved() || take(await load());
+      // A second time when the newer version turned out to be from here.
+      for (let i = 0; i < 2 && mayContinue && !isSaved() && !givenUp; i++) {
+        const before = sent;
+        sending = draft;
+        sent = [...sent, sending];
+        keepCopy();
+        if (await arrives(sending)) {
           if (!sameContent(sending, saved)) state = "draft";
           saved = sending;
           sent = without(saved);
+          break;
         }
-        status = isSaved() || givenUp ? "saved" : "waiting";
+        sent = before;
+        sending = undefined;
+        mayContinue = take(await load());
       }
+      if (mayContinue) status = isSaved() || givenUp ? "saved" : "waiting";
       error = undefined;
       failures = 0;
     } catch (cause) {
@@ -191,6 +184,43 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
     keepCopy();
     if (status === "waiting") saveIn(SAVE_AFTER_MS);
     tell();
+  }
+
+  /** False when the API holds something else than this tab thinks, so it saved nothing. */
+  async function arrives(sending: Draft): Promise<boolean> {
+    try {
+      ({ updatedAt: version } = await save(sending, version));
+      return true;
+    } catch (cause) {
+      if (cause instanceof ApiError && NOT_THE_NEWEST.includes(cause.code)) return false;
+      throw cause;
+    }
+  }
+
+  /** Compares the stored email with this tab. False when it stops here: the email is locked,
+   * or the junior has to choose. */
+  function take(stored: Stored): boolean {
+    ({ state, updatedAt: version } = stored);
+    const wasSaved = isSaved();
+    const isOurs = [saved, ...sent].some((text) => same(text, stored.draft));
+    if (isLocked(state)) {
+      saved = stored.draft;
+      if (wasSaved || isSaved()) draft = saved;
+      status = "locked";
+      return false;
+    }
+    if (!isOurs && !wasSaved && !same(draft, stored.draft)) {
+      other = stored.draft;
+      status = "conflict";
+      return false;
+    }
+    saved = stored.draft;
+    if (!isOurs && wasSaved) {
+      draft = saved;
+      updated = true;
+    }
+    sent = without(saved);
+    return true;
   }
 
   function failed(cause: ApiError, sending: Draft | undefined) {
