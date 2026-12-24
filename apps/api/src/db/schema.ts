@@ -659,6 +659,27 @@ export const skillSnapshots = pgTable(
   ],
 );
 
+/**
+ * Work a junior chose to show (M7.1). Holds only the choice and their note: the work itself
+ * stays in its revision, so there is no second copy. Managers can't read this table. They
+ * get the submitted version through `app_shared_examples()`, which returns nothing around it.
+ */
+export const sharedExamples = pgTable(
+  "shared_examples",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    workItemId: uuid()
+      .notNull()
+      .unique()
+      .references(() => workItems.id, { onDelete: "cascade" }),
+    note: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.juniorId), juniorOnly()],
+);
+
 // --- Reports and transparency --------------------------------------------------------------
 
 export const readinessReports = pgTable(
@@ -721,6 +742,7 @@ export const WORK_TEXT_COLUMNS: { table: PgTable; name: string }[] = [
   { table: findings, name: "quote" },
   { table: mentorMessages, name: "body" },
   { table: disputes, name: "reason" },
+  { table: sharedExamples, name: "note" },
 ];
 
 export const NOT_WORK_TEXT = [

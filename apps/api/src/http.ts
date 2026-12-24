@@ -31,6 +31,10 @@ function check<T>(schema: z.ZodType<T>, value: unknown): T {
 /** Checks a JSON body. */
 export const body = <T>(schema: z.ZodType<T>) => validator("json", (value) => check(schema, value));
 
+/** Checks what follows the question mark in the address. */
+export const query = <T>(schema: z.ZodType<T>) =>
+  validator("query", (value) => check(schema, value));
+
 /** Checks a form with a file. */
 export const form = <T>(schema: z.ZodType<T>) => validator("form", (value) => check(schema, value));
 
