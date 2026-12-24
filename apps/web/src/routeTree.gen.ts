@@ -17,10 +17,11 @@ import { Route as SignedInDisputesRouteImport } from './routes/_signed-in/disput
 import { Route as SignedInManagerViewRouteImport } from './routes/_signed-in/manager-view'
 import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
-import { Route as SignedInReportsRouteImport } from './routes/_signed-in/reports'
 import { Route as SignedInPlaybookIndexRouteImport } from './routes/_signed-in/playbook/index'
 import { Route as SignedInPlaybookIdRouteImport } from './routes/_signed-in/playbook/$id'
 import { Route as SignedInPlaybookHealthRouteImport } from './routes/_signed-in/playbook/health'
+import { Route as SignedInReportsIndexRouteImport } from './routes/_signed-in/reports/index'
+import { Route as SignedInReportsIdRouteImport } from './routes/_signed-in/reports/$id'
 import { Route as SignedInTeamIndexRouteImport } from './routes/_signed-in/team/index'
 import { Route as SignedInTeamIdRouteImport } from './routes/_signed-in/team/$id'
 import { Route as SignedInWorkIndexRouteImport } from './routes/_signed-in/work/index'
@@ -65,11 +66,6 @@ const SignedInProgressRoute = SignedInProgressRouteImport.update({
   path: '/progress',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInReportsRoute = SignedInReportsRouteImport.update({
-  id: '/reports',
-  path: '/reports',
-  getParentRoute: () => SignedInRoute,
-} as any)
 const SignedInPlaybookIndexRoute = SignedInPlaybookIndexRouteImport.update({
   id: '/playbook/',
   path: '/playbook/',
@@ -83,6 +79,16 @@ const SignedInPlaybookIdRoute = SignedInPlaybookIdRouteImport.update({
 const SignedInPlaybookHealthRoute = SignedInPlaybookHealthRouteImport.update({
   id: '/playbook/health',
   path: '/playbook/health',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInReportsIndexRoute = SignedInReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInReportsIdRoute = SignedInReportsIdRouteImport.update({
+  id: '/reports/$id',
+  path: '/reports/$id',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInTeamIndexRoute = SignedInTeamIndexRouteImport.update({
@@ -114,12 +120,13 @@ export interface FileRoutesByFullPath {
   '/manager-view': typeof SignedInManagerViewRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
-  '/reports': typeof SignedInReportsRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
   '/playbook/health': typeof SignedInPlaybookHealthRoute
+  '/reports/$id': typeof SignedInReportsIdRoute
   '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
   '/playbook/': typeof SignedInPlaybookIndexRoute
+  '/reports/': typeof SignedInReportsIndexRoute
   '/team/': typeof SignedInTeamIndexRoute
   '/work/': typeof SignedInWorkIndexRoute
 }
@@ -130,13 +137,14 @@ export interface FileRoutesByTo {
   '/manager-view': typeof SignedInManagerViewRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
-  '/reports': typeof SignedInReportsRoute
   '/': typeof SignedInIndexRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
   '/playbook/health': typeof SignedInPlaybookHealthRoute
+  '/reports/$id': typeof SignedInReportsIdRoute
   '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
   '/playbook': typeof SignedInPlaybookIndexRoute
+  '/reports': typeof SignedInReportsIndexRoute
   '/team': typeof SignedInTeamIndexRoute
   '/work': typeof SignedInWorkIndexRoute
 }
@@ -149,13 +157,14 @@ export interface FileRoutesById {
   '/_signed-in/manager-view': typeof SignedInManagerViewRoute
   '/_signed-in/people': typeof SignedInPeopleRoute
   '/_signed-in/progress': typeof SignedInProgressRoute
-  '/_signed-in/reports': typeof SignedInReportsRoute
   '/_signed-in/': typeof SignedInIndexRoute
   '/_signed-in/playbook/$id': typeof SignedInPlaybookIdRoute
   '/_signed-in/playbook/health': typeof SignedInPlaybookHealthRoute
+  '/_signed-in/reports/$id': typeof SignedInReportsIdRoute
   '/_signed-in/team/$id': typeof SignedInTeamIdRoute
   '/_signed-in/work/$id': typeof SignedInWorkIdRoute
   '/_signed-in/playbook/': typeof SignedInPlaybookIndexRoute
+  '/_signed-in/reports/': typeof SignedInReportsIndexRoute
   '/_signed-in/team/': typeof SignedInTeamIndexRoute
   '/_signed-in/work/': typeof SignedInWorkIndexRoute
 }
@@ -169,12 +178,13 @@ export interface FileRouteTypes {
     | '/manager-view'
     | '/people'
     | '/progress'
-    | '/reports'
     | '/playbook/$id'
     | '/playbook/health'
+    | '/reports/$id'
     | '/team/$id'
     | '/work/$id'
     | '/playbook/'
+    | '/reports/'
     | '/team/'
     | '/work/'
   fileRoutesByTo: FileRoutesByTo
@@ -185,13 +195,14 @@ export interface FileRouteTypes {
     | '/manager-view'
     | '/people'
     | '/progress'
-    | '/reports'
     | '/'
     | '/playbook/$id'
     | '/playbook/health'
+    | '/reports/$id'
     | '/team/$id'
     | '/work/$id'
     | '/playbook'
+    | '/reports'
     | '/team'
     | '/work'
   id:
@@ -203,13 +214,14 @@ export interface FileRouteTypes {
     | '/_signed-in/manager-view'
     | '/_signed-in/people'
     | '/_signed-in/progress'
-    | '/_signed-in/reports'
     | '/_signed-in/'
     | '/_signed-in/playbook/$id'
     | '/_signed-in/playbook/health'
+    | '/_signed-in/reports/$id'
     | '/_signed-in/team/$id'
     | '/_signed-in/work/$id'
     | '/_signed-in/playbook/'
+    | '/_signed-in/reports/'
     | '/_signed-in/team/'
     | '/_signed-in/work/'
   fileRoutesById: FileRoutesById
@@ -278,13 +290,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInProgressRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signed-in/reports': {
-      id: '/_signed-in/reports'
-      path: '/reports'
-      fullPath: '/reports'
-      preLoaderRoute: typeof SignedInReportsRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signed-in/playbook/': {
       id: '/_signed-in/playbook/'
       path: '/playbook'
@@ -304,6 +309,20 @@ declare module '@tanstack/react-router' {
       path: '/playbook/health'
       fullPath: '/playbook/health'
       preLoaderRoute: typeof SignedInPlaybookHealthRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/reports/': {
+      id: '/_signed-in/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof SignedInReportsIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/reports/$id': {
+      id: '/_signed-in/reports/$id'
+      path: '/reports/$id'
+      fullPath: '/reports/$id'
+      preLoaderRoute: typeof SignedInReportsIdRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signed-in/team/': {
@@ -342,13 +361,14 @@ interface SignedInRouteChildren {
   SignedInManagerViewRoute: typeof SignedInManagerViewRoute
   SignedInPeopleRoute: typeof SignedInPeopleRoute
   SignedInProgressRoute: typeof SignedInProgressRoute
-  SignedInReportsRoute: typeof SignedInReportsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInPlaybookIdRoute: typeof SignedInPlaybookIdRoute
   SignedInPlaybookHealthRoute: typeof SignedInPlaybookHealthRoute
+  SignedInReportsIdRoute: typeof SignedInReportsIdRoute
   SignedInTeamIdRoute: typeof SignedInTeamIdRoute
   SignedInWorkIdRoute: typeof SignedInWorkIdRoute
   SignedInPlaybookIndexRoute: typeof SignedInPlaybookIndexRoute
+  SignedInReportsIndexRoute: typeof SignedInReportsIndexRoute
   SignedInTeamIndexRoute: typeof SignedInTeamIndexRoute
   SignedInWorkIndexRoute: typeof SignedInWorkIndexRoute
 }
@@ -358,13 +378,14 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInManagerViewRoute: SignedInManagerViewRoute,
   SignedInPeopleRoute: SignedInPeopleRoute,
   SignedInProgressRoute: SignedInProgressRoute,
-  SignedInReportsRoute: SignedInReportsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInPlaybookIdRoute: SignedInPlaybookIdRoute,
   SignedInPlaybookHealthRoute: SignedInPlaybookHealthRoute,
+  SignedInReportsIdRoute: SignedInReportsIdRoute,
   SignedInTeamIdRoute: SignedInTeamIdRoute,
   SignedInWorkIdRoute: SignedInWorkIdRoute,
   SignedInPlaybookIndexRoute: SignedInPlaybookIndexRoute,
+  SignedInReportsIndexRoute: SignedInReportsIndexRoute,
   SignedInTeamIndexRoute: SignedInTeamIndexRoute,
   SignedInWorkIndexRoute: SignedInWorkIndexRoute,
 }

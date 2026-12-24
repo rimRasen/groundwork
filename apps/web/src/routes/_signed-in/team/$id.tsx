@@ -34,6 +34,15 @@ function JuniorPage() {
           {t("managerView.back")}
         </Link>
       </div>
+      {name && !isGone && (
+        <Link
+          to="/reports"
+          search={{ junior: id }}
+          className="w-fit text-sm underline underline-offset-4"
+        >
+          {t("reports.from", { name })}
+        </Link>
+      )}
       {isGone ? (
         <p>{t("managerView.notFoundAbout")}</p>
       ) : (
