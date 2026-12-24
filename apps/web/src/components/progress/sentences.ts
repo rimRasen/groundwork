@@ -7,9 +7,11 @@
 import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 import type { api } from "../../api";
+import { monthName } from "../../dates";
 
-type Progress = InferResponseType<typeof api.me.progress.$get>;
+export type Progress = InferResponseType<typeof api.me.progress.$get>;
 export type Estimate = Progress["skills"][number];
+export type Month = Estimate["months"][number];
 type Period = NonNullable<Estimate["trend"]["before"]>;
 
 const percent = (fraction: number) => Math.round(fraction * 100);
@@ -18,10 +20,22 @@ const rateOf = ({ problems, opportunities }: { problems: number; opportunities: 
   Math.round((problems * 100) / opportunities);
 
 /** "October", or "June to August". A period is at most half a year back, so without a year. */
-function monthsOf(t: TFunction, { from, to }: Period) {
-  const name = (month: string) =>
-    new Date(`${month}-01`).toLocaleDateString("en-GB", { month: "long", timeZone: "UTC" });
-  return from === to ? name(from) : t("progress.months", { from: name(from), to: name(to) });
+const monthsOf = (t: TFunction, { from, to }: Period) =>
+  from === to
+    ? monthName(from)
+    : t("progress.months", { from: monthName(from), to: monthName(to) });
+
+/** The numbers of a skill or of one month without their names, where those are beside them. */
+export function sayNumbers(
+  t: TFunction,
+  numbers: Pick<Estimate, "opportunities" | "problems" | "range">,
+) {
+  const { opportunities, problems, range } = numbers;
+  if (!range) return t("progress.short.tooFew", { count: opportunities });
+  return t("progress.short.rate", {
+    ...{ problems, opportunities, rate: rateOf(numbers) },
+    ...{ low: percent(range.low), high: percent(range.high) },
+  });
 }
 
 function trendSentence(t: TFunction, { label, before, now }: Estimate["trend"]) {

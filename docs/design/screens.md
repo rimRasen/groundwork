@@ -72,7 +72,7 @@ The whole path with pictures: [walkthrough](screens/walkthrough.html). Lena asks
 | 7 · Submit | submits | one more check, then the email is locked |
 | 8 · Progress | opens her progress | both problems count in the first-draft rates (16 of 112 becomes 17 of 116, 20 of 56 becomes 21 of 58), and "You fixed 8 of 10 problems yourself" |
 
-Step 8 needs explaining on the real page: fixing a problem doesn't remove it from the rate, because the first draft is the skill signal.
+The real page (M6.4) explains step 8: fixing a problem doesn't remove it from the rate, because the first draft is the skill signal.
 
 ## What managers see, and where the junior sees the same (D-013)
 
@@ -93,7 +93,8 @@ Step 8 needs explaining on the real page: fixing a problem doesn't remove it fro
 - Always together: the label, "3 of 20", the rate and its likely range. In the team table the sentence opens under the label.
 - Below 5 checks: "Not enough evidence yet" and "3 of 5 needed". No rate, no chart, never 0%.
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
-- Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty.
+- Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
+- With no evidence in any skill, the page says once why, instead of an empty card per skill.
 - The team table has a row per skill, not per area: the skill model has no number for an area.
 - No colours for good and bad, and no ranking of juniors.
 - Beside every first-draft rate: "Measured before Groundwork's help. Other tools may have been used."
