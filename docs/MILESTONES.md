@@ -5,7 +5,7 @@ The whole project as a list of small, self-contained pieces of work.
 - A **milestone** is a stage of the project that ends with something you can try.
 - A **slice** is one piece of work: one branch, one pull request (and one GitHub issue if you use a board). Take any slice whose `depends` are done.
 - **No weeks.** This is a personal, self-paced project (D-008). `depends` give the order; numbers are ids.
-- **M0–M10 are the MVP** (SPEC "Definition of done"). **M11–M16 come after it.** Do M15 first: it is where the idea is worth most. The others can be done in any order. Nothing in M0–M10 depends on them.
+- **M0–M10 plus M15.1 and M15.2 are the MVP** (SPEC "Definition of done"). The two M15 slices come **right after the mentor panel (M5.6)**: juniors will work with AI, so checking its work is part of the core (D-025). The rest of M11–M16 comes after the MVP, M15.3 and M15.4 first, the others in any order.
 - **Ticked boxes** are done and merged. Tick a slice's boxes in its own pull request.
 - Unfamiliar word? See [GLOSSARY.md](GLOSSARY.md).
 
@@ -28,7 +28,7 @@ The whole project as a list of small, self-contained pieces of work.
 | [M12](milestones/M12.md) | Coaching inside spreadsheets (optional) | 4 |
 | [M13](milestones/M13.md) | More work types and settings (optional) | 4 |
 | [M14](milestones/M14.md) | Enterprise features (optional) | 5 |
-| [M15](milestones/M15.md) | Judging the AI's work (first after the MVP) | 4 |
+| [M15](milestones/M15.md) | Judging the AI's work (first half right after M5.6) | 4 |
 | [M16](milestones/M16.md) | The firm learns too (optional) | 2 |
 
 House rules that apply to every slice:

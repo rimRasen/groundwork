@@ -33,7 +33,7 @@ Groundwork sits between categories; none combines coaching inside real work, a f
 - **Realistic data.** No access to real firms' work. A carefully written fictional firm and work items based on public examples; if someone with audit experience is available, ask them to sanity-check the playbook.
 - **Monthly trends need months of data.** Simulated juniors (M6.6) generate a realistic history so the dashboard and reports can be built and seen.
 - **Integration effort.** Living inside Outlook or Excel is a large surface; the MVP uses its own workspace and integrations come later.
-- **Scope creep.** It's a personal project with no deadline; the MVP below is the line to reach before anything in M11–M16.
+- **Scope creep.** It's a personal project with no deadline; the MVP below is the line to reach before anything else in M11–M16.
 
 ## 14. MVP
 
@@ -43,13 +43,14 @@ Groundwork sits between categories; none combines coaching inside real work, a f
 4. Per-skill estimates with confidence, and a junior progress page.
 5. A monthly manager dashboard and readiness reports, both visible to the junior.
 6. Measured checker accuracy and mentor leak rate.
-7. Runs locally with one command, with demo data.
+7. Reviewing AI-written drafts with planted problems: what did the junior catch, miss or wrongly mark?
+8. Runs locally with one command, with demo data.
 
 Not in the MVP: email and spreadsheet integrations, single sign-on, real data, verticals other than audit and accounting.
 
 ## 15. Beyond the MVP
 
-- **M15 · Judging the AI's work (first):** juniors review realistic AI drafts with planted problems. It measures what they catch, what they wrongly flag, and whether they know when they're unsure. As AI writes more first drafts, this becomes the core skill, and no writing assistant trains it.
+- **M15 · Judging the AI's work (second half):** reviewing AI drafts is in the MVP; this turns it into a skill estimate. It measures what they catch, what they wrongly flag, and whether they know when they're unsure. As AI writes more first drafts, this becomes the core skill, and no writing assistant trains it.
 - **M16 · The firm learns too:** senior review notes flow back to the junior and become proposed rules.
 - **M11 · Inside web email:** a browser extension that coaches in Gmail or Outlook on the web.
 - **M12 · Inside spreadsheets:** an add-in for workpapers in Excel or Google Sheets.
