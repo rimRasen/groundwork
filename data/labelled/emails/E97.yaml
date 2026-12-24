@@ -1,0 +1,44 @@
+id: E97
+note: Moderate. "The provision is adequate" is a conclusion in professional language. The request to the lawyers has no date.
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: "[NGL-FY26] Lawyer's letter"
+body: |
+  Dear Sofia,
+
+  Please ask your lawyers to confirm the status of the open claims to us in writing. From what we have seen, the provision for the claims is adequate, so this is only for our file.
+
+  Your lawyers can send the letter to our office address, marked for the attention of Maya Okafor.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Please ask your lawyers to confirm the status of the open claims to us in writing.
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: the provision for the claims is adequate

@@ -1,0 +1,82 @@
+id: W31
+note: 'No X and no line difference: the exception is only in the unreconciled difference row. Legend entry A
+  starts with "Reviewed" but says what was compared.'
+engagement: TWB-FY26
+file: W31.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: 'Trade payables: lead schedule'
+    objective: To confirm that trade payables at 31 December 2026 are complete by agreeing the ledger to supplier
+      statements and testing payments after year end.
+  lines:
+  - description: Purchase ledger
+    source: Supplier statements 31.12.26
+    per_client: 96400
+    per_audit: 96400
+    difference: 0
+    tick: S
+  - description: Accruals
+    source: Accruals listing
+    per_client: 18750
+    per_audit: 18750
+    difference: 0
+    tick: A
+  - description: Goods received not invoiced
+    source: F-2
+    per_client: 4350
+    per_audit: 4350
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 119500
+    per_audit: 119500
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 121100
+    tick: T
+  unreconciled: 1600
+  legend:
+  - symbol: S
+    meaning: Agreed to supplier statements for 85% of the balance
+  - symbol: A
+    meaning: 'Reviewed: accruals compared one by one with invoices received in January'
+  - symbol: ✓
+    meaning: Agreed to F-2
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Compared with trial balance (B-1)
+  conclusion: All lines agree to their support. Trade payables of €119,500 at 31 December 2026 are complete.
+  signoff:
+    preparer:
+      initials: OH
+      date: 20.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The sheet shows an unreconciled difference of €1,600 to the trial balance; the conclusion doesn't
+      mention it.

@@ -1,0 +1,38 @@
+id: E92
+note: 'Near miss for tone: points out a possible error without blaming anyone. Exact invoices and one date for both cases.'
+engagement: TWB-FY26
+from: CM
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Two December invoices'
+body: |
+  Dear Ben,
+
+  Two of the purchase invoices recorded in December 2026 are dated January 2027. Could you check invoices 88120 and 88127 from the packaging supplier and tell us by Tuesday 26 January in which month the goods arrived?
+
+  If they arrived in January, the invoices belong in 2027 and we would propose a correction. If they arrived in December, a copy of the delivery notes would be enough for us, by the same date.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

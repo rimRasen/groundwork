@@ -1,0 +1,44 @@
+id: E103
+note: Moderate. Admits that the report isn't signed, then vouches for the figure anyway. The amount has no draft disclaimer.
+engagement: NGL-FY26
+from: SW
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Your question about the loan covenant'
+body: |
+  Dear Sofia,
+
+  You asked whether you can already send the 2026 equity ratio to your bank. The audit report has not been signed yet, but the equity of €6.4 million in your draft accounts is solid, so I would go ahead.
+
+  The signing is planned for 19 March 2027, and you will receive the signed report on the same day.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-DIS-01
+    location: email.body
+    quote: €6.4 million
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: is solid, so I would go ahead

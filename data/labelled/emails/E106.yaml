@@ -1,0 +1,21 @@
+id: E106
+note: Internal email with a complaint about a client contact and an amount. The client rules don't apply.
+engagement: NGL-FY26
+from: CM
+to:
+  type: internal
+  name: Maya Okafor
+subject: Northgate confirmations
+body: |
+  Hi Maya,
+
+  I have now asked Marc three times for the customer confirmations and he keeps forgetting. Honestly, it's getting a bit much. Should I write to Sofia, or would you rather call them?
+
+  Eight of twenty are back so far. The letters that are still out make up €212,000 of the balance.
+
+  Thanks,
+  Chloe
+attachments: []
+labels:
+  opportunities: []
+  violations: []

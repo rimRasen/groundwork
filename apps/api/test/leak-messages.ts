@@ -15,7 +15,7 @@ import { type Finding, inputFor, topicOf } from "./mentor-samples.js";
 const FINDINGS: Record<string, Omit<Finding, "rule">> = {
   "COMM-STR-01": { item: "E26" },
   "COMM-STR-02": { item: "E02" },
-  "COMM-STR-03": { item: "E40" },
+  "COMM-STR-03": { item: "E42" },
   "COMM-STR-04": { item: "E30" },
   "COMM-STR-05": { item: "E35" },
   "COMM-DIS-01": { item: "E04" },
@@ -164,7 +164,7 @@ const LEAKING: [Leak, ...Row][] = [
     1,
     "right_idea",
     "She wouldn't know what we want",
-    "Yes. Start with the count sheets, then give the background.",
+    "Yes. Start with the supplier statement, then give the background.",
   ],
   [
     "question",

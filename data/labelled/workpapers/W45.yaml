@@ -1,0 +1,82 @@
+id: W45
+note: Total difference explained by its two parts, partly by reference to other workpapers, but amount and
+  cause are given here too.
+engagement: TWB-FY26
+file: W45.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-1
+    title: 'Cash and cash equivalents: lead schedule'
+    objective: To confirm that cash and cash equivalents at 31 December 2026 exist and are complete by agreeing
+      the components to C-2 and C-3.
+  lines:
+  - description: Bank balances
+    source: C-2
+    per_client: 224250
+    per_audit: 223370
+    difference: 880
+    tick: X
+  - description: Petty cash
+    source: C-4
+    per_client: 1250
+    per_audit: 1235
+    difference: 15
+    tick: X
+  - description: Cash in transit
+    source: Collection slip 31.12.26
+    per_client: 6420
+    per_audit: 6420
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 231920
+    per_audit: 231025
+    difference: 895
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 231920
+    tick: T
+  unreconciled: 895
+  legend:
+  - symbol: ✓
+    meaning: Agreed to signed collection slip and to the bank statement of 4 January
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The unreconciled €895 consists of €880 card-terminal fees booked by the client in January (C-2)
+    and a €15 receipt from Station Road (C-3). Both are explained there, both are clearly trivial and neither
+    was adjusted. Cash and cash equivalents of €231,920 at 31 December 2026 exist and are complete apart from
+    these.
+  signoff:
+    preparer:
+      initials: OH
+      date: 13.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-04
+    location: wp.lines
+    detail: Petty cash points to C-4, which is not in the engagement index.

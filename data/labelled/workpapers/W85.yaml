@@ -1,0 +1,77 @@
+id: W85
+note: 'Informal objective and a one-sentence conclusion, both complete: balance, assertion, method, amount.'
+engagement: TWB-FY26
+file: W85.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-1
+    title: Fixed asset additions
+    objective: Make sure the ovens and vans the client added in 2026 are really theirs and went in at cost. Do
+      this by tracing each one to the supplier invoice and the ownership papers.
+  lines:
+  - description: Deck oven, line 2
+    source: Invoice Ferrand 2207
+    per_client: 38500
+    per_audit: 38500
+    difference: 0
+    tick: V
+  - description: Delivery van A
+    source: Invoice and registration, March 2026
+    per_client: 27900
+    per_audit: 27900
+    difference: 0
+    tick: V
+  - description: Delivery van B
+    source: Invoice and registration, June 2026
+    per_client: 28350
+    per_audit: 28350
+    difference: 0
+    tick: V
+  - description: Dough mixer
+    source: Invoice Ferrand 2391
+    per_client: 6720
+    per_audit: 6720
+    difference: 0
+    tick: V
+  totals:
+    per_client: 101470
+    per_audit: 101470
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 101470
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: V
+    meaning: Agreed cost to supplier invoice and name to ownership papers
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The 2026 additions of €101,470 belong to the client and are recorded at cost.
+  signoff:
+    preparer:
+      initials: SW
+      date: 14.01.2027
+    reviewer:
+      initials: TR
+      date: 19.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations: []

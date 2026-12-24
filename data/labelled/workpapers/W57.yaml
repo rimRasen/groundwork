@@ -1,0 +1,82 @@
+id: W57
+note: 'A long objective that never states an objective. The conclusion does the same: work done, nothing
+  concluded.'
+engagement: TWB-FY26
+file: W57.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-1
+    title: Fixed asset register
+    objective: Fixed assets are the second-largest item on the balance sheet and the client bought two vans and an
+      oven this year. There were errors in this area last year, so it was rated higher risk in planning (A-1).
+  lines:
+  - description: Buildings
+    source: Asset register, class 1
+    per_client: 540000
+    per_audit: 540000
+    difference: 0
+    tick: ✓
+  - description: Ovens and mixers
+    source: Asset register, class 2
+    per_client: 287300
+    per_audit: 287300
+    difference: 0
+    tick: ✓
+  - description: Vehicles
+    source: Asset register, class 3
+    per_client: 104600
+    per_audit: 104600
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 931900
+    per_audit: 931900
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 913900
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Net book value agreed to register, register recalculated
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The register was recalculated for all three classes and we compared the totals with the general
+    ledger. The new vans and the oven are included.
+  signoff:
+    preparer:
+      initials: OH
+      date: 14.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Gives background and risk, but not what the test is meant to establish or how.
+  - rule: WP-ACC-03
+    location: wp.totals
+    detail: Trial balance shows 913,900, total per audit 931,900, unreconciled difference 0.
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: Describes what was done; it draws no conclusion about fixed assets and gives no amount.

@@ -1,0 +1,79 @@
+id: W29
+note: Objective is the title again with "at year end" added.
+engagement: TWB-FY26
+file: W29.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-1
+    title: Accrued wages and salaries
+    objective: Accrued wages and salaries at year end.
+  lines:
+  - description: Bakery staff, week 53
+    source: Payroll run 53
+    per_client: 14260
+    per_audit: 14260
+    difference: 0
+    tick: R
+  - description: Drivers, week 53
+    source: Payroll run 53
+    per_client: 5130
+    per_audit: 5670
+    difference: -540
+    tick: X
+  - description: Office staff, overtime December
+    source: Timesheets Dec 2026
+    per_client: 1885
+    per_audit: 1885
+    difference: 0
+    tick: R
+  totals:
+    per_client: 21275
+    per_audit: 21815
+    difference: -540
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 21275
+    tick: T
+  unreconciled: -540
+  legend:
+  - symbol: R
+    meaning: Recalculated from hours on the timesheets and contract rates
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The drivers' accrual is €540 too low because the night premium for 29 to 31 December was left out
+    of the calculation. Ben Clarke agreed and will post it in the January run; the amount is clearly trivial
+    (A-2), so it stays unadjusted. Apart from that, accrued wages and salaries of €21,275 at 31 December 2026
+    are complete and accurate.
+  signoff:
+    preparer:
+      initials: CM
+      date: 12.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: The objective only repeats the title; it says nothing about what the test should establish or how.

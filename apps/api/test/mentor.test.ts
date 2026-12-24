@@ -22,7 +22,7 @@ describe("the ladder for 10 labelled findings", () => {
       ["E07", "I'm not sure about this one. Could you look at the first paragraph again?"],
       ["E12", "Take another look at the first paragraph."],
       ["E14", "Take another look at the first paragraph."],
-      ["E40", "I'm not sure about this one. Could you look at the first paragraph again?"],
+      ["E42", "I'm not sure about this one. Could you look at the first paragraph again?"],
       ["W07", "Take another look at cell C12 in the totals."],
       ["W08", "I'm not sure about this one. Could you look at the conclusion again?"],
       ["W17", "Take another look at cell B10 in the table."],

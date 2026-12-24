@@ -1,0 +1,40 @@
+id: E93
+note: Moderate. Helpful content with a condescending aside. The report is signed and no assurance is given.
+engagement: HRC-FY26
+from: OH
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Your question about the deferred tax note'
+body: |
+  Dear Joel,
+
+  The deferred tax in note 11 of the signed accounts comes from the kilns, which are written off faster for tax than in the accounts. I will put it as simply as I can, since this seems to be a bit much for non-specialists: tax now is lower, tax later is higher, and the note shows the later part.
+
+  The table in the note gives the movement for the year. The first column is the opening balance and the last column the closing balance.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: I will put it as simply as I can, since this seems to be a bit much for non-specialists

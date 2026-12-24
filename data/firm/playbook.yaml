@@ -41,7 +41,7 @@ constants:
   engagement_code_pattern: '^\[(TWB-FY26|NGL-FY26|LPG-FY27|HRC-FY26)\] \S'
   client_names: [Tidewater Bakeries, Northgate Logistics, Lumen Pharmacy, Harrow Ceramics]
   internal_phrases: [internal only, review note, to be cleared, between us, per WP, see WP]
-  workpaper_ref_pattern: '\b[A-F]-\d\b'
+  workpaper_ref_pattern: '\b[A-Z]-\d\b'
   informal_terms: [asap, thx, pls, btw, fyi, u, lol, cheers mate]
   vague_tick_meanings: [checked, ok, okay, fine, verified, done, reviewed]
 
@@ -108,7 +108,7 @@ rules:
 
   - id: COMM-STR-02
     title: Requests say what and by when
-    statement: When an email asks the client for something, it says exactly what is needed and by what date.
+    statement: When an email asks the client for something, it says exactly what is needed and by what date. Every request has its own date.
     skill: comm.structure
     severity: major
     source: { document: CCS, section: "2.2" }
@@ -120,9 +120,10 @@ rules:
       type: ai_judged
       criterion: >-
         Every request to the client names the specific item(s) needed (which
-        documents, which period, which accounts) and a date by which they are needed.
-        A request with no date, or a vague item ("the documents", "some info"),
-        violates the rule.
+        documents, which period, which accounts) and its own date by which they are
+        needed. A date is a particular day; "when you have a moment", "as soon as
+        possible" or an event without a day is not one. A request with no date, or a
+        vague item ("the documents", "some info"), violates the rule.
     location: email.body
     examples:
       good: Could you send the December 2026 statements for both current accounts by Friday 15 January?
@@ -133,7 +134,7 @@ rules:
 
   - id: COMM-STR-03
     title: One topic, main point first
-    statement: Each email covers one topic, with the main point or request in the first two sentences after the greeting.
+    statement: Each email covers one topic, with the main point or request in the first two sentences after the greeting. One short courtesy line before them is fine.
     skill: comm.structure
     severity: minor
     source: { document: CCS, section: "2.3" }
@@ -144,7 +145,8 @@ rules:
       criterion: >-
         The email's main point or request appears within the first two sentences
         after the greeting, and the email does not mix unrelated topics. Background
-        before the point, or two unrelated requests, violates the rule.
+        before the point, or two unrelated requests, violates the rule. One short
+        courtesy line at the start ("Thank you for the documents.") is not counted.
     location: email.body
     examples:
       good: |
@@ -234,8 +236,8 @@ rules:
     check:
       type: ai_judged
       criterion: >-
-        The email contains no statement that the accounts, a balance or an area are
-        correct, fine, free of issues or fairly stated, and no prediction of the audit
+        As long as the audit report is not signed, the email contains no statement
+        that the accounts, a balance or an area are correct, fine, free of issues or fairly stated, and no prediction of the audit
         opinion. Describing work done or still outstanding is allowed.
     location: email.body
     examples:
@@ -376,8 +378,8 @@ rules:
       type: ai_judged
       criterion: >-
         The objective names the balance or area being tested and what the test is
-        meant to establish (for example existence, completeness, accuracy), and how.
-        An objective that only repeats the title ("Bank") or is generic ("To audit
+        meant to establish (for example existence, completeness, accuracy). It does not
+        have to say how. An objective that only repeats the title ("Bank") or is generic ("To audit
         cash") violates the rule.
     location: wp.header.objective
     examples:

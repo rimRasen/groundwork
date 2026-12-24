@@ -1,0 +1,75 @@
+id: W34
+note: Conclusion carried over from last year's file. It looks complete until compared with the sheet.
+engagement: TWB-FY26
+file: W34.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: K-2
+    title: Prepaid expenses
+    objective: To confirm that prepaid expenses at 31 December 2026 exist and are accurate by agreeing them to
+      invoices and recalculating the part that relates to 2027.
+  lines:
+  - description: Insurance
+    source: Policy 2026/27
+    per_client: 8400
+    per_audit: 8400
+    difference: 0
+    tick: R
+  - description: Software licence
+    source: Invoice Oct 2026
+    per_client: 2250
+    per_audit: 2250
+    difference: 0
+    tick: R
+  - description: Trade fair stand
+    source: Invoice Dec 2026
+    per_client: 3600
+    per_audit: 3600
+    difference: 0
+    tick: R
+  totals:
+    per_client: 14250
+    per_audit: 14250
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 14250
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: R
+    meaning: Agreed to policy or invoice, 2027 share recalculated by days
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Prepaid expenses at 31 December 2025 of €12,980 exist and are accurate.
+  signoff:
+    preparer:
+      initials: LF
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: "Date and amount are last year's: it concludes on €12,980 at 31 December 2025, not on the €14,250
+      tested."

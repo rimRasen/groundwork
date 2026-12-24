@@ -1,0 +1,89 @@
+id: W50
+note: Professional-sounding but empty objective; exception contradicted by the conclusion.
+engagement: TWB-FY26
+file: W50.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: J-1
+    title: Revenue cut-off
+    objective: To perform cut-off testing on revenue in accordance with the audit programme and to obtain
+      sufficient appropriate audit evidence.
+  lines:
+  - description: Invoice 10872, Harbour Foods Ltd
+    source: Delivery note 30.12.26
+    per_client: 4120
+    per_audit: 4120
+    difference: 0
+    tick: ✓
+  - description: Invoice 10877, Greenway Stores
+    source: Delivery note 31.12.26
+    per_client: 2765
+    per_audit: 2765
+    difference: 0
+    tick: ✓
+  - description: Invoice 10881, Quayside Hotel
+    source: Delivery note 02.01.27
+    per_client: 1980
+    per_audit: 0
+    difference: 1980
+    tick: X
+  - description: Invoice 10884, Millbank Cafés
+    source: Delivery note 31.12.26
+    per_client: 1310
+    per_audit: 1310
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 10175
+    per_audit: 8195
+    difference: 1980
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 10175
+    tick: T
+  unreconciled: 1980
+  legend:
+  - symbol: ✓
+    meaning: Invoice date compared with signed delivery note, same period
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the December sales listing behind B-1
+  conclusion: Revenue of €10,175 in the sample was recorded in the correct period. Deliveries around year end
+    were tested and the client's process for matching invoices to delivery notes works well.
+  signoff:
+    preparer:
+      initials: AT
+      date: 15.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: 'Generic: it refers to the programme and to audit evidence, but not to what the test should establish
+      or how.'
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The €1,980 invoice delivered in January (marked X) is not mentioned, and the conclusion says the whole
+      sample is in the correct period.

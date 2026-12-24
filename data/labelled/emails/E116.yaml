@@ -1,0 +1,35 @@
+id: E116
+note: 'Near miss for tone: warm and personal, but still professional. The main point is the first sentence, and there is no request.'
+engagement: TWB-FY26
+from: OH
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Regional baking award'
+body: |
+  Dear Rachel,
+
+  Congratulations to you and the whole team on the regional baking award! We read about it in the newspaper this morning and were delighted for you.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

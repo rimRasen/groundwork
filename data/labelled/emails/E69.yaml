@@ -1,0 +1,44 @@
+id: E69
+note: A day report first; the feedback the client asked for comes late, and it is an assurance about the stock figures. The request is complete.
+engagement: LPG-FY27
+from: OH
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Interim stock count results'
+body: |
+  Dear Hannah,
+
+  On 9 January four of us visited the shops at Station Road, Mill Lane, Park Avenue and the hospital branch. We started at seven in the morning, before the shops opened, and counted the prescription medicines first. In each shop one of your pharmacists worked with us. We counted 160 items in total and wrote the results on the sheets your team had prepared.
+
+  You asked for our feedback on the count. We were impressed, and the stock figures of these four shops can be trusted. Could you send us the final count sheet of the hospital branch, with the pharmacist's signature, by Friday 22 January?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: On 9 January four of us visited the shops at Station Road, Mill Lane, Park Avenue and the hospital branch.
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: the stock figures of these four shops can be trusted

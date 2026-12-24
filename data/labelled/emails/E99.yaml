@@ -1,0 +1,45 @@
+id: E99
+note: Over-familiar language and pressure passed on from the sender's boss. The price lists have no period, and "today or tomorrow" is no clear date. The subject has no engagement code.
+engagement: TWB-FY26
+from: OH
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: Price lists
+body: |
+  Hello Ben,
+
+  I still need the flour and sugar price lists from you. Don't shoot the messenger, but my boss is breathing down my neck and I'd really rather not be the one who gets it in the ear again. You'd be a legend if you could sort it today or tomorrow.
+
+  Best regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-01
+    location: email.subject
+    quote: Price lists
+  - rule: COMM-STR-02
+    location: email.body
+    quote: I still need the flour and sugar price lists from you.
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: Don't shoot the messenger, but my boss is breathing down my neck

@@ -1,0 +1,43 @@
+id: E95
+note: 'Clean: an amount with the disclaimer, a real attachment and a dated question. Says that something is wrong, which is no assurance.'
+engagement: NGL-FY26
+from: LF
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Proposed adjustment for tyre stock'
+body: |
+  Dear Marc,
+
+  We propose to reduce the tyre stock at 31 December 2026 by €11,240, because 96 tyres on the list were already fitted to trucks at the count. Could you let us know by Wednesday 10 February whether you agree?
+
+  The calculation is attached. It lists each tyre with its serial number, the truck it was fitted to and the cost from your purchase ledger.
+
+  These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments:
+- Tyre stock calculation.xlsx
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-04
+  - COMM-STR-05
+  - COMM-DIS-01
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

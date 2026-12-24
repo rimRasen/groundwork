@@ -1,0 +1,78 @@
+id: W83
+note: Timing difference explained after the overall conclusion instead of before it; everything WP-CONC-03
+  asks for is there. "Checked against the bank statement" is a procedure, unlike "Checked" alone.
+engagement: TWB-FY26
+file: W83.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-2
+    title: Bank reconciliations
+    objective: To establish that the bank balances in the ledger at 31 December 2026 exist and are complete, by
+      agreeing them to the year-end statements and following every reconciling item into January.
+  lines:
+  - description: Current account 1
+    source: Bank stmt 31.12.26 p.1
+    per_client: 120400
+    per_audit: 120400
+    difference: 0
+    tick: B
+  - description: Current account 2
+    source: Bank stmt 31.12.26 p.2
+    per_client: 63850
+    per_audit: 62970
+    difference: 880
+    tick: X
+  - description: Deposit account
+    source: Bank stmt 31.12.26 p.4
+    per_client: 40000
+    per_audit: 40000
+    difference: 0
+    tick: B
+  totals:
+    per_client: 224250
+    per_audit: 223370
+    difference: 880
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 224250
+    tick: T
+  unreconciled: 880
+  legend:
+  - symbol: B
+    meaning: Checked against the bank statement, same closing balance
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'The bank balances of €224,250 at 31 December 2026 exist and are complete, apart from one timing
+    item. That item is €880 on current account 2: a card-terminal fee the bank took on 31 December, which the
+    client booked on 4 January. I traced it to the January statement. It is under the clearly trivial
+    threshold in A-2, so we are not asking for an adjustment.'
+  signoff:
+    preparer:
+      initials: LF
+      date: 08.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

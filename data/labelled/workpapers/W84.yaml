@@ -1,0 +1,80 @@
+id: W84
+note: '"Agreed" without saying to what: the criterion asks what the figure was agreed to.'
+engagement: TWB-FY26
+file: W84.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-1
+    title: 'Trade receivables: lead schedule'
+    objective: To confirm that trade receivables at 31 December 2026 exist and are complete by agreeing the
+      ledger, credit balances and the allowance to the detailed workpapers and the trial balance.
+  lines:
+  - description: Sales ledger
+    source: D-2
+    per_client: 148000
+    per_audit: 148000
+    difference: 0
+    tick: ✓
+  - description: Credit balances reclassified
+    source: Sales ledger report
+    per_client: 1900
+    per_audit: 1900
+    difference: 0
+    tick: ✓
+  - description: Allowance for doubtful debts
+    source: D-2
+    per_client: -4200
+    per_audit: -5650
+    difference: 1450
+    tick: X
+  totals:
+    per_client: 145700
+    per_audit: 144250
+    difference: 1450
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 145700
+    tick: T
+  unreconciled: 1450
+  legend:
+  - symbol: ✓
+    meaning: Agreed
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  conclusion: The allowance is €1,450 too low. Corner Bakehouse went into administration on 9 January and its
+    balance was not provided for. We proposed the adjustment and Rachel Moore will record it. After it, trade
+    receivables of €144,250 at 31 December 2026 exist and are complete.
+  signoff:
+    preparer:
+      initials: CM
+      date: 22.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: '✓ is explained as "Agreed" only: not to what.'

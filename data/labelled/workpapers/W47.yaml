@@ -1,0 +1,75 @@
+id: W47
+note: 'The conclusion answers half of the objective: existence but not valuation.'
+engagement: TWB-FY26
+file: W47.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: 'Inventory: lead schedule'
+    objective: To confirm that inventory at 31 December 2026 exists and is valued at the lower of cost and net
+      realisable value by agreeing quantities to the count and costs to recent purchase invoices.
+  lines:
+  - description: Raw materials
+    source: E-2
+    per_client: 52300
+    per_audit: 52300
+    difference: 0
+    tick: ✓
+  - description: Finished goods
+    source: E-2
+    per_client: 31800
+    per_audit: 31800
+    difference: 0
+    tick: ✓
+  - description: Packaging
+    source: E-2
+    per_client: 9400
+    per_audit: 9400
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 93500
+    per_audit: 93500
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 93500
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Quantity agreed to count sheets in E-2, unit cost agreed to last purchase invoice
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Based on the count and the invoices examined, inventory of €93,500 at 31 December 2026 exists.
+  signoff:
+    preparer:
+      initials: LF
+      date: 14.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-REF-04
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: The objective covers existence and valuation; the conclusion says nothing about valuation.

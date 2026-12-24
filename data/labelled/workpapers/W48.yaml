@@ -1,0 +1,81 @@
+id: W48
+note: A disputed amount that stays open, but with cause, evidence and what was done; the conclusion excludes
+  it. "Real" stands for existence.
+engagement: TWB-FY26
+file: W48.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-3
+    title: Receivables confirmations
+    objective: To verify that the receivables we picked are real, i.e. that these customers did owe the amounts on
+      31 December 2026, by asking them in writing.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Reply dated 07.01.27
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: C
+  - description: Millbank Cafés
+    source: Reply dated 11.01.27
+    per_client: 22900
+    per_audit: 20650
+    difference: 2250
+    tick: X
+  - description: Seaview Kiosk
+    source: ''
+    per_client: 3100
+    per_audit: 3100
+    difference: 0
+    tick: C
+  totals:
+    per_client: 74200
+    per_audit: 71950
+    difference: 2250
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 74200
+    tick: T
+  unreconciled: 2250
+  legend:
+  - symbol: C
+    meaning: Reply compared with ledger balance, signature and sender address looked at
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the selected balances in the ledger behind B-1
+  conclusion: Millbank Cafés disputes €2,250 for a delivery in November that it says was spoiled. The driver's
+    report of the same day supports the customer. We proposed a credit note over €2,250; the client wants to
+    wait for its insurer, so we put the amount on the list of uncorrected differences for Tomás Reyes. The
+    other receivables selected, €51,300 at 31 December 2026, are real; for Millbank Cafés only €20,650 is.
+  signoff:
+    preparer:
+      initials: OH
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-03
+    location: wp.lines
+    detail: Seaview Kiosk has no source reference.

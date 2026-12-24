@@ -1,0 +1,74 @@
+id: W49
+note: Amount and balance are named, but the conclusion is only announced.
+engagement: TWB-FY26
+file: W49.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-3
+    title: Wage tax payable
+    objective: To confirm that wage tax payable at 31 December 2026 is accurate and complete by agreeing it to the
+      December payroll run and the payment in January.
+  lines:
+  - description: Wage tax December
+    source: Payroll run Dec 2026
+    per_client: 16380
+    per_audit: 16380
+    difference: 0
+    tick: ✓
+  - description: Wage tax on bonuses
+    source: Payroll run Dec 2026
+    per_client: 2210
+    per_audit: 3025
+    difference: -815
+    tick: X
+  totals:
+    per_client: 18590
+    per_audit: 19405
+    difference: -815
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 18590
+    tick: T
+  unreconciled: -815
+  legend:
+  - symbol: ✓
+    meaning: Agreed to payroll run and to the bank payment of 10 January
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Tax on bonuses is €815 too low, since one bonus letter was signed after the payroll run. The
+    client will include it in the January return and we have noted it as an unadjusted, clearly trivial
+    difference. Once the January return has been filed and the reviewer has seen it, we will conclude on wage
+    tax payable of €18,590.
+  signoff:
+    preparer:
+      initials: CM
+      date: 19.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-02
+    location: wp.conclusion
+    detail: "Puts the conclusion off: it doesn't say whether wage tax payable is accurate and complete."

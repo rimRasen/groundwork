@@ -1,0 +1,37 @@
+id: E114
+note: A two-line reply without a request. The phone number is missing from the signature.
+engagement: LPG-FY27
+from: SW
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Meeting on Tuesday'
+body: |
+  Dear Hannah,
+
+  Tuesday 9 February at 14:00 suits us well. We will come to your office.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-05
+    location: email.signature
+    quote: Sam Whitfield

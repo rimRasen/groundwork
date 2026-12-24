@@ -1,0 +1,81 @@
+id: W61
+note: Objective without a purpose (balance and method only) and a legend entry that is only a verdict.
+engagement: TWB-FY26
+file: W61.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-1
+    title: Accrued audit and legal fees
+    objective: To go through the accrued professional fees at 31 December 2026 and agree them to letters and invoices.
+  lines:
+  - description: Audit fee
+    source: Engagement letter
+    per_client: 12500
+    per_audit: 12500
+    difference: 0
+    tick: ✓
+  - description: Legal advice, lease
+    source: Letter from Marsh & Oakley 11.01.27
+    per_client: 0
+    per_audit: 2900
+    difference: -2900
+    tick: X
+  - description: Payroll provider
+    source: Contract 2026
+    per_client: 1150
+    per_audit: 1150
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 13650
+    per_audit: 16550
+    difference: -2900
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 13650
+    tick: T
+  unreconciled: -2900
+  legend:
+  - symbol: ✓
+    meaning: Satisfactory
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The lawyers' letter shows €2,900 for work in November and December that had not been invoiced or
+    accrued. We proposed an adjustment and the client posted it on 25 January. Including it, accrued
+    professional fees of €16,550 at 31 December 2026 are complete.
+  signoff:
+    preparer:
+      initials: LF
+      date: 26.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Balance and method are there, but not what the test is meant to establish.
+  - rule: WP-TICK-02
+    location: wp.legend
+    detail: ✓ is explained as "Satisfactory".

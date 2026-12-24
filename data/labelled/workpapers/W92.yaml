@@ -1,0 +1,72 @@
+id: W92
+note: Completeness said in plain words ("every asset ... has left the register"), first person, no set phrase.
+engagement: TWB-FY26
+file: W92.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-3
+    title: Disposals of fixed assets
+    objective: To confirm that disposals in 2026 are complete and the result on sale is accurate by agreeing
+      proceeds to the bank and removing cost and depreciation from the register.
+  lines:
+  - description: Old van (2019)
+    source: Sales contract, bank stmt Jun 2026
+    per_client: 3200
+    per_audit: 3200
+    difference: 0
+    tick: ✓
+  - description: Bread slicer
+    source: Scrap receipt Aug 2026
+    per_client: -640
+    per_audit: -640
+    difference: 0
+    tick: ✓
+  - description: Oven, line 2 (old)
+    source: Scrap receipt May 2026
+    per_client: -4150
+    per_audit: -4150
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: -1590
+    per_audit: -1590
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: -1590
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Proceeds agreed to bank statement or receipt; book value recalculated from register
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: I am satisfied that every asset sold or scrapped in 2026 has left the register and that the net
+    loss of €1,590 is accurate.
+  signoff:
+    preparer:
+      initials: AT
+      date: 22.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  violations: []

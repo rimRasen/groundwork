@@ -1,0 +1,40 @@
+id: E83
+note: Moderate. Calm wording, but it assigns blame to a department when a neutral reason would do.
+engagement: NGL-FY26
+from: AT
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] New date for the closing meeting'
+body: |
+  Dear Sofia,
+
+  The closing meeting has to move from 24 February to Wednesday 3 March 2027, at the same time and in the same room. The delay is down to your accounting department, which did not deliver the fixed asset register when it should have.
+
+  The signing date in March does not change. Tomás Reyes will send the new invitation today.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: The delay is down to your accounting department, which did not deliver the fixed asset register when it should have.

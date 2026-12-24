@@ -1,0 +1,44 @@
+id: E78
+note: Moderate. Formal language that carries a threat to go over the client's head. The form is clear, but "without any further delay" is not a date.
+engagement: LPG-FY27
+from: SW
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Bank authority form'
+body: |
+  Dear Hannah,
+
+  The signed authority form for your bank has not reached us yet, and without it the bank will not answer our questions. Please send it without any further delay. I would prefer to settle this with you, and not have to raise it with your chief executive.
+
+  The form is the two-page document we handed over at the interim meeting. It needs two signatures from the bank mandate.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Please send it without any further delay.
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: I would prefer to settle this with you, and not have to raise it with your chief executive.
