@@ -94,7 +94,14 @@ const calls = (): Record<string, Call[]> => {
     }),
     "GET /me": one("/me", 200),
     "GET /me/progress": one("/me/progress", 403),
+    "GET /me/manager-view": one("/me/manager-view", 403),
+    "GET /me/shared-examples": one("/me/shared-examples", 403),
+    "POST /me/shared-examples": one("/me/shared-examples", 403, { workItemId: work.id, note: "" }),
+    "DELETE /me/shared-examples/:id": one(`/me/shared-examples/${work.id}`, 403),
     "GET /team/juniors": one("/team/juniors", 200),
+    "GET /team/overview": one("/team/overview", 200),
+    "GET /team/juniors/:id": one(`/team/juniors/${firm.ids.junior}`, 200),
+    "GET /playbook/hard-for-everyone": one("/playbook/hard-for-everyone", 200),
     "GET /engagements": one("/engagements", 200),
     "GET /playbook": one("/playbook", 200),
     "GET /playbook/rules/:id": one("/playbook/rules/COMM-CONF-03", 200),
@@ -164,7 +171,14 @@ async function everyRow(who: "junior" | "manager" | "admin") {
 }
 const COACHING = [
   ...["work_items", "work_item_revisions", "self_reviews", "checks", "opportunities"],
-  ...["findings", "mentor_threads", "mentor_messages", "disputes", "evidence_events"],
+  ...[
+    "findings",
+    "mentor_threads",
+    "mentor_messages",
+    "disputes",
+    "evidence_events",
+    "shared_examples",
+  ],
 ];
 
 describe("what a manager can learn", () => {

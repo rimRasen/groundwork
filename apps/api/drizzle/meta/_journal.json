@@ -50,6 +50,13 @@
       "when": 1798021530805,
       "tag": "0006_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798136134519,
+      "tag": "0007_manager_visibility",
+      "breakpoints": true
     }
   ]
 }

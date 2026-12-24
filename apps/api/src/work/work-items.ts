@@ -280,6 +280,11 @@ const rightNow = sql`clock_timestamp()`;
 const stateOf = (status: WorkItem["status"], checked: boolean) =>
   status === "draft" && checked ? ("checked" as const) : status;
 
+/** An email's subject or a workpaper's title. */
+export const titleOf = sql<string | null>`coalesce(
+  ${workItemRevisions.content} ->> 'subject',
+  ${workItemRevisions.content} -> 'header' ->> 'title')`;
+
 export function listWorkItems(db: Database, junior: Person) {
   return asPerson(db, junior, async (tx) => {
     const latest = await tx
@@ -288,10 +293,7 @@ export function listWorkItems(db: Database, junior: Person) {
         type: workItems.type,
         status: workItems.status,
         engagement: engagements.code,
-        /** An email's subject or a workpaper's title. */
-        title: sql<string | null>`coalesce(
-          ${workItemRevisions.content} ->> 'subject',
-          ${workItemRevisions.content} -> 'header' ->> 'title')`,
+        title: titleOf,
         updatedAt: workItems.updatedAt,
         checked: isChecked,
       })

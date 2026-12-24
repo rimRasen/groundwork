@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
-import { body, type SignedIn, signedIn } from "../http.js";
+import { ChosenMonth, hardForEveryoneIn } from "../evidence/manager-view.js";
+import { body, query, type SignedIn, signedIn } from "../http.js";
 import {
   addRule,
   editRule,
@@ -29,6 +30,9 @@ export function playbookRoutes(db: Database, auth: Auth) {
       const { document, section } = c.req.param();
       return c.json(await readStoredSection(db, c.var.person, document, section));
     })
+    .get("/playbook/hard-for-everyone", signedIn(auth), query(ChosenMonth), async (c) =>
+      c.json(await hardForEveryoneIn(db, c.var.person, c.req.valid("query").month)),
+    )
     .post("/admin/playbook/rules", admin, body(RawRule), async (c) =>
       c.json(await addRule(db, c.var.person, c.req.valid("json")), 201),
     )

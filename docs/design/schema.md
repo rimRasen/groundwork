@@ -17,6 +17,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
 | `disputes` | read, write | no | read, decide | no |
+| `shared_examples` | read, write | no; the function below | no | no |
 | `skill_snapshots` | read | read | no | no |
 | `readiness_reports` | read, once it leaves `draft` | read, write | no | no |
 | `view_log` | read | add; read own entries | no | no |
@@ -26,6 +27,9 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **Another organization** sees nothing in any table.
 - **Managers can't read `evidence_events`**, because each row is a single mistake. They read month totals in `skill_snapshots`.
 - **`skill_snapshots` holds nothing about coaching.** Hints needed and "short on time" are for the junior, who gets them from their own events.
+- **Two functions give managers what they can't read themselves** (M7.1). Both look the caller up like the policies do:
+  - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
+  - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors.
 - **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
 - **`view_log` can only be added to.** It has no update or delete policy. Rows go only when the junior's account does.
@@ -40,6 +44,7 @@ rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
      ├─ self_reviews                       └─ findings ─ disputes
+     ├─ shared_examples
      └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 ```
@@ -53,6 +58,7 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
+- **Shared examples:** `shared_examples` holds the choice and the note, once per work item. The work stays in its last revision, which submitting has locked, so there is no second copy.
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
 
 ## Deleting
@@ -70,6 +76,7 @@ Runs every night at 03:00 UTC (`apps/api/src/work/retention.ts`). If the API was
 So an abandoned item keeps its text for about 180 days after the last activity: 90 until it is closed, then 90 more.
 
 - **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
+- **Shared examples are deleted** in step 2, note included. Sharing isn't activity, so it doesn't keep the text any longer.
 - **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone.
 - **Not covered:** database backups, and anything written to the API's log.
 
@@ -91,4 +98,4 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
 
 ## Not here yet
-- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).
+- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Questions about a number: M7.7. Reviewers: M16 (D-021).
