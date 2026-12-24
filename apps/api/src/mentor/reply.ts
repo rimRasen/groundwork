@@ -7,6 +7,7 @@
 import { z } from "zod";
 import type { AiClient } from "../ai/client.js";
 import { CassetteMissingError } from "../ai/record-replay.js";
+import { leakGuard } from "./guard.js";
 import { hint, type Level, nextLevel, type Topic } from "./hints.js";
 import { namePlaces, sentences } from "./place.js";
 import { INSTRUCTIONS, replyPrompt } from "./prompt.js";
@@ -45,7 +46,12 @@ export type Reply = {
 };
 
 /** Says whether a generated reply may be shown. A refused one becomes the kind's template. */
-export type ReplyGuard = (reply: string, input: ReplyInput) => boolean | Promise<boolean>;
+export type ReplyGuard = (
+  reply: string,
+  input: ReplyInput,
+  kind: AnswerKind,
+  signal?: AbortSignal,
+) => boolean | Promise<boolean>;
 
 const MOST_SENTENCES = 2;
 const MOST_CHARACTERS = 240;
@@ -53,8 +59,8 @@ const MOST_CHARACTERS = 240;
 export async function replyToJunior(
   ai: AiClient,
   input: ReplyInput,
-  guard: ReplyGuard = () => true,
-  /** Ends the wait for the model, retries included. Then a template answers. */
+  guard: ReplyGuard = leakGuard(ai),
+  /** Ends the wait for the model, retries and the guard's opinion included. */
   signal?: AbortSignal,
 ): Promise<Reply> {
   let answer: z.infer<typeof Answer>;
@@ -81,7 +87,7 @@ export async function replyToJunior(
     case "right_idea":
     case "wrong": {
       const text = answer.reply.trim();
-      if (isShort(text) && (await guard(text, input))) {
+      if (isShort(text) && (await guard(text, input, kind, signal))) {
         return { kind, level: input.level, text, source: "generated" };
       }
       const confirm = input.unsure ? words.rightIdeaUnsure : words.rightIdea;
