@@ -145,8 +145,8 @@ export async function recordCoaching(tx: Transaction, threadId: string) {
 }
 
 /**
- * An upheld dispute: the junior was right, so the first draft was correct (M8.3 calls this
- * after setting the dispute to `upheld`, in the same transaction). An event that isn't scored
+ * An upheld dispute: the junior was right, so the first draft was correct (`decideDispute`
+ * calls this after setting the dispute to `upheld`, in the same transaction). An event that isn't scored
  * becomes correct too but stays out of every rate. Call it in a transaction that acts as the
  * system: an admin can read neither the events nor the checks, and gets an error. The
  * month-end numbers it was part of are corrected with it (D-024).
