@@ -7,10 +7,11 @@
 import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 import type { api } from "../../api";
-import { monthName } from "../../dates";
+import { monthName, utcDay } from "../../dates";
 
 export type Progress = InferResponseType<typeof api.me.progress.$get>;
 export type Estimate = Progress["skills"][number];
+export type LastingRule = InferResponseType<typeof api.me.lasting.$get>["lasting"][number];
 export type Month = Estimate["months"][number];
 type Period = NonNullable<Estimate["trend"]["before"]>;
 
@@ -125,3 +126,11 @@ export function explainFinishedMonth(t: TFunction, estimate: Estimate) {
 /** For the junior only. Null while there is nothing to say. */
 export const explainCoaching = (t: TFunction, { fixedYourself, closed }: Progress["coaching"]) =>
   closed === 0 ? null : t("progress.coaching", { fixed: fixedYourself, count: closed });
+
+/** The evidence that a rule stuck: the counts before and since, and no rate. */
+export const explainLasting = (t: TFunction, { since, latest, before, after }: LastingRule) => [
+  t("progress.lasting.before", { problems: before.problems, count: before.opportunities }),
+  t("progress.lasting.after", {
+    ...{ since: utcDay(since), latest: utcDay(latest), count: after.opportunities },
+  }),
+];

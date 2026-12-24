@@ -6,6 +6,7 @@ import {
   explainCoaching,
   explainEstimate,
   explainFinishedMonth,
+  explainLasting,
   sayMonth,
   sayNumbers,
 } from "./sentences";
@@ -113,6 +114,21 @@ describe("explainCoaching", () => {
     [0, 0, null],
   ])("%i of %i", (fixedYourself, closed, sentence) => {
     expect(explainCoaching(i18n.t, { fixedYourself, closed })).toBe(sentence);
+  });
+});
+
+describe("explainLasting", () => {
+  it("has the counts before and since, with the days", () => {
+    const one = {
+      rule: { id: "COMM-DIS-01", title: "Draft figures carry the draft disclaimer" },
+      ...{ since: "2026-10-12", latest: "2026-12-03" },
+      before: { opportunities: 10, problems: 4 },
+      after: { opportunities: 12, problems: 0 },
+    };
+    expect(explainLasting(i18n.t, one)).toEqual([
+      "Before your latest problem with it: 4 of 10 first drafts had one.",
+      "Since that was coached on 12 October: none of 12, the latest on 3 December.",
+    ]);
   });
 });
 

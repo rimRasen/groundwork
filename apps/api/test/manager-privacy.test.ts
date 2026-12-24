@@ -123,6 +123,7 @@ const calls = (): Record<string, Call[]> => {
     }),
     "GET /me": one("/me", 200),
     "GET /me/progress": one("/me/progress", 403),
+    "GET /me/lasting": one("/me/lasting", 403),
     "GET /me/manager-view": one("/me/manager-view", 403),
     "GET /me/shared-examples": one("/me/shared-examples", 403),
     "POST /me/shared-examples": one("/me/shared-examples", 403, { workItemId: work.id, note: "" }),

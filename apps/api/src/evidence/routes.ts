@@ -1,5 +1,5 @@
 /**
- * A junior's numbers. `/me/progress` is live and theirs alone (M6.2). A manager gets finished
+ * A junior's numbers. `/me/progress` (M6.2) and `/me/lasting` (M6.8) are live and theirs alone. A manager gets finished
  * months under `/team`, and `/me/manager-view` shows the junior the same answer (M7.1).
  */
 import { Hono } from "hono";
@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { body, query, type SignedIn, signedIn } from "../http.js";
+import { myLasting } from "./lasting.js";
 import {
   ChosenMonth,
   juniorForManager,
@@ -30,6 +31,7 @@ export function progressRoutes(db: Database, auth: Auth) {
   const junior = signedIn(auth, "junior");
   return new Hono<SignedIn>()
     .get("/me/progress", junior, async (c) => c.json(await myProgress(db, c.var.person)))
+    .get("/me/lasting", junior, async (c) => c.json(await myLasting(db, c.var.person)))
     .get("/me/manager-view", junior, query(ChosenMonth), async (c) =>
       c.json(await myManagerView(db, c.var.person, c.req.valid("query").month)),
     );

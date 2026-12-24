@@ -5,6 +5,7 @@ import { LoadError } from "@/components/load-error";
 import { Note } from "@/components/note";
 import { PageTitle } from "@/components/page-title";
 import { Area, SkillNames } from "@/components/progress/area";
+import { LastingRules } from "@/components/progress/lasting-rules";
 import { byArea, hasEvidence, progressQuery } from "@/components/progress/progress";
 import { explainCoaching, type Progress } from "@/components/progress/sentences";
 import { utcDay } from "@/dates";
@@ -52,6 +53,7 @@ function Numbers({ progress: { skills, coaching } }: { progress: Progress }) {
           <p className="text-muted-foreground">{t("progress.yourself.about")}</p>
         </Note>
       )}
+      {some && <LastingRules />}
       {some ? (
         byArea(skills).map(([area, ofArea]) => <Area key={area} name={area} skills={ofArea} />)
       ) : (

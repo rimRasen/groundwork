@@ -9,7 +9,7 @@ Part of [api.md](../api.md).
 | `GET /me/progress` | built | `{ window: { from, to }, skills: [Estimate], coaching: { fixedYourself, closed } }` over the last 90 days |
 | `GET /me/manager-view?month=` | built | the same `ManagerView` the manager gets, made by the same function |
 | `PUT /me/skills/:id/help` | M6.7, outline | takes `{ step: "full" }`: more help again |
-| `GET /me/lasting` | M6.8, outline | problems that did not come back |
+| `GET /me/lasting` | built | `{ lasting: [{ rule: { id, title }, since, latest, before, after }] }`: up to three rules that did not come back |
 | `GET /practice`, `POST /practice`, `POST /practice/:id/check` | M6.5, outline | exercises for the weakest skills; never in a number a manager sees |
 
 ```
@@ -34,7 +34,9 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 - **`months`** are the six finished months up to the one the trend is about, oldest first. `rate` and `range` are `null` below 5 opportunities.
 - **`coaching.closed`** counts `fixed_after_*`, `revealed` and `short_on_time` in the same 90 days. Overridden and disputed problems and `not_scored` events are left out.
 
-**Who can see it:** `/me/progress` is for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
+- **`/me/lasting`**: `since` is the day the last coaching on the rule ended, `latest` the day of the latest first draft since, both in UTC. `before` and `after` are `{ opportunities, problems }`: the first drafts before the one with the last problem, and since the coaching. When a rule is named: `docs/eval/coaching.md`.
+
+**Who can see it:** `/me/progress` and `/me/lasting` are for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
 
 ## Managers
 

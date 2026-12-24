@@ -717,6 +717,13 @@
       "title": "Fixed by yourself",
       "about": "Only you can see this. It covers the same 90 days. “Short on time” and problems where you saw the worked example don't count as fixed by yourself."
     },
+    "lasting": {
+      "title": "What you've made stick",
+      "before": "Before your latest problem with it: {{problems}} of {{count}} first drafts had one.",
+      "after": "Since that was coached on {{since}}: none of {{count}}, the latest on {{latest}}.",
+      "about": "Only you can see this. It names up to three rules that you often broke in first drafts, were coached on, and haven't broken in a first draft since, for at least six weeks and often enough that chance is an unlikely reason. It doesn't show what the reason was.",
+      "none": "No rule to name yet. One appears here when you often broke it in first drafts, were coached on it, and then didn't break it in a first draft for at least six weeks. That takes time, so an empty list says nothing about your work. Only you can see this."
+    },
     "how": {
       "title": "How to read these numbers",
       "firstDraft": "Fixing a problem doesn't change the rate. It counts what the first check of each piece of work found, because the first draft shows the skill before Groundwork's help. What you learn while fixing shows in your next first drafts.",

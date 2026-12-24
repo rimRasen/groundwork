@@ -34,7 +34,7 @@ const counts = {
   problems: sql<number>`(count(*) filter (where ${evidenceEvents.result} = 'error'))::int`,
 };
 /** Coached but not scored events are in no number at all (D-019). */
-const isScored = inArray(evidenceEvents.status, ["counted", "corrected"]);
+export const isScored = inArray(evidenceEvents.status, ["counted", "corrected"]);
 const firstDrafts = and(eq(evidenceEvents.kind, "first_draft"), isScored);
 
 /** The junior's first drafts per skill and day, and the month of the first one of all. */

@@ -7,7 +7,14 @@
  * It is a separate organization because no rule of the demo firm may count before it is
  * measured (D-019). Its name and the names of its people say that it is simulated.
  */
-import { addMonths, lastFinishedMonth, type Playbook } from "@groundwork/core";
+import {
+  addMonths,
+  type CoachedOutcome,
+  type Draft,
+  lastFinishedMonth,
+  type Playbook,
+  type RuleHistory,
+} from "@groundwork/core";
 import { and, eq, like, ne, notLike, or, sql } from "drizzle-orm";
 import type { AiClient } from "../src/ai/client.js";
 import type { Person } from "../src/auth/auth.js";
@@ -273,6 +280,33 @@ function timesIn(month: string, count: number, key: string): Date[] {
   return shuffled(randomFor(key), halfDays)
     .slice(0, count)
     .sort((a, b) => a.getTime() - b.getTime());
+}
+
+/** How the evidence names the way a problem ended. */
+const OUTCOMES: Record<Ending, CoachedOutcome> = {
+  ...{ flag: "fixed_after_flag", question: "fixed_after_question", pointer: "fixed_after_pointer" },
+  ...{ reveal: "revealed", shortOnTime: "short_on_time", leave: "overridden" },
+};
+
+/**
+ * What the evidence about one junior's coaching must say, by rule, with the true chance of
+ * each first draft (M6.8). Without a database. The minutes are about right: the first check
+ * comes half an hour after the start, and everything is over before the next half day.
+ */
+export function plannedCoaching(profile: Profile, items: ItemPlan[], now: Date) {
+  const rules = new Map<string, { rule: string } & RuleHistory<Draft & { chance: number }>>();
+  for (const { item, start } of timed(items, startOf(profile, now), profile)) {
+    const after = (minutes: number) => new Date(start.getTime() + minutes * 60 * 1000);
+    for (const { rule, broken, rate } of item.opportunities) {
+      const history = rules.get(rule) ?? { rule, coached: [], drafts: [] };
+      rules.set(rule, history);
+      history.drafts.push({ at: after(30), work: item.key, broken, chance: rate });
+      const ending = item.endings.get(rule);
+      if (ending)
+        history.coached.push({ at: after(90), work: item.key, outcome: OUTCOMES[ending] });
+    }
+  }
+  return [...rules.values()];
 }
 
 // --- The work ------------------------------------------------------------------------------
