@@ -9,7 +9,7 @@ import { parsePlaybookYaml } from "@groundwork/core";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { buildWorkbook } from "../../scripts/build-workpapers.js";
-import { labelledDir, loadLabelledEmails, loadLabelledWorkpapers } from "./format.js";
+import { labelledDir, loadHeldOut, loadLabelledEmails, loadLabelledWorkpapers } from "./format.js";
 
 const playbook = parsePlaybookYaml(
   readFileSync(new URL("../../../../data/firm/playbook.yaml", import.meta.url), "utf8"),
@@ -87,6 +87,33 @@ describe("labelled set: coverage", () => {
         gaps.push(`${rule.id}: ${violating} violating, ${correct} correct`);
     }
     expect(gaps).toEqual([]);
+  });
+});
+
+describe("labelled set: tuning and held-out part (M1.5)", () => {
+  const heldOut = loadHeldOut();
+
+  it("holds out only items that exist and that no prompt was made with", () => {
+    const ids = new Set(items.map((i) => i.id));
+    for (const id of heldOut) {
+      expect(ids.has(id), id).toBe(true);
+      expect(Number(id.slice(1)), id).toBeGreaterThan(id.startsWith("E") ? 48 : 26);
+    }
+  });
+
+  it("has enough examples of every AI-judged rule, in total and held out", () => {
+    const judged = playbook.rules.filter((rule) => rule.check.type === "ai_judged");
+    expect(judged).toHaveLength(8);
+    for (const { id } of judged) {
+      const applied = items.filter((i) => i.labels.opportunities.includes(id));
+      const breaks = applied.filter((i) => i.labels.violations.some((v) => v.rule === id));
+      const follows = applied.filter((i) => !breaks.includes(i));
+      expect(breaks.length, `${id} broken`).toBeGreaterThanOrEqual(20);
+      expect(follows.length, `${id} followed`).toBeGreaterThanOrEqual(40);
+      const held = (some: typeof items) => some.filter((i) => heldOut.has(i.id)).length;
+      expect(held(breaks), `${id} broken, held out`).toBeGreaterThanOrEqual(10);
+      expect(held(follows), `${id} followed, held out`).toBeGreaterThanOrEqual(20);
+    }
   });
 });
 

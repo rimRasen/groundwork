@@ -1,5 +1,5 @@
 id: W61
-note: Objective without a method (labelled by the criterion, debatable) and a legend entry that is only a verdict.
+note: Objective without a purpose (balance and method only) and a legend entry that is only a verdict.
 engagement: TWB-FY26
 file: W61.xlsx
 sheet:
@@ -8,7 +8,7 @@ sheet:
     period_end: 31.12.2026
     reference: F-1
     title: Accrued audit and legal fees
-    objective: To confirm that accrued professional fees at 31 December 2026 are complete.
+    objective: To go through the accrued professional fees at 31 December 2026 and agree them to letters and invoices.
   lines:
   - description: Audit fee
     source: Engagement letter
@@ -75,7 +75,7 @@ labels:
   violations:
   - rule: WP-REF-02
     location: wp.header.objective
-    detail: States balance and assertion, but not how completeness is tested.
+    detail: Balance and method are there, but not what the test is meant to establish.
   - rule: WP-TICK-02
     location: wp.legend
     detail: ✓ is explained as "Satisfactory".

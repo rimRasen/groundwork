@@ -1,6 +1,5 @@
 id: W44
-note: 'Debatable: the rule''s statement asks only for the balance and the aim, the criterion also for "how".
-  Labelled by the criterion.'
+note: The objective names the balance and the method, but not what the test is meant to establish.
 engagement: TWB-FY26
 file: W44.xlsx
 sheet:
@@ -9,7 +8,7 @@ sheet:
     period_end: 31.12.2026
     reference: H-1
     title: Accrued bonuses
-    objective: To confirm that the accrued bonuses at 31 December 2026 are complete and accurate.
+    objective: To compare the accrued bonuses at 31 December 2026 with the signed bonus letters.
   lines:
   - description: Shop managers (4)
     source: Bonus letters Nov 2026
@@ -76,4 +75,4 @@ labels:
   violations:
   - rule: WP-REF-02
     location: wp.header.objective
-    detail: Balance and assertions are there, but not how they are tested. The criterion asks for all three.
+    detail: Balance and method are there, but not what the test is meant to establish.

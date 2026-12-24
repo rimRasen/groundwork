@@ -105,3 +105,12 @@ function readAll<T>(folder: string, schema: z.ZodType<T>): T[] {
 
 export const loadLabelledEmails = () => readAll("emails", LabelledEmail);
 export const loadLabelledWorkpapers = () => readAll("workpapers", LabelledWorkpaper);
+
+const Split = z.strictObject({
+  held_out: z.strictObject({ emails: z.array(z.string()), workpapers: z.array(z.string()) }),
+});
+/** The ids of the held-out part. Everything else may be used for tuning (M1.5). */
+export function loadHeldOut(): Set<string> {
+  const { held_out } = Split.parse(parse(readFileSync(join(labelledDir, "split.yaml"), "utf8")));
+  return new Set([...held_out.emails, ...held_out.workpapers]);
+}
