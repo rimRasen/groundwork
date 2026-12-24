@@ -17,9 +17,10 @@ import { Route as SignedInManagerViewRouteImport } from './routes/_signed-in/man
 import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
 import { Route as SignedInReportsRouteImport } from './routes/_signed-in/reports'
-import { Route as SignedInTeamRouteImport } from './routes/_signed-in/team'
 import { Route as SignedInPlaybookIndexRouteImport } from './routes/_signed-in/playbook/index'
 import { Route as SignedInPlaybookIdRouteImport } from './routes/_signed-in/playbook/$id'
+import { Route as SignedInTeamIndexRouteImport } from './routes/_signed-in/team/index'
+import { Route as SignedInTeamIdRouteImport } from './routes/_signed-in/team/$id'
 import { Route as SignedInWorkIndexRouteImport } from './routes/_signed-in/work/index'
 import { Route as SignedInWorkIdRouteImport } from './routes/_signed-in/work/$id'
 
@@ -62,11 +63,6 @@ const SignedInReportsRoute = SignedInReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => SignedInRoute,
 } as any)
-const SignedInTeamRoute = SignedInTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
-  getParentRoute: () => SignedInRoute,
-} as any)
 const SignedInPlaybookIndexRoute = SignedInPlaybookIndexRouteImport.update({
   id: '/playbook/',
   path: '/playbook/',
@@ -75,6 +71,16 @@ const SignedInPlaybookIndexRoute = SignedInPlaybookIndexRouteImport.update({
 const SignedInPlaybookIdRoute = SignedInPlaybookIdRouteImport.update({
   id: '/playbook/$id',
   path: '/playbook/$id',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInTeamIndexRoute = SignedInTeamIndexRouteImport.update({
+  id: '/team/',
+  path: '/team/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInTeamIdRoute = SignedInTeamIdRouteImport.update({
+  id: '/team/$id',
+  path: '/team/$id',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInWorkIndexRoute = SignedInWorkIndexRouteImport.update({
@@ -96,10 +102,11 @@ export interface FileRoutesByFullPath {
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
   '/reports': typeof SignedInReportsRoute
-  '/team': typeof SignedInTeamRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
+  '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
   '/playbook/': typeof SignedInPlaybookIndexRoute
+  '/team/': typeof SignedInTeamIndexRoute
   '/work/': typeof SignedInWorkIndexRoute
 }
 export interface FileRoutesByTo {
@@ -109,11 +116,12 @@ export interface FileRoutesByTo {
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
   '/reports': typeof SignedInReportsRoute
-  '/team': typeof SignedInTeamRoute
   '/': typeof SignedInIndexRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
+  '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
   '/playbook': typeof SignedInPlaybookIndexRoute
+  '/team': typeof SignedInTeamIndexRoute
   '/work': typeof SignedInWorkIndexRoute
 }
 export interface FileRoutesById {
@@ -125,11 +133,12 @@ export interface FileRoutesById {
   '/_signed-in/people': typeof SignedInPeopleRoute
   '/_signed-in/progress': typeof SignedInProgressRoute
   '/_signed-in/reports': typeof SignedInReportsRoute
-  '/_signed-in/team': typeof SignedInTeamRoute
   '/_signed-in/': typeof SignedInIndexRoute
   '/_signed-in/playbook/$id': typeof SignedInPlaybookIdRoute
+  '/_signed-in/team/$id': typeof SignedInTeamIdRoute
   '/_signed-in/work/$id': typeof SignedInWorkIdRoute
   '/_signed-in/playbook/': typeof SignedInPlaybookIndexRoute
+  '/_signed-in/team/': typeof SignedInTeamIndexRoute
   '/_signed-in/work/': typeof SignedInWorkIndexRoute
 }
 export interface FileRouteTypes {
@@ -142,10 +151,11 @@ export interface FileRouteTypes {
     | '/people'
     | '/progress'
     | '/reports'
-    | '/team'
     | '/playbook/$id'
+    | '/team/$id'
     | '/work/$id'
     | '/playbook/'
+    | '/team/'
     | '/work/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -155,11 +165,12 @@ export interface FileRouteTypes {
     | '/people'
     | '/progress'
     | '/reports'
-    | '/team'
     | '/'
     | '/playbook/$id'
+    | '/team/$id'
     | '/work/$id'
     | '/playbook'
+    | '/team'
     | '/work'
   id:
     | '__root__'
@@ -170,11 +181,12 @@ export interface FileRouteTypes {
     | '/_signed-in/people'
     | '/_signed-in/progress'
     | '/_signed-in/reports'
-    | '/_signed-in/team'
     | '/_signed-in/'
     | '/_signed-in/playbook/$id'
+    | '/_signed-in/team/$id'
     | '/_signed-in/work/$id'
     | '/_signed-in/playbook/'
+    | '/_signed-in/team/'
     | '/_signed-in/work/'
   fileRoutesById: FileRoutesById
 }
@@ -242,13 +254,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInReportsRouteImport
       parentRoute: typeof SignedInRoute
     }
-    '/_signed-in/team': {
-      id: '/_signed-in/team'
-      path: '/team'
-      fullPath: '/team'
-      preLoaderRoute: typeof SignedInTeamRouteImport
-      parentRoute: typeof SignedInRoute
-    }
     '/_signed-in/playbook/': {
       id: '/_signed-in/playbook/'
       path: '/playbook'
@@ -261,6 +266,20 @@ declare module '@tanstack/react-router' {
       path: '/playbook/$id'
       fullPath: '/playbook/$id'
       preLoaderRoute: typeof SignedInPlaybookIdRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/team/': {
+      id: '/_signed-in/team/'
+      path: '/team'
+      fullPath: '/team/'
+      preLoaderRoute: typeof SignedInTeamIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/team/$id': {
+      id: '/_signed-in/team/$id'
+      path: '/team/$id'
+      fullPath: '/team/$id'
+      preLoaderRoute: typeof SignedInTeamIdRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signed-in/work/': {
@@ -285,11 +304,12 @@ interface SignedInRouteChildren {
   SignedInPeopleRoute: typeof SignedInPeopleRoute
   SignedInProgressRoute: typeof SignedInProgressRoute
   SignedInReportsRoute: typeof SignedInReportsRoute
-  SignedInTeamRoute: typeof SignedInTeamRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInPlaybookIdRoute: typeof SignedInPlaybookIdRoute
+  SignedInTeamIdRoute: typeof SignedInTeamIdRoute
   SignedInWorkIdRoute: typeof SignedInWorkIdRoute
   SignedInPlaybookIndexRoute: typeof SignedInPlaybookIndexRoute
+  SignedInTeamIndexRoute: typeof SignedInTeamIndexRoute
   SignedInWorkIndexRoute: typeof SignedInWorkIndexRoute
 }
 
@@ -298,11 +318,12 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInPeopleRoute: SignedInPeopleRoute,
   SignedInProgressRoute: SignedInProgressRoute,
   SignedInReportsRoute: SignedInReportsRoute,
-  SignedInTeamRoute: SignedInTeamRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInPlaybookIdRoute: SignedInPlaybookIdRoute,
+  SignedInTeamIdRoute: SignedInTeamIdRoute,
   SignedInWorkIdRoute: SignedInWorkIdRoute,
   SignedInPlaybookIndexRoute: SignedInPlaybookIndexRoute,
+  SignedInTeamIndexRoute: SignedInTeamIndexRoute,
   SignedInWorkIndexRoute: SignedInWorkIndexRoute,
 }
 

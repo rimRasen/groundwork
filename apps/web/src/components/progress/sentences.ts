@@ -38,8 +38,25 @@ export function sayNumbers(
   });
 }
 
-function trendSentence(t: TFunction, { label, before, now }: Estimate["trend"]) {
-  if ((label === "improving" || label === "slipping") && before && now) {
+/**
+ * The same for one month of a list. `recorded` has the months whose numbers were frozen: a
+ * month outside it isn't a month without checks. The live page has no such list.
+ */
+export const sayMonth = (t: TFunction, month: Month, recorded?: readonly string[]) =>
+  recorded && !recorded.includes(month.month)
+    ? t("progress.short.notRecorded")
+    : sayNumbers(t, month);
+
+/** Whether a trend was named without the two periods it compares (`manager-view.ts`). */
+export const isWithoutPeriods = ({ label, before, now }: Estimate["trend"]) =>
+  (label === "improving" || label === "slipping") && !(before && now);
+
+export function trendSentence(t: TFunction, trend: Estimate["trend"]) {
+  const { label, before } = trend;
+  if (isWithoutPeriods(trend)) {
+    return t("progress.trend.recorded", { label: t(`progress.trendLabel.${label}`) });
+  }
+  if ((label === "improving" || label === "slipping") && before) {
     return t(`progress.trend.${label}`, { rate: rateOf(before), period: monthsOf(t, before) });
   }
   return t(label === "not_enough_evidence" ? "progress.trend.unknown" : "progress.trend.unclear");
@@ -65,6 +82,22 @@ export function explainEstimate(t: TFunction, estimate: Estimate) {
       ...(label === "early_signal" ? [t("progress.noBand", { label: name })] : []),
       trendSentence(t, trend),
       t("progress.measured"),
+    ],
+  };
+}
+
+/**
+ * What a skill's numbers say about a month that is over. Its few checks aren't "so far", and
+ * its trend can rest on three months, so it may be known although the month has no rate.
+ */
+export function explainFinishedMonth(t: TFunction, estimate: Estimate) {
+  if (estimate.range) return explainEstimate(t, estimate);
+  const { label, trend } = estimate;
+  return {
+    label: t(`progress.label.${label}`),
+    sentences: [
+      sayNumbers(t, estimate),
+      ...(trend.label === "not_enough_evidence" ? [] : [trendSentence(t, trend)]),
     ],
   };
 }

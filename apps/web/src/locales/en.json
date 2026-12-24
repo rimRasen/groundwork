@@ -301,7 +301,7 @@
     "engagement": "Engagement",
     "state": "State",
     "changed": "Last changed",
-    "privacy": "Only you can see this list and what is in it. The text is deleted 90 days after an item is closed.",
+    "privacy": "Only you can see this list and what is in it, except submitted work that you choose to share. The text is deleted 90 days after an item is closed.",
     "kinds": {
       "email": "Email",
       "workpaper": "Workpaper"
@@ -416,6 +416,29 @@
         "workpaper": "Submit this workpaper?"
       },
       "about": "It is checked one more time, and after that you can't change it any more."
+    },
+    "share": {
+      "title": "Sharing",
+      "private": "Only you can see this work. If you are happy with it, you can show it to your manager.",
+      "open": "Share as an example",
+      "ask": "Share this with your manager?",
+      "about": "Whoever is your manager can read it for as long as you share it. You don't have to share anything.",
+      "note": "Why this one? (optional)",
+      "noteAbout": "Your manager reads this note too.",
+      "noteTooLong": "Use up to 1,000 characters.",
+      "preview": "What your manager will see",
+      "shown": "The text exactly as you submitted it, and your note. Problems that are still in it can be seen too, but Groundwork doesn't point them out.",
+      "notShown": "Not shown: earlier versions, what the check found, your conversations with the mentor, whether another AI tool helped you, or the day you submitted it.",
+      "ends": "It ends when you stop sharing, or when the text of this work is deleted, 90 days after it is closed. Your note is deleted with it. Sharing doesn't keep the text any longer.",
+      "submit": "Share with my manager",
+      "done": "Shared. Your manager can read it now.",
+      "shared": "Your manager can read this work and your note, until you stop sharing or its text is deleted.",
+      "yourNote": "Your note: “{{note}}”",
+      "stop": "Stop sharing",
+      "stopNamed": "Stop sharing “{{title}}”",
+      "stopAsk": "Stop sharing “{{title}}”?",
+      "stopAbout": "Your manager can't open it any more, and your note is deleted. Your work itself stays. Your manager may already have read it.",
+      "stopped": "No longer shared. Only you can see this work now."
     },
     "mentor": {
       "title": "Mentor",
@@ -570,7 +593,8 @@
       "improving": "Improving: down from {{rate}}% in {{period}}.",
       "slipping": "Slipping: up from {{rate}}% in {{period}}.",
       "unclear": "No clear change yet.",
-      "unknown": "Trend: not enough evidence yet."
+      "unknown": "Trend: not enough evidence yet.",
+      "recorded": "{{label}}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name."
     },
     "months": "{{from}} to {{to}}",
     "measured": "Measured before Groundwork's help. Other tools may have been used.",
@@ -582,7 +606,8 @@
       "rate": "{{problems}} of {{opportunities}} checks found a problem ({{rate}}%), likely between {{low}}% and {{high}}%",
       "tooFew_zero": "No checks",
       "tooFew_one": "{{count}} check, too few for a rate",
-      "tooFew_other": "{{count}} checks, too few for a rate"
+      "tooFew_other": "{{count}} checks, too few for a rate",
+      "notRecorded": "Not recorded"
     },
     "trendHeading": "Trend",
     "trendLabel": {
@@ -615,14 +640,73 @@
     "managers": {
       "title": "What your manager sees",
       "notThis": "Not this page. It is live, and only you can open it.",
-      "later": "Managers will get a page of their own, which isn't ready yet. It will show these skills for finished months only: the label, the checks and problems, the rate with its likely range, and the trend. You will see the same under “What my manager sees”.",
-      "never": "Never on it: a single mistake, a draft, your conversations with the mentor, how many hints you needed, “Short on time”, or a dispute."
+      "later": "Your manager has a page of their own about you. It shows these skills for finished months only: the label, the checks and problems, the rate with its likely range, and the trend. It also shows work you chose to share.",
+      "never": "Never on it: a single mistake that the check found, a draft, your conversations with the mentor, how many hints you needed, “Short on time”, or a dispute.",
+      "link": "See what your manager sees"
     },
     "none": {
       "title": "No numbers yet",
       "why": "Your progress is measured on first drafts. A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as yours. None of your checks from recent months has counted, even if you have had work checked.",
       "meanwhile": "Your coaching works as usual in the meantime. Checks from before their rule passed that test won't be added here later.",
       "skills": "These skills will be here:"
+    }
+  },
+  "team": {
+    "loading": "Loading your team…",
+    "later": "The overview of the whole team isn't ready yet. You can open the page of each junior.",
+    "none": "No junior is assigned to you. Your firm's admin can change that."
+  },
+  "managerView": {
+    "loading": "Loading the numbers…",
+    "back": "Back to the team",
+    "notFound": "This page isn't here",
+    "notFoundAbout": "This junior has another manager now, or the address is wrong.",
+    "wrongMonth": "This month isn't over yet, so there are no numbers for it.",
+    "lastMonth": "Show the last finished month",
+    "same": "This is the page your manager opens about you, made from the same data. You both see everything in the frame below, word for word.",
+    "sharing": {
+      "title": "What you share",
+      "about": "Your manager can read this work until you stop sharing it or its text is deleted.",
+      "none": "You don't share any work. You can share something you submitted: open it under “My work”."
+    },
+    "name": "{{name}}, {{month}}",
+    "month": "Month",
+    "window": "First drafts of {{month}}. Finished months only.",
+    "none": {
+      "title": "No numbers yet",
+      "why": "A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as {{name}}'s. No check has counted for {{name}} in the six months up to {{month}}.",
+      "meaning": "This says nothing about how much or how well {{name}} worked. Coaching works as usual in the meantime.",
+      "skills": "These skills will be here:"
+    },
+    "notRecorded": {
+      "title": "Nothing recorded for {{month}}",
+      "about": "This doesn't mean that nothing was checked. A month's numbers are recorded in the first hours after it ends, and only from the month in which {{name}} started."
+    },
+    "how": {
+      "title": "How to read these numbers",
+      "firstDraft": "The rate counts what the first check of each piece of work found. Fixing a problem afterwards doesn't change it, and is part of learning.",
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in that month. A skill that isn't listed wasn't in the playbook when the month was recorded.",
+      "trend": "A trend compares this month with the one before, or three months with the three before when there are few checks. It says “Improving” or “Slipping” only when the evidence is clear."
+    },
+    "limits": {
+      "title": "What these numbers can't tell",
+      "why": "They don't say why. Harder work, an unfamiliar client or an unclear standard can raise a rate too. The person who did the work knows more.",
+      "compare": "They aren't made to compare people. Juniors get different work, so the same rate can mean different things.",
+      "chance": "With several skills on a page, a trend can now and then appear by chance. One month is something to talk about, not a verdict.",
+      "scope": "They cover only work that was checked in Groundwork.",
+      "never": "Never on this page: a single mistake that the check found, a draft, conversations with the mentor, how many hints were needed, “Short on time”, or a dispute."
+    },
+    "examples": {
+      "title": "Work that {{name}} chose to share",
+      "about": "Shared by choice, as it was submitted. It isn't a sample of all work.",
+      "none": "Nothing at the moment. Sharing is a choice, so this says nothing about the work.",
+      "note": "Note:",
+      "quote": "“{{note}}”",
+      "noNote": "No note.",
+      "read": {
+        "email": "Read the submitted email",
+        "workpaper": "Read the submitted workpaper"
+      }
     }
   },
   "notBuiltYet": "This page isn't ready yet.",
@@ -659,6 +743,10 @@
     "not_a_question": "This conversation has changed in the meantime. You see the newest version now.",
     "section_not_found": "This section isn't stored in Groundwork. Look it up in your firm's standard.",
     "work_item_not_found": "This work was deleted, or it belongs to another account.",
+    "already_shared": "You already share this, perhaps from another tab. Reload the page to see it.",
+    "not_submitted": "Only submitted work can be shared.",
+    "text_cleared": "The text of this work has been deleted, so there is nothing left to share.",
+    "junior_not_found": "This junior has another manager now, or the address is wrong.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",

@@ -217,13 +217,14 @@ describe("the page", () => {
     expect(how.getByText(/a skill can show fewer checks/)).toBeVisible();
   });
 
-  it("says what a manager gets and never gets, and that there is no such page yet", async () => {
+  it("says what a manager gets and never gets, and links to it", async () => {
     open();
     const managers = await region("What your manager sees");
     expect(managers.getByText(/^Not this page/)).toBeVisible();
-    expect(managers.getByText(/isn't ready yet/)).toBeVisible();
     expect(managers.getByText(/^Never /)).toHaveTextContent(/single mistake.*hints.*Short on time/);
-    expect(managers.queryByRole("link")).toBeNull();
+    expect(managers.queryByText(/isn't ready yet/)).toBeNull();
+    const link = managers.getByRole("link", { name: "See what your manager sees" });
+    expect(link).toHaveAttribute("href", "/manager-view");
   });
 });
 
