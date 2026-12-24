@@ -115,6 +115,18 @@ The range of the change is Newcombe's method, with 95% Wilson ranges (z = 1.96).
 - lower end: `(a − b) − √((a − a_low)² + (b_high − b)²)`
 - upper end: `(a − b) + √((a_high − a)² + (b − b_low)²)`
 
+### What the simulated juniors show (M6.6)
+
+Four simulated juniors with known error rates make about 15 emails and 10 workpapers a month, which gives 12 to 72 checks per skill and month. The reported ranges contain the true rates as often as they should. The trend is another matter. These chances are calculated, not simulated:
+
+| Junior | True rate of email structure | Chance of "Improving" |
+|---|---|---|
+| Fast learner | 45% → 22% → 11% → 6% | 78% after the second month, then 35% and 18% |
+| Slow but steady | 45% → 25% in six months | 5 to 8% each month, about as often as a false trend |
+| Slow but steady, if 3 months were compared with 3 | the same | 68% |
+
+So "No clear change yet" is what a slow, steady learner normally reads, although the chart goes down. And more evidence can hide a trend: from 20 checks a month on, months are compared instead of quarters. The rule stays as decided (D-018); changing it needs a new decision.
+
 ### Coaching independence (junior only)
 
 Over the window: of the coaching events, how many were fixed without the answer (`fixed_after_*`), versus `revealed` and `short_on_time`. Shown on the junior's own progress page as "You fixed 6 of 8 problems yourself". Never shown to managers (principle 5).
