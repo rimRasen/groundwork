@@ -16,12 +16,20 @@ export type ExerciseWork =
   | { type: "email"; content: EmailContent }
   | { type: "workpaper"; content: WorkpaperContent };
 
+/** What was changed to plant a problem: words of an email, a file name or a whole cell. */
+export type Change =
+  /** `span` is where `now` stands in the draft. It is empty if words were only taken out. */
+  | { in: "subject" | "body"; was: string; now: string; span: { start: number; end: number } }
+  | { in: "attachments"; was: string; now: "" }
+  | { in: "cell"; cell: string; was: string | number; now: string | number };
+
 /** One known problem. The checker describes a place the same way. */
 export type Plant = {
   rule: string;
   subtlety: "obvious" | "subtle";
   consequence: string;
   places: Problem[];
+  changes: Change[];
 };
 export type Planted = { work: ExerciseWork; plants: Plant[] };
 
@@ -44,19 +52,39 @@ export function cleanWork(file: ExerciseFile): ExerciseWork {
 
 function plantInEmail({ clean, plants }: FileOf<"email">): Planted {
   const content = { ...clean, attachments: [...clean.attachments] };
-  for (const change of plants.flatMap((plant) => plant.changes)) {
-    if ("detach" in change) {
-      const at = content.attachments.indexOf(change.detach);
-      if (at < 0) throw new Error(`"${change.detach}" is not attached`);
-      content.attachments.splice(at, 1);
-    } else {
-      content[change.in] = replaceOnce(content[change.in], change.find, change.put);
+  const made = plants.map(() => [] as Change[]);
+  plants.forEach((plant, i) => {
+    for (const change of plant.changes) {
+      if ("detach" in change) {
+        const at = content.attachments.indexOf(change.detach);
+        if (at < 0) throw new Error(`"${change.detach}" is not attached`);
+        content.attachments.splice(at, 1);
+        made[i]?.push({ in: "attachments", was: change.detach, now: "" });
+        continue;
+      }
+      const { in: field, find, put } = change;
+      const start = placeOf(content[field], find);
+      const end = start + find.length;
+      // What was changed before and stands further down moves along.
+      for (const other of made.flat()) {
+        if (other.in !== field) continue;
+        if (other.span.start < end && start < other.span.end) {
+          throw new Error(`two changes are about "${find}"`);
+        }
+        if (other.span.start < end) continue;
+        other.span.start += put.length - find.length;
+        other.span.end += put.length - find.length;
+      }
+      content[field] = replaceOnce(content[field], find, put);
+      const span = { start, end: start + put.length };
+      made[i]?.push({ in: field, was: find, now: put, span });
     }
-  }
+  });
   return {
     work: { type: "email", content },
-    plants: plants.map(({ changes: _, places, ...about }) => ({
+    plants: plants.map(({ changes: _, places, ...about }, i) => ({
       ...about,
+      changes: made[i] ?? [],
       places: places.map(({ location, words }) => {
         if (words === undefined) return { location };
         const text = location === "email.subject" ? content.subject : content.body;
@@ -89,8 +117,12 @@ function plantInWorkpaper({ clean, plants }: FileOf<"workpaper">): Planted {
   if (!parsed.ok) throw new Error(`not the template: ${JSON.stringify(parsed.issues)}`);
   return {
     work: { type: "workpaper", content: parsed.workpaper },
-    plants: plants.map(({ changes: _, places, ...about }) => ({
+    plants: plants.map(({ changes, places, ...about }) => ({
       ...about,
+      changes: [...new Set(changes.map(({ cell }) => cell))].map((cell) => {
+        const { row, column } = positionOf(cell);
+        return { in: "cell", cell, was: clean[row]?.[column] ?? "", now: read(cell) };
+      }),
       places: places.map(({ location, cells, words }) => {
         if (words === undefined) return { location, span: { cells } };
         if (!cells.some((cell) => String(read(cell)).includes(words))) {

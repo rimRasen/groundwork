@@ -1,5 +1,5 @@
 /** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
-import { getTableName, sql } from "drizzle-orm";
+import { eq, getTableName, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { afterAll, describe, expect, it } from "vitest";
 import * as s from "../../src/db/schema.js";
@@ -17,7 +17,9 @@ import {
 afterAll(() => ownerDb.close());
 
 const count = async (tx: Tx, table: PgTable) => (await tx.select().from(table)).length;
+const DRAFT_REVIEWS: PgTable[] = [s.draftReviews, s.draftReviewMarks, s.draftReviewProblems];
 const JUNIOR_ONLY: PgTable[] = [
+  ...DRAFT_REVIEWS,
   s.workItems,
   s.workItemRevisions,
   s.selfReviews,
@@ -142,6 +144,143 @@ describe("a conversation with the mentor", () => {
         tx.transaction((inner) => inner.insert(s.mentorThreads).values(again)),
       ).rejects.toThrow();
     }));
+});
+
+describe("a review of an AI draft", () => {
+  type Mark = typeof s.draftReviewMarks.$inferInsert;
+  /** A second attempt, still open. */
+  const openReview = async (tx: Tx, f: Seeded) => {
+    const { organizationId, juniorId } = f.draftReview;
+    const [review] = await tx
+      .insert(s.draftReviews)
+      .values({ ...f.draftReview, id: undefined, attempt: 2, decision: null, finishedAt: null })
+      .returning();
+    if (!review) throw new Error("no review");
+    const mark: Mark = {
+      ...{ organizationId, juniorId, reviewId: review.id },
+      ...{ location: "email.body", reason: "x", certainty: "not_sure" },
+    };
+    return { review, mark };
+  };
+  const others = [
+    ...(["manager", "former manager", "otherManager"] as const),
+    ...(["admin", "otherJunior", "outsider"] as const),
+  ];
+
+  it.each(others)("can't be read, changed, deleted or added to by the %s", (who) =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const { mark } = await openReview(tx, f);
+      if (who === "former manager") await tx.delete(s.managerAssignments);
+      const userId = f.people[who === "former manager" ? "manager" : who];
+      for (const organizationId of [f.org.id, f.otherOrg.id]) {
+        const actor = { userId, organizationId };
+        await as(tx, actor, async () => {
+          for (const table of DRAFT_REVIEWS) {
+            expect(await tx.select().from(table), getTableName(table)).toEqual([]);
+            expect(await tx.delete(table).returning(), getTableName(table)).toEqual([]);
+          }
+          expect(await tx.update(s.draftReviews).set({ attempt: 9 }).returning()).toEqual([]);
+          expect(await tx.update(s.draftReviewMarks).set({ reason: "y" }).returning()).toEqual([]);
+          expect(await tx.update(s.draftReviewProblems).set({ level: 3 }).returning()).toEqual([]);
+        });
+        // For the junior, and as their own row in the junior's review.
+        for (const juniorId of [f.people.junior, userId]) {
+          const row = { ...mark, organizationId, juniorId };
+          const add = (inner: Tx) => inner.insert(s.draftReviewMarks).values(row);
+          expect(await refused(tx, actor, add)).toMatch(/row-level security/);
+        }
+      }
+    }),
+  );
+
+  it("can't be read by a background job, so it can't get into anyone's numbers", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await as(tx, { organizationId: f.org.id, actor: "system" }, async () => {
+        for (const table of DRAFT_REVIEWS) expect(await count(tx, table)).toBe(0);
+        expect(await count(tx, s.evidenceEvents)).toBeGreaterThan(0);
+      });
+    }));
+
+  it("can be changed by the junior while it is open", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const { review, mark } = await openReview(tx, f);
+      await as(tx, { userId: f.people.junior, organizationId: f.org.id }, async () => {
+        await tx.insert(s.draftReviewMarks).values(mark);
+        const mine = eq(s.draftReviewMarks.reviewId, review.id);
+        const changes = { reason: "y" };
+        expect(
+          await tx.update(s.draftReviewMarks).set(changes).where(mine).returning(),
+        ).toHaveLength(1);
+        expect(await tx.delete(s.draftReviewMarks).where(mine).returning()).toHaveLength(1);
+        const one = eq(s.draftReviews.id, review.id);
+        expect(await tx.delete(s.draftReviews).where(one).returning()).toHaveLength(1);
+      });
+    }));
+
+  it("can't be changed once it is finished, not even by the junior", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const junior = { userId: f.people.junior, organizationId: f.org.id };
+      const before = await visibleRows(tx, junior);
+      await as(tx, junior, async () => {
+        const again = { decision: null, finishedAt: null };
+        expect(await tx.update(s.draftReviews).set(again).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviews).returning()).toEqual([]);
+        expect(await tx.update(s.draftReviewMarks).set({ reason: "y" }).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviewMarks).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviewProblems).returning()).toEqual([]);
+      });
+      const { organizationId, juniorId, id: reviewId } = f.draftReview;
+      const mine = { organizationId, juniorId, reviewId };
+      const mark: Mark = { ...mine, location: "email.footer", reason: "x", certainty: "not_sure" };
+      expect(
+        await refused(tx, junior, (inner) => inner.insert(s.draftReviewMarks).values(mark)),
+      ).toMatch(/row-level security/);
+      expect(
+        await refused(tx, junior, (inner) =>
+          inner.insert(s.draftReviewProblems).values({ ...mine, rule: "X", caught: true }),
+        ),
+      ).toMatch(/row-level security/);
+      const finished = { ...f.draftReview, id: undefined, attempt: 3 };
+      expect(
+        await refused(tx, junior, (inner) =>
+          inner
+            .insert(s.draftReviews)
+            .values({ ...finished, decision: "fix", finishedAt: new Date() }),
+        ),
+      ).toMatch(/row-level security/);
+      expect(await visibleRows(tx, junior)).toEqual(before);
+    }));
+
+  it("lets only the hint level of a missed problem go up", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const junior = { userId: f.people.junior, organizationId: f.org.id };
+      type Change = Partial<typeof s.draftReviewProblems.$inferInsert>;
+      const change = (values: Change) => (inner: Tx) =>
+        inner.update(s.draftReviewProblems).set(values);
+      expect(await refused(tx, junior, change({ level: 2 }))).toBeUndefined();
+      for (const values of [
+        { level: 1 },
+        { level: 2 },
+        { level: null, caught: true },
+        { level: 3, rule: "COMM-DIS-01" },
+      ]) {
+        expect(await refused(tx, junior, change(values)), JSON.stringify(values)).toMatch(
+          /only the hint level/,
+        );
+      }
+    }));
+
+  const visibleRows = (tx: Tx, actor: { userId: string; organizationId: string }) =>
+    as(tx, actor, async () => {
+      const rows = [];
+      for (const table of DRAFT_REVIEWS) rows.push(await tx.select().from(table));
+      return rows;
+    });
 });
 
 describe("what managers see", () => {

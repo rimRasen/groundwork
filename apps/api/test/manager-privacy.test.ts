@@ -21,6 +21,7 @@ const read = (file: string) =>
   readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
 
 const REASON = "This reference belongs in the email.";
+const REVIEW_REASON = "Nobody greets a client like this.";
 type View = {
   threads: { id: string; state: string; outcome: string | null; dispute: string | null }[];
   findings: { id: string; threadId: string }[];
@@ -52,6 +53,8 @@ async function checkedEmail() {
 /** What the junior is going to use both buttons on. */
 let work: Awaited<ReturnType<typeof checkedEmail>>;
 let hurried: string;
+/** And a review of an AI draft with a mark, which they finish. */
+let reviewed: { id: string; marks: { id: string }[] };
 let disputed: string;
 
 beforeAll(async () => {
@@ -71,6 +74,15 @@ beforeAll(async () => {
   const places = (id: string) => work.view.findings.filter((f) => f.threadId === id).length;
   disputed = work.view.threads.find((t) => places(t.id) === 2)?.id ?? "";
   if (disputed === hurried) hurried = second?.id ?? "";
+  const started = await firm.call("junior", "POST", "/exercises/XE01/reviews");
+  const { id } = (await started.json()) as { id: string };
+  const marked = await firm.call("junior", "POST", `/draft-reviews/${id}/marks`, {
+    place: { location: "email.body", span: { start: 0, end: 9 } },
+    reason: REVIEW_REASON,
+    certainty: "very_sure",
+  });
+  expect(marked.status).toBe(201);
+  reviewed = (await marked.json()) as typeof reviewed;
 });
 afterAll(() => firm.tearDown());
 
@@ -84,6 +96,8 @@ const calls = (): Record<string, Call[]> => {
     work.view.threads.map(({ id }) => ({ path: `/threads/${id}/${action}`, body, status: 403 }));
   const one = (path: string, status: number, body?: unknown): Call[] => [{ path, status, body }];
   const item = `/work-items/${work.id}`;
+  const review = `/draft-reviews/${reviewed.id}`;
+  const markId = reviewed.marks[0]?.id;
   return {
     "GET /health": one("/health", 200),
     "GET /auth/*": [...one("/auth/get-session", 200), ...one("/auth/list-sessions", 200)],
@@ -128,6 +142,18 @@ const calls = (): Record<string, Call[]> => {
     "POST /threads/:id/fine-as-it-is": thread("fine-as-it-is"),
     "POST /threads/:id/short-on-time": thread("short-on-time"),
     "POST /threads/:id/dispute": thread("dispute", {}),
+    "GET /exercises": one("/exercises", 403),
+    "GET /exercises/:id": one("/exercises/XE01", 403),
+    "POST /exercises/:id/reviews": one("/exercises/XE01/reviews", 403),
+    "POST /draft-reviews/:id/marks": one(`${review}/marks`, 403, {}),
+    "PUT /draft-reviews/:id/marks/:markId": one(`${review}/marks/${markId}`, 403, {}),
+    "DELETE /draft-reviews/:id/marks/:markId": one(`${review}/marks/${markId}`, 403),
+    "POST /draft-reviews/:id/finish": one(`${review}/finish`, 403, {}),
+    "PUT /draft-reviews/:id/problems/:problemId/level": one(
+      `${review}/problems/${markId}/level`,
+      403,
+      { level: 1 },
+    ),
   };
 };
 const routesOfApp = () => [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))].sort();
@@ -165,6 +191,7 @@ async function everyRow(who: "junior" | "manager" | "admin") {
 const COACHING = [
   ...["work_items", "work_item_revisions", "self_reviews", "checks", "opportunities"],
   ...["findings", "mentor_threads", "mentor_messages", "disputes", "evidence_events"],
+  ...["draft_reviews", "draft_review_marks", "draft_review_problems"],
 ];
 
 describe("what a manager can learn", () => {
@@ -172,7 +199,7 @@ describe("what a manager can learn", () => {
     expect(Object.keys(calls()).sort()).toEqual(routesOfApp());
   });
 
-  it("is the same before and after their junior used short on time and a dispute", async () => {
+  it("is the same before and after their junior used short on time, a dispute and an AI draft", async () => {
     const before = { answers: await everyAnswer("manager"), rows: await everyRow("manager") };
     const adminBefore = await everyRow("admin");
     const juniorBefore = await everyRow("junior");
@@ -188,12 +215,15 @@ describe("what a manager can learn", () => {
     const thread = (id: string) => view.threads.find((t) => t.id === id);
     expect(thread(hurried)).toMatchObject({ state: "closed", outcome: "short_on_time" });
     expect(thread(disputed)).toMatchObject({ state: "disputed", dispute: "open" });
+    const finish = `/draft-reviews/${reviewed.id}/finish`;
+    const finished = await firm.call("junior", "POST", finish, { decision: "send" });
+    expect(finished.status).toBe(200);
 
     const after = { answers: await everyAnswer("manager"), rows: await everyRow("manager") };
     expect(after).toEqual(before);
     // Without the paths this test called, which hold the ids.
     const said = JSON.stringify([Object.values(after.answers), after.rows]);
-    for (const word of [REASON, "short_on_time", hurried, disputed]) {
+    for (const word of [REASON, REVIEW_REASON, "short_on_time", hurried, disputed, reviewed.id]) {
       expect(said).not.toContain(word);
     }
     for (const table of COACHING) expect(after.rows[table], table).toEqual([]);

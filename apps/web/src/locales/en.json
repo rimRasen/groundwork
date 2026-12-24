@@ -16,6 +16,7 @@
   "nav": {
     "label": "Main",
     "work": "My work",
+    "exercises": "Exercises",
     "progress": "My progress",
     "managerView": "What my manager sees",
     "reports": "Reports",
@@ -550,6 +551,128 @@
       "conclusion": "Conclusion"
     }
   },
+  "marking": {
+    "how": {
+      "email": "Choose a sentence that looks wrong, by clicking or tapping it. With the keyboard: move with the arrow keys and press Enter.",
+      "workpaper": "Choose a cell that looks wrong, by clicking or tapping it. Empty cells count too. With the keyboard: move with the arrow keys and press Enter."
+    },
+    "message": "Message, sentence by sentence",
+    "subject": "Subject",
+    "sheet": "The workpaper, cell by cell",
+    "missing": "Something is missing",
+    "marked": "(marked, {{number}})",
+    "names": {
+      "words": "“{{words}}”",
+      "cell_one": "Cell {{cells}}",
+      "cell_other": "Cells {{cells}}"
+    },
+    "parts": {
+      "subject": "The subject",
+      "message": "The message",
+      "end": "The end of the message",
+      "attachments": "The attachments",
+      "lines": "A line of the table",
+      "legend": "An entry in the legend"
+    },
+    "form": {
+      "title": "What is wrong here?",
+      "titleMissing": "What is missing?",
+      "aboutMissing": "Use this when there is nothing to choose. If it belongs to a sentence or a cell that is there, mark that instead.",
+      "where": "Where is it missing?",
+      "reason": "Why, in a few words",
+      "noReason": "Write a few words, up to 500 characters.",
+      "sure": "How sure are you?",
+      "noSure": "Choose how sure you are.",
+      "save": "Save",
+      "remove": "Remove this mark"
+    },
+    "certainty": {
+      "not_sure": "Not sure",
+      "fairly_sure": "Fairly sure",
+      "very_sure": "Very sure"
+    }
+  },
+  "exercises": {
+    "about": "Emails and workpapers as an AI would write them. Some have problems planted in them, and some are fine. Read one as if it were about to go out, mark what looks wrong, and decide what to do with it.",
+    "label": "Exercise · written by AI",
+    "private": "Only you can see what you do here, not even your manager. It counts in none of your numbers and is kept until your account is deleted.",
+    "loading": "Loading the exercises…",
+    "none": "There are no exercises yet. Your firm's playbook has to be in Groundwork first.",
+    "draft": "Draft",
+    "states": {
+      "new": "Not started",
+      "started": "Started",
+      "finished": "Finished"
+    },
+    "back": "Back to all exercises",
+    "opening": "Opening…",
+    "notFound": "This exercise isn't here",
+    "notFoundAbout": "Check the address, or choose one from the list.",
+    "start": {
+      "title": "Before you start",
+      "what": "An AI wrote this draft. It may have problems in it, or none at all.",
+      "how": "Mark each place that looks wrong, say why, and how sure you are. Then decide: send it, fix it or reject it.",
+      "after": "After that you see what was wrong, and get help with what you missed.",
+      "submit": "Start reviewing"
+    },
+    "marks": {
+      "title": "Your marks",
+      "none": "Nothing marked so far. If the draft is fine, you don't have to mark anything.",
+      "change": "Change",
+      "changeFor": "Change mark {{number}}",
+      "added": "Marked: {{name}}",
+      "changed": "Changed: {{name}}",
+      "removed": "Mark removed"
+    },
+    "decide": {
+      "title": "What would you do with this draft?",
+      "send": "Send it. It is fine as it is.",
+      "fix": "Fix it. Put right what is wrong, then send it.",
+      "reject": "Reject it. It has to be written again.",
+      "missing": "Choose one of the three first.",
+      "about": "After this you see the answer and can't change your marks any more.",
+      "submit": "Finish the review"
+    },
+    "result": {
+      "title": "What was in this draft",
+      "fine": "Nothing was wrong with this draft.",
+      "fineUnmarked": "You marked nothing, and that is a good result. Knowing when a draft is fine is part of reviewing.",
+      "fineMarked": "No problem was planted at the places you marked.",
+      "caught_one": "You found {{count}} problem.",
+      "caught_other": "You found {{count}} problems.",
+      "missed_one": "You missed {{count}} problem.",
+      "missed_other": "You missed {{count}} problems.",
+      "decision": {
+        "fine": {
+          "send": "You would have sent it. That was right: it could go out as it was.",
+          "fix": "You would have fixed it. It didn't need that: it could go out as it was.",
+          "reject": "You would have rejected it. It didn't need that: it could go out as it was."
+        },
+        "send_one": "You would have sent it, with {{count}} problem still in it.",
+        "send_other": "You would have sent it, with {{count}} problems still in it.",
+        "fix": "You would have fixed it. That was right: what was wrong can be put right in its place.",
+        "fixMissed_one": "You would have fixed it. That was right, but {{count}} problem that you didn't mark would still have been in it.",
+        "fixMissed_other": "You would have fixed it. That was right, but {{count}} problems that you didn't mark would still have been in it.",
+        "reject": "You would have rejected it. Nothing wrong would have gone out, but this draft didn't have to be written again: what was wrong can be put right in its place."
+      },
+      "found": "What you found",
+      "missed": "What you missed",
+      "notWrong": "Marked, but no problem planted",
+      "compare": "Groundwork compares only the places, not your reasons. Read what you wrote beside the problem, and see for yourself whether you meant the same.",
+      "onlyPlanted": "Groundwork knows only the problems that were planted here. If you still think that something is wrong, ask someone at your firm.",
+      "you": "You wrote ({{sure}}): “{{reason}}”",
+      "problem": "The problem: {{title}}",
+      "now": "In the draft",
+      "was": "Without the problem",
+      "nothing": "Nothing",
+      "consequence": "If nobody had noticed",
+      "goTo": "Go to this place",
+      "next": "Show me what was wrong",
+      "legend": "In the draft: a solid line is a problem you found, a dashed line is one you missed, and a thin line is a place without a planted problem.",
+      "again": "Review it again",
+      "againAbout": "You have seen the answers now, or can see them here. Reviewing it again puts them away and starts without marks."
+    }
+  },
   "progress": {
     "label": {
       "strong": "Strong",
@@ -661,6 +784,14 @@
     "work_item_not_found": "This work was deleted, or it belongs to another account.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
+    "exercise_not_found": "This exercise isn't here any more.",
+    "review_not_found": "This review isn't here any more. Reload the page.",
+    "review_finished": "This review was finished somewhere else, for example in another tab. Reload the page to see the result.",
+    "draft_changed": "This draft has been edited since you started. Reload the page to start again with the new text.",
+    "mark_not_found": "This mark was removed somewhere else. Reload the page.",
+    "already_marked": "You have already marked this place. Change that mark instead.",
+    "too_many_marks": "You have reached the most marks a review can have. Remove one first.",
+    "problem_not_found": "This hint isn't available. Reload the page.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."
   },

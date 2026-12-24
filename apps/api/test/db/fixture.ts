@@ -3,7 +3,7 @@
  * database tests. Rows are inserted as the owner inside a transaction; `as` then switches
  * to the app role with a user and organization set, exactly like an API request.
  */
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { createDatabase, type Database } from "../../src/db/client.js";
 import * as s from "../../src/db/schema.js";
 import { testDatabaseOwnerUrl, testDatabaseUrl } from "../env.js";
@@ -238,7 +238,38 @@ export async function seed(tx: Tx) {
     .insert(s.viewLog)
     .values({ ...mine, viewerId: people.manager, viewed: "report", reportId: report.id });
 
-  return { org, otherOrg, people, workItem, revision, finding, thread, version, event, report };
+  // A finished review of an AI draft, with a mark and a problem that was missed.
+  const draftReview = one(
+    await tx
+      .insert(s.draftReviews)
+      .values({ ...mine, exerciseId: "XE01", type: "email", attempt: 1, draftVersion: "v1" })
+      .returning(),
+  );
+  const ofReview = { ...mine, reviewId: draftReview.id };
+  await tx.insert(s.draftReviewMarks).values({
+    ...ofReview,
+    location: "email.body",
+    span: { start: 0, end: 4 },
+    quote: "Dear",
+    reason: "too formal",
+    certainty: "not_sure",
+    caught: [],
+  });
+  const draftProblem = one(
+    await tx
+      .insert(s.draftReviewProblems)
+      .values({ ...ofReview, rule: "COMM-CONF-02", caught: false, level: 0 })
+      .returning(),
+  );
+  await tx
+    .update(s.draftReviews)
+    .set({ decision: "send", finishedAt: new Date() })
+    .where(eq(s.draftReviews.id, draftReview.id));
+
+  return {
+    ...{ org, otherOrg, people, workItem, revision, finding, thread, version, event, report },
+    ...{ draftReview, draftProblem },
+  };
 }
 
 export type Seeded = Awaited<ReturnType<typeof seed>>;
