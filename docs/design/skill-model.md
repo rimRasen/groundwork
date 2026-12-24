@@ -104,11 +104,13 @@ A range touches a band if any part of it falls inside. Naming only single bands 
 **Which label (D-018).** Both periods need `n ≥ 5`; otherwise "not enough evidence". **Improving** or **slipping** needs both:
 
 1. the rate moved by at least 10 percentage points, and
-2. the 90% range of the change excludes zero.
+2. the 95% range of the change excludes zero.
 
 Otherwise: **no clear change yet**. That doesn't mean nothing changed, only that the evidence can't show it.
 
-The range of the change is Newcombe's method. With rates `b` (before) and `a` (after), and their Wilson ranges `b_low–b_high` and `a_low–a_high`:
+The change has to be more certain than the range of a rate (90%), because a false "slipping" is seen by a manager. For a junior whose true rate never changes, a trend then appears in about 1 month in 20 per skill, and in fewer than 1 in 10 in the worst case. With several skills on a page, one false trend somewhere is still likely now and then, so a single month's trend is never a verdict.
+
+The range of the change is Newcombe's method, with 95% Wilson ranges (z = 1.96). With rates `b` (before) and `a` (after), and their Wilson ranges `b_low–b_high` and `a_low–a_high`:
 
 - lower end: `(a − b) − √((a − a_low)² + (b_high − b)²)`
 - upper end: `(a − b) + √((a_high − a)² + (b − b_low)²)`
@@ -135,7 +137,7 @@ Every number has a one-sentence explanation, the same for juniors and managers:
 
 ## Worked examples
 
-All ranges are 90% Wilson intervals, rounded to whole percents.
+All ranges of rates are 90% Wilson intervals, those of changes 95%, rounded to whole percents.
 
 ### 1. A skill improving over a month
 
@@ -147,9 +149,9 @@ November first drafts:
 
 `n = 20`, `k = 3` → rate **15%**, range **6–32%**. The range touches all three bands → **early signal**, no band.
 
-October: `n = 20`, `k = 10` → 50% (range 33–67%), band **Needs work**. Both months have 20 checks, so months are compared. The rate fell 35 points and the range of the change is −54 to −11 points, which excludes zero → trend **Improving**.
+October: `n = 20`, `k = 10` → 50% (range 33–67%), band **Needs work**. Both months have 20 checks, so months are compared. The rate fell 35 points and the range of the change is −57 to −6 points, which excludes zero → trend **Improving**.
 
-Had October been 5 of 20 (25%), the fall would be 10 points with a range of −30 to +11 → **no clear change yet**.
+Had October been 5 of 20 (25%), the fall would be 10 points with a range of −34 to +15 → **no clear change yet**.
 
 Coaching in November: the 3 findings closed as `fixed_after_question`, `fixed_after_pointer` and `short_on_time` → "You fixed 2 of 3 problems yourself" (junior only). The `short_on_time` doesn't change the 15%, and the manager never sees it.
 

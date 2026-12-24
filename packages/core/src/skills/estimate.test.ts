@@ -36,14 +36,14 @@ describe("the worked examples", () => {
 
   it("1: the trend from October to November", () => {
     const change = changeRange(of(10, 20), of(3, 20));
-    expect([pct(change.low), pct(change.high)]).toEqual([-54, -11]);
+    expect([pct(change.low), pct(change.high)]).toEqual([-57, -6]);
     expect(compare(of(10, 20), of(3, 20))).toBe("improving");
     expect(compare(of(3, 20), of(10, 20))).toBe("slipping");
   });
 
   it("1: had October been 5 of 20", () => {
     const change = changeRange(of(5, 20), of(3, 20));
-    expect([pct(change.low), pct(change.high)]).toEqual([-30, 11]);
+    expect([pct(change.low), pct(change.high)]).toEqual([-34, 15]);
     expect(compare(of(5, 20), of(3, 20))).toBe("no_clear_change");
   });
 
@@ -168,19 +168,22 @@ describe("a junior whose true rate never changes", () => {
 
   it.each([
     // true rate:  5%   10%   20%   30%   40%   50%
-    [5, 5, [0.2, 1.0, 4.4, 7.8, 10.2, 10.9]],
-    [10, 10, [1.4, 5.0, 9.1, 10.0, 11.0, 11.6]],
-    [20, 20, [5.6, 10.3, 10.3, 10.5, 9.1, 8.4]],
-    [40, 40, [4.5, 8.1, 10.2, 10.6, 9.5, 9.3]],
-    [60, 60, [2.2, 8.2, 10.1, 10.1, 11.3, 12.0]],
-    [20, 5, [9.0, 7.7, 6.8, 9.7, 10.5, 9.9]],
-    [20, 40, [6.4, 9.0, 9.9, 10.4, 11.4, 12.1]],
-  ])("with %i and %i checks, a trend is shown in about 1 month in 10", (before, now, expected) => {
-    const found = falseTrends(before, now, [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]);
-    expect(found.map((chance) => Math.round(chance * 1000) / 10)).toEqual(expected);
-  });
+    [5, 5, [0.2, 1.0, 3.8, 5.8, 6.2, 6.1]],
+    [10, 10, [0.1, 0.9, 3.0, 3.7, 4.0, 4.2]],
+    [20, 20, [0.2, 1.7, 4.5, 5.3, 4.8, 4.3]],
+    [40, 40, [1.5, 3.9, 5.1, 4.8, 5.2, 5.7]],
+    [60, 60, [1.8, 4.1, 4.6, 5.2, 5.1, 5.5]],
+    [20, 5, [1.7, 3.6, 4.2, 4.4, 5.3, 5.6]],
+    [20, 40, [1.5, 2.8, 4.5, 4.7, 5.1, 5.5]],
+  ])(
+    "with %i and %i checks, a trend is shown in at most about 1 month in 16",
+    (before, now, expected) => {
+      const found = falseTrends(before, now, [0.05, 0.1, 0.2, 0.3, 0.4, 0.5]);
+      expect(found.map((chance) => Math.round(chance * 1000) / 10)).toEqual(expected);
+    },
+  );
 
-  it("the worst case is 1 month in 6, with 5 and 7 checks", () => {
+  it("even the worst case is below 1 month in 10, with 6 and 7 checks", () => {
     // The rule is the same for a rate and its opposite, and in both directions.
     const rates = Array.from({ length: 50 }, (_, i) => (i + 1) / 100);
     let [worst, worstFrom20] = [0, 0];
@@ -191,9 +194,9 @@ describe("a junior whose true rate never changes", () => {
         if (before >= 20) worstFrom20 = Math.max(worstFrom20, highest);
       }
     }
-    expect(worst).toBeCloseTo(0.1649, 4);
-    expect(falseTrends(5, 7, [0.38])[0]).toBe(worst);
-    expect(worstFrom20).toBeCloseTo(0.1264, 4);
+    expect(worst).toBeCloseTo(0.0923, 4);
+    expect(falseTrends(6, 7, [0.5])[0]).toBe(worst);
+    expect(worstFrom20).toBeCloseTo(0.066, 4);
   });
 });
 
