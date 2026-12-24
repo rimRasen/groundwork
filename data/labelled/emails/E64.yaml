@@ -1,0 +1,41 @@
+id: E64
+note: Subtle. Short and friendly, but three sentences of pleasantries come first, so the request is only the fourth sentence.
+engagement: LPG-FY27
+from: AT
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Controlled drugs register'
+body: |
+  Dear Hannah,
+
+  I hope you had a good start to the new year. Thank you again for showing us round the Station Road shop in December. It was very useful to see how the dispensary works on a normal day. Could you send a copy of the controlled drugs register for that shop for October to December 2026 by Thursday 21 January?
+
+  We would like to compare the register with the stock movements in your system.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: I hope you had a good start to the new year. Thank you again for showing us round the Station Road shop in December.

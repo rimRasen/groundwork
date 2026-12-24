@@ -1,0 +1,41 @@
+id: E119
+note: Two requests on one topic. The first is complete; the second names the item its only timing is is "when you have a moment".
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Truck leases'
+body: |
+  Dear Marc,
+
+  Could you send the signed lease contracts for the three trucks delivered in October 2026 by Wednesday 20 January? We are checking how the leases were recorded at the start date, and the contracts give us the term and the monthly payments.
+
+  When you have a moment, we would also need the insurer's report on the truck that was written off in November. It belongs to the same fleet schedule, so we will look at both together.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: When you have a moment, we would also need the insurer's report on the truck that was written off in November.

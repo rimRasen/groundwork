@@ -1,0 +1,47 @@
+id: E110
+note: 'Plain on all three: chatter first and two unrelated requests, vague items without a date, and an insulting remark. The confidentiality notice is missing too.'
+engagement: NGL-FY26
+from: SW
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: '[NGL-FY26] Various points'
+body: |
+  Dear Marc,
+
+  What a week! First the network was down, then half the team was at a training, and on top of that we had to find our way through the boxes your people left in the meeting room in no order at all. I have never seen such a mess at a client's office.
+
+  Anyway, we need a few more things for fixed assets, and please also sort out the heating in that room.
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-CONF-01
+    location: email.footer
+  - rule: COMM-STR-02
+    location: email.body
+    quote: we need a few more things for fixed assets
+  - rule: COMM-STR-03
+    location: email.body
+    quote: First the network was down, then half the team was at a training
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: I have never seen such a mess at a client's office.

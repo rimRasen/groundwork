@@ -1,0 +1,42 @@
+id: E111
+note: One paragraph. The request is at its very end, after a summary of a call the client was on; the item is specific but there is no date to send it by.
+engagement: LPG-FY27
+from: LF
+to:
+  type: client
+  client: LPG
+  name: Hannah Price
+subject: '[LPG-FY27] Expired stock'
+body: |
+  Dear Hannah,
+
+  Thank you for joining the call on Tuesday. We talked about how each shop removes medicines close to their expiry date, and you explained that the shop managers enter the write-offs in the stock system themselves. You also mentioned that the head office reviews these entries every month. We made notes of the call and saved them in our file. For our interim work, please let us have an overview of the write-offs per shop for April to December 2026.
+
+  Kind regards,
+
+  Lena Fischer
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0321
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: please let us have an overview of the write-offs per shop for April to December 2026
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Thank you for joining the call on Tuesday. We talked about how each shop removes medicines close to their expiry date

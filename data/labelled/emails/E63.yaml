@@ -1,0 +1,43 @@
+id: E63
+note: A long, tidy update that hides its real news, the moved visit, in the third paragraph. Describes work done without assurance. The request is complete.
+engagement: TWB-FY26
+from: OH
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] January fieldwork'
+body: |
+  Dear Rachel,
+
+  Our work on the bakery audit is moving along. The team has read the lease for the Harbour Street shop, drawn the samples for purchases and sales, and set up the shared folder for your colleagues. Ben has shown us the new till system, and we have written a short description of how daily takings reach the ledger. The description still has to be read by our senior.
+
+  On Monday we were joined by a new colleague, who will look after the payroll work.
+
+  Because two of us have an exam that week, we have to move the second week of our visit from 25 January to 1 February. The length of the visit and the people on the team stay the same. Could you confirm by Friday 15 January that the meeting room on the first floor is free from 1 to 5 February?
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Our work on the bakery audit is moving along.

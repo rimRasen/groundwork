@@ -1,0 +1,38 @@
+id: E120
+note: 'Near miss for tone: urgent and firm, but the reason is given and the short notice is not blamed on the client.'
+engagement: NGL-FY26
+from: OH
+to:
+  type: client
+  client: NGL
+  name: Sofia Lindqvist
+subject: '[NGL-FY26] Urgent: bank confirmation by Thursday'
+body: |
+  Dear Sofia,
+
+  We urgently need your signature on the confirmation request to your bank by Thursday 14 January. The bank needs four weeks to answer, and our fieldwork ends on 19 February.
+
+  The request is waiting for you in the signing portal, under the title "Bank confirmation 2026". I realise that this is short notice, and I am sorry about that: we received the bank's new form only this morning.
+
+  Kind regards,
+
+  Omar Haddad
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0322
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

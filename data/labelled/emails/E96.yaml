@@ -1,0 +1,44 @@
+id: E96
+note: Subtle. "For once" is a dig at the client. The request to agree a date gives no options and no deadline for the answer.
+engagement: HRC-FY26
+from: CM
+to:
+  type: client
+  client: HRC
+  name: Joel Turner
+subject: '[HRC-FY26] Meeting about the year to 30 June 2027'
+body: |
+  Dear Joel,
+
+  Could we agree a date for the planning meeting for the year to 30 June 2027? It would be a pleasant change to have it settled early for once.
+
+  The meeting takes about two hours. Daniel Ashe and Maya Okafor will join from our side, and we will bring a first outline of the timetable. Last time we met at your factory, which suited everybody well, and we are happy to come to you again.
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: Could we agree a date for the planning meeting for the year to 30 June 2027?
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: It would be a pleasant change to have it settled early for once.

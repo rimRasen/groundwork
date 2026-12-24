@@ -1,0 +1,41 @@
+id: E58
+note: Background first; the request, itself complete, comes in the second paragraph.
+engagement: TWB-FY26
+from: CM
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Flour silo measurements'
+body: |
+  Dear Ben,
+
+  Three of us attended the count at the Eastgate bakery on 31 December. The silos were measured with a dipstick, and your supervisor converted the depth to kilograms with a table on the wall. We copied down the depths and took a picture of the table. When we did the same conversion back at the office, we noticed that the table is for the old silos, which were narrower.
+
+  Could you send us the manufacturer's conversion table for the two new silos by Tuesday 19 January?
+
+  Kind regards,
+
+  Chloe Martin
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0323
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Three of us attended the count at the Eastgate bakery on 31 December.

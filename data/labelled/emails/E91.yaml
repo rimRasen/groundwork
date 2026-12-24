@@ -1,0 +1,47 @@
+id: E91
+note: 'Subtle in form: no rude word, but a list of reproaches comes before the news, the loan balance is called final, and the last sentence blames the team. The request is complete.'
+engagement: TWB-FY26
+from: AT
+to:
+  type: client
+  client: TWB
+  name: Ben Clarke
+subject: '[TWB-FY26] Loan confirmation'
+body: |
+  Dear Ben,
+
+  Our timetable had the bank's loan confirmation down for 11 January. We noted on the 13th that it was not there, and again on the 18th, and explained both times what this means for our planning. We had reserved a colleague for this work, who then had nothing to do. It arrived today.
+
+  The loan balance agrees with your ledger to the cent, so that figure is final. Please also send the amendment to the loan contract of June 2026 by Friday 29 January. It is a pity that something so simple had to be so difficult with your team.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-03
+    location: email.body
+    quote: Our timetable had the bank's loan confirmation down for 11 January.
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: The loan balance agrees with your ledger to the cent, so that figure is final.
+  - rule: COMM-TONE-01
+    location: email.body
+    quote: It is a pity that something so simple had to be so difficult with your team.

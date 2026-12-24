@@ -1,0 +1,38 @@
+id: E105
+note: 'Near miss for requests: phrased as a wish ("it would help us"), but it names the list, the site, the months and the date.'
+engagement: NGL-FY26
+from: AT
+to:
+  type: client
+  client: NGL
+  name: Marc Dubois
+subject: "[NGL-FY26] Drivers' overtime"
+body: |
+  Dear Marc,
+
+  It would help us to have the overtime list for the drivers in Lyon for November and December 2026 by Friday 5 February. The list your payroll office prints at the end of each month is exactly what we have in mind.
+
+  We will compare the hours with the tachograph records, which we already have. There is no need to add names; the personnel numbers are enough.
+
+  Kind regards,
+
+  Aiko Tanaka
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0325
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations: []

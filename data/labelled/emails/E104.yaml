@@ -1,0 +1,47 @@
+id: E104
+note: Moderate. Background first, a conclusion on the accounting in the middle, and an open-ended, undated request at the end.
+engagement: TWB-FY26
+from: SW
+to:
+  type: client
+  client: TWB
+  name: Rachel Moore
+subject: '[TWB-FY26] Energy grant'
+body: |
+  Dear Rachel,
+
+  The regional energy grant was new in 2026, so we first had to read up on the scheme. It pays a share of the cost of new ovens and has to be recognised over their useful life. We then looked at how your team recorded it and found that you have applied the rules properly.
+
+  For completeness, could you also let us have the correspondence with the grant office?
+
+  Kind regards,
+
+  Sam Whitfield
+  Audit Intern
+  Quillmont & Ashe LLP
+  +44 20 7946 0324
+
+  CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+attachments: []
+labels:
+  opportunities:
+  - COMM-STR-01
+  - COMM-STR-02
+  - COMM-STR-03
+  - COMM-STR-05
+  - COMM-DIS-02
+  - COMM-CONF-01
+  - COMM-CONF-02
+  - COMM-CONF-03
+  - COMM-TONE-01
+  - COMM-TONE-02
+  violations:
+  - rule: COMM-STR-02
+    location: email.body
+    quote: could you also let us have the correspondence with the grant office?
+  - rule: COMM-STR-03
+    location: email.body
+    quote: The regional energy grant was new in 2026, so we first had to read up on the scheme.
+  - rule: COMM-DIS-02
+    location: email.body
+    quote: you have applied the rules properly
