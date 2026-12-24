@@ -5,10 +5,11 @@ import type { AiClient } from "../ai/client.js";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { body, type SignedIn, signedIn } from "../http.js";
-import { closeAsFine, sendMessage, showLevel } from "./conversations.js";
+import { closeAsFine, openDispute, sendMessage, showFix, showLevel } from "./conversations.js";
 
 const NextLevel = z.object({ level: z.union([z.literal(1), z.literal(2), z.literal(3)]) });
 const Typed = z.object({ text: z.string().trim().min(1).max(2000) });
+const Dispute = z.object({ reason: z.string().trim().max(1000).optional() });
 
 export function mentorRoutes(db: Database, auth: Auth, ai: AiClient) {
   const junior = signedIn(auth, "junior");
@@ -21,5 +22,11 @@ export function mentorRoutes(db: Database, auth: Auth, ai: AiClient) {
     )
     .post("/threads/:id/fine-as-it-is", junior, async (c) =>
       c.json(await closeAsFine(db, c.var.person, c.req.param("id"))),
+    )
+    .post("/threads/:id/short-on-time", junior, async (c) =>
+      c.json(await showFix(db, c.var.person, c.req.param("id"))),
+    )
+    .post("/threads/:id/dispute", junior, body(Dispute), async (c) =>
+      c.json(await openDispute(db, c.var.person, c.req.param("id"), c.req.valid("json").reason)),
     );
 }
