@@ -62,7 +62,7 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 | `GET /team/overview` | `skill_snapshots` | short on time, disputes, hints, single mistakes, live numbers, work text |
 | `GET /team/juniors/:id` | `skill_snapshots`, `shared_examples`, `number_questions` | the same; work text only if the junior shared it |
 | `GET /playbook/hard-for-everyone` | the database function `app_hard_for_everyone`, which returns counts per rule | names, or a rule with fewer than 5 juniors who had enough checks |
-| Reports, all endpoints below | `skill_snapshots`, `readiness_reports`, `number_questions` | short on time, disputes, hints, work text |
+| Reports, all endpoints below | `skill_snapshots`, `readiness_reports`, `number_questions`; `app_hard_for_everyone` as a yes or no per skill | short on time, disputes, hints, work text; which rule is hard, or for how many |
 
 Three locks: row-level security gives managers no row of `shared_examples` (they get the submitted version through the function `app_shared_examples`), `mentor_threads`, `mentor_messages`, `disputes`, `findings`, `checks`, `work_items` or `evidence_events`; `skill_snapshots` has no column for coaching; and a test (M5.5, M7.1) fills all of them and compares every manager answer with the shapes on this page.
 
