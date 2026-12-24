@@ -8,7 +8,8 @@ import { ItemFrame } from "./item-frame";
 import { markedCells } from "./marked-cells";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
-import { useCheck } from "./use-check";
+import { type Finding, useCheck } from "./use-check";
+import { useConversations } from "./use-conversations";
 import {
   isLocked,
   readItem,
@@ -53,12 +54,24 @@ export function WorkpaperPage({
   });
   // A new version is another sheet: nobody checked it yet, so nothing in it is marked.
   const isOld = item.state === "draft" || check.view?.revision !== item.revision;
-  const marks = check.view && !isOld ? markedCells(check.view.findings, content) : [];
-  const places = marks.map(({ kind, cells }) => ({
+  const conversations = useConversations(check);
+  const marks = conversations.dress(
+    check.view && !isOld ? markedCells(check.view.findings, content) : [],
+  );
+  const nameOf = (cells: string[]) =>
+    t("work.check.places.cells", { count: cells.length, cells: listOf(cells) });
+  const cellOf = (findingId: string) => {
+    const [cell] = marks.find(({ id }) => id === findingId)?.cells ?? [];
+    return sheet.current?.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+  };
+  const places = marks.filter(conversations.isListed).map(({ id, kind, cells }) => ({
     key: [kind, ...cells].join(),
-    name: t("work.check.places.cells", { count: cells.length, cells: listOf(cells) }),
+    name: nameOf(cells),
     unsure: kind === "question",
-    goTo: () => sheet.current?.querySelector<HTMLElement>(`[data-cell="${cells[0]}"]`)?.focus(),
+    goTo: () => {
+      conversations.chooseMark([id]);
+      cellOf(id)?.focus();
+    },
   }));
   const { reference, title } = content.header;
   const name = [reference, title].filter(Boolean).join(" ") || t("work.untitled.workpaper");
@@ -69,8 +82,20 @@ export function WorkpaperPage({
       title={name}
       tab={tab}
       item={item}
-      check={check}
-      places={places}
+      coaching={{
+        check,
+        conversations,
+        places,
+        work: {
+          nameOf: (findings: Finding[]) => {
+            const cells = markedCells(findings, content).flatMap((mark) => mark.cells);
+            return nameOf([...new Set(cells)]);
+          },
+          marked: marks,
+          goTo: (id) => cellOf(id)?.focus(),
+          show: (id) => cellOf(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" }),
+        },
+      }}
       actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
     >
       {replaced && (
@@ -82,7 +107,7 @@ export function WorkpaperPage({
         <p className="text-sm text-muted-foreground">{t("work.sheet.readOnly")}</p>
       )}
       <div ref={sheet} className="min-w-0">
-        <Sheet content={content} marks={marks} />
+        <Sheet content={content} marks={marks} onChoose={conversations.chooseMark} />
       </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
     </ItemFrame>

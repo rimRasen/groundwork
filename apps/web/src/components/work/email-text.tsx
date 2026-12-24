@@ -9,9 +9,10 @@ type Props = {
   content: EmailContent;
   /** Where the check of this text found something. */
   marks?: Mark[];
+  onChoose?: (findingIds: string[]) => void;
 };
 
-export function EmailText({ content, marks = [] }: Props) {
+export function EmailText({ content, marks = [], onChoose }: Props) {
   const { t } = useTranslation();
   const { data: engagements = [] } = useQuery(engagementsQuery);
   const { to, subject, body, attachments } = content;
@@ -29,6 +30,7 @@ export function EmailText({ content, marks = [] }: Props) {
         key="subject"
         field="subject"
         marks={marks}
+        onChoose={onChoose}
         text={subject || t("work.untitled.email")}
       />,
     ],
@@ -38,6 +40,7 @@ export function EmailText({ content, marks = [] }: Props) {
         key="attachments"
         field="attachments"
         marks={marks}
+        onChoose={onChoose}
         text={attachments.join(", ") || t("work.email.noAttachments")}
       />,
     ],
@@ -53,7 +56,7 @@ export function EmailText({ content, marks = [] }: Props) {
         ))}
       </dl>
       <div className="border-t pt-3 whitespace-pre-wrap">
-        <MarkedReading field="body" marks={marks} text={body} />
+        <MarkedReading field="body" marks={marks} onChoose={onChoose} text={body} />
       </div>
     </div>
   );

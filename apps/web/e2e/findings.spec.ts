@@ -89,7 +89,9 @@ test("a question looks different from a problem, and each leads to its place", a
   expect(await marked(page)).toEqual([{ location: "email.body", kind: "question", words: pushy }]);
   await expect(page.locator("[data-line=below][data-kind=problem]")).toHaveCount(1);
 
-  await page.getByRole("button", { name: `“${pushy}” in the message` }).press("Enter");
+  await result(page)
+    .getByRole("button", { name: `“${pushy}” in the message` })
+    .press("Enter");
   await expect(message(page)).toBeFocused();
   // The words are selected, so typing replaces them.
   await page.keyboard.type("May I ask for the ledger?");

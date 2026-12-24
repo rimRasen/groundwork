@@ -1,8 +1,9 @@
 /** Which cells of a workpaper a finding marks. */
+import type { Look } from "./conversations";
 import type { Finding } from "./use-check";
 import type { WorkpaperContent } from "./work-items";
 
-export type MarkedCells = { id: string; kind: Finding["kind"]; cells: string[] };
+export type MarkedCells = { id: string; kind: Finding["kind"]; cells: string[]; look?: Look };
 
 export function markedCells(findings: Finding[], content: WorkpaperContent): MarkedCells[] {
   return findings.map(({ id, kind, location, span }) => ({

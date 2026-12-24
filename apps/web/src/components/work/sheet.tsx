@@ -15,6 +15,7 @@ import {
 import { amount } from "@/dates";
 import { cn } from "@/lib/utils";
 import type { MarkedCells } from "./marked-cells";
+import { NUMBER, numbersOf } from "./marked-text";
 import type { WorkpaperContent } from "./work-items";
 
 const COLUMNS = ["A", "B", "C", "D", "E", "F"] as const;
@@ -23,8 +24,12 @@ type Value = string | number | null;
 const TABLE_HEADER_ROW = 9;
 
 type Kind = MarkedCells["kind"];
-/** The marked cells by their address. */
-const Marks = createContext<ReadonlyMap<string, Kind>>(new Map());
+type OnChoose = (findingIds: string[]) => void;
+/** The marks by the address of their cells. */
+const Marks = createContext<{
+  at: ReadonlyMap<string, MarkedCells[]>;
+  onChoose?: OnChoose | undefined;
+}>({ at: new Map() });
 
 /** A problem has a solid border, a question a dashed one and a "?". */
 const MARKED: Record<Kind, string> = {
@@ -32,9 +37,9 @@ const MARKED: Record<Kind, string> = {
   question: "bg-sky-50 outline-sky-700 outline-dashed",
 };
 
-type Props = { content: WorkpaperContent; marks?: MarkedCells[] };
+type Props = { content: WorkpaperContent; marks?: MarkedCells[]; onChoose?: OnChoose };
 
-export function Sheet({ content, marks = [] }: Props) {
+export function Sheet({ content, marks = [], onChoose }: Props) {
   const { t } = useTranslation();
   const { header, signoff, lines, totals, trial_balance, unreconciled, legend, conclusion } =
     content;
@@ -45,12 +50,12 @@ export function Sheet({ content, marks = [] }: Props) {
     [t("work.sheet.title"), header.title],
     [t("work.sheet.objective"), header.objective],
   ];
-  const kinds = new Map<string, Kind>();
-  for (const { kind, cells } of marks) {
-    for (const cell of cells) if (kinds.get(cell) !== "problem") kinds.set(cell, kind);
+  const at = new Map<string, MarkedCells[]>();
+  for (const mark of marks) {
+    for (const cell of mark.cells) at.set(cell, [...(at.get(cell) ?? []), mark]);
   }
   return (
-    <Marks value={kinds}>
+    <Marks value={{ at, onChoose }}>
       <Table aria-label={t("work.sheet.label")} className="min-w-[44rem] border">
         <TableHeader>
           <TableRow>
@@ -147,7 +152,7 @@ type RowProps = {
 
 function Row({ row, values, wide, className }: RowProps) {
   const { t } = useTranslation();
-  const marks = useContext(Marks);
+  const { at, onChoose } = useContext(Marks);
   const last = wide ? COLUMNS.indexOf(wide) : COLUMNS.length - 1;
   return (
     <TableRow className={className}>
@@ -157,7 +162,10 @@ function Row({ row, values, wide, className }: RowProps) {
       {COLUMNS.slice(0, last + 1).map((column, i) => {
         const value = values[i] ?? "";
         const isNumber = typeof value === "number";
-        const mark = marks.get(`${column}${row}`);
+        const here = at.get(`${column}${row}`) ?? [];
+        const mark = here.find(({ kind }) => kind === "problem")?.kind ?? here[0]?.kind;
+        const number = numbersOf(here);
+        const choose = () => onChoose?.(here.map(({ id }) => id));
         return (
           <TableCell
             key={column}
@@ -168,8 +176,19 @@ function Row({ row, values, wide, className }: RowProps) {
               isNumber && "text-right tabular-nums",
               mark && "relative outline-2 -outline-offset-2 focus:ring-4 focus:ring-ring/50",
               mark && MARKED[mark],
+              // Its conversation waits, or an admin decides about it: only the border stays.
+              mark && here.every(({ look }) => look?.light) && "bg-transparent outline-1",
+              here.some(({ look }) => look?.isChosen) && "outline-3",
+              number && `${NUMBER} before:top-0.5 before:right-0.5`,
+              number && mark === "question" && "before:right-4.5",
             )}
-            {...(mark ? { "data-kind": mark, tabIndex: -1 } : {})}
+            {...(mark ? { "data-kind": mark, tabIndex: -1, onClick: choose } : {})}
+            {...(mark && {
+              onKeyDown: (event) => {
+                if (event.key === "Enter") choose();
+              },
+            })}
+            {...(number && { "data-number": number })}
           >
             {isNumber ? amount(value) : value}
             {mark && <span className="sr-only"> {t(`work.check.places.cell.${mark}`)}</span>}

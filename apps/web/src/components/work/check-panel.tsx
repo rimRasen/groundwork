@@ -10,13 +10,15 @@ import type { Check } from "./use-check";
 type Props = {
   kind: "email" | "workpaper";
   check: Check;
-  /** One for each finding that still stands. */
+  /** How many findings are to be looked at again. */
+  found: number;
+  /** Those of them that are still where the check found them. */
   places: PlaceItem[];
   /** Left of the buttons. */
   actions?: ReactNode;
 };
 
-export function CheckPanel({ kind, check, places, actions }: Props) {
+export function CheckPanel({ kind, check, found, places, actions }: Props) {
   const { t } = useTranslation();
   const result = useRef<HTMLParagraphElement>(null);
   const { view, error, isChecking } = check;
@@ -26,7 +28,6 @@ export function CheckPanel({ kind, check, places, actions }: Props) {
     if (isChecking) return [t("work.check.checking")];
     if (!view) return [];
     const count = places.length;
-    const found = view.findings.length;
     // Finished, and then the text was changed: the result is about the text before.
     const isOld = check.isDraft && view.status !== "running";
     return [
