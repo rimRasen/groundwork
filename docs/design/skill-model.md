@@ -139,6 +139,10 @@ So a slow, steady learner still often reads "No clear change yet", although the 
 
 Over the window: of the coaching events, how many were fixed without the answer (`fixed_after_*`), versus `revealed` and `short_on_time`. Shown on the junior's own progress page as "You fixed 6 of 8 problems yourself". Never shown to managers (principle 5).
 
+### Does it stick (junior only, M6.8)
+
+After each coached problem: did the junior break the same rule again, in the next first draft it applied to, and in the first one after 2 and after 6 weeks? The definitions, and what the numbers can't show, are in `docs/eval/coaching.md`. The junior sees up to three rules they have made stick. Rates over a firm are printed for the project's owner only. Never shown to managers (principle 5).
+
 ### Rules that are hard for everyone
 
 For each rule, across the organization's juniors with at least 3 opportunities in the last 90 days: if at least half of them have a problem rate above 50%, the rule is flagged "hard for everyone" on the team dashboard. That usually means the standard or the training is unclear, not that every junior is weak. A readiness report says so for the skill, without naming the rule (D-029).

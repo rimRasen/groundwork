@@ -62,7 +62,7 @@ export type Followed<D extends Draft = Draft> = {
  * For "made stick" the drop has to be 99% certain, not 95% like a trend. It is looked for in
  * every rule at once and right after the last problem, where a clean stretch begins by
  * definition, so chance gets many tries. With 95%, a junior who never changed would have
- * about one such rule in 40; with 99% it is at most about one in 200.
+ * up to 3 such rules in 100; with 99% it is at most about 6 in 1,000 (docs/eval/coaching.md).
  */
 const Z_LASTING = 2.576;
 
