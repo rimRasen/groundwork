@@ -30,9 +30,9 @@ sheet:
     tick: ^
   trial_balance:
     reference: B-1
-    amount: 114260
+    amount: 116040
     tick: T
-  unreconciled: -890
+  unreconciled: 890
   legend:
   - symbol: S
     meaning: Agreed to supplier statements
@@ -42,7 +42,7 @@ sheet:
     meaning: Footed
   - symbol: T
     meaning: Compared with trial balance (B-1)
-  conclusion: The trial balance is €890 lower than the ledgers. That is a debit balance with Solano Imports
+  conclusion: The trial balance is €890 higher than the ledgers. That is a debit balance with Solano Imports
     which the client shows under other receivables in the trial balance; we agreed it to the reclassification
     entry and find it correct. No adjustment. Trade payables of €115,150 at 31 December 2026 are complete.
   signoff:
