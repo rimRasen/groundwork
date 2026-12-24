@@ -2,10 +2,18 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ApiError } from "@/api";
 import { ItemFrame } from "./item-frame";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
-import { isLocked, type WorkpaperContent, type WorkpaperItem, workItemQuery } from "./work-items";
+import { useCheck } from "./use-check";
+import {
+  isLocked,
+  readItem,
+  type WorkpaperContent,
+  type WorkpaperItem,
+  workItemQuery,
+} from "./work-items";
 
 export function WorkpaperPage({
   item,
@@ -22,10 +30,24 @@ export function WorkpaperPage({
   useEffect(() => {
     if (replaced) notice.current?.focus();
   }, [replaced]);
+  const { queryKey } = workItemQuery(item.id);
+  const readAgain = () => queryClient.refetchQueries({ queryKey });
   async function onDone() {
-    await queryClient.refetchQueries({ queryKey: workItemQuery(item.id).queryKey });
+    await readAgain();
     setReplaced({});
   }
+  const check = useCheck({
+    item,
+    // The stored sheet is checked, so it has to be the one on the page.
+    prepare: async () => {
+      if (isLocked(item.state)) return;
+      const stored = await readItem(item.id);
+      if (stored.updatedAt === item.updatedAt) return;
+      queryClient.setQueryData(queryKey, stored);
+      throw new ApiError("changed_elsewhere");
+    },
+    onChecked: readAgain,
+  });
   const { reference, title } = content.header;
   const name = [reference, title].filter(Boolean).join(" ") || t("work.untitled.workpaper");
   // Stays after a new version, whose notice gets the focus instead of the heading.
@@ -35,6 +57,7 @@ export function WorkpaperPage({
       title={name}
       tab={tab}
       item={item}
+      check={check}
       actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
     >
       {replaced && (

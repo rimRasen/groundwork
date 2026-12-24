@@ -84,6 +84,10 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
   /** The junior chose to leave without saving. */
   let givenUp = false;
   let failures = 0;
+  /** How often someone else's text replaced the one here. */
+  let replaced = 0;
+  /** Why the last request failed. Also set when there was nothing to lose. */
+  let missed: ApiError | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running: Promise<void> | undefined;
 
@@ -177,6 +181,7 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
       }
       if (mayContinue) status = isSaved() || givenUp ? "saved" : "waiting";
       error = undefined;
+      missed = undefined;
       failures = 0;
     } catch (cause) {
       failed(cause instanceof ApiError ? cause : new ApiError("internal_error"), sending);
@@ -218,12 +223,14 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
     if (!isOurs && wasSaved) {
       draft = saved;
       updated = true;
+      replaced++;
     }
     sent = without(saved);
     return true;
   }
 
   function failed(cause: ApiError, sending: Draft | undefined) {
+    missed = cause;
     const noAnswer = cause.code === "unreachable" || cause.code === "internal_error";
     if (sending && !noAnswer) sent = without(sending);
     // It was only a look, and there is nothing to lose. The next change finds out.
@@ -241,6 +248,17 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
       status = "failed";
       saveIn(Math.min(FIRST_RETRY_MS * 2 ** failures, LONGEST_RETRY_MS));
       failures++;
+    }
+  }
+
+  /** Answers whether everything is saved. */
+  async function saveNow(): Promise<boolean> {
+    while (true) {
+      if (running) await running;
+      if (isSaved()) return true;
+      if (isStopped() || givenUp) return false;
+      await run();
+      if (status !== "saved" && status !== "waiting") return false;
     }
   }
 
@@ -273,15 +291,19 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
     look() {
       if (!isStopped() && !givenUp) void run();
     },
-    /** Answers whether everything is saved. */
-    async saveNow(): Promise<boolean> {
-      while (true) {
-        if (running) await running;
-        if (isSaved()) return true;
-        if (isStopped() || givenUp) return false;
-        await run();
-        if (status !== "saved" && status !== "waiting") return false;
-      }
+    saveNow,
+    /**
+     * Before a check or a submit, which use the stored text: saves, then makes sure that the
+     * stored text is the one shown here. Answers that text, or throws.
+     */
+    async settle(): Promise<Draft> {
+      if (!(await saveNow())) throw new ApiError("not_saved");
+      if (isLocked(state)) return saved;
+      const before = replaced;
+      await run();
+      if (missed) throw missed;
+      if (replaced !== before || isStopped()) throw new ApiError("changed_elsewhere");
+      return saved;
     },
     /** Nothing here would be lost if the page closed now. */
     isSafe: () => isSaved() || givenUp,

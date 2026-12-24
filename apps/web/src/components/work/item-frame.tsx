@@ -8,8 +8,9 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { dayOf } from "@/dates";
+import { CheckPanel } from "./check-panel";
+import type { Check } from "./use-check";
 import { engagementsQuery, type ItemState, isLocked } from "./work-items";
 
 type Props = {
@@ -17,18 +18,21 @@ type Props = {
   /** Names the browser tab. It must not change while someone types: that moves the focus. */
   tab: string;
   item: {
+    type: "email" | "workpaper";
     engagement: { code: string; client: string };
     state: ItemState;
     submittedAt: string | null;
   };
   /** Beside the state, always in sight. */
   status?: ReactNode;
+  /** Without it, the work can't be checked or submitted. */
+  check?: Check;
   /** Left of the buttons. */
   actions?: ReactNode;
   children: ReactNode;
 };
 
-export function ItemFrame({ title, tab, item, status, actions, children }: Props) {
+export function ItemFrame({ title, tab, item, status, check, actions, children }: Props) {
   const { t } = useTranslation();
   const { data: engagements } = useQuery(engagementsQuery);
   const { code, client } = item.engagement;
@@ -61,19 +65,7 @@ export function ItemFrame({ title, tab, item, status, actions, children }: Props
             </p>
           )}
           {children}
-          {!locked && (
-            <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-              {actions}
-              {/* M4.6 connects these two. */}
-              <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
-                <span className="text-sm text-muted-foreground">{t("work.check.notYet")}</span>
-                <Button disabled>{t("work.check.check")}</Button>
-                <Button disabled variant="outline">
-                  {t("work.check.submit")}
-                </Button>
-              </div>
-            </div>
-          )}
+          {check && <CheckPanel kind={item.type} check={check} actions={actions} />}
         </section>
         {/* M5.6 puts the conversations here. */}
         <aside aria-label={t("work.mentor.title")} className="rounded-lg border">

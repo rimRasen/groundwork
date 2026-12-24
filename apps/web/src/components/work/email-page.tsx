@@ -13,6 +13,7 @@ import { createAutosave, type Draft } from "./autosave";
 import { EmailText } from "./email-text";
 import { ItemFrame } from "./item-frame";
 import { SaveProblem, troubleOf } from "./save-problem";
+import { useCheck } from "./use-check";
 import { useLeaving } from "./use-leaving";
 import {
   type EmailContent,
@@ -20,6 +21,7 @@ import {
   engagementsQuery,
   isLocked,
   readItem,
+  workItemQuery,
 } from "./work-items";
 
 type Props = { item: EmailItem; content: EmailContent; personId: string };
@@ -38,6 +40,8 @@ export function EmailPage({ item, content, personId }: Props) {
       },
       load: async () => {
         const stored = await readItem(id);
+        // When it was submitted, for example. A closed one keeps its text until the page closes.
+        if (stored.content) queryClient.setQueryData(workItemQuery(id).queryKey, stored);
         // An email without text is closed, and so shows as closed.
         const text = stored.type === "email" && stored.content ? stored.content : content;
         const { aiAssisted, state, updatedAt } = stored;
@@ -76,6 +80,15 @@ export function EmailPage({ item, content, personId }: Props) {
     await router.navigate({ to: "/login", search: loginSearch(href, true) });
   }
 
+  const check = useCheck({
+    item: { ...item, state: now.state },
+    prepare: async () => {
+      await autosave.settle();
+    },
+    // Reads the new state.
+    onChecked: autosave.settle,
+  });
+
   const trouble = troubleOf(now);
   const locked = isLocked(now.state);
   const status = now.status === "saving" || now.status === "waiting" ? now.status : "saved";
@@ -84,6 +97,7 @@ export function EmailPage({ item, content, personId }: Props) {
       title={now.draft.content.subject || t("work.untitled.email")}
       tab={tab}
       item={{ ...item, state: now.state }}
+      check={check}
       status={
         (!locked || trouble) && (
           <span

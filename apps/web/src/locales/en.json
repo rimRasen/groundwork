@@ -151,9 +151,35 @@
       "cleared": "The text of this work has been deleted, because it was closed more than 90 days ago."
     },
     "check": {
+      "title": "Check",
       "check": "Check my work",
+      "again": "Try the check again",
       "submit": "Submit",
-      "notYet": "Checking and submitting aren't available yet."
+      "checking": "Checking your work…",
+      "running": {
+        "email": "Still reading your email. More can follow in a moment.",
+        "workpaper": "Still reading your workpaper. More can follow in a moment."
+      },
+      "done": {
+        "email": "Your email has been checked.",
+        "workpaper": "Your workpaper has been checked."
+      },
+      "failed": {
+        "email": "Part of the check of your email didn't work, so something can be missing here. Check again to complete it.",
+        "workpaper": "Part of the check of your workpaper didn't work, so something can be missing here. Check again to complete it."
+      },
+      "nothing": "There is nothing to look at again.",
+      "marked_one": "There is {{count}} place to look at again.",
+      "marked_other": "There are {{count}} places to look at again.",
+      "unsure_one": "{{count}} of them has a question mark: Groundwork isn't sure about it.",
+      "unsure_other": "{{count}} of them have a question mark: Groundwork isn't sure about them."
+    },
+    "submit": {
+      "title": {
+        "email": "Submit this email?",
+        "workpaper": "Submit this workpaper?"
+      },
+      "about": "It is checked one more time, and after that you can't change it any more."
     },
     "mentor": {
       "title": "Mentor",
@@ -257,6 +283,8 @@
     "not_the_template": "This file doesn't follow the workpaper template.",
     "file_unreadable": "Your browser couldn't read this file. If you changed it after choosing it, choose it again. If it's open in another program, close it there first.",
     "already_submitted": "This was submitted, so it can't be changed any more.",
+    "not_saved": "Your latest changes aren't saved, so nothing was checked or submitted.",
+    "changed_elsewhere": "This was changed somewhere else, so nothing was checked or submitted. You see the newest version now. Look at it, then try again.",
     "work_item_closed": "This is closed, so it can't be changed any more.",
     "work_item_not_found": "This work was deleted, or it belongs to another account.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
