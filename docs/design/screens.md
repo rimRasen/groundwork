@@ -81,7 +81,7 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 | Team: one junior's column | label, "3 of 20", trend and the last six months per skill, for a finished month | What my manager sees: the same numbers from the same data |
 | Team: the month in short | a summary of the team that names nobody | not shown; it says nothing about one person |
 | Team: hard for everyone | rules most juniors struggle with, without names | not shown, for the same reason. The endpoint is open to juniors |
-| Junior detail | the numbers per month, trends, shared examples, questions and answers | What my manager sees: the same page. The manager also has a box for a new report, the junior "Question this number" and "opened by" |
+| Junior detail | the numbers per month, trends, shared examples, questions and answers | What my manager sees: the same page. The manager also has a link to the reports about this junior, the junior "Question this number" and "opened by" |
 | Readiness report | numbers, strengths, needs support, comments | the same report once shared. As a draft only the manager sees it, but its numbers are already on the junior's page |
 
 **On no manager screen:** a single mistake, an alert or notification, who is working now, the current month, a draft, a conversation, hints needed, "short on time", disputes.
@@ -103,6 +103,17 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - **Before sharing**, the dialog shows the example as the manager will get it, drawn by the same component, with the note as it is typed. It names what isn't shown, says that problems still in the text can be seen, and says when it ends.
 - **To stop:** in the same place, or under "What my manager sees". That deletes the note.
 - **The manager reads it** without marks, findings or a date of sharing or submitting.
+
+## The readiness report (M7.6)
+
+- **One report for both.** The junior and their managers read the same component. The steps, the comment boxes and the print button stand outside of it.
+- **Order:** state, what must be known before the numbers, all skills, strengths, needs support, how to read it, what it can't tell. A comment stands at the part it is about.
+- **No chart and no folded text**, so paper has everything. The months are one link away.
+- **Before each step** a dialog says what happens, who reads what, and that there is no way back. Groundwork sends no message, and the dialog says that too.
+- **Without a comment** the manager sees from when the report can become final, and why. The junior sees the same moment, and that a saved comment makes it possible at once.
+- **Two tabs:** a refused step says why and shows the newest report. Nothing becomes final that the manager hasn't seen, and an older tab doesn't replace newer comments without asking. Text that came too late can still be copied.
+- **On paper:** no navigation, "Draft" or "Not final" in a box, and the state and the moment the numbers were read on every sheet (browsers that can't do that show them on the first one).
+- **Making a draft** is on the page "Reports". It says that a draft can't be deleted, and when there already is a report for these months.
 
 ## How numbers are shown
 

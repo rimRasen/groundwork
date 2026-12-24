@@ -23,7 +23,7 @@ type Props = {
 
 export function ReportView({ report, firm }: Props) {
   const { t } = useTranslation();
-  const { junior, state, notes, skills, strengths, needsSupport } = report;
+  const { junior, notes, skills, strengths, needsSupport } = report;
   const { name } = junior;
   const period = monthsText(t, report);
   const part = (section: Section, children: ReactNode) => (
@@ -76,7 +76,6 @@ export function ReportView({ report, firm }: Props) {
         <p>{t("managerView.limits.compare")}</p>
         <p>{t("managerView.limits.scope")}</p>
       </Note>
-      {state !== "final" && <p className="text-sm">{t("reports.status.live", { name })}</p>}
     </article>
   );
 }
@@ -102,6 +101,7 @@ function Head({ report, firm, period }: Props & { period: string }) {
           : t("reports.madeByNobody", made)}
       </p>
       <p>{t(`reports.status.${state}`, { name, date: since ? fullDate(since) : "" })}</p>
+      {state !== "final" && <p>{t("reports.status.live", { name })}</p>}
     </div>
   );
 }

@@ -8,7 +8,7 @@ Made with `POST /team/juniors/:id/reports` ([Managers](progress-and-managers.md#
 
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
-| `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state }] }`, newest first | |
+| `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state, createdAt }] }`, newest first | |
 | `GET /reports/:id` | manager, junior | built | | `Report`; from M7.7 on a manager's visit is logged | |
 | `POST /reports/:id/share` | manager | built | | `{ state: "shared" }` | 409 `report_not_a_draft` |
 | `PUT /reports/:id/comments` | junior | built | `{ comments: [{ section, text }] }`: all comments, at most one per section and 2,000 characters each; can be changed until it is final | `{ state: "commented" }`, or `"shared"` when none is left | 409 `report_final` |
@@ -55,7 +55,7 @@ Fixed rules (`packages/core/src/skills/readiness.ts`) over the period's frozen c
 ### When many juniors find a rule hard
 A skill can need support because of the standard or the training, and not because of the person. So `hardForMany` is `true` for a skill when at least one of its rules was hard for everyone (`skill-model.md`) in the 90 days up to the end of the period's last month.
 
-Proposed sentence, for M7.5 and M7.6: "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person." (Not "most": the rule is flagged from exactly half on.)
+The sentence on the page (M7.6): "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person." (Not "most": the rule is flagged from exactly half on.)
 
 - **Wherever the skill is:** in `skills` and in its statement, whichever list that is in. It never decides or changes the list.
 - **Yes or no only:** not which rule, how many juniors or who. It needs at least 5 juniors with enough checks.
