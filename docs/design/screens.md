@@ -15,6 +15,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6 | the same, with `PUT /work-items/:id/workpaper` |
 | [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...`, `PUT /work-items/:id/self-review` |
+| Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
 | [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET /me/views`, `POST /me/number-questions` |
@@ -98,3 +99,24 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - The team table has a row per skill, not per area: the skill model has no number for an area.
 - No colours for good and bad, and no ranking of juniors.
 - Beside every first-draft rate: "Measured before Groundwork's help. Other tools may have been used."
+
+## Reviewing an AI draft (M15.2)
+
+"Exercises" is in the junior's navigation, beside "My work" and apart from it. Every page says "Exercise · written by AI" and that only the junior sees what they do there.
+
+1. **Start.** The page says that the draft may have problems or none.
+2. **Mark.** The junior chooses a sentence, a cell, or "Something is missing", then writes why and how sure they are. Click, tap, or arrow keys and Enter. Nothing says whether a mark is right, how many problems there are, or whether there are any.
+3. **Decide:** send, fix or reject. After that the marks are final.
+4. **Result,** on the same page: what was missed, found, and marked where no problem was planted, and what the decision would have led to. With a found problem comes the junior's own reason, the draft with and without the problem, and what would have happened if nobody had noticed. A missed problem is coached: place, question, section, then the same explanation.
+5. **Again,** if they like: without marks, as a new attempt.
+
+**When a mark has found a problem** (`apps/api/src/draft-reviews/match.ts`; code, no model):
+
+| Marked | Counts when |
+|---|---|
+| words in an email | they overlap the words the checker points at or the words that were changed, and stay inside that paragraph. So one mark over the whole message finds nothing |
+| words, where a required text was reworded | they are in the paragraph with the reworded text |
+| a cell | it is the problem's cell or one that shows the same problem: the amounts of one line for each other, the difference below for the trial balance, the cells of one sign-off or heading row, a legend entry's two cells. Any cell in another row spoils the mark |
+| "something is missing" | that part of the work is where something is missing: the message, its end, the attachments, the legend |
+
+One mark can find several problems at the same place. Code compares only places: a right place with a wrong reason counts as found, and the page says so and shows both side by side.

@@ -15,6 +15,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | Tables | Junior (their own) | Their manager | Admin | Other juniors and managers |
 |---|---|---|---|---|
 | `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
+| `draft_reviews`, `draft_review_marks`, `draft_review_problems` (practice, M15.2) | read, write until finished | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
 | `disputes` | read, write | no | read, decide | no |
 | `skill_snapshots` | read | read | no | no |
@@ -42,6 +43,9 @@ work_items ─ work_item_revisions ─ checks ─┬─ opportunities
      ├─ self_reviews                       └─ findings ─ disputes
      └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports        view_log
+
+draft_reviews ─┬─ draft_review_marks          (practice: connected to nothing above but people)
+               └─ draft_review_problems
 ```
 
 - **Revisions:** saving changes the newest revision until a check runs on it. Then it is frozen, and the next save starts a new one. Submitting is a check too, and locks the item.
@@ -54,6 +58,16 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
+
+### Reviews of AI drafts (M15.2)
+Their own tables (D-027), so practice can't slip into a skill number or a manager's query. The drafts themselves stay in files (`data/exercises/`).
+
+- **`draft_reviews`**: one try at one draft: `exercise_id`, `type`, `attempt`, `draft_version` (a hash of the draft's text), `started_at`, `decision`, `finished_at`. One open review per junior and draft.
+- **`draft_review_marks`**: a place (`location` and `span`; no span means "something is missing here"), its `quote`, the `reason` and the `certainty`. `caught` lists the rules of the problems it found: empty when no problem was planted there, `null` until the review is finished.
+- **`draft_review_problems`**: one row per planted problem, written on finishing: `caught`, or the hint `level` reached for a missed one.
+- **Finished means finished.** The policies allow changes to a review and its marks only while it is open. Afterwards a missed problem's `level` can still go up; a trigger refuses everything else.
+- **The same draft again** is a new row with the next `attempt`. Only attempt 1 was made without having seen the answer; M15.3 needs that difference.
+- **No job reads them**, and no manager, admin or other junior does. They go with the account. The retention job doesn't clear them: they are about teaching material, not about anyone's work, so their text columns are in `NOT_WORK_TEXT`.
 
 ## Deleting
 - **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.

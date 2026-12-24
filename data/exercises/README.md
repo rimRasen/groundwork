@@ -43,6 +43,8 @@ Other changes: `detach: <file name>` for an attachment; `{ cell: C15, from: 2310
 3. Run `pnpm --filter @groundwork/api test:exercises` (needs the test database). The checker must find every plant at its place, nothing else, and nothing in the clean draft. If it doesn't, change the draft or leave it out, never the checker or the playbook.
 4. AI-judged rules need saved answers: `LLM_MODE=record pnpm --filter @groundwork/api record:exercises`. Lines that start with `!!` are not as planned.
 
+Editing a draft's text discards the reviews juniors have open on it, and hides finished ones from them (M15.2). Editing only a `consequence` or `note` doesn't.
+
 ## Known limits
 
 - No rule checks sums in an email, or an engagement code that belongs to another client. Such problems can't be planted, because nothing could confirm them.
