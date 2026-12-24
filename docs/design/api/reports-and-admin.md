@@ -4,30 +4,60 @@ Part of [api.md](../api.md).
 
 ## Readiness reports
 
+Made with `POST /team/juniors/:id/reports` ([Managers](progress-and-managers.md#managers)).
+
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
-| `GET /reports` | manager, junior | M7.4 | `?junior=` for managers | `{ reports: [{ id, junior, from, to, state }] }` | |
-| `GET /reports/:id` | manager, junior | M7.4 | | `Report`; a manager's visit is logged | |
-| `POST /reports/:id/share` | manager | M7.4 | | `{ state: "shared" }` | 409 `report_not_a_draft` |
-| `PUT /reports/:id/comments` | junior | M7.4 | `{ comments: [{ section, text }] }`, can be changed until it is final | `{ state: "commented" }` | 409 `report_final` |
-| `POST /reports/:id/finalize` | manager | M7.4 | | `{ state: "final" }` | 409 `waiting_for_comment`, `unanswered_question`, `report_final` |
+| `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state }] }`, newest first | |
+| `GET /reports/:id` | manager, junior | built | | `Report`; from M7.7 on a manager's visit is logged | |
+| `POST /reports/:id/share` | manager | built | | `{ state: "shared" }` | 409 `report_not_a_draft` |
+| `PUT /reports/:id/comments` | junior | built | `{ comments: [{ section, text }] }`: all comments, at most one per section and 2,000 characters each; can be changed until it is final | `{ state: "commented" }`, or `"shared"` when none is left | 409 `report_final` |
+| `POST /reports/:id/finalize` | manager | built | | `{ state: "final" }` | 409 `waiting_for_comment`, `report_final`; `unanswered_question` from M7.7 on |
 
 ```
 Report = {
   id, junior: { id, name }, manager: { id, name } | null,
   from, to, state: "draft" | "shared" | "commented" | "final",
+  notes: ["measured_before_groundworks_help", "other_tools_may_have_been_used", "people_decide",
+          "junior_has_not_commented"?],
   skills: [Estimate],
-  strengths: [{ skill, text }], needsSupport: [{ skill, text }],
+  strengths: [Statement], needsSupport: [Statement],
   comments: [{ section: "skills" | "strengths" | "needs_support", text }],
-  questions: [{ id, skill, text, answer }],
+  questions: [{ id, skill, text, answer }],     // [] until M7.7
   createdAt, sharedAt, finalizedAt
 }
+Statement = {
+  skill, opportunities, problems, rate, range, label,        // the whole period
+  reason: "level" | "change",
+  change: { label: "improving" | "slipping", before: Period, now: Period } | null
+}                                                            // M7.5 adds the text
 ```
 - 404 `report_not_found`, also for the junior while it is a draft.
-- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered.
-- `waiting_for_comment` until the junior has commented or 7 days have passed since sharing.
+- `manager` is who made it. Every manager the junior has now can read, share and finalize it.
 - No score and no recommendation: there is no field for one.
+- **`notes`** are what a reader must always be told; the web app has the sentences. The first three are always there (D-016, D-020).
+- **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
+- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered.
 - A PDF is the browser's print of the page, not an endpoint.
+
+### Which skills are named
+Fixed rules (`packages/core/src/skills/readiness.ts`) over the period's frozen counts. A skill is in one list at most. The first that fits:
+
+1. **Strength, `change`:** clearly improved between the first and the second half of the period, and the second half can't be "Needs work".
+2. **Needs support, `change`:** clearly slipped, and the second half can't be "Strong".
+3. **Needs support, `level`:** the period's label is "Needs work", so the whole likely range is above 30%.
+4. **Strength, `level`:** a problem in at most 10% of at least 20 checks, a range that can't be "Needs work", and no clear slip.
+
+"Clearly" is the test of a trend (D-018). With an odd number of months the first half has one more. Everything else is in `skills` only: too little evidence, an early signal, or in between.
+
+### The steps
+draft → shared → commented → final. Nothing goes back to a draft.
+
+- **Without a comment** a report can become final 7 days after sharing (`waiting_for_comment` before that). It then has the note `junior_has_not_commented`: time passed, nobody agreed.
+- **A junior who takes every comment back** makes it "shared" again. The 7 days still count from sharing.
+- **Until it is final** a report has no numbers of its own: each reading takes them from the snapshots. A month corrected after an upheld dispute is therefore right for both at once. **Final** freezes the numbers and the lists, and those months are no longer corrected (D-024).
+- **Making the same draft twice** answers the first one.
+- **When the junior gets another manager,** the new one carries on and the old one is out at once.
 
 **Who can see it:** the junior and their managers, the same content. As a draft only the managers, but every number in it is already on the junior's page.
 
