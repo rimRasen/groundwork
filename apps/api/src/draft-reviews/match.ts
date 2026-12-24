@@ -14,8 +14,14 @@ export type MarkPlace = {
   span: Words | { cells: string[] } | null;
 };
 
-/** The mark counts as having found this problem. */
+/** The mark counts as having found this problem: where it is, or where its exercise says that
+ * a mark is as good (`accept`). */
 export function isAtPlace(mark: MarkPlace, plant: Plant, work: ExerciseWork): boolean {
+  const others = plant.accept.map((place) => ({ ...plant, places: [place], changes: [] }));
+  return [plant, ...others].some((one) => isAt(mark, one, work));
+}
+
+function isAt(mark: MarkPlace, plant: Plant, work: ExerciseWork): boolean {
   if (!mark.span) return saysMissing(mark.location, plant);
   if ("cells" in mark.span) {
     return work.type === "workpaper" && atCells(mark.span.cells, plant, work.content);
@@ -38,6 +44,8 @@ function saysMissing(at: Location, { places }: Plant): boolean {
       case "wp.lines.tick":
       case "wp.legend":
         return at === "wp.legend";
+      case "wp.lines":
+        return !span && at === "wp.lines";
       default:
         return false;
     }

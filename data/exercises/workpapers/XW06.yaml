@@ -44,6 +44,9 @@ plants:
       - location: wp.conclusion
         cells: [A27]
         words: "Based on the work performed, trade receivables of €148,000 at 31 December 2026 exist."
+    accept: # the exception itself, and the difference it leaves
+      - { location: wp.lines, cells: [E12, F12] }
+      - { location: wp.totals, cells: [D17] }
     consequence: >-
       A customer says it owes €600 less than the client claims, and the conclusion doesn't mention it.
       If the €600 were a disputed invoice, the client would show money in its accounts that it never receives.

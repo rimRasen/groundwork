@@ -29,6 +29,8 @@ export type Plant = {
   subtlety: "obvious" | "subtle";
   consequence: string;
   places: Problem[];
+  /** Where a junior's mark counts too, though the checker doesn't point there (M15.2). */
+  accept: Problem[];
   changes: Change[];
 };
 export type Planted = { work: ExerciseWork; plants: Plant[] };
@@ -80,17 +82,19 @@ function plantInEmail({ clean, plants }: FileOf<"email">): Planted {
       made[i]?.push({ in: field, was: find, now: put, span });
     }
   });
+  const placed = ({ location, words }: FileOf<"email">["plants"][number]["places"][number]) => {
+    if (words === undefined) return { location };
+    const text = location === "email.subject" ? content.subject : content.body;
+    const start = placeOf(text, words);
+    return { location, span: { start, end: start + words.length }, quote: words };
+  };
   return {
     work: { type: "email", content },
-    plants: plants.map(({ changes: _, places, ...about }, i) => ({
+    plants: plants.map(({ changes: _, places, accept, ...about }, i) => ({
       ...about,
       changes: made[i] ?? [],
-      places: places.map(({ location, words }) => {
-        if (words === undefined) return { location };
-        const text = location === "email.subject" ? content.subject : content.body;
-        const start = placeOf(text, words);
-        return { location, span: { start, end: start + words.length }, quote: words };
-      }),
+      places: places.map(placed),
+      accept: accept.map(placed),
     })),
   };
 }
@@ -115,21 +119,25 @@ function plantInWorkpaper({ clean, plants }: FileOf<"workpaper">): Planted {
   }
   const parsed = parseWorkpaper(rows.map((row) => Array.from(row, (cell) => cell ?? null)));
   if (!parsed.ok) throw new Error(`not the template: ${JSON.stringify(parsed.issues)}`);
+  const placed = (place: FileOf<"workpaper">["plants"][number]["accept"][number]) => {
+    const { location, cells, words } = place;
+    if (!cells) return { location };
+    if (words === undefined) return { location, span: { cells } };
+    if (!cells.some((cell) => String(read(cell)).includes(words))) {
+      throw new Error(`"${words}" is not in ${cells.join(", ")}`);
+    }
+    return { location, span: { cells }, quote: words };
+  };
   return {
     work: { type: "workpaper", content: parsed.workpaper },
-    plants: plants.map(({ changes, places, ...about }) => ({
+    plants: plants.map(({ changes, places, accept, ...about }) => ({
       ...about,
       changes: [...new Set(changes.map(({ cell }) => cell))].map((cell) => {
         const { row, column } = positionOf(cell);
         return { in: "cell", cell, was: clean[row]?.[column] ?? "", now: read(cell) };
       }),
-      places: places.map(({ location, cells, words }) => {
-        if (words === undefined) return { location, span: { cells } };
-        if (!cells.some((cell) => String(read(cell)).includes(words))) {
-          throw new Error(`"${words}" is not in ${cells.join(", ")}`);
-        }
-        return { location, span: { cells }, quote: words };
-      }),
+      places: places.map(placed),
+      accept: accept.map(placed),
     })),
   };
 }

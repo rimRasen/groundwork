@@ -26,6 +26,11 @@ const aboutPlant = {
   consequence: z.string().min(20),
 };
 
+const EmailPlace = z.strictObject({
+  location: locationsOf("email"),
+  words: z.string().min(1).optional(),
+});
+
 const EmailPlant = z.strictObject({
   ...aboutPlant,
   changes: z
@@ -41,9 +46,15 @@ const EmailPlant = z.strictObject({
     )
     .min(1),
   /** Without `words` when something is missing: there is nothing to mark. */
-  places: z
-    .array(z.strictObject({ location: locationsOf("email"), words: z.string().min(1).optional() }))
-    .min(1),
+  places: z.array(EmailPlace).min(1),
+  /** Other places where a junior's mark counts too. The checker doesn't point there. */
+  accept: z.array(EmailPlace).default([]),
+});
+
+const WorkpaperPlace = z.strictObject({
+  location: locationsOf("workpaper"),
+  cells: z.array(CellName).min(1),
+  words: z.string().min(1).optional(),
 });
 
 const WorkpaperPlant = z.strictObject({
@@ -56,15 +67,9 @@ const WorkpaperPlant = z.strictObject({
       ]),
     )
     .min(1),
-  places: z
-    .array(
-      z.strictObject({
-        location: locationsOf("workpaper"),
-        cells: z.array(CellName).min(1),
-        words: z.string().min(1).optional(),
-      }),
-    )
-    .min(1),
+  places: z.array(WorkpaperPlace).min(1),
+  /** As for an email. Without `cells` for a mark that says something is missing there. */
+  accept: z.array(WorkpaperPlace.partial({ cells: true })).default([]),
 });
 
 const aboutExercise = {

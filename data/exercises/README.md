@@ -34,6 +34,8 @@ Each plant:
     …
 ```
 
+`accept` (optional) lists places in the same form where a junior's mark counts as well: the amounts that need a missing disclaimer, or no `words` (no `cells`) for "something is missing here". The page never shows them.
+
 Other changes: `detach: <file name>` for an attachment; `{ cell: C15, from: 23100, to: 32100 }` or `{ cell: A27, find: …, put: … }` for a workpaper. A place in a workpaper names its `cells`. When something is missing from an email, the place has no `words`.
 
 ## Adding or changing a draft

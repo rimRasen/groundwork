@@ -32,12 +32,17 @@ const words = (text: string) => {
   if (start < 0) throw new Error(`no "${text}"`);
   return { start, end: start + text.length };
 };
-const plant = (places: Plant["places"], changes: Change[] = []): Plant => ({
+const plant = (
+  places: Plant["places"],
+  changes: Change[] = [],
+  accept: Plant["accept"] = [],
+): Plant => ({
   rule: "R",
   subtlety: "subtle",
   consequence: "",
   places,
   changes,
+  accept,
 });
 const reworded = (now: string): Change => ({
   ...{ in: "body", was: "other words", now },
@@ -226,15 +231,54 @@ describe("the real drafts", () => {
     plants: answerOf(id)?.reveal() ?? [],
   }));
 
+  const realProblem = (id: string, rule: string) => {
+    const draft = drafts.find((one) => one.id === id);
+    const problem = draft?.plants.find((one) => one.rule === rule);
+    if (!draft || !problem) throw new Error(`no ${rule} in ${id}`);
+    return { problem, work: draft.work };
+  };
+
   it("let every planted problem be found where it was planted", () => {
     for (const { id, work, plants } of drafts) {
       for (const one of plants) {
-        for (const { location, span } of one.places) {
+        for (const { location, span } of [...one.places, ...one.accept]) {
           const mark = { location, span: span ?? null };
           expect(isAtPlace(mark, one, work), `${id} ${one.rule}`).toBe(true);
         }
       }
     }
+  });
+
+  it.each([
+    ["XE09", "COMM-DIS-01", "an amount that needs the missing disclaimer", "€7,900"],
+    ["XE09", "COMM-DIS-01", "the sum of these amounts", "€16,400"],
+  ])("%s, %s: accept %s", (id, rule, _, text) => {
+    const { problem, work } = realProblem(id, rule);
+    if (work.type !== "email") throw new Error("not an email");
+    const start = work.content.body.indexOf(text);
+    const mark: MarkPlace = {
+      location: "email.body",
+      span: { start, end: start + text.length },
+    };
+    expect(isAtPlace(mark, problem, work)).toBe(true);
+  });
+
+  it("accept that a date, or a source, is missing", () => {
+    const date = realProblem("XE12", "COMM-STR-02");
+    expect(isAtPlace(missing("email.body"), date.problem, date.work)).toBe(true);
+    expect(isAtPlace(missing("email.attachments"), date.problem, date.work)).toBe(false);
+    const source = realProblem("XW03", "WP-REF-03");
+    expect(isAtPlace(missing("wp.lines"), source.problem, source.work)).toBe(true);
+    expect(isAtPlace(missing("wp.legend"), source.problem, source.work)).toBe(false);
+  });
+
+  it("accept the exception in XW06 that the conclusion skips, but no other line", () => {
+    const { problem, work } = realProblem("XW06", "WP-CONC-03");
+    const at = (cell: string): MarkPlace => ({ location: "wp.lines", span: { cells: [cell] } });
+    for (const cell of ["A27", "E12", "F12", "D17"]) {
+      expect(isAtPlace(at(cell), problem, work), cell).toBe(true);
+    }
+    expect(isAtPlace(at("E11"), problem, work)).toBe(false);
   });
 
   it("give one mark over everything nothing at all", () => {
