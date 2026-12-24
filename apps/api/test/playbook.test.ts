@@ -165,6 +165,26 @@ describe("the playbook over the API", () => {
     });
   });
 
+  it("refuses settings that the check can't run with, and names them (M3.4)", async () => {
+    const refused = async (id: string, params: Record<string, unknown>) => {
+      const { rule, version } = await get(id);
+      const edited = { ...rule, check: { ...rule.check, params } };
+      const path = `/admin/playbook/rules/${id}`;
+      const res = await firm.call("admin", "PUT", path, { version, rule: edited });
+      expect(res.status).toBe(422);
+      expect((await get(id)).version).toBe(version);
+      return ((await res.json()) as { error: { fields: string[] } }).error.fields;
+    };
+    expect(await refused("COMM-STR-01", { pattern: "([" })).toEqual(["check.params.pattern"]);
+    expect(await refused("COMM-STR-01", { pattern: null })).toEqual(["check.params.pattern"]);
+    expect(await refused("WP-ACC-01", { columns: [], tolerance: null })).toEqual([
+      "check.params.columns",
+      "check.params.tolerance",
+    ]);
+    // It looks like the name of a constant, which only a playbook file has.
+    expect(await refused("COMM-CONF-01", { text: "$100 is draft." })).toEqual(["check"]);
+  });
+
   it("adds a rule once", async () => {
     const { rule } = await get("COMM-TONE-01");
     const add = () =>
