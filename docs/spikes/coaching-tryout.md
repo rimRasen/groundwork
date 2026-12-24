@@ -1,5 +1,7 @@
 # Spike: do step-by-step hints help, or annoy?
 
+> **Replaced by a simulation** (`coaching-simulation.md`, 2026-12-24), because real participants aren't available. This guide stays for the day they are.
+>
 > **No session has been held yet.** This is an empty template. Every result below is blank on purpose. The decision rule was written before any result existed.
 
 **Question (M2.9):** when people improve a flawed client email, do step-by-step hints help them or annoy them, compared with simply seeing a corrected version?
