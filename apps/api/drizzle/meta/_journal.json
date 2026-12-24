@@ -57,6 +57,13 @@
       "when": 1798136134519,
       "tag": "0007_manager_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798137227888,
+      "tag": "0008_readiness_reports",
+      "breakpoints": true
     }
   ]
 }

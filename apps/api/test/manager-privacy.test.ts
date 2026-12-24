@@ -4,7 +4,7 @@
  * test here until someone says how a manager would call it, and is then compared as well.
  */
 import { readFileSync } from "node:fs";
-import { parsePlaybookYaml } from "@groundwork/core";
+import { lastFinishedMonth, parsePlaybookYaml } from "@groundwork/core";
 import { eq, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -53,6 +53,34 @@ async function checkedEmail() {
 let work: Awaited<ReturnType<typeof checkedEmail>>;
 let hurried: string;
 let disputed: string;
+/** The last finished month, and two reports about it: a draft, and one the junior can read. */
+const LAST = lastFinishedMonth(new Date());
+const PERIOD = { from: LAST, to: LAST };
+let sharedReport: string;
+
+/** A frozen month, so that there is something to report. */
+async function addReports() {
+  const skills = await db
+    .select({ skillId: s.skills.id })
+    .from(s.skills)
+    .where(eq(s.skills.organizationId, firm.organizationId));
+  await db.insert(s.skillSnapshots).values(
+    skills.map(({ skillId }) => ({
+      ...{ organizationId: firm.organizationId, juniorId: firm.ids.junior, skillId },
+      ...{ month: `${LAST}-01`, opportunities: 20, problems: 9 },
+      trend: "no_clear_change" as const,
+    })),
+  );
+  const add = async () => {
+    const path = `/team/juniors/${firm.ids.junior}/reports`;
+    const res = await firm.call("manager", "POST", path, PERIOD);
+    expect(res.status).toBe(201);
+    return ((await res.json()) as { id: string }).id;
+  };
+  sharedReport = await add();
+  expect((await firm.call("manager", "POST", `/reports/${sharedReport}/share`)).status).toBe(200);
+  await add();
+}
 
 beforeAll(async () => {
   await firm.setUp();
@@ -71,6 +99,7 @@ beforeAll(async () => {
   const places = (id: string) => work.view.findings.filter((f) => f.threadId === id).length;
   disputed = work.view.threads.find((t) => places(t.id) === 2)?.id ?? "";
   if (disputed === hurried) hurried = second?.id ?? "";
+  await addReports();
 });
 afterAll(() => firm.tearDown());
 
@@ -101,6 +130,13 @@ const calls = (): Record<string, Call[]> => {
     "GET /team/juniors": one("/team/juniors", 200),
     "GET /team/overview": one("/team/overview", 200),
     "GET /team/juniors/:id": one(`/team/juniors/${firm.ids.junior}`, 200),
+    // Answers the draft that is there already.
+    "POST /team/juniors/:id/reports": one(`/team/juniors/${firm.ids.junior}/reports`, 201, PERIOD),
+    "GET /reports": one("/reports", 200),
+    "GET /reports/:id": one(`/reports/${sharedReport}`, 200),
+    "POST /reports/:id/share": one(`/reports/${sharedReport}/share`, 409),
+    "PUT /reports/:id/comments": one(`/reports/${sharedReport}/comments`, 403, { comments: [] }),
+    "POST /reports/:id/finalize": one(`/reports/${sharedReport}/finalize`, 409),
     "GET /playbook/hard-for-everyone": one("/playbook/hard-for-everyone", 200),
     "GET /engagements": one("/engagements", 200),
     "GET /playbook": one("/playbook", 200),

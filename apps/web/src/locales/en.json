@@ -635,7 +635,7 @@
       "firstDraft": "Fixing a problem doesn't change the rate. It counts what the first check of each piece of work found, because the first draft shows the skill before Groundwork's help. What you learn while fixing shows in your next first drafts.",
       "scored": "Only checks whose rule has been shown to find problems reliably count here. So a skill can show fewer checks than your work has had.",
       "range": "The likely range shows how sure a number is. More checks make it narrower.",
-      "trend": "A trend compares finished months, so this month joins once it is over. It says “Improving” or “Slipping” only when the evidence is clear. “Slipping” is a hint where to look next."
+      "trend": "A trend compares finished months, so this month joins once it is over. It says “Improving” or “Slipping” only when the evidence is clear. “Slipping” is a hint where to look next. “No clear change yet” doesn't mean that you aren't learning: slow, steady progress often doesn't show here, least of all in the first six months."
     },
     "managers": {
       "title": "What your manager sees",
@@ -686,7 +686,7 @@
       "title": "How to read these numbers",
       "firstDraft": "The rate counts what the first check of each piece of work found. Fixing a problem afterwards doesn't change it, and is part of learning.",
       "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in that month. A skill that isn't listed wasn't in the playbook when the month was recorded.",
-      "trend": "A trend compares this month with the one before, or three months with the three before when there are few checks. It says “Improving” or “Slipping” only when the evidence is clear."
+      "trend": "A trend compares this month with the one before, three months with the three before, or both, depending on how many checks there are. It says “Improving” or “Slipping” only when the evidence is clear. “No clear change yet” doesn't mean that nothing is being learned: slow, steady progress often doesn't show here, least of all in the first six months."
     },
     "limits": {
       "title": "What these numbers can't tell",

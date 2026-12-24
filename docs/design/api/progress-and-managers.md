@@ -29,7 +29,7 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 
 - **`window`** is in days, in UTC: today and the 89 days before it, both ends included.
 - **`skills`** has every skill of the firm, also those without evidence.
-- **`trend` in the live view** is about finished months: the last one against the one before, or the three months up to it against the three before. This month joins once it is over. A period is `null` below 5 opportunities.
+- **`trend` in the live view** is about finished months: the last one against the one before, the three months up to it against the three before, or both; the periods are those that gave the label (`skill-model.md`). This month joins once it is over. A period is `null` below 5 opportunities.
 - **Six months of history** means that the junior's first scored first draft, in any skill, is from the first of the six months or earlier.
 - **`months`** are the six finished months up to the one the trend is about, oldest first. `rate` and `range` are `null` below 5 opportunities.
 - **`coaching.closed`** counts `fixed_after_*`, `revealed` and `short_on_time` in the same 90 days. Overridden and disputed problems and `not_scored` events are left out.
@@ -43,7 +43,7 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 | `GET /team/juniors` | built | | `{ juniors: [{ id, name }] }`, only their own |
 | `GET /team/overview` | built | `?month=` | `{ month, months, juniors: [{ id, name, skills: [Estimate] }], summary }`; `summary` (M7.5) names no junior |
 | `GET /team/juniors/:id` | built | `?month=` | `ManagerView`; from M7.7 on adds a line to the view log |
-| `POST /team/juniors/:id/reports` | M7.4 | `{ from, to }`, finished months | 201 `{ id }`, a draft |
+| `POST /team/juniors/:id/reports` | built | `{ from, to }`, both among the junior's `months` | 201 `{ id }`, a draft ([Readiness reports](reports-and-admin.md)) |
 
 `ManagerView = { junior: { id, name }, month, months, skills: [Estimate], sharedExamples, questions }`. `month` is by default the last finished one; an unfinished month gives 422. `months` lists what can be chosen. A junior who isn't theirs: 404 `junior_not_found`. The team overview isn't logged; `viewed_thing` has only the junior's page and reports.
 
