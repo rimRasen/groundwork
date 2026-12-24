@@ -125,7 +125,7 @@ The range of the change is Newcombe's method, with Wilson ranges of the same cer
 
 ### What the simulated juniors show (M6.6)
 
-Four simulated juniors with known error rates make about 15 emails and 10 workpapers a month, which gives 12 to 72 checks per skill and month. The reported ranges contain the true rates as often as they should. They also showed that the first trend rule, which compared only months from 20 checks a month on, called a steady learner improving in 5 to 7% of months, about as often as a false trend. D-028 changed that. The chances with 20 to 60 checks a month, calculated and not simulated:
+Five simulated juniors with known error rates make about 15 emails and 10 workpapers a month, which gives 12 to 72 checks per skill and month. The reported ranges contain the true rates as often as they should. They also showed that the first trend rule, which compared only months from 20 checks a month on, called a steady learner improving in 5 to 7% of months, about as often as a false trend. D-028 changed that. The chances with 20 to 60 checks a month, calculated and not simulated:
 
 | Junior, with six months of history | Only months (before) | Both comparisons (now) |
 |---|---|---|
@@ -141,7 +141,7 @@ Over the window: of the coaching events, how many were fixed without the answer 
 
 ### Rules that are hard for everyone
 
-For each rule, across the organization's juniors with at least 3 opportunities in the last 90 days: if at least half of them have a problem rate above 50%, the rule is flagged "hard for everyone" on the team dashboard. That usually means the standard or the training is unclear, not that every junior is weak.
+For each rule, across the organization's juniors with at least 3 opportunities in the last 90 days: if at least half of them have a problem rate above 50%, the rule is flagged "hard for everyone" on the team dashboard. That usually means the standard or the training is unclear, not that every junior is weak. A readiness report says so for the skill, without naming the rule (D-029).
 
 ## What each number says (interface text)
 

@@ -125,6 +125,12 @@ describe("what tells the juniors apart", () => {
     expect(compare(...firstAndLast("plateau", "wp.referencing"))).toBe("improving");
   });
 
+  it("the one who slips after a good start does so in the later three months", () => {
+    const months = monthsOf(profileOf("slipping"), "comm.structure");
+    const [before, now] = [months.slice(0, 3).flat(), months.slice(3).flat()].map(countsOf);
+    expect(compare(before as Counts, now as Counts)).toBe("slipping");
+  });
+
   it("only one rule is hard for everyone", () => {
     const hard = playbook.rules.filter(({ id }) => {
       const perJunior = PROFILES.map((profile) =>
@@ -142,18 +148,30 @@ describe("what tells the juniors apart", () => {
 
 /** The readiness report (M7.4) over all of a junior's months. */
 describe("a readiness report of each junior", () => {
+  const readinessIn = (key: Profile["key"], skill: string) =>
+    readinessOf(
+      monthsOf(profileOf(key), skill).map((all, i) => ({
+        month: MONTHS[i] as string,
+        ...countsOf(all),
+      })),
+    );
   const listsOf = (key: Profile["key"]) => {
     const lists: Record<ReadinessList, string[]> = { strengths: [], needsSupport: [] };
     for (const { id } of playbook.skills) {
-      const months = monthsOf(profileOf(key), id).map((all, i) => ({
-        month: MONTHS[i] as string,
-        ...countsOf(all),
-      }));
-      const { list } = readinessOf(months);
+      const { list } = readinessIn(key, id);
       if (list) lists[list].push(id);
     }
     return lists;
   };
+  /** The different changes that put a skill in a list. */
+  const changesOf = (key: Profile["key"]) => [
+    ...new Set(
+      playbook.skills
+        .map(({ id }) => readinessIn(key, id))
+        .filter(({ list, statement }) => list && statement.reason === "change")
+        .map(({ statement }) => statement.change?.label),
+    ),
+  ];
 
   // The rule everybody fails belongs to this skill, so it is on everyone's list.
   const FOR_ALL = "wp.tickmarks";
@@ -174,6 +192,12 @@ describe("a readiness report of each junior", () => {
     const { strengths, needsSupport } = listsOf("hard-rule");
     expect(needsSupport).toEqual([FOR_ALL]);
     expect(strengths.length).toBeGreaterThan(0);
+  });
+
+  it("names skills that got worse for the one who slips, and none that improved", () => {
+    const { needsSupport } = listsOf("slipping");
+    expect(needsSupport).toEqual(expect.arrayContaining(["comm.structure", FOR_ALL]));
+    expect(changesOf("slipping")).toEqual(["slipping"]);
   });
 
   it("names more to support than strengths for the slow and steady one", () => {

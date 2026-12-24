@@ -18,7 +18,7 @@ export type Coaching = {
 };
 
 export type Profile = {
-  key: "fast" | "steady" | "plateau" | "hard-rule";
+  key: "fast" | "steady" | "plateau" | "hard-rule" | "slipping";
   name: string;
   initials: string;
   /** How many finished months they have been here. */
@@ -69,6 +69,16 @@ export const PROFILES: readonly Profile[] = [
     usual: (month) => 0.15 * 0.85 ** month,
     hardRule: 0.8,
     coaching: { flag: 0.35, question: 0.3, pointer: 0.2, reveal: 0.1, shortOnTime: 0.03 },
+  },
+  {
+    key: "slipping",
+    name: "Ivo Kern (simulated)",
+    initials: "IK",
+    months: 6,
+    // A good start (12% for three months), then in a hurry: 30%.
+    usual: (month) => (month < 3 ? 0.12 : 0.3),
+    hardRule: 0.65,
+    coaching: { flag: 0.3, question: 0.25, pointer: 0.15, reveal: 0.12, shortOnTime: 0.15 },
   },
 ];
 

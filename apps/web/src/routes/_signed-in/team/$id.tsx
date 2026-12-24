@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
+import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
 import { juniorQuery, juniorsQuery, monthSearch } from "@/components/manager-view/queries";
 import { PageTitle } from "@/components/page-title";
@@ -29,14 +30,16 @@ function JuniorPage() {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         {title && <PageTitle tab={title}>{title}</PageTitle>}
-        <Link to="/team" className="text-sm underline underline-offset-4">
+        <Link to="/team" search={{ month }} className="text-sm underline underline-offset-4">
           {t("managerView.back")}
         </Link>
       </div>
       {isGone ? (
         <p>{t("managerView.notFoundAbout")}</p>
       ) : (
-        <MonthOf key={id} query={query} month={month} />
+        <MonthOf key={id} query={query} month={month} loading={t("managerView.loading")}>
+          {(shown) => <ManagerView {...shown} />}
+        </MonthOf>
       )}
     </div>
   );

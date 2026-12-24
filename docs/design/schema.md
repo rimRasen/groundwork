@@ -29,7 +29,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **`skill_snapshots` holds nothing about coaching.** Hints needed and "short on time" are for the junior, who gets them from their own events.
 - **Two functions give managers what they can't read themselves** (M7.1). Both look the caller up like the policies do:
   - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
-  - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors.
+  - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors. Readiness reports turn it into a yes or no per skill (D-029).
 - **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
 - **Two functions are for admins** (M8.3), and answer anyone else with nothing, like the two behind the policies (`app_finding_disputed`, `app_revision_disputed`):
   - `app_disputed_work(dispute)`: the revision and every place of the disputed rule in it. The policy on `findings` stays at the one disputed.

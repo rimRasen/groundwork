@@ -80,7 +80,7 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 
 | Manager screen | Shows | The junior sees the same |
 |---|---|---|
-| Team: one junior's column | label, "3 of 20" and trend per skill, for a finished month | What my manager sees: the same numbers from the same data |
+| Team: one junior's column | label, "3 of 20", trend and the last six months per skill, for a finished month | What my manager sees: the same numbers from the same data |
 | Team: the month in short | a summary of the team that names nobody | not shown; it says nothing about one person |
 | Team: hard for everyone | rules most juniors struggle with, without names | not shown, for the same reason. The endpoint is open to juniors |
 | Junior detail | the numbers per month, trends, shared examples, questions and answers | What my manager sees: the same page. The manager also has a box for a new report, the junior "Question this number" and "opened by" |
@@ -89,6 +89,15 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 **On no manager screen:** a single mistake, an alert or notification, who is working now, the current month, a draft, a conversation, hints needed, "short on time", disputes.
 
 **Only for the junior:** live numbers of the last 90 days, "You fixed 6 of 8 problems yourself", practice, the mark "Another AI tool helped me".
+
+## The team page (M7.2)
+
+- **Order:** the rules that are hard for everyone, what the table can't tell, then the table. Juniors stand in the order of their names, and nothing sorts or adds up.
+- **Four kinds of cell**, different in words and shape: numbers (a box), "3 checks, too few for a rate" (a dashed box), "No checks" (no box), "Not recorded" (hatched).
+- **Six small months** in each cell, on a scale from 0% to 100%, with likely ranges. Slow progress shows there while the trend still says "No clear change yet". An empty month doesn't say why; the junior's page does.
+- **On a phone** the table shows one junior at a time, chosen from a list. On a wider screen a large team scrolls sideways and the skills stay in view.
+- **Hard for everyone** can be empty for two reasons, nothing hard or fewer than 5 juniors with enough checks. The answer doesn't say which, so the page names both.
+- **Without numbers** there is no table: the page says why, once, and lists the juniors.
 
 ## Sharing an example (M7.3)
 

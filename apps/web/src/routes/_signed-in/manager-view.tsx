@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
 import { MyShared } from "@/components/manager-view/my-shared";
 import { monthSearch, myManagerViewQuery } from "@/components/manager-view/queries";
@@ -21,9 +22,12 @@ function ManagerViewPage() {
       <div className="grid gap-1">
         <PageTitle tab={t("nav.managerView")}>{t("nav.managerView")}</PageTitle>
         <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.same")}</p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.team")}</p>
       </div>
       <MyShared />
-      <MonthOf query={myManagerViewQuery(month)} month={month} />
+      <MonthOf query={myManagerViewQuery(month)} month={month} loading={t("managerView.loading")}>
+        {(shown) => <ManagerView {...shown} />}
+      </MonthOf>
     </div>
   );
 }

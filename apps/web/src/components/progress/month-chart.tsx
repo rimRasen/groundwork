@@ -18,7 +18,7 @@ const y = (rate: number) => BOTTOM - rate * (BOTTOM - TOP);
 type Point = { month: string; x: number; rate: number; low: number; high: number };
 
 /** Neighbouring months that all have a rate. */
-function runsOf(months: readonly Month[], x: (index: number) => number): Point[][] {
+export function runsOf(months: readonly Month[], x: (index: number) => number): Point[][] {
   const runs: Point[][] = [[]];
   months.forEach(({ month, rate, range }, index) => {
     if (rate === null || !range) runs.push([]);

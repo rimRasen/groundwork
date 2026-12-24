@@ -14,7 +14,7 @@ const said = (...counts: [number, number][]) => {
   return list && `${list} ${statement.reason}`;
 };
 
-describe("the four simulated profiles", () => {
+describe("the five simulated profiles", () => {
   it("a fast learner's skill is a strength because it improved, although the whole period is mixed", () => {
     const { list, statement } = readinessOf(months([10, 20], [8, 20], [4, 20], [1, 20], [1, 20]));
     expect(list).toBe("strengths");
@@ -42,6 +42,18 @@ describe("the four simulated profiles", () => {
     const { list, statement } = readinessOf(months([9, 20], [9, 20], [8, 20], [9, 20], [9, 20]));
     expect([list, statement.reason, statement.change]).toEqual(["needsSupport", "level", null]);
     expect(statement).toMatchObject({ problems: 44, opportunities: 100, label: "needs_work" });
+  });
+
+  it("a good start and a slip needs support because it changed, although the whole is mixed", () => {
+    const { list, statement } = readinessOf(
+      months([4, 40], [5, 40], [5, 40], [12, 40], [12, 40], [13, 40]),
+    );
+    expect([list, statement.reason, statement.label]).toEqual([
+      ...["needsSupport", "change", "developing"],
+    ]);
+    expect(statement.change).toMatchObject({
+      ...{ label: "slipping", before: { problems: 14 }, now: { problems: 37 } },
+    });
   });
 
   it("a rule everyone fails shows as a skill that needs support", () => {
