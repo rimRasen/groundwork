@@ -100,8 +100,9 @@ async function closeGone(tx: Transaction, junior: Person, thread: Thread, checkI
   await close(tx, thread.id, isFixed ? FIXED[thread.level] : "fine_as_it_is");
 }
 
-/** The problem is still there after a revision: the same hint again, once per level. If it is
- * only at new places now, the old ones are confirmed and the new ones flagged. */
+/** The problem is still there after a revision. If it is only at new places now, the old ones
+ * are confirmed and the new ones flagged. Otherwise the same hint comes again, once per level,
+ * and only if the junior tried: they may have worked on another problem first. */
 async function followUp(tx: Transaction, junior: Person, thread: Thread) {
   const { places, placesBefore, level } = thread;
   const topic = await topicOf(tx, thread);
@@ -115,8 +116,9 @@ async function followUp(tx: Transaction, junior: Person, thread: Thread) {
     await say(tx, junior, thread, { level: 0, text, source: "template" });
     return;
   }
+  const hasTried = placesBefore.some((place) => changedAt(place, was, topic.work));
   const again = hint(level, topic);
-  if (again && !wasRepeated(thread)) {
+  if (again && hasTried && !wasRepeated(thread)) {
     await say(tx, junior, thread, { ...again, source: "template" });
   }
 }

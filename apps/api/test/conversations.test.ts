@@ -726,9 +726,20 @@ describe("when the model changes its mind", () => {
         : {};
     const thread = only(await revise(id, other(text)));
     expect(thread.state).toBe("open");
-    expect(since(thread, 1)).toEqual([
-      "I'm not sure about this one. Could you look at the second paragraph again?",
-    ]);
+    expect(since(thread, 1)).toEqual([]);
+  });
+
+  it("repeats a hint only once the junior tried, not while they fix something else", async () => {
+    verdict = hurried;
+    const { id } = await begin(clean(RUDE));
+    expect(since(only(await revise(id, other(RUDE))), 1)).toEqual([]);
+    verdict = (prompt) =>
+      prompt.includes(ruleOf("COMM-TONE-01").statement)
+        ? { violated: true, quote: "Be quick" }
+        : {};
+    const thread = only(await revise(id, clean("Be quick with the ledger.")));
+    expect(thread.state).toBe("open");
+    expect(since(thread, 1)).toEqual([thread.messages[0]?.text]);
   });
 });
 

@@ -71,7 +71,7 @@ What the next check does to a conversation. The mentor speaks at most once per c
 |---|---|---|
 | is gone | "That works now.", closes as `fixed_after_*`, by its level | closes the same way, without a word |
 | is gone, but the text there didn't change (AI-judged rules only) | "I looked at this again, and it's fine as it is.", closes as `fine_as_it_is` | closes the same way, without a word |
-| is still at one of its places | the same hint again, once per level, then nothing | nothing |
+| is still at one of its places | if the text there changed: the same hint again, once per level, then nothing. If it didn't: nothing | nothing |
 | is only at new places | "That works now." and a flag for the new place, in the same conversation; the level stays | nothing |
 
 - **The same place** is a best guess (`apps/api/src/mentor/match.ts`): in an email the words that took the place of the old ones, in a workpaper the same column of the same line (by its description) or legend entry (by its symbol). If something is missing, it is the same `location`.
