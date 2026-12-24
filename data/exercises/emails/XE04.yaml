@@ -1,0 +1,31 @@
+id: XE04
+type: email
+note: "Nothing wrong: the audit report is signed, so the amounts need no draft disclaimer."
+engagement: HRC-FY26
+from: AT
+clean:
+  to: { type: client, client: HRC, name: Joel Turner }
+  subject: "[HRC-FY26] Adjustments recorded in the signed accounts"
+  body: |
+    Dear Joel,
+
+    Here is the list you asked for of the adjustments recorded in the 2026 financial statements. All three were included before the audit report was signed on 30 September 2026.
+
+    - Kiln repairs moved from fixed assets to expenses: €14,200
+    - Additional accrual for holiday pay: €6,750
+    - Late supplier invoices for clay and glazes: €9,400
+
+    Together they reduced profit before tax by €30,350. The descriptions above match the wording of the journals, so your team can find each entry in the ledger for June 2026.
+
+    Thank you again for your help during the audit.
+
+    Kind regards,
+
+    Aiko Tanaka
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0325
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants: []

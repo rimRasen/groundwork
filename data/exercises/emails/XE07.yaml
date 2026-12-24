@@ -1,0 +1,40 @@
+id: XE07
+type: email
+note: "One request, and a quiet assurance in the last paragraph."
+engagement: NGL-FY26
+from: LF
+clean:
+  to: { type: client, client: NGL, name: Marc Dubois }
+  subject: "[NGL-FY26] Bank confirmation for the Rotterdam account"
+  body: |
+    Dear Marc,
+
+    We are still waiting for the bank's confirmation letter for the euro account of the Rotterdam depot. Could you ask the bank to send it directly to our office by Tuesday 26 January 2027?
+
+    The letter states the balance, any loans and any guarantees at 31 December 2026. It has to come to us straight from the bank, because a copy that passes through your team does not count as independent evidence.
+
+    The letters for your other five accounts arrived last week, and we are now comparing them with your bank reconciliations.
+
+    If the bank needs the request form again, I can send a new copy on the same day.
+
+    Kind regards,
+
+    Lena Fischer
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0321
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-DIS-02
+    subtlety: subtle
+    changes:
+      - in: body
+        find: The letters for your other five accounts arrived last week, and we are now comparing them with your bank reconciliations.
+        put: The letters for your other five accounts arrived last week, and the cash balances on those accounts are fairly stated.
+    places:
+      - { location: email.body, words: the cash balances on those accounts are fairly stated }
+    consequence: >-
+      "Fairly stated" is the language of an audit opinion. Marc could quote it to a lender months before
+      the report is signed, and the firm would have given an assurance it had no right to give.

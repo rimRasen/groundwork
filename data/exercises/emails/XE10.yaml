@@ -1,0 +1,34 @@
+id: XE10
+type: email
+note: "Nothing wrong: draft amounts with the disclaimer, and the file is attached."
+engagement: NGL-FY26
+from: AT
+clean:
+  to: { type: client, client: NGL, name: Sofia Lindqvist }
+  subject: "[NGL-FY26] Draft summary of the vehicle leases"
+  body: |
+    Dear Sofia,
+
+    Please find attached our draft summary of the vehicle leases at 31 December 2026. Could you compare it with your lease register and send us your corrections by Friday 12 February 2027?
+
+    The two figures to look at first are:
+
+    - Lease liability in our draft: €1,284,000
+    - Amount by which your lease register is higher: €36,500
+
+    Most of the difference comes from four trucks that went back to the lessor in November 2026 but were still in the register at the end of the year.
+
+    These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+    Corrections can be entered directly in the last column of the spreadsheet, next to the vehicle they belong to.
+
+    Kind regards,
+
+    Aiko Tanaka
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0325
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: [Lease summary NGL-FY26 draft.xlsx]
+plants: []

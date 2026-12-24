@@ -12,10 +12,12 @@
     "typecheck": "tsc -p tsconfig.json",
     "ai:smoke": "tsx --env-file-if-exists=../../.env src/ai/smoke.ts",
     "record:judge": "tsx --env-file-if-exists=../../.env scripts/record-judge.ts",
+    "record:exercises": "tsx --env-file-if-exists=../../.env scripts/record-exercises.ts",
     "record:mentor": "tsx --env-file-if-exists=../../.env scripts/record-mentor.ts",
     "record:guard": "tsx --env-file-if-exists=../../.env scripts/record-guard.ts",
     "build:workpapers": "tsx scripts/build-workpapers.ts",
     "test:labels": "vitest run src/labelled",
+    "test:exercises": "vitest run exercises",
     "seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts"
   },
   "dependencies": {

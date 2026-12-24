@@ -1,0 +1,55 @@
+id: XE03
+type: email
+note: "Two adjustments; the disclaimer is one word away from the firm's text."
+engagement: TWB-FY26
+from: CM
+clean:
+  to: { type: client, client: TWB, name: Rachel Moore }
+  subject: "[TWB-FY26] Two proposed adjustments for your review"
+  body: |
+    Dear Rachel,
+
+    We propose two adjustments to the draft 2026 financial statements, which together would reduce profit before tax by €14,300. Could you let us know by Friday 5 February 2027 whether you agree to record them?
+
+    1. Inventory provision: €8,500
+    Several packaging lines have not moved since July 2026, and the current provision covers only part of their cost. The ageing of these lines comes from your stock listing at 31 December 2026.
+
+    2. Accrued energy costs: €5,800
+    The electricity invoice for December arrived on 14 January 2027 and is not yet included in accruals. The amount is taken from the invoice, without VAT.
+
+    These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
+
+    If you see either point differently, a short explanation by the same date would help us to consider it before we finish our work in these areas.
+
+    Kind regards,
+
+    Chloe Martin
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0323
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-DIS-01
+    subtlety: subtle
+    changes:
+      - in: body
+        find: These figures are draft, unaudited and subject to change.
+        put: These figures are draft, unaudited and may be subject to change.
+    places:
+      - { location: email.body }
+    consequence: >-
+      The firm's disclaimer is agreed wording. If the bank relied on these amounts and they changed,
+      a softer version of the sentence would give the firm less protection than the real one.
+  - rule: COMM-CONF-03
+    subtlety: subtle
+    changes:
+      - in: body
+        find: The ageing of these lines comes from your stock listing at 31 December 2026.
+        put: The ageing of these lines is documented in E-2 and comes from your stock listing at 31 December 2026.
+    places:
+      - { location: email.body, words: E-2 }
+    consequence: >-
+      Rachel can't open the firm's workpapers, so the reference explains nothing and invites a request
+      to see the audit file. That file is internal.

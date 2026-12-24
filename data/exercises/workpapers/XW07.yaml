@@ -1,0 +1,42 @@
+id: XW07
+type: workpaper
+note: "One reference to a workpaper that doesn't exist, among references that do."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, F-1]
+  - [Title, "Trade payables: lead schedule"]
+  - [Objective, "To confirm that trade payables at 31 December 2026 are complete by agreeing the main supplier groups to the purchase ledger and supplier statements, and accruals to the search for unrecorded liabilities."]
+  - [Prepared by, SW, 14.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Flour suppliers, Purchase ledger p.1 and supplier statements, 48700, 48700, 0, S]
+  - [Dairy and egg suppliers, Purchase ledger p.2 and supplier statements, 27600, 27600, 0, S]
+  - [Packaging suppliers, Purchase ledger p.2 and supplier statements, 12300, 12300, 0, S]
+  - [Other suppliers (31), Purchase ledger p.3, 7800, 7800, 0, ✓]
+  - [Accruals and goods received not invoiced, F-2, 23100, 23100, 0, W]
+  - [Total, "", 119500, 119500, 0, ^]
+  - [Per trial balance, B-1, "", 119500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [S, Agreed to the purchase ledger and to the suppliers' statements at 31 December 2026]
+  - [✓, Agreed to the purchase ledger without exception]
+  - [W, Agreed to the supporting workpaper named in the source column]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["The three main supplier groups agree to supplier statements, and the remaining balances agree to the purchase ledger. Based on the work performed, trade payables of €119,500 at 31 December 2026 are complete."]
+plants:
+  - rule: WP-REF-04
+    subtlety: subtle
+    changes:
+      - { cell: B14, from: F-2, to: F-3 }
+    places:
+      - { location: wp.lines, cells: [B14], words: F-3 }
+    consequence: >-
+      The support for €23,100 can't be found, because there is no workpaper F-3. If the client challenged
+      the accruals, the firm would be defending a figure it can't trace.

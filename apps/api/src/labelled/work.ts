@@ -9,7 +9,7 @@ import { type LabelledEmail, type LabelledWorkpaper, labelledDir } from "./forma
 const firmFile = (name: string) =>
   readFileSync(new URL(`../../../../data/firm/${name}`, import.meta.url), "utf8");
 export const playbook = parsePlaybookYaml(firmFile("playbook.yaml"));
-const register = parseRegister(firmFile("register.yaml"));
+export const register = parseRegister(firmFile("register.yaml"));
 
 export function emailWork(email: LabelledEmail): EmailWork {
   const { from, to, subject, body, attachments } = email;

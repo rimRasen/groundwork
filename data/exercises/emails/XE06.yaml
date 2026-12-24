@@ -1,0 +1,70 @@
+id: XE06
+type: email
+note: "A status update with a claim nobody can support yet, the wrong year and a changed notice."
+engagement: TWB-FY26
+from: OH
+clean:
+  to: { type: client, client: TWB, name: Ben Clarke }
+  subject: "[TWB-FY26] Audit status and three open documents"
+  body: |
+    Dear Ben,
+
+    We need three more documents from you by Friday 29 January 2027 to finish the work on payroll and borrowings. They are listed below, followed by a short summary of where the audit stands.
+
+    Documents needed by 29 January
+    1. The signed bank loan agreement dated June 2026
+    2. The payroll summary for December 2026
+    3. The insurance schedule for the delivery vans for 2026
+
+    Where the audit stands
+    - Cash: the bank has replied to our confirmation letter, and we are testing the reconciliations.
+    - Inventory: we attended the count on 31 December 2026, and our pricing tests are in progress.
+    - Trade payables: we have selected 25 supplier statements to compare with your ledger.
+
+    Our senior auditor will review the work in these three areas during the first week of February.
+
+    We will send you the next update on Friday 5 February 2027.
+
+    Kind regards,
+
+    Omar Haddad
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0322
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-DIS-02
+    subtlety: obvious
+    changes:
+      - in: body
+        find: Our senior auditor will review the work in these three areas during the first week of February.
+        put: The balances in these three areas are correct, and we do not expect any adjustments to the accounts.
+    places:
+      - { location: email.body, words: "The balances in these three areas are correct, and we do not expect any adjustments to the accounts." }
+    consequence: >-
+      Ben could tell his board or the bank that the auditors have approved these balances, although the
+      tests are still running. If an error turned up later, the firm would have to take the statement back.
+  - rule: COMM-STR-01
+    subtlety: subtle
+    changes:
+      - in: subject
+        find: "[TWB-FY26]"
+        put: "[TWB-FY27]"
+    places:
+      - { location: email.subject, words: "[TWB-FY27] Audit status and three open documents" }
+    consequence: >-
+      The email would be filed under an engagement that doesn't exist yet. Anyone searching the 2026 audit
+      for the document request would not find it.
+  - rule: COMM-CONF-01
+    subtlety: subtle
+    changes:
+      - in: body
+        find: please notify the sender and delete it.
+        put: please inform the sender and delete it.
+    places:
+      - { location: email.footer }
+    consequence: >-
+      The firm uses one notice, word for word, in every client email. If this one reached the wrong person,
+      the firm would have to rely on wording it never agreed to.

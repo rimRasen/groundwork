@@ -1,0 +1,36 @@
+id: XE02
+type: email
+note: "Nothing wrong: a long timetable with one dated request."
+engagement: NGL-FY26
+from: OH
+clean:
+  to: { type: client, client: NGL, name: Sofia Lindqvist }
+  subject: "[NGL-FY26] Timetable for the final audit visit"
+  body: |
+    Dear Sofia,
+
+    Our final audit visit will run from Monday 8 February to Friday 19 February 2027, with four of our team on site. The timetable below shows which area we will be working on each day, so that your colleagues can plan ahead.
+
+    Week 1
+    - Monday 8 and Tuesday 9 February: revenue and trade receivables
+    - Wednesday 10 to Friday 12 February: vehicles and other fixed assets
+
+    Week 2
+    - Monday 15 to Wednesday 17 February: trade payables, accruals and payroll
+    - Thursday 18 February: open points from the earlier days
+    - Friday 19 February: closing meeting with you and Marc Dubois
+
+    Could you confirm by Friday 29 January 2027 that Marc is available on 8 and 9 February, and that the ground-floor meeting room is booked for both weeks?
+
+    After the visit, our partner still has to complete the final review before the audit report can be signed. We will write to you separately about the dates for that stage.
+
+    Kind regards,
+
+    Omar Haddad
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0322
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants: []
