@@ -1,9 +1,17 @@
 /** An email to read, not to change: a submitted one, or another version of a draft. */
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { MarkedReading } from "./marked-text";
+import type { Mark } from "./marks";
 import { type EmailContent, engagementsQuery } from "./work-items";
 
-export function EmailText({ content }: { content: EmailContent }) {
+type Props = {
+  content: EmailContent;
+  /** Where the check of this text found something. */
+  marks?: Mark[];
+};
+
+export function EmailText({ content, marks = [] }: Props) {
   const { t } = useTranslation();
   const { data: engagements = [] } = useQuery(engagementsQuery);
   const { to, subject, body, attachments } = content;
@@ -15,8 +23,24 @@ export function EmailText({ content }: { content: EmailContent }) {
         });
   const parts = [
     [t("work.email.to"), `${to.name.trim() || t("work.email.noName")} (${place})`],
-    [t("work.email.subject"), subject || t("work.untitled.email")],
-    [t("work.email.attachmentsShort"), attachments.join(", ") || t("work.email.noAttachments")],
+    [
+      t("work.email.subject"),
+      <MarkedReading
+        key="subject"
+        field="subject"
+        marks={marks}
+        text={subject || t("work.untitled.email")}
+      />,
+    ],
+    [
+      t("work.email.attachmentsShort"),
+      <MarkedReading
+        key="attachments"
+        field="attachments"
+        marks={marks}
+        text={attachments.join(", ") || t("work.email.noAttachments")}
+      />,
+    ],
   ] as const;
   return (
     <div className="grid gap-3 text-sm wrap-anywhere">
@@ -28,7 +52,9 @@ export function EmailText({ content }: { content: EmailContent }) {
           </div>
         ))}
       </dl>
-      <p className="border-t pt-3 whitespace-pre-wrap">{body}</p>
+      <div className="border-t pt-3 whitespace-pre-wrap">
+        <MarkedReading field="body" marks={marks} text={body} />
+      </div>
     </div>
   );
 }

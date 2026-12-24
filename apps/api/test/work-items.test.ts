@@ -1,6 +1,6 @@
 /** Emails as work items: drafts, revisions and the first-draft mark (M3.5). */
 import type { EmailContent } from "@groundwork/core";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
@@ -36,6 +36,7 @@ type Item = {
   state: string;
   aiAssisted: boolean;
   revision: number;
+  updatedAt: string;
   content: EmailContent;
 };
 const create = async (content: unknown = email(), extra = {}) => {
@@ -50,8 +51,12 @@ const create = async (content: unknown = email(), extra = {}) => {
 const newId = async () => (await create()).body.id;
 const read = async (id: string) =>
   (await (await firm.call("junior", "GET", `/work-items/${id}`)).json()) as Item;
-const save = (id: string, content: EmailContent, extra = {}) =>
-  firm.call("junior", "PUT", `/work-items/${id}`, { content, ...extra });
+/** Saves on top of a version somebody read before. */
+const saveOn = (id: string, updatedAt: string, content: EmailContent, extra = {}) =>
+  firm.call("junior", "PUT", `/work-items/${id}`, { content, updatedAt, ...extra });
+/** Saves on top of the newest version. */
+const save = async (id: string, content: EmailContent, extra = {}) =>
+  saveOn(id, (await read(id)).updatedAt, content, extra);
 const revisions = (id: string) =>
   firm.owner.db
     .select({
@@ -105,6 +110,70 @@ describe("writing an email", () => {
     expect((await create(email(), { engagement: "NOPE" })).body).toEqual({
       error: { code: "invalid_input", fields: ["engagement"] },
     });
+  });
+});
+
+describe("saving on top of a version that isn't the newest", () => {
+  const changedElsewhere = { error: { code: "changed_elsewhere" } };
+
+  it("is refused and changes nothing", async () => {
+    const id = await newId();
+    const { updatedAt } = await read(id);
+    expect((await saveOn(id, updatedAt, email("first tab"))).status).toBe(200);
+    const late = await saveOn(id, updatedAt, email("second tab"), { aiAssisted: true });
+    expect(late.status).toBe(409);
+    expect(await late.json()).toEqual(changedElsewhere);
+    expect(await read(id)).toMatchObject({ content: email("first tab"), aiAssisted: false });
+  });
+
+  it("answers the new version, which the next save can be based on", async () => {
+    const id = await newId();
+    let { updatedAt } = await read(id);
+    const versions = [updatedAt];
+    for (const body of ["one", "two", "three", "three"]) {
+      const res = await saveOn(id, updatedAt, email(body));
+      expect(res.status).toBe(200);
+      ({ updatedAt } = (await res.json()) as Item);
+      versions.push(updatedAt);
+      expect((await read(id)).updatedAt).toBe(updatedAt);
+    }
+    expect(new Set(versions).size).toBe(versions.length);
+  });
+
+  it("lets one of several saves of the same moment win", async () => {
+    const id = await newId();
+    const { updatedAt } = await read(id);
+    const bodies = ["a", "b", "c", "d"];
+    const all = await Promise.all(bodies.map((body) => saveOn(id, updatedAt, email(body))));
+    expect(all.map((res) => res.status).sort()).toEqual([200, 409, 409, 409]);
+    const winner = bodies[all.findIndex((res) => res.status === 200)];
+    expect((await read(id)).content.body).toBe(winner);
+  });
+
+  it("tells two versions apart that are less than a millisecond old", async () => {
+    const id = await newId();
+    // The clock of the last save is ahead, so the next one can't rely on the time alone.
+    await firm.owner.db
+      .update(s.workItems)
+      .set({
+        updatedAt: sql`date_trunc('milliseconds', now()) + interval '1 hour 999 microseconds'`,
+      })
+      .where(eq(s.workItems.id, id));
+    const { updatedAt } = await read(id);
+    const res = await saveOn(id, updatedAt, email("next"));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as Item).updatedAt > updatedAt).toBe(true);
+    expect((await saveOn(id, updatedAt, email("late"))).status).toBe(409);
+  });
+
+  it("must say which version it is based on", async () => {
+    const id = await newId();
+    const path = `/work-items/${id}`;
+    for (const version of [{}, { updatedAt: "yesterday" }]) {
+      const res = await firm.call("junior", "PUT", path, { content: email("x"), ...version });
+      expect(res.status).toBe(422);
+      expect(await res.json()).toEqual({ error: { code: "invalid_input", fields: ["updatedAt"] } });
+    }
   });
 });
 
@@ -182,9 +251,9 @@ describe("privacy", () => {
     const id = await newId();
     const other = await firm.call("otherJunior", "GET", `/work-items/${id}`);
     expect(other.status).toBe(404);
-    expect(
-      (await firm.call("otherJunior", "PUT", `/work-items/${id}`, { content: email() })).status,
-    ).toBe(404);
+    const { updatedAt } = await read(id);
+    const change = { content: email(), updatedAt };
+    expect((await firm.call("otherJunior", "PUT", `/work-items/${id}`, change)).status).toBe(404);
     for (const who of ["manager", "admin"] as const) {
       expect((await firm.call(who, "GET", `/work-items/${id}`)).status).toBe(403);
       expect((await firm.call(who, "GET", "/work-items")).status).toBe(403);

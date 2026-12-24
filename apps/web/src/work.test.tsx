@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SAVE_AFTER_MS } from "./components/work/autosave";
+import { ASK_AGAIN_MS, type CheckView, type Finding } from "./components/work/use-check";
 import type { EmailContent, ItemState, WorkpaperContent } from "./components/work/work-items";
 import { createApp } from "./router";
 
@@ -51,6 +52,7 @@ type Item = {
   content: EmailContent | WorkpaperContent | null;
   state: ItemState;
   aiAssisted: boolean;
+  revision: number;
   updatedAt: string;
 };
 /** What the pretend API holds. Tests change it. */
@@ -59,6 +61,32 @@ let items: Item[];
 let instead: Record<string, () => Response>;
 let requests: string[];
 let lastForm: FormData | undefined;
+/** The newest check, and what the next one will be. */
+let checked: CheckView | undefined;
+let nextCheck: CheckView;
+
+const finding = (part: Partial<Finding> = {}): Finding => ({
+  id: `finding ${Math.random()}`,
+  threadId: "thread",
+  kind: "problem",
+  location: "email.body",
+  span: null,
+  quote: null,
+  ...part,
+});
+const checkOf = (findings: Finding[], part: Partial<CheckView> = {}): CheckView => ({
+  checkId: "check",
+  revision: 1,
+  trigger: "check",
+  status: "done",
+  startedAt: NOW.toISOString(),
+  finishedAt: NOW.toISOString(),
+  findings,
+  threads: [],
+  selfReview: null,
+  hidden: 0,
+  ...part,
+});
 
 const item = (part: Partial<Item> = {}): Item => ({
   id: "mail",
@@ -66,12 +94,14 @@ const item = (part: Partial<Item> = {}): Item => ({
   content: emailWith(),
   state: "draft",
   aiAssisted: false,
+  revision: 1,
   updatedAt: new Date(2026, 11, 8, 9, 14).toISOString(),
   ...part,
 });
 const paper = (part: Partial<Item> = {}) =>
   item({ id: "paper", type: "workpaper", content: sheet, ...part });
 const mail = () => items[0]?.content as EmailContent;
+const later = (moment: string) => new Date(Date.parse(moment) + 1).toISOString();
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const refuse =
@@ -115,6 +145,14 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return json({ id: "paper", revision: 2 }, method === "POST" ? 201 : 200);
   }
   const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+  const [, id, action] = /^\/work-items\/(\w+)\/(check|submit)$/.exec(path) ?? [];
+  if (action) {
+    if (method === "GET") return checked ? json(checked) : refuse(404, "not_checked_yet")();
+    const work = items.find((one) => one.id === id);
+    if (work) work.state = action === "submit" ? "submitted" : "checked";
+    checked = nextCheck;
+    return json(checked);
+  }
   if (method === "POST") {
     items = [item({ content: body.content }), ...items];
     return json({ id: "mail" }, 201);
@@ -122,14 +160,17 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const found = items.find(({ id }) => path === `/work-items/${id}`);
   if (!found) return refuse(404, "work_item_not_found")();
   if (method === "PUT") {
-    Object.assign(found, body, { state: "draft" });
-    return json({ revision: 1 });
+    if (found.state === "submitted") return refuse(409, "already_submitted")();
+    if (found.updatedAt !== body.updatedAt) return refuse(409, "changed_elsewhere")();
+    const updatedAt = later(found.updatedAt);
+    const revision = found.revision + (found.state === "checked" ? 1 : 0);
+    Object.assign(found, body, { state: "draft", revision, updatedAt });
+    return json({ revision, updatedAt });
   }
   const submittedAt = found.state === "submitted" ? found.updatedAt : null;
   return json({
     ...found,
     submittedAt,
-    revision: 1,
     engagement: { code: "TWB-FY26", client: "TWB" },
   });
 }
@@ -159,6 +200,8 @@ beforeEach(() => {
   instead = {};
   requests = [];
   lastForm = undefined;
+  checked = undefined;
+  nextCheck = checkOf([]);
   sessionStorage.clear();
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
@@ -309,7 +352,8 @@ describe("the composer", () => {
     items = [item()];
     open("/work/mail");
     await body();
-    items = [item({ content: emailWith({ body: "From the other tab" }) })];
+    const updatedAt = later(item().updatedAt);
+    items = [item({ content: emailWith({ body: "From the other tab" }), updatedAt })];
     await write("From this tab");
     await wait();
     expect(screen.getByRole("alert")).toHaveTextContent("changed somewhere else");
@@ -399,12 +443,13 @@ describe("the composer", () => {
     expect(screen.getByText("Dear Ben,")).toBeVisible();
   });
 
-  it("says what isn't available yet, and leaves room for the mentor", async () => {
+  it("can be checked and submitted, and leaves room for the mentor", async () => {
     items = [item()];
     open("/work/mail");
-    expect(await button("Check my work")).toBeDisabled();
-    expect(await button("Submit")).toBeDisabled();
-    expect(screen.getByText("Checking and submitting aren't available yet.")).toBeVisible();
+    expect(await button("Check my work")).toBeEnabled();
+    expect(await button("Submit")).toBeEnabled();
+    // Nobody checked it yet, so there is nothing to ask for.
+    expect(requests).not.toContain("GET /work-items/mail/check");
     expect(screen.getByRole("complementary", { name: "Mentor" })).toBeVisible();
   });
 
@@ -547,5 +592,337 @@ describe("a workpaper", () => {
     open("/work/paper");
     await heading("C-2 Bank");
     expect(screen.queryByRole("button", { name: "Upload a new version" })).toBeNull();
+  });
+});
+
+describe("checking and submitting", () => {
+  /** The text that is read out when a check changes. */
+  const result = () =>
+    screen.getByRole("region", { name: "Check" }).querySelector<HTMLElement>("[aria-live]");
+  const press = async (name = "Check my work") => user.click(await button(name));
+  const confirm = async () => {
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(dialog.getByRole("button", { name: "Submit" }));
+  };
+  const POST_CHECK = "POST /work-items/mail/check";
+  const POST_SUBMIT = "POST /work-items/mail/submit";
+
+  it("saves the newest text first, then checks it, and says what came out", async () => {
+    items = [item()];
+    nextCheck = checkOf([finding(), finding({ kind: "question" }), finding()]);
+    open("/work/mail");
+    await write("Just typed");
+    await press();
+    await wait(0);
+    expect(mail().body).toBe("Just typed");
+    expect(requests.indexOf("PUT /work-items/mail")).toBeLessThan(requests.indexOf(POST_CHECK));
+    expect(result()).toHaveTextContent("Your email has been checked. There are 3 things");
+    expect(result()).toHaveTextContent("1 of them has a question mark");
+    expect(screen.getByText("Checked")).toBeVisible();
+  });
+
+  it("says that there is nothing only when the whole check worked", async () => {
+    items = [item()];
+    open("/work/mail");
+    await press();
+    await wait(0);
+    expect(result()).toHaveTextContent("There is nothing to look at again.");
+    nextCheck = checkOf([], { status: "failed" });
+    await press();
+    await wait(0);
+    expect(result()).toHaveTextContent("Part of the check of your email didn't work");
+    expect(result()).not.toHaveTextContent("nothing");
+  });
+
+  it("shows the first results while the rest is still read, and asks until it is done", async () => {
+    items = [item()];
+    nextCheck = checkOf([finding()], { status: "running", finishedAt: null });
+    open("/work/mail");
+    await press();
+    await wait(0);
+    expect(result()).toHaveTextContent("Still reading your email.");
+    expect(result()).toHaveTextContent("There is 1 thing to look at again.");
+    const asked = () => requests.filter((one) => one === "GET /work-items/mail/check").length;
+    await wait(ASK_AGAIN_MS * 2);
+    expect(asked()).toBe(2);
+    checked = checkOf([finding(), finding()]);
+    await wait(ASK_AGAIN_MS);
+    await waitFor(() => expect(result()).toHaveTextContent("checked. There are 2 things"));
+    await wait(ASK_AGAIN_MS * 5);
+    expect(asked()).toBe(3);
+  });
+
+  it("goes on with a check that was running when the page was left", async () => {
+    items = [item({ state: "checked" })];
+    checked = checkOf([], { status: "running", finishedAt: null });
+    open("/work/mail");
+    await body();
+    await waitFor(() => expect(result()).toHaveTextContent("Still reading"));
+    checked = checkOf([finding()]);
+    await wait(ASK_AGAIN_MS);
+    await waitFor(() => expect(result()).toHaveTextContent("There is 1 thing"));
+  });
+
+  it.each(["check", "submit"])("does nothing when the text can't be saved: %s", async (action) => {
+    items = [item()];
+    open("/work/mail");
+    instead["PUT /work-items/mail"] = refuse(500, "internal_error");
+    await write("Not saved");
+    if (action === "check") await press();
+    else {
+      await press("Submit");
+      await confirm();
+    }
+    await waitFor(() => expect(screen.getByText(/nothing was checked or submitted/)).toBeVisible());
+    expect(requests).not.toContain(POST_CHECK);
+    expect(requests).not.toContain(POST_SUBMIT);
+
+    if (action === "submit") await user.click(await button("Cancel"));
+    instead = {};
+    await user.click(await button("Try now"));
+    await waitFor(() => expect(screen.queryByText(/nothing was checked/)).toBeNull());
+  });
+
+  it.each(["check", "submit"])("does nothing while there are two versions: %s", async (action) => {
+    items = [item()];
+    open("/work/mail");
+    await body();
+    const other = emailWith({ body: "From the other tab" });
+    items = [item({ content: other, updatedAt: later(item().updatedAt) })];
+    await write("From this tab");
+    if (action === "check") await press();
+    else {
+      await press("Submit");
+      await confirm();
+    }
+    await waitFor(() => expect(screen.getByText(/nothing was checked or submitted/)).toBeVisible());
+    expect(requests).not.toContain(POST_CHECK);
+    expect(requests).not.toContain(POST_SUBMIT);
+    expect(items[0]?.state).toBe("draft");
+  });
+
+  it("doesn't submit a text from another tab that nobody has seen here", async () => {
+    items = [item()];
+    open("/work/mail");
+    await body();
+    const other = emailWith({ body: "From the other tab" });
+    items = [item({ content: other, updatedAt: later(item().updatedAt) })];
+    await press("Submit");
+    await confirm();
+    expect(await screen.findByText(/changed somewhere else/)).toBeVisible();
+    expect(requests).not.toContain(POST_SUBMIT);
+    await user.click(await button("Cancel"));
+    expect(await body()).toHaveValue("From the other tab");
+  });
+
+  it("asks before it submits, then locks the email and keeps the result", async () => {
+    items = [item()];
+    nextCheck = checkOf([finding()], { trigger: "submit" });
+    open("/work/mail");
+    await press("Submit");
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByRole("heading")).toHaveTextContent("Submit this email?");
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    expect(requests).not.toContain(POST_SUBMIT);
+
+    await press("Submit");
+    await confirm();
+    expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
+    expect(result()).toHaveTextContent("There is 1 thing");
+    expect(result()).toHaveFocus();
+  });
+
+  it("completes a failed check, also after submitting", async () => {
+    items = [item({ state: "submitted" })];
+    checked = checkOf([], { status: "failed", trigger: "submit" });
+    nextCheck = checkOf([], { trigger: "submit" });
+    open("/work/mail");
+    await user.click(await button("Try the check again"));
+    await wait(0);
+    expect(result()).toHaveTextContent("Your email has been checked.");
+    expect(screen.queryByRole("button", { name: "Try the check again" })).toBeNull();
+  });
+
+  it("says so when checking doesn't answer, and checks when asked again", async () => {
+    items = [item()];
+    open("/work/mail");
+    instead[POST_CHECK] = refuse(500, "internal_error");
+    await press();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
+    instead = {};
+    await press();
+    await wait(0);
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(result()).toHaveTextContent("Your email has been checked.");
+  });
+
+  it("checks and submits a workpaper, but not one that was replaced elsewhere", async () => {
+    items = [paper()];
+    nextCheck = checkOf([finding({ location: "wp.lines", span: { cells: ["B10"] } })]);
+    open("/work/paper");
+    await press();
+    await wait(0);
+    expect(result()).toHaveTextContent("Your workpaper has been checked. There is 1 thing");
+    const content = { ...sheet, header: { ...sheet.header, title: "From another tab" } };
+    items = [paper({ content, updatedAt: later(item().updatedAt) })];
+    await press("Submit");
+    await confirm();
+    expect(await screen.findByText(/changed somewhere else/)).toBeVisible();
+    expect(requests).not.toContain("POST /work-items/paper/submit");
+    await user.click(await button("Cancel"));
+    await heading("C-2 From another tab");
+    await press("Submit");
+    await confirm();
+    expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
+  });
+});
+
+describe("marks", () => {
+  const TEXT = "Dear Ben,\n\nThx for the ledger. Hurry up please.\n\nKind regards,\nLena";
+  const words = (quote: string, part: Partial<Finding> = {}) => {
+    const start = TEXT.indexOf(quote);
+    return finding({ id: quote, span: { start, end: start + quote.length }, quote, ...part });
+  };
+  const found = [
+    finding({ id: "code", location: "email.subject" }),
+    words("Thx"),
+    words("Hurry up", { kind: "question" }),
+    finding({ id: "notice", location: "email.footer" }),
+  ];
+  const marked = () =>
+    [...document.querySelectorAll("[data-mark]")].map((mark) => [
+      mark.getAttribute("data-kind"),
+      mark.firstChild?.textContent,
+    ]);
+  const places = () =>
+    within(screen.getByRole("list", { name: "Places to look at again" }))
+      .getAllByRole("listitem")
+      .map((line) => line.textContent);
+  const start = (part: Partial<Item> = {}) => {
+    items = [item({ content: emailWith({ body: TEXT }), state: "checked", ...part })];
+    checked = checkOf(found);
+    return open("/work/mail");
+  };
+  const ready = () => waitFor(() => expect(marked().length).toBeGreaterThan(0));
+  const button = (name: string) => screen.getByRole("button", { name });
+
+  it("lie behind the text, show questions differently, and are listed in words", async () => {
+    start();
+    await ready();
+    expect(marked()).toEqual([
+      ["problem", "Thx"],
+      ["question", "Hurry up"],
+    ]);
+    const layer = document.querySelector("[data-layer]");
+    expect(layer).toHaveAttribute("aria-hidden", "true");
+    expect(layer?.textContent?.replace(/[?\u200b]/g, "")).toBe(TEXT);
+    expect(await body()).toHaveValue(TEXT);
+    expect(document.querySelectorAll("[data-line=beside]")).toHaveLength(1);
+    expect(document.querySelectorAll("[data-line=below]")).toHaveLength(1);
+    expect(places()).toEqual([
+      "The subject",
+      "“Thx” in the message",
+      "“Hurry up” in the message? Not sure",
+      "The end of the message",
+    ]);
+  });
+
+  it("lead to their words with the keyboard", async () => {
+    start();
+    await ready();
+    button("“Hurry up” in the message").focus();
+    await user.keyboard("{Enter}");
+    const box = (await body()) as HTMLTextAreaElement;
+    expect(box).toHaveFocus();
+    expect(box.value.slice(box.selectionStart, box.selectionEnd)).toBe("Hurry up");
+    await user.click(button("The subject"));
+    expect(screen.getByLabelText("Subject")).toHaveFocus();
+  });
+
+  it("go away with their words, move with the others, and stay away after a reload", async () => {
+    const { unmount } = start();
+    await ready();
+    const better = TEXT.replace("Thx", "Many thanks");
+    await write(better);
+    expect(marked()).toEqual([["question", "Hurry up"]]);
+    fireEvent.change(screen.getByLabelText("Subject"), { target: { value: "[TWB-FY26] Sheets" } });
+    expect(places()).toEqual(["“Hurry up” in the message? Not sure", "The end of the message"]);
+    expect(screen.getByText(/2 marked places have changed since the check/)).toBeVisible();
+    // The old words come back, but nobody checked them.
+    await write(`${better} Thx`);
+    await wait();
+    expect(marked()).toEqual([["question", "Hurry up"]]);
+    unmount();
+    open("/work/mail");
+    await ready();
+    expect(places()).toEqual(["“Hurry up” in the message? Not sure"]);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("Hurry");
+  });
+
+  it("start again with the next check, also of the same text", async () => {
+    start();
+    await ready();
+    await write("Something else");
+    await write(TEXT);
+    expect(marked()).toEqual([]);
+    nextCheck = checkOf(found);
+    await user.click(button("Check my work"));
+    await waitFor(() => expect(marked()).toHaveLength(2));
+  });
+
+  it("find their place when the answer comes after more was typed", async () => {
+    items = [item({ content: emailWith({ body: TEXT }) })];
+    nextCheck = checkOf([words("Thx")], { status: "running", finishedAt: null });
+    open("/work/mail");
+    await body();
+    await user.click(button("Check my work"));
+    await waitFor(() => expect(marked()).toEqual([["problem", "Thx"]]));
+    await write(TEXT.replace("Dear Ben,", "Dear Mr Clarke,").replace("Thx", "Thanks"));
+    checked = checkOf(found);
+    await wait(ASK_AGAIN_MS);
+    await waitFor(() => expect(marked()).toEqual([["question", "Hurry up"]]));
+  });
+
+  it("stay on the text once it is submitted", async () => {
+    start({ state: "submitted" });
+    await ready();
+    expect(marked()).toHaveLength(2);
+    expect(document.querySelector("[data-layer]")).toBeNull();
+    await user.click(button("“Thx” in the message"));
+    expect(document.activeElement).toHaveAttribute("data-mark", "Thx");
+    await user.click(button("The end of the message"));
+    expect(document.activeElement).toHaveAttribute("data-field", "body");
+  });
+
+  it("are on the cells of a sheet, until there is a new version", async () => {
+    items = [paper({ state: "checked" })];
+    checked = checkOf([
+      finding({ location: "wp.lines", span: { cells: ["B10"] } }),
+      finding({ location: "wp.totals", span: { cells: ["D12", "D13"] }, kind: "question" }),
+    ]);
+    open("/work/paper");
+    await waitFor(() => expect(places()).toEqual(["Cell B10", "Cells D12 and D13? Not sure"]));
+    const cells = () =>
+      [...document.querySelectorAll("[data-cell][data-kind]")].map((cell) => [
+        cell.getAttribute("data-cell"),
+        cell.getAttribute("data-kind"),
+      ]);
+    expect(cells()).toEqual([
+      ["B10", "problem"],
+      ["D12", "question"],
+      ["D13", "question"],
+    ]);
+    await user.click(button("Cells D12 and D13"));
+    expect(document.activeElement).toHaveAttribute("data-cell", "D12");
+    expect(document.activeElement).toHaveTextContent("0 (look at this again, not sure)");
+
+    await user.click(button("Upload a new version"));
+    await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "wp.xlsx"));
+    items = [paper({ revision: 2 })];
+    await user.click(button("Upload"));
+    expect(await screen.findByText("This version hasn't been checked yet.")).toBeVisible();
+    expect(cells()).toEqual([]);
   });
 });

@@ -1,4 +1,4 @@
-/** Dates and times as text, in the reader's own time zone. */
+/** Dates, times, numbers and lists as text. Times are in the reader's own time zone. */
 import type { TFunction } from "i18next";
 
 /** The interface is in British English (D-009). */
@@ -24,3 +24,6 @@ export function dayOf(moment: string | Date, now = new Date()): string {
 /** Every digit a spreadsheet would show, with thousands separators. */
 export const amount = (value: number) =>
   value.toLocaleString(LOCALE, { maximumSignificantDigits: 15 });
+
+/** "B11, B12 and B13" */
+export const listOf = (items: string[]) => new Intl.ListFormat(LOCALE).format(items);

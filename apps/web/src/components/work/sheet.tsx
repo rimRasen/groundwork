@@ -1,8 +1,8 @@
 /**
- * The uploaded sheet, read-only. Every cell carries its address (`data-cell="B11"`), so M4.6
- * can mark the cells of a finding, empty ones too.
+ * The uploaded sheet, read-only. Every cell carries its address (`data-cell="B11"`), so the
+ * cells of a finding can be marked, empty ones too.
  */
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Table,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { amount } from "@/dates";
 import { cn } from "@/lib/utils";
+import type { MarkedCells } from "./marked-cells";
 import type { WorkpaperContent } from "./work-items";
 
 const COLUMNS = ["A", "B", "C", "D", "E", "F"] as const;
@@ -21,7 +22,19 @@ type Value = string | number | null;
 /** The row "9" of the template: the headings of the table. */
 const TABLE_HEADER_ROW = 9;
 
-export function Sheet({ content }: { content: WorkpaperContent }) {
+type Kind = MarkedCells["kind"];
+/** The marked cells by their address. */
+const Marks = createContext<ReadonlyMap<string, Kind>>(new Map());
+
+/** A problem has a solid border, a question a dashed one and a "?". */
+const MARKED: Record<Kind, string> = {
+  problem: "bg-amber-100 outline-amber-600 outline-solid",
+  question: "bg-sky-50 outline-sky-700 outline-dashed",
+};
+
+type Props = { content: WorkpaperContent; marks?: MarkedCells[] };
+
+export function Sheet({ content, marks = [] }: Props) {
   const { t } = useTranslation();
   const { header, signoff, lines, totals, trial_balance, unreconciled, legend, conclusion } =
     content;
@@ -32,86 +45,92 @@ export function Sheet({ content }: { content: WorkpaperContent }) {
     [t("work.sheet.title"), header.title],
     [t("work.sheet.objective"), header.objective],
   ];
+  const kinds = new Map<string, Kind>();
+  for (const { kind, cells } of marks) {
+    for (const cell of cells) if (kinds.get(cell) !== "problem") kinds.set(cell, kind);
+  }
   return (
-    <Table aria-label={t("work.sheet.label")} className="min-w-[44rem] border">
-      <TableHeader>
-        <TableRow>
-          <TableHead className={ROW_NUMBER}>
-            <span className="sr-only">{t("work.sheet.row")}</span>
-          </TableHead>
-          {COLUMNS.map((column) => (
-            <TableHead key={column} className="border-l bg-muted">
-              {column}
+    <Marks value={kinds}>
+      <Table aria-label={t("work.sheet.label")} className="min-w-[44rem] border">
+        <TableHeader>
+          <TableRow>
+            <TableHead className={ROW_NUMBER}>
+              <span className="sr-only">{t("work.sheet.row")}</span>
             </TableHead>
+            {COLUMNS.map((column) => (
+              <TableHead key={column} className="border-l bg-muted">
+                {column}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {top.map(([label, value], i) => (
+            <Row key={label} row={i + 1} values={[label ?? "", value ?? ""]} wide="B" />
           ))}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {top.map(([label, value], i) => (
-          <Row key={label} row={i + 1} values={[label ?? "", value ?? ""]} wide="B" />
-        ))}
-        <Row
-          row={6}
-          values={[t("work.sheet.preparedBy"), signoff.preparer.initials, signoff.preparer.date]}
-        />
-        <Row
-          row={7}
-          values={[t("work.sheet.reviewedBy"), signoff.reviewer.initials, signoff.reviewer.date]}
-        />
-        <Row
-          row={TABLE_HEADER_ROW}
-          className="font-medium"
-          values={[
-            t("work.sheet.description"),
-            t("work.sheet.source"),
-            t("work.sheet.perClient"),
-            t("work.sheet.perAudit"),
-            t("work.sheet.difference"),
-            t("work.sheet.tick"),
-          ]}
-        />
-        {lines.map(({ row, description, source, per_client, per_audit, difference, tick }) => (
           <Row
-            key={row}
-            row={row}
-            values={[description, source, per_client, per_audit, difference, tick]}
+            row={6}
+            values={[t("work.sheet.preparedBy"), signoff.preparer.initials, signoff.preparer.date]}
           />
-        ))}
-        <Row
-          row={totals.row}
-          className="font-medium"
-          values={[
-            t("work.sheet.total"),
-            "",
-            totals.per_client,
-            totals.per_audit,
-            totals.difference,
-            totals.tick,
-          ]}
-        />
-        <Row
-          row={trial_balance.row}
-          values={[
-            t("work.sheet.trialBalance"),
-            trial_balance.reference,
-            "",
-            trial_balance.amount,
-            "",
-            trial_balance.tick,
-          ]}
-        />
-        <Row
-          row={unreconciled.row}
-          values={[t("work.sheet.unreconciled"), "", "", unreconciled.amount]}
-        />
-        <Section>{t("work.sheet.legend")}</Section>
-        {legend.map(({ row, symbol, meaning }) => (
-          <Row key={row} row={row} values={[symbol, meaning]} wide="B" />
-        ))}
-        <Section>{t("work.sheet.conclusion")}</Section>
-        <Row row={conclusion.row} values={[conclusion.text]} wide="A" />
-      </TableBody>
-    </Table>
+          <Row
+            row={7}
+            values={[t("work.sheet.reviewedBy"), signoff.reviewer.initials, signoff.reviewer.date]}
+          />
+          <Row
+            row={TABLE_HEADER_ROW}
+            className="font-medium"
+            values={[
+              t("work.sheet.description"),
+              t("work.sheet.source"),
+              t("work.sheet.perClient"),
+              t("work.sheet.perAudit"),
+              t("work.sheet.difference"),
+              t("work.sheet.tick"),
+            ]}
+          />
+          {lines.map(({ row, description, source, per_client, per_audit, difference, tick }) => (
+            <Row
+              key={row}
+              row={row}
+              values={[description, source, per_client, per_audit, difference, tick]}
+            />
+          ))}
+          <Row
+            row={totals.row}
+            className="font-medium"
+            values={[
+              t("work.sheet.total"),
+              "",
+              totals.per_client,
+              totals.per_audit,
+              totals.difference,
+              totals.tick,
+            ]}
+          />
+          <Row
+            row={trial_balance.row}
+            values={[
+              t("work.sheet.trialBalance"),
+              trial_balance.reference,
+              "",
+              trial_balance.amount,
+              "",
+              trial_balance.tick,
+            ]}
+          />
+          <Row
+            row={unreconciled.row}
+            values={[t("work.sheet.unreconciled"), "", "", unreconciled.amount]}
+          />
+          <Section>{t("work.sheet.legend")}</Section>
+          {legend.map(({ row, symbol, meaning }) => (
+            <Row key={row} row={row} values={[symbol, meaning]} wide="B" />
+          ))}
+          <Section>{t("work.sheet.conclusion")}</Section>
+          <Row row={conclusion.row} values={[conclusion.text]} wide="A" />
+        </TableBody>
+      </Table>
+    </Marks>
   );
 }
 
@@ -127,6 +146,8 @@ type RowProps = {
 };
 
 function Row({ row, values, wide, className }: RowProps) {
+  const { t } = useTranslation();
+  const marks = useContext(Marks);
   const last = wide ? COLUMNS.indexOf(wide) : COLUMNS.length - 1;
   return (
     <TableRow className={className}>
@@ -136,6 +157,7 @@ function Row({ row, values, wide, className }: RowProps) {
       {COLUMNS.slice(0, last + 1).map((column, i) => {
         const value = values[i] ?? "";
         const isNumber = typeof value === "number";
+        const mark = marks.get(`${column}${row}`);
         return (
           <TableCell
             key={column}
@@ -144,9 +166,21 @@ function Row({ row, values, wide, className }: RowProps) {
             className={cn(
               "border-l align-top whitespace-pre-wrap",
               isNumber && "text-right tabular-nums",
+              mark && "relative outline-2 -outline-offset-2 focus:ring-4 focus:ring-ring/50",
+              mark && MARKED[mark],
             )}
+            {...(mark ? { "data-kind": mark, tabIndex: -1 } : {})}
           >
             {isNumber ? amount(value) : value}
+            {mark && <span className="sr-only"> {t(`work.check.places.cell.${mark}`)}</span>}
+            {mark === "question" && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0.5 right-0.5 size-3.5 rounded-full bg-sky-700 text-center text-[10px] leading-3.5 font-bold text-white"
+              >
+                ?
+              </span>
+            )}
           </TableCell>
         );
       })}

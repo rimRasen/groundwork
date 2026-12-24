@@ -92,8 +92,11 @@ const finished = async (id: string) => {
   await firm.background.idle();
   return poll(id);
 };
-const save = (id: string, content: EmailContent) =>
-  firm.call("junior", "PUT", `/work-items/${id}`, { content });
+async function save(id: string, content: EmailContent) {
+  const item = await firm.call("junior", "GET", `/work-items/${id}`);
+  const { updatedAt } = (await item.json()) as { updatedAt: string };
+  return firm.call("junior", "PUT", `/work-items/${id}`, { content, updatedAt });
+}
 const quotes = (check: View) => check.findings.map((f) => f.quote);
 
 /** Holds the model's answers back until `release` is called. */
@@ -418,6 +421,44 @@ describe("what a finding reveals", () => {
     const ids = await db.execute<{ id: string }>(sql`select id from rules union all
       select id from rule_versions union all select id from skills`);
     for (const row of ids) expect(text).not.toContain(row.id);
+  });
+
+  it("stays hidden in every answer the page gets, until the worked example", async () => {
+    answer = hurried;
+    const id = await newId();
+    const answers: string[] = [];
+    const ask = async (method: string, path: string, body?: unknown) => {
+      const res = await firm.call("junior", method, path, body);
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      answers.push(text);
+      return JSON.parse(text);
+    };
+    const item = `/work-items/${id}`;
+    const { updatedAt } = await ask("GET", item);
+    await ask("PUT", item, { content: email(`${BODY}!!`), updatedAt });
+    await ask("POST", `${item}/check`);
+    await firm.background.idle();
+    let { threads } = (await ask("GET", `${item}/check`)) as {
+      threads: { id: string; nextLevel: number | null }[];
+    };
+    for (let i = 0; i < 2; i++) {
+      for (const { id: thread, nextLevel } of threads) {
+        if (nextLevel === null || nextLevel > 2) continue;
+        await ask("PUT", `/threads/${thread}/level`, { level: nextLevel });
+      }
+      ({ threads } = await ask("GET", `${item}/check`));
+    }
+    expect(threads.some((thread) => thread.nextLevel === 3)).toBe(true);
+    await ask("POST", `${item}/submit`);
+    await firm.background.idle();
+    await ask("GET", `${item}/check`);
+    await ask("GET", "/work-items");
+
+    const all = answers.join("\n").toLowerCase();
+    for (const { id: rule, title, statement } of playbook.rules) {
+      for (const words of [rule, title, statement]) expect(all).not.toContain(words.toLowerCase());
+    }
   });
 
   it("has an order that follows the text and not the rules", async () => {

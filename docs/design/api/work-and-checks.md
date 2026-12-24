@@ -11,7 +11,7 @@ Part of [api.md](../api.md).
 | `POST /work-items` | built | `{ type: "email", engagement, content, aiAssisted? }` | 201 `{ id }` | |
 | `POST /work-items/workpaper` | built | form: `engagement`, `file` (.xlsx, 2 MB), `aiAssisted?` (`"true"`) | 201 `{ id }` | upload errors |
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
-| `PUT /work-items/:id` | built | `{ content, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision }` | 409 `not_an_email` |
+| `PUT /work-items/:id` | built | `{ content, updatedAt, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision, updatedAt }` | 409 `not_an_email`, `changed_elsewhere` |
 | `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
 | `POST /work-items/:id/submit` | built | | `CheckView` | see below |
 | `POST /work-items/:id/check` | built | | `CheckView` | |
@@ -24,6 +24,7 @@ Part of [api.md](../api.md).
 - **`content` of an email:** `{ to, subject, body, attachments }`. `to` is `{ type: "client", client, name }` or `{ type: "internal", name }`; attachments are file names. Limits: subject 300, body 20,000 characters, 20 attachments. **Of a workpaper:** the parsed sheet (`packages/core/src/work/workpaper.ts`).
 - **`state`:** `draft`, `checked` (the current text has been checked), `submitted`, `closed`. Editing a checked item makes it `draft` again. Only the nightly job closes items (M3.8).
 - **`revision`** goes up with the first save after a check.
+- **`updatedAt` is the version.** Saving an email sends the `updatedAt` it is based on, as `GET` or the last `PUT` answered it. If a newer one is stored, the answer is 409 `changed_elsewhere` and nothing changes. The item is locked while this is decided, so only one of two saves in the same moment wins. It has milliseconds and goes up by at least one with every save. A new workpaper file replaces the sheet without this question.
 - Self-review can be skipped: then nothing is sent and nothing is recorded.
 
 **Who can see it:** the junior only. Never their manager. An admin sees one revision, and only when the junior disputes a finding on it.
@@ -76,4 +77,4 @@ One shape for everything the workspace needs. Every action on a conversation ans
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
-- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone.
+- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.

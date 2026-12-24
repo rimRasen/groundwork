@@ -96,7 +96,8 @@ describe("uploading a workpaper", () => {
   it("never mixes emails and workpapers", async () => {
     const id = await newId();
     const content = { to: { type: "internal", name: "" }, subject: "", body: "", attachments: [] };
-    const asEmail = await firm.call("junior", "PUT", `/work-items/${id}`, { content });
+    const change = { content, updatedAt: new Date().toISOString() };
+    const asEmail = await firm.call("junior", "PUT", `/work-items/${id}`, change);
     expect(await asEmail.json()).toEqual({ error: { code: "not_an_email" } });
     const email = await firm.call("junior", "POST", "/work-items", {
       type: "email",

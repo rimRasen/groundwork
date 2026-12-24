@@ -1,7 +1,7 @@
 /** One email: the composer while it is a draft, plain text once it is submitted. */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
 import { SelectField } from "@/components/select-field";
@@ -12,14 +12,19 @@ import { AiAssisted } from "./ai-assisted";
 import { createAutosave, type Draft } from "./autosave";
 import { EmailText } from "./email-text";
 import { ItemFrame } from "./item-frame";
+import { goToBox, goToReading, MarkedBox } from "./marked-text";
+import type { Mark } from "./marks";
 import { SaveProblem, troubleOf } from "./save-problem";
+import { useCheck } from "./use-check";
 import { useLeaving } from "./use-leaving";
+import { useMarks } from "./use-marks";
 import {
   type EmailContent,
   type EmailItem,
   engagementsQuery,
   isLocked,
   readItem,
+  workItemQuery,
 } from "./work-items";
 
 type Props = { item: EmailItem; content: EmailContent; personId: string };
@@ -31,14 +36,22 @@ export function EmailPage({ item, content, personId }: Props) {
   const { id } = item;
   const [autosave] = useState(() =>
     createAutosave({
-      opened: { draft: { content, aiAssisted: item.aiAssisted }, state: item.state },
+      opened: {
+        draft: { content, aiAssisted: item.aiAssisted },
+        state: item.state,
+        updatedAt: item.updatedAt,
+      },
       load: async () => {
         const stored = await readItem(id);
+        // When it was submitted, for example. A closed one keeps its text until the page closes.
+        if (stored.content) queryClient.setQueryData(workItemQuery(id).queryKey, stored);
         // An email without text is closed, and so shows as closed.
         const text = stored.type === "email" && stored.content ? stored.content : content;
-        return { draft: { content: text, aiAssisted: stored.aiAssisted }, state: stored.state };
+        const { aiAssisted, state, updatedAt } = stored;
+        return { draft: { content: text, aiAssisted }, state, updatedAt };
       },
-      save: (draft) => answer(api["work-items"][":id"].$put({ param: { id }, json: draft })),
+      save: (draft, updatedAt) =>
+        answer(api["work-items"][":id"].$put({ param: { id }, json: { ...draft, updatedAt } })),
       copyKey: `groundwork:unsaved:${personId}:${id}`,
     }),
   );
@@ -70,14 +83,54 @@ export function EmailPage({ item, content, personId }: Props) {
     await router.navigate({ to: "/login", search: loginSearch(href, true) });
   }
 
-  const trouble = troubleOf(now);
   const locked = isLocked(now.state);
+  const text = locked ? now.saved.content : now.draft.content;
+  const check = useCheck({
+    item: { ...item, state: now.state },
+    prepare: async () => begin((await autosave.settle()).content),
+    onAnswer: (checkId) => answered(checkId),
+    // Reads the new state.
+    onChecked: autosave.settle,
+  });
+
+  const isSaved = now.status === "saved";
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only at the moment a save worked
+  useEffect(() => {
+    if (isSaved) check.forgetError();
+  }, [isSaved]);
+
+  const { marks, begin, answered } = useMarks({
+    view: check.view,
+    content: text,
+    item,
+    copyKey: `groundwork:marks:${personId}:${id}`,
+  });
+  const boxes: Boxes = {
+    subject: useRef<HTMLInputElement>(null),
+    body: useRef<HTMLTextAreaElement>(null),
+    attachments: useRef<HTMLTextAreaElement>(null),
+  };
+  const places = marks.map((mark) => ({
+    key: [mark.kind, mark.field, mark.place, mark.span].join(),
+    name:
+      mark.span && mark.field !== "attachments"
+        ? t(`work.check.places.words.${mark.field}`, {
+            words: text[mark.field].slice(...mark.span),
+          })
+        : t(`work.check.places.${mark.place === "words" ? "whole" : mark.place}`),
+    unsure: mark.kind === "question",
+    goTo: () => (locked ? goToReading(mark) : goToBox(boxes[mark.field].current, mark)),
+  }));
+
+  const trouble = troubleOf(now);
   const status = now.status === "saving" || now.status === "waiting" ? now.status : "saved";
   return (
     <ItemFrame
       title={now.draft.content.subject || t("work.untitled.email")}
       tab={tab}
       item={{ ...item, state: now.state }}
+      check={check}
+      places={places}
       status={
         (!locked || trouble) && (
           <span
@@ -101,10 +154,12 @@ export function EmailPage({ item, content, personId }: Props) {
         onChosen={() => statusRef.current?.focus()}
       />
       {locked ? (
-        <EmailText content={now.saved.content} />
+        <EmailText content={now.saved.content} marks={marks} />
       ) : (
         <EmailFields
           draft={now.draft}
+          marks={marks}
+          boxes={boxes}
           readOnly={now.status === "gone"}
           wrong={now.status === "refused" ? (now.error?.fields ?? []) : []}
           onChange={autosave.change}
@@ -122,8 +177,15 @@ const names = (lines: string) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
+type Boxes = {
+  subject: RefObject<HTMLInputElement | null>;
+  body: RefObject<HTMLTextAreaElement | null>;
+  attachments: RefObject<HTMLTextAreaElement | null>;
+};
 type FieldsProps = {
   draft: Draft;
+  marks: Mark[];
+  boxes: Boxes;
   readOnly: boolean;
   /** The fields the API refused, by their path. */
   wrong: readonly string[];
@@ -131,7 +193,7 @@ type FieldsProps = {
 };
 
 /** There is no `maxLength`: it would silently cut off pasted text. The API names what's too long. */
-function EmailFields({ draft, readOnly, wrong, onChange }: FieldsProps) {
+function EmailFields({ draft, marks, boxes, readOnly, wrong, onChange }: FieldsProps) {
   const { t } = useTranslation();
   const { data: engagements = [] } = useQuery(engagementsQuery);
   const { content } = draft;
@@ -189,6 +251,19 @@ function EmailFields({ draft, readOnly, wrong, onChange }: FieldsProps) {
       </div>
       <TextField
         label={t("work.email.subject")}
+        ref={boxes.subject}
+        className="relative"
+        around={(box) => (
+          <MarkedBox
+            marks={marks}
+            field="subject"
+            text={content.subject}
+            box={boxes.subject}
+            isLine
+          >
+            {box}
+          </MarkedBox>
+        )}
         autoComplete="off"
         readOnly={readOnly}
         value={content.subject}
@@ -197,7 +272,13 @@ function EmailFields({ draft, readOnly, wrong, onChange }: FieldsProps) {
       />
       <TextAreaField
         label={t("work.email.body")}
-        className="min-h-72"
+        ref={boxes.body}
+        className="relative min-h-72"
+        around={(box) => (
+          <MarkedBox marks={marks} field="body" text={content.body} box={boxes.body}>
+            {box}
+          </MarkedBox>
+        )}
         readOnly={readOnly}
         value={content.body}
         error={error("body")}
@@ -206,6 +287,12 @@ function EmailFields({ draft, readOnly, wrong, onChange }: FieldsProps) {
       <TextAreaField
         label={t("work.email.attachments")}
         hint={t("work.email.attachmentsAbout")}
+        ref={boxes.attachments}
+        around={(box) => (
+          <MarkedBox marks={marks} field="attachments" box={boxes.attachments}>
+            {box}
+          </MarkedBox>
+        )}
         readOnly={readOnly}
         value={shownLines}
         error={error("attachments")}

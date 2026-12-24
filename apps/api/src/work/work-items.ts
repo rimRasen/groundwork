@@ -126,18 +126,43 @@ async function createItem(
   return created;
 }
 
-export type EmailChange = { content: EmailContent; aiAssisted?: boolean | undefined };
+/**
+ * The time of a change is also the item's version. Clients get it in milliseconds, so it is
+ * stored in milliseconds, and always later than the one before: two saves in the same
+ * millisecond, or a clock that was set back, must not give the same version twice.
+ */
+const nextVersion = sql`date_trunc('milliseconds',
+  greatest(clock_timestamp(), ${workItems.updatedAt} + interval '1 millisecond'))`;
+
+/** Marks the locked item as changed now. Answers its new version. */
+async function touch(tx: Transaction, id: string, aiAssisted?: boolean): Promise<Date> {
+  const [item] = await tx
+    .update(workItems)
+    .set({ aiAssisted, updatedAt: nextVersion })
+    .where(eq(workItems.id, id))
+    .returning({ updatedAt: workItems.updatedAt });
+  if (!item) throw new Error("the work item was not updated");
+  return item.updatedAt;
+}
+
+export type EmailChange = {
+  content: EmailContent;
+  /** The version the change was made on. */
+  updatedAt: string;
+  aiAssisted?: boolean | undefined;
+};
 
 export function saveEmail(db: Database, junior: Person, id: string, change: EmailChange) {
   return asPerson(db, junior, async (tx) => {
     const item = await lockDraft(tx, id);
     if (item.type !== "email") throw new AppError("not_an_email", 409);
+    // The item is locked, so nobody can save between this and the write.
+    if (item.updatedAt.getTime() !== Date.parse(change.updatedAt)) {
+      throw new AppError("changed_elsewhere", 409);
+    }
     await checkClient(tx, change.content);
-    await tx
-      .update(workItems)
-      .set({ aiAssisted: change.aiAssisted, updatedAt: sql`now()` })
-      .where(eq(workItems.id, id));
-    return { revision: await saveContent(tx, item, change.content) };
+    const updatedAt = await touch(tx, id, change.aiAssisted);
+    return { revision: await saveContent(tx, item, change.content), updatedAt };
   });
 }
 
@@ -151,7 +176,7 @@ export function replaceWorkpaper(
   return asPerson(db, junior, async (tx) => {
     const item = await lockDraft(tx, id);
     if (item.type !== "workpaper") throw new AppError("not_a_workpaper", 409);
-    await tx.update(workItems).set({ updatedAt: sql`now()` }).where(eq(workItems.id, id));
+    await touch(tx, id);
     return { revision: await saveContent(tx, item, content) };
   });
 }
