@@ -70,7 +70,13 @@ export const viewedThing = pgEnum("viewed_thing", ["junior_page", "report"]);
 
 const id = () => uuid().primaryKey().defaultRandom();
 const at = () => timestamp({ withTimezone: true });
-const createdAt = () => at().notNull().defaultNow();
+/** The insert says `now()` itself instead of leaving it to the column's default, which is the
+ * same moment. Only so can the simulation write its history on its own clock (M6.6). */
+const createdAt = () =>
+  at()
+    .notNull()
+    .defaultNow()
+    .$defaultFn(() => sql`now()`);
 const organizationId = () =>
   uuid()
     .notNull()

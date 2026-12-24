@@ -88,8 +88,16 @@ Runs on the 1st of each month at 04:00 UTC (`apps/api/src/evidence/snapshots.ts`
 - **One row per junior and skill for each finished month**, with zeros when there was no evidence. So "nothing happened" and "not written yet" look different, and evidence that arrives later can't add a row.
 - **A written month is frozen**: once a junior has any row for it, no later run adds or changes one, whatever happens to evidence, rules or skills.
 - **It catches up** on every missing month, back to the month the junior joined, or to their first evidence if that is older (simulated history). Evidence is kept as long as the account, so there is no other limit.
-- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where it compares with that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
+- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where one of its comparisons includes that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
 - **Reading reports:** no policy lets a job read `readiness_reports`. For that one query it also sets `app.user_id` to the junior, who can read their own final reports.
+
+### Simulated history (M6.6)
+`pnpm seed history` creates an organization of its own, "Simulated firm (not real people)" (slug `simulated-history`, accounts at `simulated.example`), and lets juniors work there through the same services as in the app (`apps/api/simulation`).
+
+- **The time:** the services ask PostgreSQL for it. The simulation's connections find a `now()` and `clock_timestamp()` in the schema `simulated_clock` first, which add an offset. That schema exists only while the script runs, and no other connection looks there. For this, inserts name `now()` for `created_at` themselves instead of using the column's default.
+- **Its rules are scored**, written directly, because its checker is a script that makes no mistakes. This says nothing about the real checker, and the demo firm's rules stay unscored (D-019).
+- **Running it again** deletes the simulated firm and creates the same history, up to the last finished month. `--remove` only deletes. Both refuse when somebody without a simulated account is a member.
+- At the end the month-end numbers are compared with what the juniors were told to do; any difference is an error.
 
 ### The job queue
 pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and upgrades them as the owner, plans the jobs, and gives the app role only what running jobs needs (`apps/api/src/jobs/setup.ts`). They hold no personal data: jobs carry no data, and a failed job stores no details.
