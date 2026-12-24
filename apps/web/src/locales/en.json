@@ -827,7 +827,158 @@
       }
     }
   },
-  "notBuiltYet": "This page isn't ready yet.",
+  "reports": {
+    "loading": "Loading the reports…",
+    "about": {
+      "manager": "A readiness report brings together a junior's finished months for a decision that people make, for example at the end of an internship. The junior reads the same report and can comment on it before it becomes final.",
+      "junior": "A readiness report brings together your finished months for a decision that people make, for example at the end of an internship. You read exactly what your manager reads, and you can comment on it before it becomes final.",
+      "sharing": "A report is here once your manager has shared it. Before that they may have a draft, made from the months under “What my manager sees”. Groundwork doesn't send a message about a new report."
+    },
+    "list": "All reports",
+    "listAbout": "Reports about {{name}}",
+    "all": "Show the reports about all juniors",
+    "none": {
+      "manager": "There is no report yet.",
+      "junior": "No report has been shared with you. That says nothing about your work."
+    },
+    "of": "{{name}}, {{period}}",
+    "made": "Made on {{date}}",
+    "from": "Readiness reports about {{name}}",
+    "state": {
+      "draft": "Draft",
+      "shared": "Shared",
+      "commented": "Commented",
+      "final": "Final"
+    },
+    "create": {
+      "open": "Make a report",
+      "title": "Make a draft of a report",
+      "about": "A report covers finished months, from the first to the last one you choose.",
+      "junior": "Junior",
+      "from": "From",
+      "to": "To",
+      "loading": "Loading the months…",
+      "noMonths": "No finished month is recorded for {{name}} yet, so there is nothing to report on.",
+      "noNumbers": "No check has counted for {{name}} in the last six finished months. For those months, a report would have no numbers. That says nothing about how much or how well {{name}} worked.",
+      "private": "Only {{name}}'s managers can see the draft. {{name}} sees it when one of them shares it, which is a step of its own.",
+      "forever": "A draft can't be deleted, and its months can't be changed. It can stay a draft.",
+      "live": "Until the report is final, its numbers follow corrections of these months.",
+      "same": {
+        "draft": "There is already a draft for these months. It opens instead of a new one.",
+        "other": "There is already a report for these months. You can make another one, and both stay."
+      },
+      "wrongMonth": "This month can't be chosen any more. Choose another one.",
+      "submit": "Make the draft"
+    },
+    "title": "Readiness report: {{name}}",
+    "back": "Back to all reports",
+    "opening": "Loading the report…",
+    "notFound": "This report isn't here",
+    "notFoundAbout": "The address is wrong, or the report isn't open to you. A junior can read a report once it is shared, and a manager only while the junior is theirs.",
+    "months": "See these numbers month by month",
+    "print": {
+      "button": "Print or save as PDF",
+      "read": "Printed from Groundwork. This is the report as it was on {{moment}}.",
+      "draft": "Draft: not shared with {{name}} and not final",
+      "notFinal": "Not final: numbers and comments can still change",
+      "page": "{{title}}, {{period}}. {{state}}, as on {{moment}}"
+    },
+    "status": {
+      "draft": "Only {{name}}'s managers can see this draft. {{name}} can't read it yet.",
+      "shared": "Shared with {{name}} on {{date}}. {{name}} and their managers read the same report.",
+      "commented": "Shared with {{name}} on {{date}}, who has commented. {{name}} and their managers read the same report.",
+      "final": "Final since {{date}}. Its numbers and comments don't change any more.",
+      "live": "Not final yet, so the numbers can still change. If a month is corrected, the new numbers are here at once, for {{name}} and their managers alike."
+    },
+    "notes": {
+      "title": "Before you read the numbers",
+      "people_decide": "People make the decision that this report is for. It shows evidence about skills. It has no score and gives no recommendation.",
+      "measured_before_groundworks_help": "The numbers come from first drafts, before Groundwork's help. What was fixed or learned afterwards on the same piece of work isn't in them.",
+      "other_tools_may_have_been_used": "Other tools may have been used for the work. So the numbers can't show what was done without help.",
+      "junior_has_not_commented": "{{name}} has not commented on this report. That doesn't mean that they agree with it."
+    },
+    "sections": {
+      "skills": "All skills in these months",
+      "strengths": "Strengths",
+      "needs_support": "Needs support"
+    },
+    "skills": {
+      "about": "The skills are in a fixed order, which isn't a ranking. “Not enough evidence yet” is neither good nor bad: too few checks counted to say anything.",
+      "trend": "Trend at the end of {{month}}",
+      "none": "No check has counted for {{name}} in these months, so there are no numbers. That says nothing about how much or how well {{name}} worked.",
+      "names": "These skills were looked at:"
+    },
+    "strengths": {
+      "about": "A fixed rule names a skill here, from the checks of these months alone.",
+      "none": "The rule names no skill here. That isn't a criticism: it needs at least 20 checks with very few problems, or a clear fall in the rate."
+    },
+    "needs_support": {
+      "about": "A fixed rule names a skill here, from the checks of these months alone. It is about the skill in this work, and doesn't say why.",
+      "none": "The rule names no skill here. That isn't a compliment: it needs enough checks for a likely range wholly above 30%, or a clear rise in the rate."
+    },
+    "why": {
+      "strengths": {
+        "level": "Named here because at most 1 in 10 of at least 20 checks found a problem, without a clear rise in the later months.",
+        "change": "Named here because the rate clearly fell from the earlier to the later months."
+      },
+      "needs_support": {
+        "level": "Named here because the whole likely range is above 30%.",
+        "change": "Named here because the rate clearly rose from the earlier to the later months."
+      }
+    },
+    "change": "{{before}} of {{beforeChecks}} checks found a problem in {{beforeMonths}} ({{beforeRate}}%), and {{now}} of {{nowChecks}} in {{nowMonths}} ({{nowRate}}%).",
+    "hardForMany": "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person.",
+    "comment": "{{name}}'s comment on this part",
+    "how": {
+      "title": "How to read these numbers",
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in these months."
+    },
+    "next": {
+      "title": "Next step",
+      "draft": "Read the draft first. {{name}} can read and comment on it once you share it.",
+      "waiting": "You can make this report final once {{name}} has commented, or without a comment from {{moment}} on.",
+      "waitingWhy": "{{name}} has 7 days after sharing to read the report and to answer.",
+      "noComment": "{{name}} hasn't commented. More than 7 days have passed since the report was shared, so you can make it final without a comment. It will say that there is none.",
+      "commented": "{{name}} has commented, so you can make this report final. Read the comments first: they are part of it."
+    },
+    "share": {
+      "open": "Share with {{name}}",
+      "title": "Share this report with {{name}}?",
+      "about": "From then on {{name}} can read the whole report, exactly as you see it, and can comment on each part.",
+      "forever": "You can't take this back, and a shared report can't be deleted.",
+      "then": "It can become final once {{name}} has commented, or 7 days after sharing without a comment.",
+      "tell": "Groundwork doesn't send a message, so tell {{name}} yourself.",
+      "done": "Shared. {{name}} can read the report now."
+    },
+    "final": {
+      "open": "Make final",
+      "title": "Make this report final?",
+      "about": "Its numbers and comments then stay as they are now. {{name}} can't change a comment any more, and the numbers of these months aren't corrected any more.",
+      "forever": "You can't undo this, and a final report can't be deleted.",
+      "who": "{{name}} and their managers can go on reading and printing it. Nobody else can open it in Groundwork.",
+      "noComment": "{{name}} hasn't commented. The final report says so, and that this doesn't mean agreement.",
+      "done": "This report is final now.",
+      "changed": "Nothing was made final, because the report has changed since you opened it. You see the newest version now. Read it, then try again."
+    },
+    "comments": {
+      "title": "Your comments",
+      "what": "You can add what the numbers don't show: what kind of work it was, what was unclear, or what you see differently. You don't have to. Without a comment the report says that this doesn't mean you agree.",
+      "who": "All your managers can read a comment as soon as you save it. Groundwork doesn't send them a message.",
+      "until": "You can change or remove your comments until a manager makes the report final. They can do that as soon as you have saved a comment, so save it when it is ready. Without a comment, they can do it from {{moment}} on.",
+      "untilNow": "You can change or remove your comments until a manager makes the report final. They can do that at any time now, with or without a comment, because more than 7 days have passed since the report was shared.",
+      "final": "The final report has your comments exactly as you wrote them, also when it is printed. It can be passed on, so leave out clients and other people.",
+      "on": "On “{{section}}”",
+      "tooLong_one": "This is {{count}} character too long. A comment can have 2,000.",
+      "tooLong_other": "This is {{count}} characters too long. A comment can have 2,000.",
+      "save": "Save my comments",
+      "saved": "Saved. Your managers can read your comments now.",
+      "removed": "Saved. There is no comment from you in the report now.",
+      "changed": "Not saved yet: your comments were changed in another tab. The report above has the saved ones. Save again to replace them with what is in the boxes here.",
+      "lost": "The report became final before you saved this, so it isn't in the report. You can still copy it from here:"
+    },
+    "madeBy": "Made by {{manager}} on {{date}}. {{firm}}.",
+    "madeByNobody": "Made on {{date}} by a manager who no longer has an account. {{firm}}."
+  },
   "errorPage": {
     "title": "This page couldn't open"
   },
@@ -865,6 +1016,10 @@
     "not_submitted": "Only submitted work can be shared.",
     "text_cleared": "The text of this work has been deleted, so there is nothing left to share.",
     "junior_not_found": "This junior has another manager now, or the address is wrong.",
+    "report_not_found": "This report isn't open to you any more, or the address is wrong.",
+    "report_not_a_draft": "This report was shared already, perhaps from another tab. You see the newest version now.",
+    "report_final": "This report is final already, so nothing was changed. You see the newest version now.",
+    "waiting_for_comment": "This report can't be made final yet: a comment was taken back, or the 7 days aren't over. You see the newest version now.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
     "already_decided": "Another admin has decided about this in the meantime, and that counts. You find it under “Decided”.",

@@ -16,7 +16,7 @@ type Period = NonNullable<Estimate["trend"]["before"]>;
 
 const percent = (fraction: number) => Math.round(fraction * 100);
 /** From the counts: 29 of 200 is 14.5%, but 0.145 * 100 is a little less. */
-const rateOf = ({ problems, opportunities }: { problems: number; opportunities: number }) =>
+export const rateOf = ({ problems, opportunities }: { problems: number; opportunities: number }) =>
   Math.round((problems * 100) / opportunities);
 
 /** "October", or "June to August". A period is at most half a year back, so without a year. */

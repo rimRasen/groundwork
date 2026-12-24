@@ -79,6 +79,7 @@ const List = z.strictObject({
     z.strictObject({
       ...{ id: z.uuid(), junior: Name, from: MonthText, to: MonthText },
       state: z.enum(["draft", "shared", "commented", "final"]),
+      createdAt: z.iso.datetime(),
     }),
   ),
 });

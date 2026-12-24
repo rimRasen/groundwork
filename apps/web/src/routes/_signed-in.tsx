@@ -38,7 +38,7 @@ function SignedInLayout() {
   });
   return (
     <>
-      <header className="border-b px-4 py-3">
+      <header className="border-b px-4 py-3 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2">
           <span className="font-semibold tracking-tight">{t("app.name")}</span>
           <nav aria-label={t("nav.label")}>
@@ -75,7 +75,7 @@ function SignedInLayout() {
           </p>
         )}
       </header>
-      <main className="px-4 py-6">
+      <main className="px-4 py-6 print:p-0">
         <div className="mx-auto max-w-6xl">
           <Outlet />
         </div>

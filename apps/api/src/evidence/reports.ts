@@ -151,6 +151,8 @@ export function listReports(db: Database, person: Person, juniorId?: string) {
     );
     return found.map(({ report, junior }) => ({
       ...{ id: report.id, junior, ...periodOf(report), state: report.state },
+      // Tells two reports about the same months apart.
+      createdAt: report.createdAt,
     }));
   });
 }
