@@ -15,6 +15,7 @@ import {
   hardForEveryone,
   rangeOf,
   wholeMonths,
+  Z_CHANGE_OF_TWO,
 } from "@groundwork/core";
 import { describe, expect, it } from "vitest";
 import { playbook } from "../src/labelled/work.js";
@@ -138,10 +139,10 @@ describe("what tells the juniors apart", () => {
 });
 
 /**
- * An honest limit, calculated exactly and not simulated: a month is compared with the one
- * before as soon as both have 20 checks, and 4 points a month are too little to see there.
+ * Why the trend looks at three months as well (D-028), calculated exactly and not simulated:
+ * 4 points a month are too little to see from one month to the next.
  */
-it("a slow and steady learner is seldom called improving from one month to the next", () => {
+it("a slow and steady learner shows over three months, not from one month to the next", () => {
   const steady = profileOf("steady");
   for (const { id } of playbook.skills) {
     const months = monthsOf(steady, id).map((all) => all.map((one) => one.rate));
@@ -149,10 +150,10 @@ it("a slow and steady learner is seldom called improving from one month to the n
       expect(chanceOfImproving(months[i] as number[], now)).toBeLessThan(0.1);
     }
   }
-  // Three months against three would show it more often than not, in the biggest skill.
+  // Three months against three show it more often than not, in the biggest skill.
   const structure = monthsOf(steady, "comm.structure").map((all) => all.map((one) => one.rate));
   const [before, now] = [structure.slice(0, 3).flat(), structure.slice(3).flat()];
-  expect(chanceOfImproving(before, now)).toBeGreaterThan(0.6);
+  expect(chanceOfImproving(before, now)).toBeGreaterThan(0.5);
 });
 
 function chanceOfImproving(before: number[], now: number[]): number {
@@ -163,6 +164,7 @@ function chanceOfImproving(before: number[], now: number[]): number {
       const label = compare(
         { opportunities: before.length, problems: i },
         { opportunities: now.length, problems: j },
+        Z_CHANGE_OF_TWO,
       );
       if (label === "improving") total += x * y;
     }

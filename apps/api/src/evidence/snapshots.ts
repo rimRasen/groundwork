@@ -23,7 +23,7 @@ import {
   skills,
 } from "../db/schema.js";
 import { logError } from "../errors.js";
-import { estimateSkills } from "./progress.js";
+import { estimateMonth, estimateSkills } from "./progress.js";
 
 /** The table keeps a month as its first day. */
 const firstDay = (month: Month) => wholeMonths(month).from;
@@ -150,9 +150,8 @@ export async function recalculateSnapshots(
   // Without a membership their reports can't be read, so nothing may be changed either.
   if (!(await lockMember(tx, juniorId))) return;
   const written = await tx
-    .select({ id: skillSnapshots.id, month: skillSnapshots.month, key: skills.key })
+    .select({ id: skillSnapshots.id, month: skillSnapshots.month })
     .from(skillSnapshots)
-    .innerJoin(skills, eq(skills.id, skillSnapshots.skillId))
     .where(
       and(
         eq(skillSnapshots.juniorId, juniorId),
@@ -169,19 +168,17 @@ export async function recalculateSnapshots(
   };
   if (isFinal(month)) return;
 
-  for (const { id, key, month: day } of written) {
+  for (const { id, month: day } of written) {
     const at = monthOf(day);
     if (isFinal(at)) continue;
-    const all = await estimateSkills(tx, juniorId, wholeMonths(at), at);
-    const now = all.find(({ skill }) => skill.id === key);
-    if (!now) continue;
-    const { opportunities, problems, trend } = now;
+    const now = await estimateMonth(tx, juniorId, skillId, at);
+    const { opportunities, problems, trend, trendStart } = now;
     if (at === month) {
       await tx
         .update(skillSnapshots)
         .set({ opportunities, problems, trend: trend.label })
         .where(eq(skillSnapshots.id, id));
-    } else if (trend.now && trend.before && trend.before.from <= month) {
+    } else if (trend.label !== "not_enough_evidence" && trendStart <= month) {
       await tx.update(skillSnapshots).set({ trend: trend.label }).where(eq(skillSnapshots.id, id));
     }
   }

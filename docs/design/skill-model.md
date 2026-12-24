@@ -99,33 +99,41 @@ A range touches a band if any part of it falls inside. Naming only single bands 
 
 ### Trend
 
-**Which periods.** Compare this month with the previous month. If either has fewer than 20 checks, compare the last 3 months with the 3 before instead. A junior with less than 6 months of history always gets the month comparison. The choice depends only on the amount of evidence, never on the result.
+**Which periods (D-028).** Two comparisons are possible: this month with the previous one, and the last 3 months with the 3 before.
+
+| Evidence | Compared | Certainty needed |
+|---|---|---|
+| Less than 6 months of history | months | 95% |
+| 6 months or more, but fewer than 20 checks in either month | 3 months | 95% |
+| 6 months or more, and 20 checks or more in both months | both (only months, if the 3 months before have fewer than 5 checks) | 97.5% each |
+
+Single months show a sudden change, three months show slow learning. Looking twice gives chance two tries, so each comparison then has to be more certain. If only one of them finds a trend, that is the trend, and its periods are the ones shown. If they contradict each other: no clear change yet. What is compared depends only on the amount of evidence, never on the result.
 
 **Which label (D-018).** Both periods need `n ≥ 5`; otherwise "not enough evidence". **Improving** or **slipping** needs both:
 
 1. the rate moved by at least 10 percentage points, and
-2. the 95% range of the change excludes zero.
+2. the range of the change excludes zero, at the certainty in the table above.
 
 Otherwise: **no clear change yet**. That doesn't mean nothing changed, only that the evidence can't show it.
 
 The change has to be more certain than the range of a rate (90%), because a false "slipping" is seen by a manager. For a junior whose true rate never changes, a trend then appears in about 1 month in 20 per skill, and in fewer than 1 in 10 in the worst case. With several skills on a page, one false trend somewhere is still likely now and then, so a single month's trend is never a verdict.
 
-The range of the change is Newcombe's method, with 95% Wilson ranges (z = 1.96). With rates `b` (before) and `a` (after), and their Wilson ranges `b_low–b_high` and `a_low–a_high`:
+The range of the change is Newcombe's method, with Wilson ranges of the same certainty (z = 1.96 for 95%, 2.2414 for 97.5%). With rates `b` (before) and `a` (after), and their Wilson ranges `b_low–b_high` and `a_low–a_high`:
 
 - lower end: `(a − b) − √((a − a_low)² + (b_high − b)²)`
 - upper end: `(a − b) + √((a_high − a)² + (b − b_low)²)`
 
 ### What the simulated juniors show (M6.6)
 
-Four simulated juniors with known error rates make about 15 emails and 10 workpapers a month, which gives 12 to 72 checks per skill and month. The reported ranges contain the true rates as often as they should. The trend is another matter. These chances are calculated, not simulated:
+Four simulated juniors with known error rates make about 15 emails and 10 workpapers a month, which gives 12 to 72 checks per skill and month. The reported ranges contain the true rates as often as they should. They also showed that the first trend rule, which compared only months from 20 checks a month on, called a steady learner improving in 5 to 7% of months, about as often as a false trend. D-028 changed that. The chances with 20 to 60 checks a month, calculated and not simulated:
 
-| Junior | True rate of email structure | Chance of "Improving" |
+| Junior, with six months of history | Only months (before) | Both comparisons (now) |
 |---|---|---|
-| Fast learner | 45% → 22% → 11% → 6% | 78% after the second month, then 35% and 18% |
-| Slow but steady | 45% → 25% in six months | 5 to 8% each month, about as often as a false trend |
-| Slow but steady, if 3 months were compared with 3 | the same | 68% |
+| Slow but steady, 45% → 25% in six months: "Improving" | 5–7% | 22–58% |
+| Sudden slip in the last month, 15% → 40%: "Slipping" | 44–88% | 40–87% |
+| Nothing changed: any trend | 2–6% | 2–6% |
 
-So "No clear change yet" is what a slow, steady learner normally reads, although the chart goes down. And more evidence can hide a trend: from 20 checks a month on, months are compared instead of quarters. The rule stays as decided (D-018); changing it needs a new decision.
+So a slow, steady learner still often reads "No clear change yet", although the chart goes down. Fewer than six months of history can't show slow learning at all.
 
 ### Coaching independence (junior only)
 
@@ -149,7 +157,7 @@ Every number has a one-sentence explanation, the same for juniors and managers:
 
 ## Worked examples
 
-All ranges of rates are 90% Wilson intervals, those of changes 95%, rounded to whole percents.
+All ranges of rates are 90% Wilson intervals, those of changes 95% (one comparison), rounded to whole percents.
 
 ### 1. A skill improving over a month
 
@@ -161,7 +169,7 @@ November first drafts:
 
 `n = 20`, `k = 3` → rate **15%**, range **6–32%**. The range touches all three bands → **early signal**, no band.
 
-October: `n = 20`, `k = 10` → 50% (range 33–67%), band **Needs work**. Both months have 20 checks, so months are compared. The rate fell 35 points and the range of the change is −57 to −6 points, which excludes zero → trend **Improving**.
+October: `n = 20`, `k = 10` → 50% (range 33–67%), band **Needs work**. Lena has less than six months of history, so months are compared. The rate fell 35 points and the range of the change is −57 to −6 points, which excludes zero → trend **Improving**.
 
 Had October been 5 of 20 (25%), the fall would be 10 points with a range of −34 to +15 → **no clear change yet**.
 

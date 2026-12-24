@@ -88,7 +88,7 @@ Runs on the 1st of each month at 04:00 UTC (`apps/api/src/evidence/snapshots.ts`
 - **One row per junior and skill for each finished month**, with zeros when there was no evidence. So "nothing happened" and "not written yet" look different, and evidence that arrives later can't add a row.
 - **A written month is frozen**: once a junior has any row for it, no later run adds or changes one, whatever happens to evidence, rules or skills.
 - **It catches up** on every missing month, back to the month the junior joined, or to their first evidence if that is older (simulated history). Evidence is kept as long as the account, so there is no other limit.
-- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where it compares with that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
+- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where one of its comparisons includes that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
 - **Reading reports:** no policy lets a job read `readiness_reports`. For that one query it also sets `app.user_id` to the junior, who can read their own final reports.
 
 ### Simulated history (M6.6)
