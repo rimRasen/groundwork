@@ -17,6 +17,7 @@
     "db:generate": "pnpm --filter @groundwork/api db:generate",
     "test:e2e": "pnpm --filter @groundwork/web test:e2e",
     "eval:checker": "pnpm --filter @groundwork/api eval:checker",
+    "eval:coaching": "pnpm --filter @groundwork/api eval:coaching",
     "seed": "pnpm --filter @groundwork/api seed",
     "job": "pnpm --filter @groundwork/api job"
   },

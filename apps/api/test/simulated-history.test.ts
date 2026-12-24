@@ -3,11 +3,14 @@
  * two juniors, two months. That the whole one says the truth: simulation/estimates.test.ts.
  */
 import { readFileSync } from "node:fs";
+import { followUps, horizons, type RuleHistory, summarize } from "@groundwork/core";
 import { and, eq, like, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createHistory, emailOf, removeHistory } from "../simulation/history.js";
+import { createHistory, emailOf, plannedCoaching, removeHistory } from "../simulation/history.js";
 import { PROFILES, type Profile } from "../simulation/profiles.js";
+import { asSystem } from "../src/db/request.js";
 import * as s from "../src/db/schema.js";
+import { readHistories } from "../src/evidence/lasting.js";
 import { myProgress } from "../src/evidence/progress.js";
 import { parseRegister } from "../src/firm/register.js";
 import { playbook } from "../src/labelled/work.js";
@@ -117,6 +120,27 @@ describe("the simulated history", () => {
       ({ author }) => author === "junior",
     );
     expect(typed.length).toBeGreaterThan(0);
+  });
+
+  /** So what simulation/forgetting.test.ts says about the plan is true for the database. */
+  it("gives the same follow-ups after coaching as the plan", async () => {
+    const summaryOf = (histories: RuleHistory[]) =>
+      horizons.map((horizon) =>
+        summarize(
+          histories.flatMap((one) => followUps(one, NOW)),
+          horizon,
+        ),
+      );
+    const stored = await asSystem(firm.main.db, history.organizationId, readHistories);
+    for (const [i, { person, items }] of history.juniors.entries()) {
+      const own = stored.filter(({ juniorId }) => juniorId === person.user.id);
+      // In the same order, or the last digits of the sums differ.
+      const planned = plannedCoaching(profiles[i] as Profile, items, NOW).sort((a, b) =>
+        a.rule < b.rule ? -1 : 1,
+      );
+      expect(summaryOf(own)).toEqual(summaryOf(planned));
+      expect(summaryOf(own)[0]?.answered).toBeGreaterThan(5);
+    }
   });
 
   it("has month-end numbers from each junior's first month on, equal to the page's", async () => {
