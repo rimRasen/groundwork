@@ -1,0 +1,71 @@
+id: W52
+note: Differences cancel out in the total, but the conclusion names both. Compare the item where such
+  differences are denied.
+engagement: TWB-FY26
+file: W52.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: L-1
+    title: Bank loan
+    objective: To confirm that the bank loan at 31 December 2026 is complete and correctly split between amounts
+      due within one year and later, by agreeing it to the bank letter and the repayment schedule.
+  lines:
+  - description: Due within one year
+    source: Repayment schedule
+    per_client: 24000
+    per_audit: 30000
+    difference: -6000
+    tick: X
+  - description: Due after one year
+    source: Repayment schedule
+    per_client: 126000
+    per_audit: 120000
+    difference: 6000
+    tick: X
+  totals:
+    per_client: 150000
+    per_audit: 150000
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 150000
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'The total loan agrees to the bank letter, but the split does not. €6,000 is shown as long-term
+    although it falls due in December 2027: the client used the old repayment schedule from before the change
+    in October. The two lines differ by +€6,000 and −€6,000 for the same reason. We proposed a
+    reclassification and it was accepted. After it, the loan of €150,000 at 31 December 2026 is complete and
+    correctly split.'
+  signoff:
+    preparer:
+      initials: OH
+      date: 21.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

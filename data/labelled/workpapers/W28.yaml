@@ -1,0 +1,81 @@
+id: W28
+note: Right amount, cause and action, wrong direction. The criterion asks that the conclusion is consistent
+  with the exception.
+engagement: TWB-FY26
+file: W28.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: J-3
+    title: Discounts and rebates
+    objective: To confirm that customer rebates for 2026 are complete and accurate by recalculating them from the
+      signed agreements and the annual sales per customer.
+  lines:
+  - description: Harbour Foods Ltd, 2%
+    source: Agreement 2026, sales report
+    per_client: 8420
+    per_audit: 8420
+    difference: 0
+    tick: R
+  - description: Greenway Stores, 1.5%
+    source: Agreement 2026, sales report
+    per_client: 4365
+    per_audit: 5820
+    difference: -1455
+    tick: X
+  - description: Quayside Hotel, 1%
+    source: Agreement 2026, sales report
+    per_client: 730
+    per_audit: 730
+    difference: 0
+    tick: R
+  totals:
+    per_client: 13515
+    per_audit: 14970
+    difference: -1455
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 13515
+    tick: T
+  unreconciled: -1455
+  legend:
+  - symbol: R
+    meaning: 'Recalculated: annual sales times rate in agreement'
+  - symbol: X
+    meaning: Recalculation differs (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The rebate for Greenway Stores is overstated by €1,455 because the client applied 1.5% although
+    the agreement gives 2% from July. We have proposed to correct it. After the correction customer rebates of
+    €14,970 for 2026 are complete and accurate.
+  signoff:
+    preparer:
+      initials: CM
+      date: 27.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The client's figure is lower than ours (4,365 against 5,820), so the rebate is understated. The
+      conclusion says overstated.

@@ -1,0 +1,85 @@
+id: W62
+note: Everything about the exception is there except its amount.
+engagement: TWB-FY26
+file: W62.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-2
+    title: Inventory count attendance
+    objective: To confirm the existence of inventory at 31 December 2026 by attending the count, recounting a
+      sample and comparing our figures with the count sheets.
+  lines:
+  - description: Finished loaves, frozen
+    source: Count sheet 9
+    per_client: 4120
+    per_audit: 4120
+    difference: 0
+    tick: ✓
+  - description: Pastry, frozen
+    source: Count sheet 9
+    per_client: 6875
+    per_audit: 6515
+    difference: 360
+    tick: X
+  - description: Cake boxes
+    source: Count sheet 7
+    per_client: 1890
+    per_audit: 1890
+    difference: 0
+    tick: ✓
+  - description: Chocolate
+    source: Count sheet 4
+    per_client: 6240
+    per_audit: 6240
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 19125
+    per_audit: 18765
+    difference: 360
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 19125
+    tick: T
+  unreconciled: 360
+  legend:
+  - symbol: ✓
+    meaning: Recounted by us and agreed to count sheet, valued at listing price
+  - symbol: X
+    meaning: Our recount differs (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the stock listing behind B-1
+  conclusion: The count was well organised and staff followed the instructions. For frozen pastry we counted
+    three trays fewer than the sheet; the warehouse manager recounted with us and corrected the sheet on the
+    spot. Inventory in our sample of €18,765 at 31 December 2026 exists.
+  signoff:
+    preparer:
+      initials: CM
+      date: 04.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The pastry exception is explained and corrected, but its amount (€360) is not stated, only "three trays".

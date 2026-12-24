@@ -1,0 +1,77 @@
+id: W30
+note: The answer to the objective is "yes, it is overvalued"; the corrected amount follows.
+engagement: TWB-FY26
+file: W30.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: Obsolete inventory
+    objective: To assess whether slow-moving packaging at 31 December 2026 is overvalued by comparing quantities
+      on hand with usage in the last six months.
+  lines:
+  - description: Christmas boxes 2026
+    source: Usage report H2 2026
+    per_client: 2150
+    per_audit: 0
+    difference: 2150
+    tick: X
+  - description: Paper bags, old logo
+    source: Usage report H2 2026
+    per_client: 780
+    per_audit: 390
+    difference: 390
+    tick: X
+  - description: Bread bags, standard
+    source: Usage report H2 2026
+    per_client: 4310
+    per_audit: 4310
+    difference: 0
+    tick: U
+  totals:
+    per_client: 7240
+    per_audit: 4700
+    difference: 2540
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 7240
+    tick: T
+  unreconciled: 2540
+  legend:
+  - symbol: U
+    meaning: "Quantity compared with six months' usage: used up within that time"
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the stock listing behind B-1
+  conclusion: Slow-moving packaging is overvalued by €2,540. The Christmas boxes (€2,150) carry the year 2026
+    and can't be sold again. The bags with the old logo are used only in the Station Road shop, and at that
+    rate half of them (€390) will be thrown away. We proposed writing off both; Ben Clarke agreed and posted
+    it on 21 January. The corrected value of €4,700 is supported.
+  signoff:
+    preparer:
+      initials: LF
+      date: 22.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

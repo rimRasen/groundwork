@@ -1,0 +1,79 @@
+id: W44
+note: 'Debatable: the rule''s statement asks only for the balance and the aim, the criterion also for "how".
+  Labelled by the criterion.'
+engagement: TWB-FY26
+file: W44.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-1
+    title: Accrued bonuses
+    objective: To confirm that the accrued bonuses at 31 December 2026 are complete and accurate.
+  lines:
+  - description: Shop managers (4)
+    source: Bonus letters Nov 2026
+    per_client: 6400
+    per_audit: 6400
+    difference: 0
+    tick: ✓
+  - description: Production lead
+    source: Bonus letter Nov 2026
+    per_client: 2500
+    per_audit: 2500
+    difference: 0
+    tick: ✓
+  - description: Finance team (3)
+    source: Bonus letters Nov 2026
+    per_client: 3000
+    per_audit: 4200
+    difference: -1200
+    tick: X
+  totals:
+    per_client: 11900
+    per_audit: 13100
+    difference: -1200
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 11900
+    tick: T
+  unreconciled: -1200
+  legend:
+  - symbol: ✓
+    meaning: Agreed to signed bonus letter
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: "The finance team's bonus is €1,200 too low: Ben Clarke's own letter was signed on 18 December,
+    after the accrual had been calculated. Rachel Moore confirmed it and the entry has been made in the final
+    ledger. With this, accrued bonuses of €13,100 at 31 December 2026 are complete and accurate."
+  signoff:
+    preparer:
+      initials: LF
+      date: 20.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-02
+    location: wp.header.objective
+    detail: Balance and assertions are there, but not how they are tested. The criterion asks for all three.

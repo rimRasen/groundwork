@@ -1,0 +1,77 @@
+id: W96
+note: An X without a difference in amounts, explained with the amount affected and what was done instead.
+engagement: TWB-FY26
+file: W96.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: G-1
+    title: Fixed asset additions
+    objective: To confirm that fixed asset additions in 2026 exist and are recorded at cost by inspecting the
+      assets and agreeing cost to invoices.
+  lines:
+  - description: Deck oven, line 2
+    source: Invoice Ferrand 2207
+    per_client: 38500
+    per_audit: 38500
+    difference: 0
+    tick: X
+  - description: Proving cabinet
+    source: Invoice Ferrand 2402
+    per_client: 8900
+    per_audit: 8900
+    difference: 0
+    tick: ✓
+  - description: Shop counter, High Street
+    source: Invoice Lowe Joinery 56
+    per_client: 5250
+    per_audit: 5250
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 52650
+    per_audit: 52650
+    difference: 0
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 52650
+    tick: T
+  unreconciled: 0
+  legend:
+  - symbol: ✓
+    meaning: Asset inspected on 14 January, cost agreed to invoice
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: "The deck oven (€38,500) is marked X although its cost agrees: on our visit it was at the
+    manufacturer for a warranty repair, so we couldn't inspect it. Instead we agreed the serial number to the
+    collection note and a photo sent by Ferrand Equipment. That is enough evidence for us. Fixed asset
+    additions of €52,650 in 2026 exist and are recorded at cost."
+  signoff:
+    preparer:
+      initials: CM
+      date: 18.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

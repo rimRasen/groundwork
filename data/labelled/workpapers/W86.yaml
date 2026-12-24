@@ -1,0 +1,81 @@
+id: W86
+note: Explanation and overall conclusion contradict each other.
+engagement: TWB-FY26
+file: W86.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: F-2
+    title: Search for unrecorded liabilities
+    objective: To confirm that all liabilities for goods and services received before 31 December 2026 are
+      recorded, by reading supplier invoices received in January.
+  lines:
+  - description: Castlegate Flour Mills
+    source: Invoice 88213
+    per_client: 0
+    per_audit: 3240
+    difference: -3240
+    tick: X
+  - description: Dunmore Roofing
+    source: Invoice 131
+    per_client: 0
+    per_audit: 5750
+    difference: -5750
+    tick: X
+  - description: Brightwater Energy
+    source: Meter bill Dec 2026
+    per_client: 2980
+    per_audit: 2980
+    difference: 0
+    tick: ✓
+  totals:
+    per_client: 2980
+    per_audit: 11970
+    difference: -8990
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 2980
+    tick: T
+  unreconciled: -8990
+  legend:
+  - symbol: ✓
+    meaning: Agreed to invoice and accruals listing
+  - symbol: X
+    meaning: Not recorded at year end (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: 'Two invoices for December were not recorded: Castlegate Flour Mills €3,240 (delivered 29
+    December) and Dunmore Roofing €5,750 (work finished 22 December). The client booked them in January when
+    the invoices arrived. Liabilities tested of €2,980 at 31 December 2026 are fully recorded and nothing is
+    missing.'
+  signoff:
+    preparer:
+      initials: AT
+      date: 19.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The two unrecorded invoices are explained, but the conclusion then says nothing is missing, and there
+      is no word on an adjustment.

@@ -1,0 +1,82 @@
+id: W98
+note: Classification error, corrected; the conclusion is limited to the corrected amount.
+engagement: TWB-FY26
+file: W98.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: K-1
+    title: Repairs and maintenance expense
+    objective: To verify that repairs and maintenance expense for 2026 is accurate and correctly classified as
+      expense, by inspecting the invoices for all items over €2,000.
+  lines:
+  - description: Oven service contract
+    source: Invoice Ferrand 2350
+    per_client: 7200
+    per_audit: 7200
+    difference: 0
+    tick: I
+  - description: Roof repair
+    source: Invoice Dunmore 118
+    per_client: 5480
+    per_audit: 5480
+    difference: 0
+    tick: I
+  - description: New proving cabinet
+    source: Invoice Ferrand 2402
+    per_client: 8900
+    per_audit: 0
+    difference: 8900
+    tick: X
+  - description: Van repairs
+    source: Invoice Quay Garage 77
+    per_client: 2640
+    per_audit: 2640
+    difference: 0
+    tick: I
+  totals:
+    per_client: 24220
+    per_audit: 15320
+    difference: 8900
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 24220
+    tick: T
+  unreconciled: 8900
+  legend:
+  - symbol: I
+    meaning: 'Inspected invoice: amount, date and nature of the work'
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the general ledger account behind B-1
+  conclusion: An €8,900 proving cabinet was expensed although it is a new asset with a useful life of ten years.
+    The client has reclassified it to fixed assets following our proposed entry. The remaining repairs and
+    maintenance expense tested, €15,320 for 2026, is accurate and correctly classified.
+  signoff:
+    preparer:
+      initials: CM
+      date: 26.01.2027
+    reviewer:
+      initials: TR
+      date: 29.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

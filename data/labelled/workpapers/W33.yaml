@@ -1,0 +1,78 @@
+id: W33
+note: 'Negative conclusion: the objective was not met, and it says so with amounts. The exception is disputed
+  by the client but fully explained.'
+engagement: TWB-FY26
+file: W33.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-2
+    title: Allowance for doubtful debts
+    objective: To confirm that the allowance for doubtful debts at 31 December 2026 is adequate by looking at
+      receipts after year end and the client's correspondence for every balance over 60 days.
+  lines:
+  - description: Corner Bakehouse
+    source: Letter from administrator 09.01.27
+    per_client: 0
+    per_audit: 1450
+    difference: -1450
+    tick: X
+  - description: Old Mill Tearooms
+    source: Receipts Jan 2027
+    per_client: 1100
+    per_audit: 1100
+    difference: 0
+    tick: R
+  - description: Seaview Kiosk
+    source: Payment plan Nov 2026
+    per_client: 3100
+    per_audit: 3100
+    difference: 0
+    tick: R
+  totals:
+    per_client: 4200
+    per_audit: 5650
+    difference: -1450
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 4200
+    tick: T
+  unreconciled: -1450
+  legend:
+  - symbol: R
+    meaning: Compared with receipts up to 20 January and with letters on file
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: The allowance of €4,200 is not adequate. Corner Bakehouse went into administration on 9 January
+    and nothing had been set aside for its €1,450. The client disagrees, because it expects to be paid in
+    part; the administrator's letter gives no such indication. We have kept the €1,450 as a proposed
+    adjustment and passed it to Tomás Reyes. The allowance should be €5,650.
+  signoff:
+    preparer:
+      initials: SW
+      date: 22.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

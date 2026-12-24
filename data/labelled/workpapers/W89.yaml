@@ -1,0 +1,87 @@
+id: W89
+note: Two exceptions, one explained well and the other left out. "Checked to the signed reply" names what the
+  figure was compared with.
+engagement: TWB-FY26
+file: W89.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: D-3
+    title: Receivables confirmations
+    objective: To confirm that the customer balances selected at 31 December 2026 exist and are recorded at the
+      right amount by comparing them with replies received directly from the customers.
+  lines:
+  - description: Harbour Foods Ltd
+    source: Reply dated 07.01.27
+    per_client: 48200
+    per_audit: 48200
+    difference: 0
+    tick: C
+  - description: Greenway Stores
+    source: Reply dated 08.01.27
+    per_client: 35600
+    per_audit: 34150
+    difference: 1450
+    tick: X
+  - description: Millbank Cafés
+    source: Reply dated 11.01.27
+    per_client: 22900
+    per_audit: 22900
+    difference: 0
+    tick: C
+  - description: Quayside Hotel
+    source: Reply dated 11.01.27
+    per_client: 9340
+    per_audit: 9020
+    difference: 320
+    tick: X
+  totals:
+    per_client: 116040
+    per_audit: 114270
+    difference: 1770
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 116040
+    tick: T
+  unreconciled: 1770
+  legend:
+  - symbol: C
+    meaning: Checked to the signed reply that came directly from the customer
+  - symbol: X
+    meaning: Reply shows a different balance (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the selected balances in the ledger behind the trial balance (B-1)
+  conclusion: 'Four of four customers replied. Greenway Stores confirmed €1,450 less than the ledger: it had
+    deducted a payment sent on 30 December that reached the client on 4 January. We saw the receipt on the
+    January bank statement, so no adjustment is needed. On this basis the selected receivables of €116,040 at
+    31 December 2026 exist and are recorded at the right amount.'
+  signoff:
+    preparer:
+      initials: SW
+      date: 13.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: The €320 difference on Quayside Hotel (marked X) is not mentioned; only Greenway Stores is explained.

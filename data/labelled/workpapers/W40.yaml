@@ -1,0 +1,77 @@
+id: W40
+note: Tiny difference and a very short overall conclusion; both complete. The amount concluded on is the
+  counted total.
+engagement: TWB-FY26
+file: W40.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: C-3
+    title: Petty cash
+    objective: To confirm that petty cash at 31 December 2026 exists by counting it with the cashier and agreeing
+      the count to the petty cash book.
+  lines:
+  - description: Shop float, High Street
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 400
+    difference: 0
+    tick: N
+  - description: Shop float, Station Road
+    source: Count sheet 31.12.26
+    per_client: 400
+    per_audit: 385
+    difference: 15
+    tick: X
+  - description: Office tin
+    source: Count sheet 31.12.26
+    per_client: 450
+    per_audit: 450
+    difference: 0
+    tick: N
+  totals:
+    per_client: 1250
+    per_audit: 1235
+    difference: 15
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 1250
+    tick: T
+  unreconciled: 15
+  legend:
+  - symbol: N
+    meaning: Notes and coins counted by us with the cashier present
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Station Road was €15 short on the count. The cashier found the missing receipt for window cleaning
+    the same afternoon and we inspected it; the client has booked it, nothing further to do. Petty cash of
+    €1,235 at 31 December 2026 exists.
+  signoff:
+    preparer:
+      initials: LF
+      date: 05.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

@@ -1,0 +1,80 @@
+id: W91
+note: A difference that disappears once explained; the €20 rest is also covered, so nothing is left open.
+engagement: TWB-FY26
+file: W91.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: ''
+    reference: J-2
+    title: Revenue by customer group
+    objective: To assess whether 2026 revenue is accurate and complete by comparing it with an expectation built
+      from delivery volumes and price lists.
+  lines:
+  - description: Supermarkets
+    source: Volume report 2026
+    per_client: 812400
+    per_audit: 805900
+    difference: 6500
+    tick: X
+  - description: Hotels and cafés
+    source: Volume report 2026
+    per_client: 344700
+    per_audit: 344700
+    difference: 0
+    tick: E
+  - description: Own shops
+    source: Till reports 2026
+    per_client: 268150
+    per_audit: 268150
+    difference: 0
+    tick: E
+  totals:
+    per_client: 1425250
+    per_audit: 1418750
+    difference: 6500
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 1425250
+    tick: T
+  unreconciled: 6500
+  legend:
+  - symbol: E
+    meaning: Compared with volume times list price, within the 1% range set in A-1
+  - symbol: X
+    meaning: Outside the expected range (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: Supermarket revenue is €6,500 above our expectation. The price rise of 1 November was not in the
+    list we used; applying it to November and December volumes gives €6,480, and the last €20 is rounding of
+    prices. We agreed the new prices to the signed letters. No adjustment is needed. Revenue of €1,425,250 for
+    2026 is accurate and complete.
+  signoff:
+    preparer:
+      initials: SW
+      date: 25.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-REF-01
+    location: wp.header
+    detail: Period end is blank.

@@ -1,0 +1,77 @@
+id: W60
+note: The exception's amount is written in words. Legend entry R starts with "OK" but describes a
+  recalculation. The objective reads like a working step but has balance, method and aim.
+engagement: TWB-FY26
+file: W60.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: H-3
+    title: Social security payable
+    objective: December gross pay times the 2026 rates should give the social security the client owed at 31
+      December 2026. Recalculate it and agree it to the January payment to show that the balance is accurate.
+  lines:
+  - description: Employer part
+    source: Payroll run Dec 2026
+    per_client: 10890
+    per_audit: 10890
+    difference: 0
+    tick: R
+  - description: Employee part
+    source: Payroll run Dec 2026
+    per_client: 7425
+    per_audit: 7425
+    difference: 0
+    tick: R
+  - description: Late-payment charge
+    source: Letter 14.12.26
+    per_client: 0
+    per_audit: 185
+    difference: -185
+    tick: X
+  totals:
+    per_client: 18315
+    per_audit: 18500
+    difference: -185
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 18315
+    tick: T
+  unreconciled: -185
+  legend:
+  - symbol: R
+    meaning: 'OK after recalculation: gross pay times the 2026 rate, and agreed to the payment of 15 January'
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to trial balance (B-1)
+  conclusion: A late-payment charge of one hundred and eighty-five euros from the letter of 14 December was not
+    recorded. The client missed the letter and has now booked it in January; since it is clearly trivial we
+    leave 2026 unchanged. Social security payable of €18,315 at 31 December 2026 is otherwise accurate.
+  signoff:
+    preparer:
+      initials: SW
+      date: 21.01.2027
+    reviewer:
+      initials: ''
+      date: ''
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations: []

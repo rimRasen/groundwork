@@ -1,0 +1,87 @@
+id: W70
+note: 'Netting hides two larger differences: the criterion asks for the amount of each exception.'
+engagement: TWB-FY26
+file: W70.xlsx
+sheet:
+  header:
+    client: Tidewater Bakeries Ltd
+    period_end: 31.12.2026
+    reference: E-1
+    title: Inventory valuation
+    objective: To confirm that raw materials at 31 December 2026 are valued at cost by agreeing unit prices to the
+      last purchase invoices before year end.
+  lines:
+  - description: Strong white flour
+    source: Invoice Castlegate 87990
+    per_client: 7380
+    per_audit: 7380
+    difference: 0
+    tick: ✓
+  - description: Butter
+    source: Invoice Penrose 4419
+    per_client: 9490
+    per_audit: 8960
+    difference: 530
+    tick: X
+  - description: Dried fruit
+    source: Invoice Solano 311
+    per_client: 5120
+    per_audit: 5120
+    difference: 0
+    tick: ✓
+  - description: Chocolate
+    source: Invoice Solano 318
+    per_client: 6240
+    per_audit: 6710
+    difference: -470
+    tick: X
+  totals:
+    per_client: 28230
+    per_audit: 28170
+    difference: 60
+    tick: ^
+  trial_balance:
+    reference: B-1
+    amount: 28230
+    tick: T
+  unreconciled: 60
+  legend:
+  - symbol: ✓
+    meaning: Unit price agreed to invoice and multiplied by the counted quantity
+  - symbol: X
+    meaning: Exception noted (see conclusion)
+  - symbol: ^
+    meaning: Footed
+  - symbol: T
+    meaning: Agreed to the stock listing behind B-1
+  conclusion: Two prices were out of date, which gives a net difference of €60. This is clearly trivial (A-2)
+    and no adjustment is proposed. Raw materials tested of €28,230 at 31 December 2026 are valued at cost.
+  signoff:
+    preparer:
+      initials: LF
+      date: 19.01.2027
+    reviewer:
+      initials: LF
+      date: 19.01.2027
+labels:
+  opportunities:
+  - WP-REF-01
+  - WP-REF-02
+  - WP-REF-03
+  - WP-SIGN-01
+  - WP-SIGN-02
+  - WP-TICK-01
+  - WP-TICK-02
+  - WP-ACC-01
+  - WP-ACC-02
+  - WP-ACC-03
+  - WP-CONC-01
+  - WP-CONC-02
+  - WP-CONC-03
+  violations:
+  - rule: WP-SIGN-02
+    location: wp.signoff.reviewer
+    detail: Reviewer fields filled in by the preparer (LF).
+  - rule: WP-CONC-03
+    location: wp.conclusion
+    detail: Only the net €60 is given. The two exceptions of €530 (butter) and −€470 (chocolate) are not stated.
