@@ -13,7 +13,9 @@ import {
   compare,
   estimate,
   hardForEveryone,
+  type ReadinessList,
   rangeOf,
+  readinessOf,
   wholeMonths,
   Z_CHANGE_OF_TWO,
 } from "@groundwork/core";
@@ -135,6 +137,48 @@ describe("what tells the juniors apart", () => {
       return hardForEveryone(perJunior.map(countsOf));
     });
     expect(hard.map(({ id }) => id)).toEqual([HARD_RULE]);
+  });
+});
+
+/** The readiness report (M7.4) over all of a junior's months. */
+describe("a readiness report of each junior", () => {
+  const listsOf = (key: Profile["key"]) => {
+    const lists: Record<ReadinessList, string[]> = { strengths: [], needsSupport: [] };
+    for (const { id } of playbook.skills) {
+      const months = monthsOf(profileOf(key), id).map((all, i) => ({
+        month: MONTHS[i] as string,
+        ...countsOf(all),
+      }));
+      const { list } = readinessOf(months);
+      if (list) lists[list].push(id);
+    }
+    return lists;
+  };
+
+  // The rule everybody fails belongs to this skill, so it is on everyone's list.
+  const FOR_ALL = "wp.tickmarks";
+
+  it("names most skills of the fast learner as strengths", () => {
+    const { strengths, needsSupport } = listsOf("fast");
+    expect(strengths.length).toBeGreaterThanOrEqual(6);
+    expect(needsSupport).toEqual([FOR_ALL]);
+  });
+
+  it("names the skill that stays where it was for the one who plateaus, and no other", () => {
+    const { strengths, needsSupport } = listsOf("plateau");
+    expect(needsSupport.sort()).toEqual(["comm.structure", FOR_ALL]);
+    expect(strengths.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("names only the hard rule's skill for the one who is good at the rest", () => {
+    const { strengths, needsSupport } = listsOf("hard-rule");
+    expect(needsSupport).toEqual([FOR_ALL]);
+    expect(strengths.length).toBeGreaterThan(0);
+  });
+
+  it("names more to support than strengths for the slow and steady one", () => {
+    const { strengths, needsSupport } = listsOf("steady");
+    expect(needsSupport.length).toBeGreaterThan(strengths.length);
   });
 });
 

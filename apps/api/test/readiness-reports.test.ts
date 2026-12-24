@@ -1,0 +1,808 @@
+/**
+ * Readiness reports (M7.4): what they say, who may read and change them in which state, and
+ * that the database refuses the rest by itself. The raw answers are compared with a list of
+ * every field, so one for a score or a recommendation fails here. How a skill gets into a
+ * list is tested in packages/core.
+ */
+import { addMonths, lastFinishedMonth, wholeMonths } from "@groundwork/core";
+import { and, eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { z } from "zod";
+import type { Person } from "../src/auth/auth.js";
+import type { Database } from "../src/db/client.js";
+import { asPerson, asSystem, type CanTransact, type Transaction } from "../src/db/request.js";
+import * as s from "../src/db/schema.js";
+import { finalizeReport } from "../src/evidence/reports.js";
+import { recalculateSnapshots } from "../src/evidence/snapshots.js";
+import { createTestFirm, type Who } from "./firm.js";
+
+const firm = createTestFirm("readiness-reports");
+const { db } = firm.owner;
+const NOBODY = "00000000-0000-4000-8000-000000000000";
+const TO = lastFinishedMonth(new Date());
+const FROM = addMonths(TO, -4);
+const PERIOD = { from: FROM, to: TO };
+
+// --- Every field a report may have ----------------------------------------------------------
+
+const MonthText = z.string().regex(/^\d{4}-\d{2}$/);
+const Moment = z.iso.datetime().nullable();
+const Name = z.strictObject({ id: z.uuid(), name: z.string() });
+const Skill = z.strictObject({ id: z.string(), area: z.string(), name: z.string() });
+const counts = { opportunities: z.number().int(), problems: z.number().int() };
+const Range = z.strictObject({ low: z.number(), high: z.number() }).nullable();
+const Period = z.strictObject({ from: MonthText, to: MonthText, ...counts, rate: z.number() });
+const numbers = { ...counts, rate: z.number().nullable(), range: Range };
+const label = z.enum([
+  ...(["strong", "strong_or_developing", "developing", "developing_or_needs_work"] as const),
+  ...(["needs_work", "early_signal", "not_enough_evidence"] as const),
+]);
+const Statement = z.strictObject({
+  ...{ skill: Skill, ...numbers, label, reason: z.enum(["level", "change"]) },
+  change: z
+    .strictObject({ label: z.enum(["improving", "slipping"]), before: Period, now: Period })
+    .nullable(),
+});
+const Report = z.strictObject({
+  ...{ id: z.uuid(), junior: Name, manager: Name.nullable(), from: MonthText, to: MonthText },
+  state: z.enum(["draft", "shared", "commented", "final"]),
+  // Always there, in every state (D-016, D-020).
+  notes: z.tuple(
+    [
+      z.literal("measured_before_groundworks_help"),
+      z.literal("other_tools_may_have_been_used"),
+      z.literal("people_decide"),
+    ],
+    z.literal("junior_has_not_commented"),
+  ),
+  skills: z.array(
+    z.strictObject({
+      ...{ skill: Skill, ...numbers, label },
+      trend: z.strictObject({
+        label: z.enum(["improving", "slipping", "no_clear_change", "not_enough_evidence"]),
+        ...{ now: Period.nullable(), before: Period.nullable() },
+      }),
+      months: z.array(z.strictObject({ month: MonthText, ...numbers })),
+    }),
+  ),
+  ...{ strengths: z.array(Statement), needsSupport: z.array(Statement) },
+  comments: z.array(
+    z.strictObject({ section: z.enum(["skills", "strengths", "needs_support"]), text: z.string() }),
+  ),
+  questions: z.tuple([]),
+  ...{ createdAt: Moment, sharedAt: Moment, finalizedAt: Moment },
+});
+type Report = z.infer<typeof Report>;
+const List = z.strictObject({
+  reports: z.array(
+    z.strictObject({
+      ...{ id: z.uuid(), junior: Name, from: MonthText, to: MonthText },
+      state: z.enum(["draft", "shared", "commented", "final"]),
+    }),
+  ),
+});
+
+// --- The firm -------------------------------------------------------------------------------
+
+const skill: Record<string, string> = {};
+/** Rows of one junior and skill, one [problems, opportunities] for each month up to `TO`. */
+async function freeze(juniorId: string, key: string, all: [number, number][]) {
+  await db.insert(s.skillSnapshots).values(
+    all.map(([problems, opportunities], i) => ({
+      ...{ organizationId: firm.organizationId, juniorId, skillId: skill[key] ?? "" },
+      month: `${addMonths(TO, i + 1 - all.length)}-01`,
+      ...{ problems, opportunities, trend: "no_clear_change" as const },
+    })),
+  );
+}
+const five = (one: [number, number]) => Array.from({ length: 5 }, () => one);
+const inFirm = (
+  table: typeof s.skillSnapshots | typeof s.readinessReports | typeof s.evidenceEvents,
+) => eq(table.organizationId, firm.organizationId);
+
+beforeAll(async () => {
+  await firm.setUp();
+  for (const key of ["comm.clarity", "comm.tone", "wp.sources", "wp.ticks"]) {
+    const [row] = await db
+      .insert(s.skills)
+      .values({
+        organizationId: firm.organizationId,
+        key,
+        area: "Area",
+        name: key,
+        description: "",
+      })
+      .returning();
+    skill[key] = row?.id ?? "";
+  }
+});
+afterAll(() => firm.tearDown());
+beforeEach(async () => {
+  for (const table of [s.readinessReports, s.skillSnapshots, s.evidenceEvents]) {
+    await db.delete(table).where(inFirm(table));
+  }
+  await freeze(firm.ids.junior, "comm.clarity", five([0, 20]));
+  await freeze(firm.ids.junior, "comm.tone", five([12, 20]));
+  await freeze(firm.ids.junior, "wp.sources", five([0, 0]));
+  await freeze(firm.ids.junior, "wp.ticks", [
+    [0, 0],
+    [0, 0],
+    [0, 0],
+    [0, 1],
+    [2, 2],
+  ]);
+});
+
+const json = async <T>(res: Response, status = 200) => {
+  expect(res.status).toBe(status);
+  return (await res.json()) as T;
+};
+const refused = async (res: Response, status: number, code: string, details = {}) =>
+  expect(await json(res, status)).toEqual({ error: { code, ...details } });
+
+const create = (who: Who = "manager", period: object = PERIOD, id = firm.ids.junior) =>
+  firm.call(who, "POST", `/team/juniors/${id}/reports`, period);
+const draft = async (period: object = PERIOD, id?: string) =>
+  (await json<{ id: string }>(await create("manager", period, id), 201)).id;
+const share = (id: string, who: Who = "manager") => firm.call(who, "POST", `/reports/${id}/share`);
+const finalize = (id: string, who: Who = "manager") =>
+  firm.call(who, "POST", `/reports/${id}/finalize`);
+const COMMENTS = [{ section: "needs_support", text: "I had few chances in October." }];
+const comment = (id: string, comments: object[] = COMMENTS, who: Who = "junior") =>
+  firm.call(who, "PUT", `/reports/${id}/comments`, { comments });
+const open = (id: string, who: Who = "manager") => firm.call(who, "GET", `/reports/${id}`);
+const read = async (id: string, who: Who = "manager") => json<Report>(await open(id, who));
+
+type State = Report["state"];
+/** A report that got to this state through the API. */
+async function reportIn(state: State) {
+  const id = await draft();
+  if (state !== "draft") await json(await share(id));
+  if (state === "commented" || state === "final") await json(await comment(id));
+  if (state === "final") await json(await finalize(id));
+  return id;
+}
+/** As if it had been shared this long ago. */
+const sharedAgo = (id: string, ago: string) =>
+  db
+    .update(s.readinessReports)
+    .set({ sharedAt: sql`now() - ${ago}::interval` })
+    .where(eq(s.readinessReports.id, id));
+const stored = async (id: string) =>
+  (await db.select().from(s.readinessReports).where(eq(s.readinessReports.id, id)))[0];
+const STATES: State[] = ["draft", "shared", "commented", "final"];
+
+const roles = { junior: "junior", otherJunior: "junior", admin: "admin" } as Record<string, s.Role>;
+const personOf = (who: Who): Person => ({
+  user: { id: firm.ids[who], name: who, email: "" },
+  organization: { id: firm.organizationId, name: "" },
+  role: roles[who] ?? "manager",
+});
+
+// --- What it says ---------------------------------------------------------------------------
+
+describe("a report", () => {
+  it.each(STATES)("as %s has only the listed fields and always its notes", async (state) => {
+    const res = await open(await reportIn(state));
+    const raw = await res.text();
+    expect(Report.safeParse(JSON.parse(raw)).error?.issues ?? []).toEqual([]);
+    expect(raw).not.toMatch(/score|recommend|hire|reject|extend|overall|unaided/i);
+    const list = await json(await firm.call("manager", "GET", "/reports"));
+    expect(List.safeParse(list).error?.issues ?? []).toEqual([]);
+  });
+
+  it("has no column for a score or a recommendation", () => {
+    expect(Object.keys(getTableColumns(s.readinessReports)).sort()).toEqual([
+      ...["comments", "content", "createdAt", "finalizedAt", "id", "juniorComment", "juniorId"],
+      ...["managerId", "organizationId", "periodEnd", "periodStart", "sharedAt", "state"],
+    ]);
+  });
+
+  it("adds up the months of the period, with the counts behind each statement", async () => {
+    const { skills, strengths, needsSupport, ...rest } = await read(await draft());
+    expect(rest).toMatchObject({
+      ...PERIOD,
+      junior: { name: "junior" },
+      manager: { name: "manager" },
+    });
+    expect(strengths).toMatchObject([
+      { skill: { id: "comm.clarity" }, opportunities: 100, problems: 0, label: "strong" },
+    ]);
+    expect(needsSupport).toMatchObject([
+      { skill: { id: "comm.tone" }, opportunities: 100, problems: 60, rate: 0.6 },
+    ]);
+    expect(skills.map((one) => one.skill.id)).toEqual(Object.keys(skill));
+    expect(skills[1]?.months.map((one) => one.month)).toEqual(
+      [4, 3, 2, 1, 0].map((back) => addMonths(TO, -back)),
+    );
+  });
+
+  it("says when there is too little evidence, and makes no statement of it", async () => {
+    const { skills, strengths, needsSupport } = await read(await draft());
+    const thin = { rate: null, range: null, label: "not_enough_evidence" };
+    expect(skills[2]).toMatchObject({ skill: { id: "wp.sources" }, opportunities: 0, ...thin });
+    expect(skills[3]).toMatchObject({ skill: { id: "wp.ticks" }, opportunities: 3, ...thin });
+    const named = [...strengths, ...needsSupport].map((one) => one.skill.id);
+    expect(named).toEqual(["comm.clarity", "comm.tone"]);
+  });
+
+  it("knows nothing of the months around the period", async () => {
+    const period = { from: addMonths(TO, -3), to: addMonths(TO, -1) };
+    const { skills } = await read(await draft(period));
+    expect(skills[1]).toMatchObject({ opportunities: 60, problems: 36 });
+    expect(skills[1]?.months).toHaveLength(3);
+    expect(skills[3]).toMatchObject({ opportunities: 1, problems: 0 });
+  });
+});
+
+// Hand-made months until the simulated juniors of M6.6 exist.
+describe("the report of each profile", () => {
+  const profiles: [string, Record<string, [number, number][]>, string[], string[]][] = [
+    [
+      "a fast learner",
+      {
+        "comm.clarity": [
+          [10, 20],
+          [7, 20],
+          [3, 20],
+          [1, 20],
+          [0, 20],
+        ],
+        "comm.tone": [
+          [12, 20],
+          [8, 20],
+          [4, 20],
+          [1, 20],
+          [1, 20],
+        ],
+        "wp.sources": five([1, 20]),
+        "wp.ticks": five([0, 3]),
+      },
+      ["comm.clarity", "comm.tone", "wp.sources"],
+      [],
+    ],
+    [
+      "slow but steady",
+      {
+        "comm.clarity": [
+          [6, 20],
+          [5, 20],
+          [5, 20],
+          [4, 20],
+          [4, 20],
+        ],
+        "comm.tone": [
+          [5, 20],
+          [5, 20],
+          [4, 20],
+          [4, 20],
+          [3, 20],
+        ],
+        "wp.sources": five([1, 20]),
+      },
+      ["wp.sources"],
+      [],
+    ],
+    [
+      "one that plateaus on one skill",
+      {
+        "comm.clarity": [
+          [9, 20],
+          [6, 20],
+          [3, 20],
+          [1, 20],
+          [1, 20],
+        ],
+        "comm.tone": five([9, 20]),
+        "wp.sources": five([1, 20]),
+      },
+      ["comm.clarity", "wp.sources"],
+      ["comm.tone"],
+    ],
+    [
+      "one who struggles with a rule everyone fails",
+      { "comm.clarity": five([1, 20]), "comm.tone": five([3, 20]), "wp.ticks": five([6, 8]) },
+      ["comm.clarity"],
+      ["wp.ticks"],
+    ],
+  ];
+  it.each(profiles)("%s matches it", async (_name, months, strong, weak) => {
+    await db.delete(s.skillSnapshots).where(inFirm(s.skillSnapshots));
+    for (const [key, all] of Object.entries(months)) await freeze(firm.ids.junior, key, all);
+    const { strengths, needsSupport } = await read(await draft());
+    expect(strengths.map((one) => one.skill.id)).toEqual(strong);
+    expect(needsSupport.map((one) => one.skill.id)).toEqual(weak);
+  });
+});
+
+// --- Making one -----------------------------------------------------------------------------
+
+describe("creating a report", () => {
+  it.each([
+    ["a month that isn't over", { from: FROM, to: addMonths(TO, 1) }, ["to"]],
+    ["a month before there were any", { from: addMonths(TO, -5), to: TO }, ["from"]],
+    ["both", { from: "2020-01", to: "2020-02" }, ["from", "to"]],
+    ["backwards", { from: TO, to: FROM }, ["to"]],
+    ["days", { from: `${FROM}-01`, to: TO }, ["from"]],
+    ["nothing", {}, ["from", "to"]],
+  ])("refuses %s", async (_name, period, fields) => {
+    await refused(await create("manager", period), 422, "invalid_input", { fields });
+  });
+
+  it("refuses a last month that isn't frozen yet, so none is left out quietly", async () => {
+    await db
+      .delete(s.skillSnapshots)
+      .where(and(inFirm(s.skillSnapshots), eq(s.skillSnapshots.month, `${TO}-01`)));
+    await refused(await create(), 422, "invalid_input", { fields: ["to"] });
+  });
+
+  it("is for the junior's own managers", async () => {
+    for (const who of ["junior", "admin"] as const)
+      await refused(await create(who), 403, "forbidden");
+    await refused(await create("otherManager"), 404, "junior_not_found");
+    for (const id of [firm.ids.otherJunior, firm.ids.admin, NOBODY, "nope"]) {
+      await refused(await create("manager", PERIOD, id), 404, "junior_not_found");
+    }
+  });
+
+  it("makes one draft when it is pressed several times at once", async () => {
+    const ids = await Promise.all([draft(), draft(), draft()]);
+    expect(new Set(ids).size).toBe(1);
+    // Other months, or the same after this one was shared, are another report.
+    expect(await draft({ from: TO, to: TO })).not.toBe(ids[0]);
+    await json(await share(ids[0] ?? ""));
+    expect(await draft()).not.toBe(ids[0]);
+  });
+});
+
+// --- The steps ------------------------------------------------------------------------------
+
+describe("the steps through the API", () => {
+  it("go from draft to final with a comment, which both of them read", async () => {
+    const id = await draft();
+    expect(await read(id)).toMatchObject({ state: "draft", sharedAt: null, finalizedAt: null });
+    expect(await json(await share(id))).toEqual({ state: "shared" });
+    expect(await json(await comment(id))).toEqual({ state: "commented" });
+    expect(await json(await finalize(id))).toEqual({ state: "final" });
+    const report = await read(id);
+    expect(report).toMatchObject({ state: "final", comments: COMMENTS });
+    expect(report.notes).not.toContain("junior_has_not_commented");
+    expect([report.sharedAt, report.finalizedAt]).not.toContain(null);
+  });
+
+  it.each([
+    ["draft", ["shared", "waiting_for_comment", "report_not_found"]],
+    ["shared", ["report_not_a_draft", "waiting_for_comment", "commented"]],
+    ["commented", ["report_not_a_draft", "final", "commented"]],
+    ["final", ["report_not_a_draft", "report_final", "report_final"]],
+  ] as [State, string[]][])("answer share, finalize and comment as %s", async (state, expected) => {
+    const said: string[] = [];
+    for (const step of [share, finalize, comment]) {
+      const res = await step(await reportIn(state));
+      const answer = (await res.json()) as { state?: string; error?: { code: string } };
+      said.push(answer.state ?? answer.error?.code ?? "");
+      await db.delete(s.readinessReports).where(inFirm(s.readinessReports));
+    }
+    expect(said).toEqual(expected);
+  });
+
+  it("wait 7 days for a comment, and then say that there was none", async () => {
+    const id = await reportIn("shared");
+    await sharedAgo(id, "6 days 23 hours 59 minutes");
+    await refused(await finalize(id), 409, "waiting_for_comment");
+    await sharedAgo(id, "7 days");
+    // Still open for the junior until somebody makes it final.
+    expect((await read(id, "junior")).notes).toContain("junior_has_not_commented");
+    await json(await finalize(id));
+    const report = await read(id);
+    expect(report).toMatchObject({ state: "final", comments: [] });
+    expect(report.notes).toContain("junior_has_not_commented");
+    await refused(await comment(id), 409, "report_final");
+  });
+
+  it("go back to 'shared' when the junior takes every comment back", async () => {
+    const id = await reportIn("commented");
+    expect(await json(await comment(id, []))).toEqual({ state: "shared" });
+    await refused(await finalize(id), 409, "waiting_for_comment");
+    expect((await read(id)).notes).toContain("junior_has_not_commented");
+  });
+
+  it.each([
+    ["no text", [{ section: "skills", text: "  " }]],
+    ["too much text", [{ section: "skills", text: "x".repeat(2_001) }]],
+    ["another section", [{ section: "score", text: "x" }]],
+    ["one section twice", [COMMENTS[0], COMMENTS[0]]],
+    ["a character the database can't store", [{ section: "skills", text: "a\u0000b" }]],
+  ] as [string, object[]][])("refuse a comment with %s", async (_name, comments) => {
+    const res = await comment(await reportIn("shared"), comments);
+    expect(await json(res, 422)).toMatchObject({ error: { code: "invalid_input" } });
+  });
+
+  it("happen once when pressed several times at once", async () => {
+    const statuses = async (step: (id: string) => Promise<Response>, id: string) =>
+      (await Promise.all([step(id), step(id), step(id)])).map((res) => res.status).sort();
+    const id = await draft();
+    expect(await statuses(share, id)).toEqual([200, 409, 409]);
+    await json(await comment(id));
+    expect(await statuses(finalize, id)).toEqual([200, 409, 409]);
+  });
+});
+
+// --- Who reads it ---------------------------------------------------------------------------
+
+describe("reading", () => {
+  const listed = async (who: Who, junior?: string) => {
+    const path = junior === undefined ? "/reports" : `/reports?junior=${junior}`;
+    return (await json<z.infer<typeof List>>(await firm.call(who, "GET", path))).reports;
+  };
+
+  it.each(["shared", "commented", "final"] as const)(
+    "gives both the same text, byte by byte, as %s",
+    async (state) => {
+      const id = await reportIn(state);
+      const [manager, junior] = [await open(id), await open(id, "junior")];
+      expect([manager.status, junior.status]).toEqual([200, 200]);
+      expect(await junior.text()).toBe(await manager.text());
+      expect(await listed("junior")).toEqual(await listed("manager"));
+    },
+  );
+
+  it("a draft is for managers: for the junior it doesn't exist", async () => {
+    const id = await reportIn("draft");
+    await refused(await open(id, "junior"), 404, "report_not_found");
+    await refused(await comment(id), 404, "report_not_found");
+    expect(await listed("junior")).toEqual([]);
+    expect(await listed("manager", firm.ids.junior)).toHaveLength(1);
+    for (const other of [firm.ids.otherJunior, NOBODY, "nope"]) {
+      expect(await listed("manager", other)).toEqual([]);
+    }
+  });
+
+  it("answers everyone else as if it didn't exist", async () => {
+    const id = await reportIn("shared");
+    for (const who of ["otherManager", "otherJunior"] as const) {
+      await refused(await open(id, who), 404, "report_not_found");
+      expect(await listed(who)).toEqual([]);
+    }
+    for (const missing of [NOBODY, "nope"]) {
+      await refused(await open(missing), 404, "report_not_found");
+      await refused(await share(missing), 404, "report_not_found");
+      await refused(await finalize(missing), 404, "report_not_found");
+      await refused(await comment(missing), 404, "report_not_found");
+    }
+    await refused(await share(id, "otherManager"), 404, "report_not_found");
+    await refused(await finalize(id, "otherManager"), 404, "report_not_found");
+    await refused(await comment(id, COMMENTS, "otherJunior"), 404, "report_not_found");
+    for (const who of ["admin", "outsider"] as const) {
+      await refused(await open(id, who), 403, "forbidden");
+    }
+    await refused(await share(id, "junior"), 403, "forbidden");
+    await refused(await finalize(id, "junior"), 403, "forbidden");
+    await refused(await comment(id, COMMENTS, "manager"), 403, "forbidden");
+  });
+
+  it("goes with the assignment: a new manager carries on, the old one is out at once", async () => {
+    const id = await reportIn("commented");
+    const both = (who: Who) => ({ managerId: firm.ids[who], juniorId: firm.ids.junior });
+    await firm.call("admin", "POST", "/admin/assignments", both("otherManager"));
+    try {
+      // Two managers: the same report.
+      expect(await (await open(id, "otherManager")).text()).toBe(await (await open(id)).text());
+      const { managerId, juniorId } = both("manager");
+      await firm.call("admin", "DELETE", `/admin/assignments/${managerId}/${juniorId}`);
+      await refused(await open(id), 404, "report_not_found");
+      await refused(await finalize(id), 404, "report_not_found");
+      await json(await comment(id));
+      await json(await finalize(id, "otherManager"));
+      // It still says who made it.
+      expect((await read(id, "junior")).manager).toMatchObject({ name: "manager" });
+    } finally {
+      await firm.call("admin", "POST", "/admin/assignments", both("manager"));
+      const { managerId, juniorId } = both("otherManager");
+      await firm.call("admin", "DELETE", `/admin/assignments/${managerId}/${juniorId}`);
+    }
+  });
+});
+
+// --- The database by itself -----------------------------------------------------------------
+
+describe("asking the database directly", () => {
+  type Change = Partial<typeof s.readinessReports.$inferInsert> | Record<string, unknown>;
+  /** What an update does: "changed", "nothing" when no row can be reached, or "refused". */
+  const change = async (who: Who, id: string, set: Change) => {
+    try {
+      const rows = await asPerson(firm.main.db, personOf(who), (tx) =>
+        tx.update(s.readinessReports).set(set).where(eq(s.readinessReports.id, id)).returning(),
+      );
+      return rows.length === 1 ? "changed" : "nothing";
+    } catch (error) {
+      const { code } = (error as { cause: { code: string } }).cause;
+      // raise exception, or row-level security.
+      expect(["P0001", "42501"]).toContain(code);
+      return "refused";
+    }
+  };
+  const content = { skills: [], strengths: [], needsSupport: [] };
+
+  it.each(STATES)("a manager can only take the next step from %s", async (state) => {
+    const id = await reportIn(state);
+    const before = await stored(id);
+    const wrong: Change[] = [
+      ...[{ comments: [] }, { comments: COMMENTS.concat(COMMENTS) }, { juniorComment: "x" }],
+      ...[{ content }, { sharedAt: new Date(0) }, { finalizedAt: new Date(0) }],
+      ...[{ periodStart: "2020-01-01" }, { managerId: null }, { createdAt: new Date(0) }],
+      ...[{ juniorId: firm.ids.otherJunior }, { state: "draft" }, { state: "commented" }],
+      // Without numbers, or with more than the step.
+      ...[{ state: "final" }, { state: "final", content, comments: [] }],
+      { state: "shared", sharedAt: new Date(0), content },
+    ];
+    if (state !== "draft") wrong.push({ state: "shared" });
+    if (state !== "commented") wrong.push({ state: "final", content });
+    for (const set of wrong) {
+      expect(await change("manager", id, set), JSON.stringify(set)).not.toBe("changed");
+    }
+    expect(await stored(id)).toEqual(before);
+  });
+
+  it("sets the moments itself, whatever is sent", async () => {
+    const id = await reportIn("draft");
+    const old = new Date(0);
+    expect(await change("manager", id, { state: "shared", sharedAt: old })).toBe("changed");
+    expect(Date.now() - ((await stored(id))?.sharedAt?.getTime() ?? 0)).toBeLessThan(60_000);
+  });
+
+  it.each(STATES)("a junior can only comment, and not on %s unless it is open", async (state) => {
+    const id = await reportIn(state);
+    const before = await stored(id);
+    const wrong: Change[] = [
+      ...[{ content }, { state: "final", content }, { state: "draft" }, { state: "final" }],
+      ...[{ sharedAt: new Date(0) }, { managerId: null }, { juniorComment: "x" }],
+      ...[
+        { comments: [], state: "commented" },
+        { comments: COMMENTS, state: "shared" },
+      ],
+      { comments: {}, state: "commented" },
+    ];
+    for (const set of wrong) {
+      expect(await change("junior", id, set), JSON.stringify(set)).not.toBe("changed");
+    }
+    expect(await stored(id)).toEqual(before);
+    const isOpen = state === "shared" || state === "commented";
+    const said = await change("junior", id, { comments: COMMENTS, state: "commented" });
+    expect(said).toBe(isOpen ? "changed" : "nothing");
+  });
+
+  it("nobody else changes it, and nobody at all deletes it", async () => {
+    const id = await reportIn("shared");
+    for (const who of ["otherManager", "otherJunior", "admin", "outsider"] as const) {
+      expect(await change(who, id, { state: "commented", comments: COMMENTS }), who).toBe(
+        "nothing",
+      );
+    }
+    for (const who of ["manager", "junior", "otherManager", "admin"] as const) {
+      const gone = await asPerson(firm.main.db, personOf(who), (tx) =>
+        tx.delete(s.readinessReports).returning(),
+      );
+      expect(gone, who).toEqual([]);
+    }
+  });
+
+  it("nobody adds one that didn't start as their own empty draft", async () => {
+    const good = {
+      ...{ organizationId: firm.organizationId, juniorId: firm.ids.junior, content: {} },
+      ...{ managerId: firm.ids.manager, periodStart: `${FROM}-01`, periodEnd: wholeMonths(TO).to },
+    };
+    const add = (who: Who, over: Change = {}) =>
+      asPerson(firm.main.db, personOf(who), (tx) =>
+        tx.insert(s.readinessReports).values({ ...good, ...over }),
+      );
+    const wrong: [Who, Change][] = [
+      ["manager", { state: "final" }],
+      ["manager", { state: "shared" }],
+      ["manager", { content }],
+      ["manager", { comments: COMMENTS }],
+      ["manager", { juniorComment: "x" }],
+      ["manager", { sharedAt: new Date(0) }],
+      ["manager", { managerId: firm.ids.otherManager }],
+      ["manager", { juniorId: firm.ids.otherJunior }],
+      ["otherManager", { managerId: firm.ids.otherManager }],
+      ["junior", { managerId: firm.ids.junior }],
+      ["admin", { managerId: firm.ids.admin }],
+    ];
+    for (const [who, over] of wrong) {
+      await expect(add(who, over), JSON.stringify([who, over])).rejects.toMatchObject({
+        cause: { message: expect.stringContaining("row-level security") },
+      });
+    }
+    await add("manager");
+  });
+
+  it("not even the owner of the tables changes a final one", async () => {
+    const id = await reportIn("final");
+    for (const set of [{ state: "commented" }, { content: {} }, { comments: [] }] as Change[]) {
+      const changed = db.update(s.readinessReports).set(set).where(eq(s.readinessReports.id, id));
+      await expect(changed).rejects.toMatchObject({
+        cause: { message: expect.stringContaining("final report") },
+      });
+    }
+  });
+
+  it("a job reads final ones only, and changes none", async () => {
+    const seen = (organizationId: string) =>
+      asSystem(firm.main.db, organizationId, async (tx) => {
+        await tx.delete(s.readinessReports);
+        await tx.update(s.readinessReports).set({ comments: [] });
+        return (await tx.select().from(s.readinessReports)).map((one) => one.state);
+      });
+    await reportIn("commented");
+    expect(await seen(firm.organizationId)).toEqual([]);
+    await reportIn("final");
+    expect(await seen(firm.organizationId)).toEqual(["final"]);
+    expect(await seen(NOBODY)).toEqual([]);
+  });
+
+  it("the lock is for the junior's managers only", async () => {
+    const lock = (who: Who, junior: string) =>
+      asPerson(firm.main.db, personOf(who), async (tx) => {
+        const [row] = await tx.execute<{ yes: boolean }>(
+          sql`select app_lock_junior(${junior}::uuid) as yes`,
+        );
+        return row?.yes;
+      });
+    expect(await lock("manager", firm.ids.junior)).toBe(true);
+    expect(await lock("manager", firm.ids.otherJunior)).toBe(false);
+    for (const who of ["otherManager", "junior", "admin", "outsider"] as const) {
+      expect(await lock(who, firm.ids.junior), who).toBe(false);
+    }
+  });
+});
+
+// --- An upheld dispute ----------------------------------------------------------------------
+
+describe("a month that is corrected after an upheld dispute", () => {
+  /** In place of one problem in the last month's tone: 5 checks, 5 problems, one of them wrong. */
+  let correct: (on: CanTransact) => Promise<void>;
+  let versions: string[] = [];
+  beforeEach(async () => {
+    const { organizationId } = firm;
+    const skillId = skill["comm.tone"] ?? "";
+    const juniorId = firm.ids.junior;
+    const [rule] = await db
+      .insert(s.rules)
+      .values({ organizationId, key: `RULE-${versions.length}` })
+      .returning();
+    const [version] = await db
+      .insert(s.ruleVersions)
+      .values({ organizationId, ruleId: rule?.id ?? "", skillId, version: 1, content: {} as never })
+      .returning();
+    versions = [...versions, version?.id ?? ""];
+    const occurredAt = new Date(`${TO}-15T09:00:00Z`);
+    const event = {
+      ...{ organizationId, juniorId, skillId, ruleId: rule?.id ?? "", occurredAt },
+      ...{ ruleVersionId: version?.id ?? "", kind: "first_draft" as const },
+    };
+    const events = await db
+      .insert(s.evidenceEvents)
+      .values(Array.from({ length: 5 }, () => ({ ...event, result: "error" as const })))
+      .returning();
+    await db
+      .update(s.skillSnapshots)
+      .set({ opportunities: 5, problems: 5 })
+      .where(and(eq(s.skillSnapshots.month, `${TO}-01`), eq(s.skillSnapshots.skillId, skillId)));
+    correct = (on) =>
+      asSystem(on, organizationId, async (tx) => {
+        await tx
+          .update(s.evidenceEvents)
+          .set({ result: "correct", status: "corrected" })
+          .where(eq(s.evidenceEvents.id, events[0]?.id ?? ""));
+        await recalculateSnapshots(tx, { juniorId, skillId, occurredAt });
+      });
+  });
+  const lastMonth = async (id: string) => {
+    const tone = (await read(id)).skills.find((one) => one.skill.id === "comm.tone");
+    return [tone?.problems, tone?.months.at(-1)?.problems];
+  };
+  const snapshot = async () => {
+    const [row] = await db
+      .select()
+      .from(s.skillSnapshots)
+      .where(
+        and(
+          eq(s.skillSnapshots.month, `${TO}-01`),
+          eq(s.skillSnapshots.skillId, skill["comm.tone"] ?? ""),
+        ),
+      );
+    return row?.problems;
+  };
+
+  it.each(["draft", "shared", "commented"] as const)(
+    "is corrected in a report that is %s, for both at once",
+    async (state) => {
+      const id = await reportIn(state);
+      expect(await lastMonth(id)).toEqual([53, 5]);
+      await correct(firm.main.db);
+      expect(await lastMonth(id)).toEqual([52, 4]);
+      expect((await read(id)).state).toBe(state);
+    },
+  );
+
+  it("stays as it was in a final report, and so does the month", async () => {
+    const id = await reportIn("final");
+    const before = await (await open(id)).text();
+    await correct(firm.main.db);
+    expect(await (await open(id)).text()).toBe(before);
+    expect(await snapshot()).toBe(5);
+    // Not even when the month is changed by hand: a final report has its own numbers.
+    await db.update(s.skillSnapshots).set({ problems: 0 }).where(inFirm(s.skillSnapshots));
+    expect(await (await open(id)).text()).toBe(before);
+  });
+
+  it.each([
+    ["the report first", 5],
+    ["the dispute first", 4],
+  ])(
+    "at the same moment as finalizing, %s: both end with the same number",
+    async (_name, expected) => {
+      const id = await reportIn("commented");
+      const steps = [
+        (on: CanTransact) => finalizeReport(on as Database, personOf("manager"), id),
+        (on: CanTransact) => correct(on),
+      ];
+      const [first, second] = expected === 5 ? steps : steps.reverse();
+      let other: Promise<unknown> | undefined;
+      await firm.main.db.transaction(async (tx: Transaction) => {
+        await first?.(tx);
+        // Starts while the first is done but not stored, and has time to go wrong.
+        other = second?.(firm.main.db);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      });
+      await other;
+      expect(await snapshot()).toBe(expected);
+      expect(await lastMonth(id)).toEqual([48 + expected, expected]);
+      expect((await read(id)).state).toBe("final");
+    },
+  );
+});
+
+// --- Deleted accounts -----------------------------------------------------------------------
+
+describe("a deleted account", () => {
+  const added: string[] = [];
+  const person = async (name: string, role: s.Role) => {
+    const user = { name, email: `${name}@readiness-reports.test` };
+    const [row] = await db.insert(s.users).values(user).returning();
+    const userId = row?.id ?? "";
+    await db.insert(s.members).values({ organizationId: firm.organizationId, userId, role });
+    added.push(userId);
+    return userId;
+  };
+  afterAll(() => db.delete(s.users).where(inArray(s.users.id, added)));
+
+  it("of a manager leaves the report, also a final one, without their name", async () => {
+    const id = await reportIn("final");
+    const managerId = await person("leaver", "manager");
+    // Made final by somebody who then leaves.
+    const { id: _id, ...row } = (await stored(id)) as typeof s.readinessReports.$inferSelect;
+    const [theirs] = await db
+      .insert(s.readinessReports)
+      .values({ ...row, managerId })
+      .returning();
+    await json(await firm.call("admin", "DELETE", `/admin/users/${managerId}`));
+    const report = await read(theirs?.id ?? "", "junior");
+    expect(report).toEqual({ ...(await read(id, "junior")), id: theirs?.id, manager: null });
+  });
+
+  it("of the junior takes their reports with it, also final ones", async () => {
+    const juniorId = await person("goner", "junior");
+    const managerId = firm.ids.manager;
+    await firm.call("admin", "POST", "/admin/assignments", { managerId, juniorId });
+    await freeze(juniorId, "comm.tone", five([1, 20]));
+    const id = await draft(PERIOD, juniorId);
+    await json(await share(id));
+    await sharedAgo(id, "8 days");
+    await json(await finalize(id));
+    await json(await firm.call("admin", "DELETE", `/admin/users/${juniorId}`));
+    expect(await stored(id)).toBeUndefined();
+    await refused(await open(id), 404, "report_not_found");
+  });
+});

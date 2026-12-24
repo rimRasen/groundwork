@@ -12,7 +12,7 @@ import {
   monthOf,
   wholeMonths,
 } from "@groundwork/core";
-import { and, asc, eq, gte, min, sql } from "drizzle-orm";
+import { and, asc, eq, gte, min } from "drizzle-orm";
 import { asSystem, type CanTransact, type Transaction } from "../db/request.js";
 import {
   evidenceEvents,
@@ -77,7 +77,8 @@ export async function runSnapshots(
 /**
  * Whoever writes a junior's snapshots waits here for whoever is doing so already. Two runs
  * then can't write the same month, and a dispute can't be decided between a run's reading
- * and writing. Null when they are no longer a member.
+ * and writing. A manager who makes a report final waits here too (`app_lock_junior`). Null
+ * when they are no longer a member.
  */
 async function lockMember(tx: Transaction, juniorId: string) {
   const [member] = await tx
@@ -147,7 +148,7 @@ export async function recalculateSnapshots(
 ): Promise<void> {
   const { juniorId, skillId } = corrected;
   const month = monthOf(dayOf(corrected.occurredAt));
-  // Without a membership their reports can't be read, so nothing may be changed either.
+  // Without a membership there is nothing to wait at, so nothing may be changed either.
   if (!(await lockMember(tx, juniorId))) return;
   const written = await tx
     .select({ id: skillSnapshots.id, month: skillSnapshots.month })
@@ -184,20 +185,10 @@ export async function recalculateSnapshots(
   }
 }
 
-/**
- * The periods of the junior's final reports. No policy lets a job read reports, but the
- * junior reads their own once shared, so this one query is made as the junior too.
- */
-async function finalReports(tx: Transaction, juniorId: string) {
-  const setUser = (id: string) => tx.execute(sql`select set_config('app.user_id', ${id}, true)`);
-  const [before] = await tx.execute<{ id: string | null }>(
-    sql`select current_setting('app.user_id', true) as id`,
-  );
-  await setUser(juniorId);
-  const found = await tx
+/** The periods of the junior's final reports, the only ones a job can read. */
+function finalReports(tx: Transaction, juniorId: string) {
+  return tx
     .select({ periodStart: readinessReports.periodStart, periodEnd: readinessReports.periodEnd })
     .from(readinessReports)
     .where(and(eq(readinessReports.juniorId, juniorId), eq(readinessReports.state, "final")));
-  await setUser(before?.id ?? "");
-  return found;
 }

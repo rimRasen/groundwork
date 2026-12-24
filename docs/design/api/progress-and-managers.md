@@ -43,7 +43,7 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 | `GET /team/juniors` | built | | `{ juniors: [{ id, name }] }`, only their own |
 | `GET /team/overview` | built | `?month=` | `{ month, months, juniors: [{ id, name, skills: [Estimate] }], summary }`; `summary` (M7.5) names no junior |
 | `GET /team/juniors/:id` | built | `?month=` | `ManagerView`; from M7.7 on adds a line to the view log |
-| `POST /team/juniors/:id/reports` | M7.4 | `{ from, to }`, finished months | 201 `{ id }`, a draft |
+| `POST /team/juniors/:id/reports` | built | `{ from, to }`, both among the junior's `months` | 201 `{ id }`, a draft ([Readiness reports](reports-and-admin.md)) |
 
 `ManagerView = { junior: { id, name }, month, months, skills: [Estimate], sharedExamples, questions }`. `month` is by default the last finished one; an unfinished month gives 422. `months` lists what can be chosen. A junior who isn't theirs: 404 `junior_not_found`. The team overview isn't logged; `viewed_thing` has only the junior's page and reports.
 

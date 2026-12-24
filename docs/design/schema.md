@@ -19,7 +19,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `disputes` | read, write | no | read, decide | no |
 | `shared_examples` | read, write | no; the function below | no | no |
 | `skill_snapshots` | read | read | no | no |
-| `readiness_reports` | read, once it leaves `draft` | read, write | no | no |
+| `readiness_reports` | read, once it leaves `draft`; comment until it is final | read, add a draft, share, finalize | no | no |
 | `view_log` | read | add; read own entries | no | no |
 | `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
@@ -32,6 +32,8 @@ The policies look the role up in `members` through `app_role()`. The role is nev
   - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors.
 - **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
+- **A report's steps are checked by a trigger** (`readiness_report_steps`, M7.4), because a policy can't compare a row with what it was. Each step may change only its own columns, and `shared_at` and `finalized_at` are set by the database. A final report can't be changed by anyone, the owner of the tables included; only the name of a deleted manager is emptied. Nobody can delete a report: it goes with the junior's account.
+- **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists. `junior_comment` is not used: comments are per section, in `comments`.
 - **`view_log` can only be added to.** It has no update or delete policy. Rows go only when the junior's account does.
 
 ## How the tables connect
@@ -89,7 +91,8 @@ Runs on the 1st of each month at 04:00 UTC (`apps/api/src/evidence/snapshots.ts`
 - **A written month is frozen**: once a junior has any row for it, no later run adds or changes one, whatever happens to evidence, rules or skills.
 - **It catches up** on every missing month, back to the month the junior joined, or to their first evidence if that is older (simulated history). Evidence is kept as long as the account, so there is no other limit.
 - **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where one of its comparisons includes that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
-- **Reading reports:** no policy lets a job read `readiness_reports`. For that one query it also sets `app.user_id` to the junior, who can read their own final reports.
+- **Reading reports:** a policy lets jobs read final reports, and no others.
+- **One at a time:** the job, an upheld dispute and making a report final all lock the junior's row in `members` first. A dispute decided at the same moment is either in the final report and in the month, or in neither. A manager can't lock that row, so `app_lock_junior(junior)` does it, for the junior's managers only.
 
 ### Simulated history (M6.6)
 `pnpm seed history` creates an organization of its own, "Simulated firm (not real people)" (slug `simulated-history`, accounts at `simulated.example`), and lets juniors work there through the same services as in the app (`apps/api/simulation`).
