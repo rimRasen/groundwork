@@ -18,6 +18,7 @@ import {
 } from "../db/schema.js";
 import { changedAt, samePlace } from "../mentor/match.js";
 import type { MentorWork, Place } from "../mentor/place.js";
+import { recalculateSnapshots } from "./snapshots.js";
 
 type Owner = { organizationId: string; juniorId: string };
 /** What a check found out about a rule that applied. */
@@ -147,7 +148,8 @@ export async function recordCoaching(tx: Transaction, threadId: string) {
  * An upheld dispute: the junior was right, so the first draft was correct (M8.3 calls this
  * after setting the dispute to `upheld`, in the same transaction). An event that isn't scored
  * becomes correct too but stays out of every rate. Call it in a transaction that acts as the
- * system: an admin can read neither the events nor the checks, and gets an error.
+ * system: an admin can read neither the events nor the checks, and gets an error. The
+ * month-end numbers it was part of are corrected with it (D-024).
  *
  * Answers whether the first draft's event is about this problem. It is not when the problem
  * came later, or when the junior had fixed or rewritten what the first check found: then the
@@ -182,14 +184,17 @@ export async function correctFirstDraft(tx: Transaction, disputeId: string): Pro
       ),
     );
   if (!event?.checkId || !(await isAboutDraft(tx, disputed, event.checkId))) return false;
-  await tx
+  const [corrected] = await tx
     .update(evidenceEvents)
     .set({
       result: "correct",
       status: sql`case when ${evidenceEvents.status} = 'counted' then 'corrected'
         else ${evidenceEvents.status} end`,
     })
-    .where(and(eq(evidenceEvents.id, event.id), eq(evidenceEvents.result, "error")));
+    .where(and(eq(evidenceEvents.id, event.id), eq(evidenceEvents.result, "error")))
+    .returning();
+  // One that isn't scored was in no number, so no number changes.
+  if (corrected?.status === "corrected") await recalculateSnapshots(tx, corrected);
   return true;
 }
 
