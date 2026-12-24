@@ -45,6 +45,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     const user = { id: "ada", name: "Ada", email: "ada@firm.test" };
     return json({ user, organization: { id: "firm", name: "Firm" }, role: signedIn });
   }
+  if (path === "/playbook") return json({ documents: [], skills: [], rules: [] });
   if (path === "/admin/users" && method === "GET") return json({ users: people });
   if (path === "/admin/users") {
     people = [...people, person(body.name, body.role)];
