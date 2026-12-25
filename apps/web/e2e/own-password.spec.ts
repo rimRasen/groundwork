@@ -13,7 +13,7 @@ async function signIn(page: Page, email: string, password: string) {
 async function choose(page: Page, current: string, own: string) {
   await expect(page.getByRole("heading", { name: "Choose your own password" })).toBeFocused();
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  await page.getByLabel("Current password").fill(current);
+  await page.getByLabel("Password from your admin").fill(current);
   await page.getByLabel("New password, at least 12 characters").fill(own);
   await page.getByLabel("New password again").fill(own);
   await page.keyboard.press("Enter");

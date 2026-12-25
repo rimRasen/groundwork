@@ -54,7 +54,7 @@ function FirstPasswordPage() {
         </CardHeader>
         <CardContent className="grid gap-4">
           <p>{t("password.first.why")}</p>
-          <PasswordForm email={person.user.email} onDone={onDone} />
+          <PasswordForm email={person.user.email} isFirst onDone={onDone} />
           {leave.error && (
             <p role="alert" className="text-sm text-destructive">
               {errorText(t, leave.error)}

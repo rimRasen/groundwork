@@ -31,7 +31,7 @@ Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their end
 
 ## Choosing a password (D-031)
 
-- **At the first sign-in,** and after an admin set a new first password: one page that says why in two sentences, with the current password, the new one and the new one again. No navigation, only "Sign out". Any page or request that the API refuses with `password_change_required` leads there, and afterwards to the page that was wanted.
+- **At the first sign-in,** and after an admin set a new first password: one page that says why in two sentences, with the password from the admin (named like that only here), the new one and the new one again. No navigation, only "Sign out". Any page or request that the API refuses with `password_change_required` leads there, and afterwards to the page that was wanted.
 - **Later:** the same form, from "Change password" beside the person's name.
 - What is wrong is shown at its field, which gets the focus.
 - **People page:** "Set a new first password" opens a dialog that says what happens: the old password stops working, the person is signed out everywhere and must choose their own. An admin's own row doesn't have it.

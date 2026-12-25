@@ -40,7 +40,9 @@
   "password": {
     "first": {
       "title": "Choose your own password",
-      "why": "The admin who gave you your password knows it. Choose your own now, so that only you can open your account."
+      "why": "The admin who gave you your password knows it. Choose your own now, so that only you can open your account.",
+      "current": "Password from your admin",
+      "wrong": "This isn't the password from your admin."
     },
     "title": "Change your password",
     "about": "This signs you out everywhere else.",
