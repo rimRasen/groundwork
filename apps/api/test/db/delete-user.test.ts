@@ -56,6 +56,18 @@ describe("deleting a user", () => {
       }
     }));
 
+  it("keeps a password reset without the name when the admin goes, not when the person does", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const resets = () => tx.select().from(s.passwordResets);
+      const [before] = await resets();
+      expect(before?.adminId).toBe(f.people.admin);
+      await tx.delete(s.users).where(eq(s.users.id, f.people.admin));
+      expect(await resets()).toEqual([{ ...before, adminId: null }]);
+      await tx.delete(s.users).where(eq(s.users.id, f.people.junior));
+      expect(await resets()).toEqual([]);
+    }));
+
   it("is possible for an admin of their organization only", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);

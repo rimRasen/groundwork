@@ -89,6 +89,9 @@ export async function seed(tx: Tx) {
   };
   await signIn(people.junior);
   const organizationId = org.id;
+  await tx
+    .insert(s.passwordResets)
+    .values({ organizationId, userId: people.junior, adminId: people.admin });
   const juniorId = people.junior;
   const mine = { organizationId, juniorId };
 

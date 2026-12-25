@@ -463,6 +463,63 @@ describe("what managers see", () => {
     }));
 });
 
+describe("a password reset (D-032)", () => {
+  type Who = keyof Seeded["people"];
+  const by = (f: Seeded, who: Who, organizationId = f.org.id) => ({
+    ...{ userId: f.people[who], organizationId },
+  });
+  /** What the database says when this person records one. */
+  const record = (tx: Tx, f: Seeded, who: Who, over: object = {}) =>
+    refused(tx, by(f, who), (inner) =>
+      inner.insert(s.passwordResets).values({
+        ...{ organizationId: f.org.id, userId: f.people.otherJunior, adminId: f.people[who] },
+        ...over,
+      }),
+    );
+  const NO = /row-level security/;
+
+  it("is read by the person it happened to, and by nobody else", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const rows = (actor: Parameters<typeof as>[1]) =>
+        as(tx, actor, () => count(tx, s.passwordResets));
+      expect(await rows(by(f, "junior"))).toBe(1);
+      for (const who of ["otherJunior", "manager", "otherManager", "admin", "outsider"] as const)
+        expect(await rows(by(f, who)), who).toBe(0);
+      expect(await rows(by(f, "outsider", f.otherOrg.id))).toBe(0);
+      expect(await rows({ organizationId: f.org.id, actor: "system" })).toBe(0);
+    }));
+
+  it("is added by an admin only, in their own name, now, for somebody of their firm", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expect(await record(tx, f, "admin")).toBe(undefined);
+      for (const who of ["junior", "otherJunior", "manager", "outsider"] as const)
+        expect(await record(tx, f, who), who).toMatch(NO);
+      for (const wrong of [
+        { adminId: f.people.manager },
+        { adminId: null },
+        { userId: f.people.outsider },
+        { organizationId: f.otherOrg.id },
+        { createdAt: new Date("2026-01-01") },
+      ])
+        expect(await record(tx, f, "admin", wrong), JSON.stringify(wrong)).toMatch(NO);
+    }));
+
+  it("can be changed or deleted by nobody", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      for (const who of ["junior", "manager", "admin"] as const) {
+        for (const change of [
+          (inner: Tx) => inner.update(s.passwordResets).set({ adminId: null }),
+          (inner: Tx) => inner.delete(s.passwordResets),
+          (inner: Tx) => inner.execute(sql`truncate password_resets`),
+        ])
+          expect(await refused(tx, by(f, who), change), who).toMatch(/permission denied/);
+      }
+    }));
+});
+
 describe("organizations", () => {
   /** From the schema itself, so a new table can't be forgotten here. */
   const everything = Object.values<unknown>(s).filter(

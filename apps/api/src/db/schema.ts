@@ -260,6 +260,32 @@ export const verifications = pgTable(
   (t) => [index().on(t.identifier), signInOnly()],
 );
 
+/**
+ * One row for each time an admin set a new first password for somebody (D-032). Only that
+ * person reads them. The app's role can't change or delete a row: migration 0016 takes the
+ * right away, whoever is signed in.
+ */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    userId: userId(),
+    /** Empty once the admin's account is deleted. */
+    adminId: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.userId, t.createdAt),
+    read("person_reads", sql`${inOrganization} and user_id = app_user_id()`),
+    pgPolicy("admins_add", {
+      for: "insert",
+      withCheck: sql`${isAdmin} and admin_id = app_user_id() and app_same_organization(user_id)
+        and created_at = now()`,
+    }),
+  ],
+);
+
 // --- The firm: what the deterministic checks look things up in -----------------------
 
 export const clients = pgTable(

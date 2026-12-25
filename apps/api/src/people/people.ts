@@ -1,12 +1,20 @@
 /** People in an organization: adding, listing and deleting them, and who manages whom. */
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { PASSWORD_LENGTH, type Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
-import { accounts, managerAssignments, members, role, sessions, users } from "../db/schema.js";
+import {
+  accounts,
+  managerAssignments,
+  members,
+  passwordResets,
+  role,
+  sessions,
+  users,
+} from "../db/schema.js";
 import { AppError } from "../errors.js";
 
 const password = z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max);
@@ -101,7 +109,8 @@ export async function deletePerson(db: Database, admin: Person, userId: string) 
 
 /**
  * Gives somebody who forgot their password a new first one (D-031). All their sessions end,
- * and at the next sign-in they must choose their own again.
+ * and at the next sign-in they must choose their own again. The person is told who did it and
+ * when (D-032): that is written in the same transaction, so there is no reset without it.
  */
 export async function setFirstPassword(
   db: Database,
@@ -123,6 +132,9 @@ export async function setFirstPassword(
       .where(and(eq(members.userId, id), eq(members.organizationId, admin.organization.id)))
       .for("update");
     if (!member) throw new AppError("person_not_found", 404);
+    await tx.insert(passwordResets).values({
+      ...{ organizationId: admin.organization.id, userId: id, adminId: admin.user.id },
+    });
     await asSignIn(tx, async () => {
       await tx
         .update(accounts)
@@ -131,6 +143,20 @@ export async function setFirstPassword(
       await tx.delete(sessions).where(eq(sessions.userId, id));
     });
   });
+}
+
+/** Every time an admin set a new first password for this person, newest first (D-032). */
+export async function myPasswordResets(db: Database, person: Person) {
+  const rows = await asPerson(db, person, (tx) =>
+    tx
+      .select({ name: users.name, at: passwordResets.createdAt })
+      .from(passwordResets)
+      .leftJoin(users, eq(users.id, passwordResets.adminId))
+      .where(eq(passwordResets.userId, person.user.id))
+      .orderBy(desc(passwordResets.createdAt)),
+  );
+  // Without a name once the admin's account is deleted.
+  return rows.map(({ name, at }) => ({ admin: name === null ? null : { name }, at }));
 }
 
 export function listPeople(db: Database, admin: Person) {
