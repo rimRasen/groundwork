@@ -148,6 +148,25 @@ async function touch(tx: Transaction, id: string, aiAssisted?: boolean): Promise
   return item.updatedAt;
 }
 
+/**
+ * A draft started by mistake. Only while no version of it was ever checked: evidence,
+ * conversations, disputes and reports all begin with a check. The item stays locked, so a
+ * check can't start in between.
+ */
+export function deleteDraft(db: Database, junior: Person, id: string) {
+  return asPerson(db, junior, async (tx) => {
+    await lockDraft(tx, id);
+    const [checked] = await tx
+      .select({ id: checks.id })
+      .from(checks)
+      .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+      .where(eq(workItemRevisions.workItemId, id))
+      .limit(1);
+    if (checked) throw new AppError("checked_work_stays", 409);
+    await tx.delete(workItems).where(eq(workItems.id, id));
+  });
+}
+
 export type EmailChange = {
   content: EmailContent;
   /** The version the change was made on. */

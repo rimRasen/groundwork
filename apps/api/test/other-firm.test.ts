@@ -275,6 +275,7 @@ const naming = (x: Ids): Record<string, Call[]> => {
     ),
     "PUT /work-items/:id/workpaper": junior(`${item}/workpaper`, sheet()),
     "GET /work-items/:id": junior(item),
+    "DELETE /work-items/:id": junior(item),
     "PUT /work-items/:id": junior(item, {
       content: email("Hi"),
       updatedAt: new Date().toISOString(),

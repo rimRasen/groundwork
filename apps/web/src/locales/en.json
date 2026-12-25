@@ -679,6 +679,14 @@
       "show": "Show me everything first",
       "anyway": "Submit anyway"
     },
+    "delete": {
+      "open": "Delete this draft",
+      "title": "Delete this draft?",
+      "about": {
+        "email": "“{{name}}” and everything written in it are deleted. Nobody can bring it back.",
+        "workpaper": "“{{name}}” is deleted from Groundwork. Nobody can bring it back. The file on your computer stays."
+      }
+    },
     "share": {
       "title": "Sharing",
       "private": "Your manager can't see this work. If you are happy with it, you can show it to them.",
@@ -1514,6 +1522,7 @@
     "not_an_xlsx_file": "This isn't an Excel file that Groundwork can read. Save it as .xlsx and choose it again.",
     "not_the_template": "This file doesn't follow the workpaper template.",
     "file_unreadable": "Your browser couldn't read this file. If you changed it after choosing it, choose it again. If it's open in another program, close it there first.",
+    "checked_work_stays": "This was checked in the meantime, so it can't be deleted any more. Reload the page to see the result.",
     "already_submitted": "This was submitted, so it can't be changed any more.",
     "not_saved": "Your latest changes aren't saved, so nothing was checked or submitted.",
     "changed_elsewhere": "This was changed somewhere else, so nothing was checked or submitted. You see the newest version now. Look at it, then try again.",

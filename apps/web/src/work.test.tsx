@@ -166,6 +166,10 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   }
   const found = items.find(({ id }) => path === `/work-items/${id}`);
   if (!found) return refuse(404, "work_item_not_found")();
+  if (method === "DELETE") {
+    items = items.filter((one) => one !== found);
+    return json({ deleted: true });
+  }
   if (method === "PUT") {
     if (found.state === "submitted") return refuse(409, "already_submitted")();
     if (found.updatedAt !== body.updatedAt) return refuse(409, "changed_elsewhere")();
@@ -268,6 +272,70 @@ describe("my work", () => {
       emailWith({ to: { type: "client", client: "TWB", name: "" }, subject: "", body: "" }),
     );
     expect(await screen.findByLabelText("To")).toHaveDisplayValue("Someone at Tidewater");
+  });
+});
+
+describe("a draft started by mistake", () => {
+  const remove = "Delete this draft";
+  const confirm = async () => {
+    await user.click(await button(remove));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: remove }));
+  };
+
+  it("can be deleted, with text that isn't saved yet", async () => {
+    items = [item(), paper()];
+    const { router } = open("/work/mail");
+    await write("Never mind");
+    expect(sessionStorage).toHaveLength(1);
+    await user.click(await button(remove));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(/“Count sheets” .* bring it back/);
+    await user.keyboard("{Escape}");
+    expect(requests).not.toContain("DELETE /work-items/mail");
+    await confirm();
+    await heading("My work");
+    expect(router.state.location.pathname).toBe("/work");
+    expect(screen.queryByText("Count sheets")).toBeNull();
+    expect(screen.getByText("Bank")).toBeVisible();
+    // No question about unsaved text, and nothing of it is left.
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(sessionStorage).toHaveLength(0);
+    await wait(60_000);
+    expect(requests.filter((one) => one.startsWith("PUT")).length).toBeLessThanOrEqual(1);
+  });
+
+  it("can be a workpaper, and may be gone already", async () => {
+    items = [paper()];
+    open("/work/paper");
+    await button(remove);
+    items = [];
+    await confirm();
+    await heading("My work");
+  });
+
+  it("stays, with its text, when that is refused", async () => {
+    items = [item()];
+    open("/work/mail");
+    await write("Keep me");
+    instead["DELETE /work-items/mail"] = refuse(409, "checked_work_stays");
+    await confirm();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/was checked/);
+    await user.keyboard("{Escape}");
+    await wait();
+    expect(mail().body).toBe("Keep me");
+  });
+
+  it.each([
+    { state: "draft", revision: 2 },
+    { state: "checked", revision: 1 },
+    { state: "submitted", revision: 1 },
+  ] as const)("isn't offered for $state work, version $revision", async (part) => {
+    items = [item(part)];
+    checked = checkOf([]);
+    open("/work/mail");
+    await screen.findByRole("region", { name: "Mentor" }).catch(() => {});
+    await heading("Count sheets");
+    expect(screen.queryByRole("button", { name: remove })).toBeNull();
   });
 });
 

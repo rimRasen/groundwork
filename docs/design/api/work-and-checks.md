@@ -13,6 +13,7 @@ Part of [api.md](../api.md).
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
 | `PUT /work-items/:id` | built | `{ content, updatedAt, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision, updatedAt }` | 409 `not_an_email`, `changed_elsewhere` |
 | `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
+| `DELETE /work-items/:id` | built | | `{ deleted: true }` | 409 `checked_work_stays`: only a draft of which no version was ever checked |
 | `POST /work-items/:id/submit` | built | `{ selfReview?, evenIfHeldBack? }` | `CheckView` | 409 `problems_held_back`; see below |
 | `POST /work-items/:id/check` | built | `{ selfReview? }` | `CheckView` | with `selfReview`: 409 `already_checked`, `changed_elsewhere` |
 | `POST /work-items/:id/show-everything` | built | | `CheckView` with nothing held back, now and later | 404 `not_checked_yet` |

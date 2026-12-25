@@ -111,6 +111,7 @@ export function WorkpaperPage({
           goTo: (id) => cellOf(id)?.focus(),
           show: (id) => cellOf(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" }),
         },
+        onDeleted: look.clear,
       }}
       actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
     >

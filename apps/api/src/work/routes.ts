@@ -21,6 +21,7 @@ import {
 import {
   createEmail,
   createWorkpaper,
+  deleteDraft,
   listEngagements,
   listWorkItems,
   readWorkItem,
@@ -102,6 +103,10 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
     .put("/work-items/:id", junior, body(EmailChange), async (c) =>
       c.json(await saveEmail(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
+    .delete("/work-items/:id", junior, async (c) => {
+      await deleteDraft(db, c.var.person, c.req.param("id"));
+      return c.json({ deleted: true as const });
+    })
     .post("/work-items/:id/check", junior, body(ToCheck), async (c) =>
       c.json(await check(c.var.person, c.req.param("id"), "check", c.req.valid("json"))),
     )

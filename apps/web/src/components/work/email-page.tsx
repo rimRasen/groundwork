@@ -181,6 +181,10 @@ export function EmailPage({ item, content, personId }: Props) {
           },
           show: showMark,
         },
+        onDeleted: () => {
+          autosave.leave();
+          look.clear();
+        },
       }}
       status={
         (!locked || trouble) && (

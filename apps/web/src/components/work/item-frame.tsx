@@ -11,6 +11,7 @@ import { PageTitle } from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { dayOf } from "@/dates";
 import { CheckPanel } from "./check-panel";
+import { DeleteDraft } from "./delete-draft";
 import { MentorPanel, type Work } from "./mentor-panel";
 import type { PlaceItem } from "./place-list";
 import type { Check } from "./use-check";
@@ -23,6 +24,7 @@ type Props = {
   /** Names the browser tab. It must not change while someone types: that moves the focus. */
   tab: string;
   item: {
+    id: string;
     type: "email" | "workpaper";
     engagement: { code: string; client: string };
     state: ItemState;
@@ -37,9 +39,12 @@ type Props = {
     look: LookFirst;
     places: PlaceItem[];
     work: Work;
+    /** The work was deleted, and the page is about to close. */
+    onDeleted: () => void;
   };
   /** Left of the buttons. */
   actions?: ReactNode;
+
   children: ReactNode;
 };
 
@@ -95,6 +100,14 @@ export function ItemFrame({ title, tab, item, status, coaching, actions, childre
               found={coaching.conversations.listed}
               places={coaching.places}
               actions={actions}
+            />
+          )}
+          {coaching?.check.isFirst && !coaching.check.isChecking && (
+            <DeleteDraft
+              id={item.id}
+              kind={item.type}
+              name={title}
+              onDeleted={coaching.onDeleted}
             />
           )}
         </section>
