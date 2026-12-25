@@ -1419,7 +1419,7 @@
       "about": "From then on {{name}} can read the whole report, exactly as you see it, and can comment on each part.",
       "forever": "You can't take this back, and a shared report can't be deleted.",
       "then": "It can become final once {{name}} says that they are done, or 7 days after sharing. A comment alone doesn't end that time.",
-      "tell": "Groundwork doesn't send a message, so tell {{name}} yourself.",
+      "tell": "{{name}} sees a line about it under “My work”. Groundwork doesn't send a message, so tell them yourself if it is urgent.",
       "done": "Shared. {{name}} can read the report now."
     },
     "final": {
@@ -1470,7 +1470,7 @@
       "whatDone": "If a number looks wrong or needs explaining, you can still ask about it. You said that you are done, so a question doesn't hold this report back any more. It is still in it, with the answer if there is one.",
       "open": "Question a number",
       "dialog": "Question a number of {{months}}",
-      "who": "All your managers can read your question, and one of them answers it. Groundwork doesn't send them a message, so tell them yourself if it is urgent.",
+      "who": "All your managers can read your question, and one of them answers it. They see on their team page that you asked. Groundwork doesn't send them a message, so tell them yourself if it is urgent.",
       "skill": "Skill",
       "text": "Your question",
       "textAbout": "Say what you see differently or want explained. Leave out clients and other people.",

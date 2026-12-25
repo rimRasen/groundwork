@@ -18,20 +18,20 @@ One short script for every flow, for somebody who doesn't know Groundwork. Each 
 
 Run on 25 December 2026 with saved AI answers, in Chromium at 1280 and 375 pixels. **The first-time user was simulated:** an AI agent used the app, looked at every screen, and asked whether a junior in their first month would know what to do next. No real person took part, so this finds unclear screens but doesn't prove that a screen is clear.
 
-"Run on" names the commits. `eaa90dc` is the app before the fixes, `36ab6d3` has the fixes, and only what they touched was run again. `8a7da7d` has own passwords, the line about the AI service and left-out small counts as well, and only what those changed was run again. The database was filled with `pnpm seed firm` and `pnpm seed history`; `pnpm demo` itself wasn't run.
+"Run on" names the commits. `eaa90dc` is the app before the fixes, `36ab6d3` has the fixes, and only what they touched was run again. `8a7da7d` has own passwords, the line about the AI service and left-out small counts as well, and only what those changed was run again. `9169021` has the fixes J to P, of which J to N and P were looked at in the app and O by its automated test. The database was filled with `pnpm seed firm` and `pnpm seed history`; `pnpm demo` itself wasn't run.
 
 | Script | Run on | Result | Found |
 |---|---|---|---|
-| [1 · Admin setup](01-admin-setup.md) | `eaa90dc`; steps 1, 2 and 8 to 13 again `8a7da7d` | pass | open: 14, 17 |
-| [2 · Junior: an email](02-junior-email.md) | `eaa90dc`; 3 and 5 again `36ab6d3`; 0, 5, 7, 8 again `8a7da7d` | pass after fixes | fixed: A, B, C, D; open: 5, 8, 9, 11 |
-| [3 · Junior: a workpaper](03-junior-workpaper.md) | `eaa90dc`; 6 to 8 again `36ab6d3` | pass after a fix | fixed: E; open: 3, 13 |
-| [4 · The mentor's paths](04-mentor-paths.md) | `eaa90dc`; 1, 2 and 8 again `36ab6d3`; the choice in 1 and the new line in 4 again `8a7da7d` | pass after fixes | fixed: B, F, G; open: 5, 6, 7 |
+| [1 · Admin setup](01-admin-setup.md) | `eaa90dc`; steps 1, 2 and 8 to 13 again `8a7da7d` | pass | fixed: O; open: 14 |
+| [2 · Junior: an email](02-junior-email.md) | `eaa90dc`; 3 and 5 again `36ab6d3`; 0, 5, 7, 8 again `8a7da7d`; 6 (one place) again `9169021` | pass after fixes | fixed: A, B, C, D, L, N; open: 9, 11, 12 |
+| [3 · Junior: a workpaper](03-junior-workpaper.md) | `eaa90dc`; 6 to 8 again `36ab6d3`; 0 `9169021` | pass after fixes | fixed: E, K, L; open: 13 |
+| [4 · The mentor's paths](04-mentor-paths.md) | `eaa90dc`; 1, 2 and 8 again `36ab6d3`; the choice in 1 and the new line in 4 again `8a7da7d`; 1 and 2 again `9169021` | pass after fixes | fixed: B, F, G, M, N, P; open: 7 |
 | [5 · Progress and less help](05-progress.md) | `eaa90dc`; 6 and 7 again `36ab6d3` | pass | open: 7 |
 | [6 · Practice on AI drafts](06-ai-drafts.md) | `eaa90dc`; 1 to 7 again `36ab6d3` | pass | open: 10 |
 | [7 · Manager: team and junior](07-manager-pages.md) | `eaa90dc`; 3 and 6 to 8 again `8a7da7d` | pass | open: 7 |
-| [8 · Readiness report](08-readiness-report.md) | `eaa90dc`; 1, 3 and 4 again `8a7da7d` | pass after a fix | fixed: H; open: 2, 4 |
-| [9 · A question, and deleting a draft](09-question-and-deleted-draft.md) | `eaa90dc`; 1 and 7 again `36ab6d3` | pass after fixes | fixed: H, I; open: 2 |
-| [10 · Disputes and missed problems](10-disputes-and-missed.md) | `eaa90dc`; the dialog of 7 again `8a7da7d` | pass | open: 2 |
+| [8 · Readiness report](08-readiness-report.md) | `eaa90dc`; 1, 3 and 4 again `8a7da7d`; 1, 3, 4, 6, 7 again `9169021` | pass after fixes | fixed: H, J; open: 4 |
+| [9 · A question, and deleting a draft](09-question-and-deleted-draft.md) | `eaa90dc`; 1 and 7 again `36ab6d3`; 2 to 4 again `9169021` | pass after fixes | fixed: H, I, J; open: 18 |
+| [10 · Disputes and missed problems](10-disputes-and-missed.md) | `eaa90dc`; the dialog of 7 again `8a7da7d` | pass | fixed: J (the line in 4 by automated tests only) |
 | [11 · Deleting an account](11-delete-account.md) | `eaa90dc`; 1 and 3 to 5 again `8a7da7d` | pass | – |
 
 Open problems, with how much they hurt and a proposal: [known-issues.md](known-issues.md).
@@ -49,6 +49,13 @@ Open problems, with how much they hurt and a proposal: [known-issues.md](known-i
 | G | After submitting, "Another hint" worked but looked switched off |
 | H | Asking about a number, comments and "I'm done" were at the end of a long page, and nothing at the top said so |
 | I | The answer dialog showed "{{name}} can ask again" |
+| J | Nothing showed that something waits: a question, a shared report, an answer. Now one quiet line on "Team" and "My work" |
+| K | There was nowhere to get the workpaper template |
+| L | A draft started by mistake couldn't be deleted |
+| M | After the worked example the conversation moved to the end of the list, and wasn't counted although the work still had to be changed |
+| N | After a reload a fixed conversation was called "Problem 1" instead of its place |
+| O | The first-password page asked for the "Current password" instead of the one from the admin |
+| P | The first button to go on said "Another hint", although there was none yet |
 
 **Not tested:** live AI answers (replies of the mentor, complete checks of a free text), a screen reader, a real phone, other browsers than Chromium, and paper apart from the automated test.
 

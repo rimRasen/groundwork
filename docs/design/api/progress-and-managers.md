@@ -10,9 +10,18 @@ Part of [api.md](../api.md).
 | `GET /me/manager-view?month=` | built | the same `ManagerView` the manager gets, made by the same function |
 | `GET /me/less-help` | built | `{ skills: [{ skill: { id, name }, step: 2 \| 3, opportunities, problems }] }`: where new work gives less help ([fading.md](../fading.md)) |
 | `GET /me/lasting` | built | `{ lasting: [{ rule: { id, title }, since, latest, before, after }] }`: up to three rules that did not come back |
+| `GET /me/waiting` (junior and manager) | built | `{ waiting: [Waiting] }`: [what waits](../screens.md#what-waits-for-you-m93), at most one of each kind. `count` says how many there are, the rest is about the oldest. It is no entry in the view log |
 | `GET /practice`, `POST /practice`, `POST /practice/:id/check` | M6.5, outline | exercises for the weakest skills; never in a number a manager sees |
 
 ```
+Waiting = { count } & (
+  | { kind: "question", junior: { id, name }, month }       // manager: unanswered
+  | { kind: "report_ready", junior: { id, name }, reportId } // manager: can be made final
+  | { kind: "report_shared", reportId }                      // junior: until they are done
+  | { kind: "question_answered", month }                     // junior: for 7 days
+  | { kind: "dispute_answered", workItemId }                 // junior: for 7 days
+)
+
 Estimate = {
   skill: { id, area, name },
   opportunities, problems,

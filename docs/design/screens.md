@@ -12,13 +12,13 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 |---|---|---|---|
 | [Login](screens/login.html) | everyone | M3.2 | `POST /auth/sign-in/email`, `GET /me`; sign out: `POST /auth/sign-out` |
 | Choose your own password, Change your password (not drawn) | everyone | D-031 | `POST /me/password`, `GET /me` |
-| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
-| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
+| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /me/waiting`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
+| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET`, `PUT` and `DELETE /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
 | [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8, M6.7 | the check endpoints, `POST /work-items/:id/show-everything`, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...` |
 | Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /me/judgment`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
 | [Progress](screens/junior-progress.html) | junior | M6.4, M6.7 | `GET /me/progress`, `GET /me/less-help`, `GET` and `POST /practice` |
-| [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
+| [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /me/waiting`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET` and `DELETE /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `PUT /reports/:id/done`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
@@ -35,6 +35,28 @@ Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their end
 - **Later:** the same form, from "Change password" beside the person's name.
 - What is wrong is shown at its field, which gets the focus.
 - **People page:** "Set a new first password" opens a dialog that says what happens: the old password stops working, the person is signed out everywhere and must choose their own. An admin's own row doesn't have it.
+
+## What waits for you (M9.3)
+
+One quiet line under the title of the page a person opens first. Without news it isn't there.
+
+| Who | Line | Goes away |
+|---|---|---|
+| Manager, on "Team" | a junior asked about a number | with an answer |
+| | a report can be made final | when it is final, or a new question holds it back |
+| Junior, on "My work" | a report is ready for your comments | with "I'm done", or when it is final |
+| | your question about a number has an answer | after 7 days |
+| | an admin answered you about something you disagreed with | after 7 days, or once that work is changed |
+
+- **It isn't an alert.** It never says what a question, an answer or a decision is about, and names no skill, number, piece of work or mistake. A manager gets no line because of a junior's work. Nothing is sent.
+- **The junior sees it first:** what a manager's line says about a junior stands on the junior's own pages already. A draft of a report doesn't, so a manager gets no line about it.
+- **7 days,** because nothing stores whether an answer was read.
+- **It isn't a look:** a manager who only sees the line isn't in "Who opened this page".
+
+## Starting and deleting work (M9.3)
+
+- **Where a file is asked for,** a link downloads the firm's empty workpaper template. It has labels only, no example. It is a file of the web app (`apps/web/public`), written by `build:template`.
+- **"Delete this draft"** stands below the buttons until the first check starts. After that there is a result that counts, so the work stays.
 
 ## The mentor panel
 

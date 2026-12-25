@@ -9,7 +9,7 @@ Any junior, "Exercises". About 5 minutes.
 | 3 | "Finish the review" at once | "Choose one of the three first." |
 | 4 | Choose "Dear Ben,", give a reason, "Not sure", save | It is in "Your marks" |
 | 5 | "Send it", "Finish the review" | "You missed 1 problem." and "You would have sent it, with 1 problem still in it." Your mark is under "Marked, but no problem planted" |
-| 6 | "Another hint" at the missed one, to the end | Question, section, then what was wrong and what would have followed |
+| 6 | "Give me a hint" at the missed one, then "Another hint", to the end | Question, section, then what was wrong and what would have followed |
 | 7 | Back to the list | "Finished", and the first numbers above the list |
 | 8 | A workpaper at phone width | The sheet scrolls inside its frame; cells can be tapped |
 
