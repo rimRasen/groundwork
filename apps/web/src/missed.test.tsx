@@ -89,6 +89,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     });
   }
   if (path === "/work-items/mail/missed-problems") return json({ reports });
+  if (path === "/me/views") return json({ views: [], next: null });
   if (path === "/me/shared-examples") {
     const one = { id: "e1", workItemId: "mail", type: "email", title: "Ledger", note: "" };
     const examples = [{ ...one, reports: 2, sharedAt: "2026-12-04T10:00:00.000Z" }];
@@ -98,7 +99,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     const example = { id: "e1", type: "email", title: "Ledger", content: EMAIL, note: "" };
     return json({
       ...{ junior: { id: "lena", name: "Lena Fischer" }, month: "2026-11", months: ["2026-11"] },
-      ...{ skills: [], sharedExamples: [example] },
+      ...{ skills: [], sharedExamples: [example], questions: [] },
     });
   }
   return json({ error: { code: "internal_error" } }, 500);

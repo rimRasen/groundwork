@@ -112,12 +112,8 @@
           "name": "accounts_user_id_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -129,9 +125,7 @@
           "name": "sign_in_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()",
           "withCheck": "app_is_auth()"
         }
@@ -216,12 +210,8 @@
           "name": "checker_examples_organization_id_organizations_id_fk",
           "tableFrom": "checker_examples",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -229,12 +219,8 @@
           "name": "checker_examples_rule_version_id_rule_versions_id_fk",
           "tableFrom": "checker_examples",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -242,12 +228,8 @@
           "name": "checker_examples_created_by_users_id_fk",
           "tableFrom": "checker_examples",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -259,18 +241,14 @@
           "name": "admins_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')"
         },
         "system_adds": {
           "name": "system_adds",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(app_is_system() and organization_id = app_organization_id())"
         }
@@ -365,12 +343,8 @@
           "name": "checks_organization_id_organizations_id_fk",
           "tableFrom": "checks",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -378,12 +352,8 @@
           "name": "checks_junior_id_users_id_fk",
           "tableFrom": "checks",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -391,12 +361,8 @@
           "name": "checks_revision_id_work_item_revisions_id_fk",
           "tableFrom": "checks",
           "tableTo": "work_item_revisions",
-          "columnsFrom": [
-            "revision_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["revision_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -408,9 +374,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -454,12 +418,8 @@
           "name": "clients_organization_id_organizations_id_fk",
           "tableFrom": "clients",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -469,10 +429,7 @@
         "clients_organizationId_code_unique": {
           "name": "clients_organizationId_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "code"
-          ]
+          "columns": ["organization_id", "code"]
         }
       },
       "policies": {
@@ -480,18 +437,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -568,12 +521,8 @@
           "name": "disputes_organization_id_organizations_id_fk",
           "tableFrom": "disputes",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -581,12 +530,8 @@
           "name": "disputes_junior_id_users_id_fk",
           "tableFrom": "disputes",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -594,12 +539,8 @@
           "name": "disputes_finding_id_findings_id_fk",
           "tableFrom": "disputes",
           "tableTo": "findings",
-          "columnsFrom": [
-            "finding_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["finding_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -607,12 +548,8 @@
           "name": "disputes_decided_by_users_id_fk",
           "tableFrom": "disputes",
           "tableTo": "users",
-          "columnsFrom": [
-            "decided_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["decided_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -622,9 +559,7 @@
         "disputes_findingId_unique": {
           "name": "disputes_findingId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "finding_id"
-          ]
+          "columns": ["finding_id"]
         }
       },
       "policies": {
@@ -632,9 +567,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         },
@@ -642,9 +575,7 @@
           "name": "admins_decide",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')"
         }
@@ -694,12 +625,8 @@
           "name": "engagement_workpapers_organization_id_organizations_id_fk",
           "tableFrom": "engagement_workpapers",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -707,12 +634,8 @@
           "name": "engagement_workpapers_engagement_id_engagements_id_fk",
           "tableFrom": "engagement_workpapers",
           "tableTo": "engagements",
-          "columnsFrom": [
-            "engagement_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["engagement_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -722,10 +645,7 @@
         "engagement_workpapers_engagementId_reference_unique": {
           "name": "engagement_workpapers_engagementId_reference_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "engagement_id",
-            "reference"
-          ]
+          "columns": ["engagement_id", "reference"]
         }
       },
       "policies": {
@@ -733,18 +653,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -800,12 +716,8 @@
           "name": "engagements_organization_id_organizations_id_fk",
           "tableFrom": "engagements",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -813,12 +725,8 @@
           "name": "engagements_client_id_clients_id_fk",
           "tableFrom": "engagements",
           "tableTo": "clients",
-          "columnsFrom": [
-            "client_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["client_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -828,10 +736,7 @@
         "engagements_organizationId_code_unique": {
           "name": "engagements_organizationId_code_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "code"
-          ]
+          "columns": ["organization_id", "code"]
         }
       },
       "policies": {
@@ -839,18 +744,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -1043,12 +944,8 @@
           "name": "evidence_events_organization_id_organizations_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1056,12 +953,8 @@
           "name": "evidence_events_junior_id_users_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1069,12 +962,8 @@
           "name": "evidence_events_skill_id_skills_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "skills",
-          "columnsFrom": [
-            "skill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1082,12 +971,8 @@
           "name": "evidence_events_rule_id_rules_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "rules",
-          "columnsFrom": [
-            "rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1095,12 +980,8 @@
           "name": "evidence_events_rule_version_id_rule_versions_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1108,12 +989,8 @@
           "name": "evidence_events_work_item_id_work_items_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "work_items",
-          "columnsFrom": [
-            "work_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1121,12 +998,8 @@
           "name": "evidence_events_check_id_checks_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "checks",
-          "columnsFrom": [
-            "check_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["check_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1134,12 +1007,8 @@
           "name": "evidence_events_thread_id_mentor_threads_id_fk",
           "tableFrom": "evidence_events",
           "tableTo": "mentor_threads",
-          "columnsFrom": [
-            "thread_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["thread_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1151,9 +1020,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -1259,12 +1126,8 @@
           "name": "findings_organization_id_organizations_id_fk",
           "tableFrom": "findings",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1272,12 +1135,8 @@
           "name": "findings_junior_id_users_id_fk",
           "tableFrom": "findings",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1285,12 +1144,8 @@
           "name": "findings_check_id_checks_id_fk",
           "tableFrom": "findings",
           "tableTo": "checks",
-          "columnsFrom": [
-            "check_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["check_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1298,12 +1153,8 @@
           "name": "findings_rule_version_id_rule_versions_id_fk",
           "tableFrom": "findings",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1315,9 +1166,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         },
@@ -1325,9 +1174,7 @@
           "name": "admins_read_disputed",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') and app_finding_disputed(id)"
         }
       },
@@ -1376,12 +1223,8 @@
           "name": "firm_staff_organization_id_organizations_id_fk",
           "tableFrom": "firm_staff",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1389,12 +1232,8 @@
           "name": "firm_staff_user_id_users_id_fk",
           "tableFrom": "firm_staff",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1404,10 +1243,7 @@
         "firm_staff_organizationId_initials_unique": {
           "name": "firm_staff_organizationId_initials_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "initials"
-          ]
+          "columns": ["organization_id", "initials"]
         }
       },
       "policies": {
@@ -1415,18 +1251,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -1493,12 +1325,8 @@
           "name": "manager_assignments_organization_id_organizations_id_fk",
           "tableFrom": "manager_assignments",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1506,12 +1334,8 @@
           "name": "manager_assignments_manager_id_users_id_fk",
           "tableFrom": "manager_assignments",
           "tableTo": "users",
-          "columnsFrom": [
-            "manager_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["manager_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1519,12 +1343,8 @@
           "name": "manager_assignments_junior_id_users_id_fk",
           "tableFrom": "manager_assignments",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1534,11 +1354,7 @@
         "manager_assignments_organizationId_managerId_juniorId_unique": {
           "name": "manager_assignments_organizationId_managerId_juniorId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "manager_id",
-            "junior_id"
-          ]
+          "columns": ["organization_id", "manager_id", "junior_id"]
         }
       },
       "policies": {
@@ -1546,18 +1362,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -1625,12 +1437,8 @@
           "name": "members_organization_id_organizations_id_fk",
           "tableFrom": "members",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1638,12 +1446,8 @@
           "name": "members_user_id_users_id_fk",
           "tableFrom": "members",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1653,10 +1457,7 @@
         "members_organizationId_userId_unique": {
           "name": "members_organizationId_userId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "user_id"
-          ]
+          "columns": ["organization_id", "user_id"]
         }
       },
       "policies": {
@@ -1664,18 +1465,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         },
@@ -1683,9 +1480,7 @@
           "name": "sign_in_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()"
         }
       },
@@ -1783,12 +1578,8 @@
           "name": "mentor_messages_organization_id_organizations_id_fk",
           "tableFrom": "mentor_messages",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1796,12 +1587,8 @@
           "name": "mentor_messages_junior_id_users_id_fk",
           "tableFrom": "mentor_messages",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1809,12 +1596,8 @@
           "name": "mentor_messages_thread_id_mentor_threads_id_fk",
           "tableFrom": "mentor_messages",
           "tableTo": "mentor_threads",
-          "columnsFrom": [
-            "thread_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["thread_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1826,9 +1609,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -1919,12 +1700,8 @@
           "name": "mentor_threads_organization_id_organizations_id_fk",
           "tableFrom": "mentor_threads",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1932,12 +1709,8 @@
           "name": "mentor_threads_junior_id_users_id_fk",
           "tableFrom": "mentor_threads",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1945,12 +1718,8 @@
           "name": "mentor_threads_work_item_id_work_items_id_fk",
           "tableFrom": "mentor_threads",
           "tableTo": "work_items",
-          "columnsFrom": [
-            "work_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1958,12 +1727,8 @@
           "name": "mentor_threads_rule_id_rules_id_fk",
           "tableFrom": "mentor_threads",
           "tableTo": "rules",
-          "columnsFrom": [
-            "rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -1971,12 +1736,8 @@
           "name": "mentor_threads_rule_version_id_rule_versions_id_fk",
           "tableFrom": "mentor_threads",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -1986,10 +1747,7 @@
         "mentor_threads_workItemId_ruleId_unique": {
           "name": "mentor_threads_workItemId_ruleId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "work_item_id",
-            "rule_id"
-          ]
+          "columns": ["work_item_id", "rule_id"]
         }
       },
       "policies": {
@@ -1997,9 +1755,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -2170,12 +1926,8 @@
           "name": "missed_problems_organization_id_organizations_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2183,12 +1935,8 @@
           "name": "missed_problems_junior_id_users_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2196,12 +1944,8 @@
           "name": "missed_problems_reported_by_users_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "users",
-          "columnsFrom": [
-            "reported_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reported_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2209,12 +1953,8 @@
           "name": "missed_problems_check_id_checks_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "checks",
-          "columnsFrom": [
-            "check_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["check_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2222,12 +1962,8 @@
           "name": "missed_problems_rule_id_rules_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "rules",
-          "columnsFrom": [
-            "rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2235,12 +1971,8 @@
           "name": "missed_problems_decided_rule_id_rules_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "rules",
-          "columnsFrom": [
-            "decided_rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["decided_rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2248,12 +1980,8 @@
           "name": "missed_problems_rule_version_id_rule_versions_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2261,12 +1989,8 @@
           "name": "missed_problems_decided_by_users_id_fk",
           "tableFrom": "missed_problems",
           "tableTo": "users",
-          "columnsFrom": [
-            "decided_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["decided_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2278,36 +2002,28 @@
           "name": "junior_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
         },
         "admins_read": {
           "name": "admins_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')"
         },
         "readers_report": {
           "name": "readers_report",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "withCheck": "organization_id = app_organization_id() and app_role() is not null and reported_by = app_user_id() and status = 'open'\n        and rule_version_id is null and decided_by is null\n        and app_may_report_missed(check_id, junior_id)"
         },
         "system_decides": {
           "name": "system_decides",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(app_is_system() and organization_id = app_organization_id())"
         }
@@ -2457,12 +2173,8 @@
           "name": "number_questions_organization_id_organizations_id_fk",
           "tableFrom": "number_questions",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2470,12 +2182,8 @@
           "name": "number_questions_junior_id_users_id_fk",
           "tableFrom": "number_questions",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2483,12 +2191,8 @@
           "name": "number_questions_skill_id_skills_id_fk",
           "tableFrom": "number_questions",
           "tableTo": "skills",
-          "columnsFrom": [
-            "skill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -2496,12 +2200,8 @@
           "name": "number_questions_answered_by_users_id_fk",
           "tableFrom": "number_questions",
           "tableTo": "users",
-          "columnsFrom": [
-            "answered_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["answered_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2513,27 +2213,21 @@
           "name": "junior_and_manager_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id))"
         },
         "junior_asks": {
           "name": "junior_asks",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and app_role() = 'junior' and created_at = now()\n        and answer is null and answered_by is null and answered_at is null"
         },
         "managers_answer_once": {
           "name": "managers_answer_once",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and answered_at is null",
           "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and answer is not null\n        and answered_by = app_user_id() and answered_at = now()"
         }
@@ -2608,12 +2302,8 @@
           "name": "opportunities_organization_id_organizations_id_fk",
           "tableFrom": "opportunities",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2621,12 +2311,8 @@
           "name": "opportunities_junior_id_users_id_fk",
           "tableFrom": "opportunities",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2634,12 +2320,8 @@
           "name": "opportunities_check_id_checks_id_fk",
           "tableFrom": "opportunities",
           "tableTo": "checks",
-          "columnsFrom": [
-            "check_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["check_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2647,12 +2329,8 @@
           "name": "opportunities_rule_version_id_rule_versions_id_fk",
           "tableFrom": "opportunities",
           "tableTo": "rule_versions",
-          "columnsFrom": [
-            "rule_version_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_version_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -2662,10 +2340,7 @@
         "opportunities_checkId_ruleVersionId_unique": {
           "name": "opportunities_checkId_ruleVersionId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "check_id",
-            "rule_version_id"
-          ]
+          "columns": ["check_id", "rule_version_id"]
         }
       },
       "policies": {
@@ -2673,9 +2348,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -2721,9 +2394,7 @@
         "organizations_slug_unique": {
           "name": "organizations_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {
@@ -2731,18 +2402,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(id = app_organization_id() and app_role() is not null) or app_is_system()"
         },
         "sign_in_reads": {
           "name": "sign_in_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()"
         }
       },
@@ -2791,12 +2458,8 @@
           "name": "playbook_documents_organization_id_organizations_id_fk",
           "tableFrom": "playbook_documents",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2806,10 +2469,7 @@
         "playbook_documents_organizationId_key_unique": {
           "name": "playbook_documents_organizationId_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "key"
-          ]
+          "columns": ["organization_id", "key"]
         }
       },
       "policies": {
@@ -2817,18 +2477,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -2884,12 +2540,8 @@
           "name": "playbook_sections_organization_id_organizations_id_fk",
           "tableFrom": "playbook_sections",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2897,12 +2549,8 @@
           "name": "playbook_sections_document_id_playbook_documents_id_fk",
           "tableFrom": "playbook_sections",
           "tableTo": "playbook_documents",
-          "columnsFrom": [
-            "document_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["document_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2912,10 +2560,7 @@
         "playbook_sections_documentId_section_unique": {
           "name": "playbook_sections_documentId_section_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "document_id",
-            "section"
-          ]
+          "columns": ["document_id", "section"]
         }
       },
       "policies": {
@@ -2923,18 +2568,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -3052,12 +2693,8 @@
           "name": "readiness_reports_organization_id_organizations_id_fk",
           "tableFrom": "readiness_reports",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3065,12 +2702,8 @@
           "name": "readiness_reports_junior_id_users_id_fk",
           "tableFrom": "readiness_reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3078,12 +2711,8 @@
           "name": "readiness_reports_manager_id_users_id_fk",
           "tableFrom": "readiness_reports",
           "tableTo": "users",
-          "columnsFrom": [
-            "manager_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["manager_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3095,27 +2724,21 @@
           "name": "managers_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id)"
         },
         "managers_add_drafts": {
           "name": "managers_add_drafts",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and manager_id = app_user_id()\n        and state = 'draft' and period_start <= period_end and content = '{}'::jsonb\n        and comments = '[]'::jsonb and junior_comment is null\n        and shared_at is null and finalized_at is null"
         },
         "managers_share_and_finalize": {
           "name": "managers_share_and_finalize",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and state <> 'final'",
           "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id)"
         },
@@ -3123,18 +2746,14 @@
           "name": "junior_reads_shared",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and state <> 'draft'"
         },
         "junior_comments": {
           "name": "junior_comments",
           "as": "PERMISSIVE",
           "for": "UPDATE",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and state in ('shared', 'commented')",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and state in ('shared', 'commented')"
         },
@@ -3142,9 +2761,7 @@
           "name": "jobs_read_final",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(app_is_system() and organization_id = app_organization_id()) and state = 'final'"
         }
       },
@@ -3219,12 +2836,8 @@
           "name": "rule_versions_organization_id_organizations_id_fk",
           "tableFrom": "rule_versions",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3232,12 +2845,8 @@
           "name": "rule_versions_rule_id_rules_id_fk",
           "tableFrom": "rule_versions",
           "tableTo": "rules",
-          "columnsFrom": [
-            "rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3245,12 +2854,8 @@
           "name": "rule_versions_skill_id_skills_id_fk",
           "tableFrom": "rule_versions",
           "tableTo": "skills",
-          "columnsFrom": [
-            "skill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -3258,12 +2863,8 @@
           "name": "rule_versions_created_by_users_id_fk",
           "tableFrom": "rule_versions",
           "tableTo": "users",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -3273,10 +2874,7 @@
         "rule_versions_ruleId_version_unique": {
           "name": "rule_versions_ruleId_version_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "rule_id",
-            "version"
-          ]
+          "columns": ["rule_id", "version"]
         }
       },
       "policies": {
@@ -3284,18 +2882,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -3347,12 +2941,8 @@
           "name": "rules_organization_id_organizations_id_fk",
           "tableFrom": "rules",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3362,10 +2952,7 @@
         "rules_organizationId_key_unique": {
           "name": "rules_organizationId_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "key"
-          ]
+          "columns": ["organization_id", "key"]
         }
       },
       "policies": {
@@ -3373,18 +2960,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -3447,12 +3030,8 @@
           "name": "self_reviews_organization_id_organizations_id_fk",
           "tableFrom": "self_reviews",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3460,12 +3039,8 @@
           "name": "self_reviews_junior_id_users_id_fk",
           "tableFrom": "self_reviews",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3473,12 +3048,8 @@
           "name": "self_reviews_work_item_id_work_items_id_fk",
           "tableFrom": "self_reviews",
           "tableTo": "work_items",
-          "columnsFrom": [
-            "work_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3488,9 +3059,7 @@
         "self_reviews_workItemId_unique": {
           "name": "self_reviews_workItemId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "work_item_id"
-          ]
+          "columns": ["work_item_id"]
         }
       },
       "policies": {
@@ -3498,9 +3067,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -3586,12 +3153,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3601,9 +3164,7 @@
         "sessions_token_unique": {
           "name": "sessions_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {
@@ -3611,9 +3172,7 @@
           "name": "sign_in_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()",
           "withCheck": "app_is_auth()"
         }
@@ -3686,12 +3245,8 @@
           "name": "shared_examples_organization_id_organizations_id_fk",
           "tableFrom": "shared_examples",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3699,12 +3254,8 @@
           "name": "shared_examples_junior_id_users_id_fk",
           "tableFrom": "shared_examples",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3712,12 +3263,8 @@
           "name": "shared_examples_work_item_id_work_items_id_fk",
           "tableFrom": "shared_examples",
           "tableTo": "work_items",
-          "columnsFrom": [
-            "work_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3727,9 +3274,7 @@
         "shared_examples_workItemId_unique": {
           "name": "shared_examples_workItemId_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "work_item_id"
-          ]
+          "columns": ["work_item_id"]
         }
       },
       "policies": {
@@ -3737,9 +3282,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -3815,12 +3358,8 @@
           "name": "skill_snapshots_organization_id_organizations_id_fk",
           "tableFrom": "skill_snapshots",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3828,12 +3367,8 @@
           "name": "skill_snapshots_junior_id_users_id_fk",
           "tableFrom": "skill_snapshots",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3841,12 +3376,8 @@
           "name": "skill_snapshots_skill_id_skills_id_fk",
           "tableFrom": "skill_snapshots",
           "tableTo": "skills",
-          "columnsFrom": [
-            "skill_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -3856,11 +3387,7 @@
         "skill_snapshots_juniorId_skillId_month_unique": {
           "name": "skill_snapshots_juniorId_skillId_month_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "junior_id",
-            "skill_id",
-            "month"
-          ]
+          "columns": ["junior_id", "skill_id", "month"]
         }
       },
       "policies": {
@@ -3868,18 +3395,14 @@
           "name": "junior_and_manager_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id))"
         },
         "jobs_write": {
           "name": "jobs_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(app_is_system() and organization_id = app_organization_id())"
         }
@@ -3940,12 +3463,8 @@
           "name": "skills_organization_id_organizations_id_fk",
           "tableFrom": "skills",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3955,10 +3474,7 @@
         "skills_organizationId_key_unique": {
           "name": "skills_organizationId_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id",
-            "key"
-          ]
+          "columns": ["organization_id", "key"]
         }
       },
       "policies": {
@@ -3966,18 +3482,14 @@
           "name": "members_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "organization_id = app_organization_id() and app_role() is not null"
         },
         "admins_write": {
           "name": "admins_write",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -4043,9 +3555,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {
@@ -4053,36 +3563,28 @@
           "name": "colleagues_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "id = app_user_id() or app_same_organization(id)"
         },
         "sign_in_reads": {
           "name": "sign_in_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()"
         },
         "admins_add": {
           "name": "admins_add",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "withCheck": "app_role() = 'admin'"
         },
         "admins_delete": {
           "name": "admins_delete",
           "as": "PERMISSIVE",
           "for": "DELETE",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_role() = 'admin' and app_same_organization(id)"
         }
       },
@@ -4158,9 +3660,7 @@
           "name": "sign_in_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "app_is_auth()",
           "withCheck": "app_is_auth()"
         }
@@ -4246,12 +3746,8 @@
           "name": "view_log_organization_id_organizations_id_fk",
           "tableFrom": "view_log",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4259,12 +3755,8 @@
           "name": "view_log_junior_id_users_id_fk",
           "tableFrom": "view_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4272,12 +3764,8 @@
           "name": "view_log_viewer_id_users_id_fk",
           "tableFrom": "view_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "viewer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["viewer_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4285,12 +3773,8 @@
           "name": "view_log_report_id_readiness_reports_id_fk",
           "tableFrom": "view_log",
           "tableTo": "readiness_reports",
-          "columnsFrom": [
-            "report_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["report_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4302,18 +3786,14 @@
           "name": "junior_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and (report_id is null\n        or exists (select 1 from readiness_reports r where r.id = report_id))"
         },
         "viewer_adds": {
           "name": "viewer_adds",
           "as": "PERMISSIVE",
           "for": "INSERT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "withCheck": "organization_id = app_organization_id() and app_role() is not null and viewer_id = app_user_id() and app_manages(junior_id)\n        and viewed_at = now() and (viewed = 'report') = (report_id is not null)\n        and (report_id is null or exists (select 1 from readiness_reports r\n          where r.id = report_id and r.junior_id = view_log.junior_id))"
         }
       },
@@ -4399,12 +3879,8 @@
           "name": "work_item_revisions_organization_id_organizations_id_fk",
           "tableFrom": "work_item_revisions",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4412,12 +3888,8 @@
           "name": "work_item_revisions_junior_id_users_id_fk",
           "tableFrom": "work_item_revisions",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4425,12 +3897,8 @@
           "name": "work_item_revisions_work_item_id_work_items_id_fk",
           "tableFrom": "work_item_revisions",
           "tableTo": "work_items",
-          "columnsFrom": [
-            "work_item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4440,10 +3908,7 @@
         "work_item_revisions_workItemId_number_unique": {
           "name": "work_item_revisions_workItemId_number_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "work_item_id",
-            "number"
-          ]
+          "columns": ["work_item_id", "number"]
         }
       },
       "policies": {
@@ -4451,9 +3916,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         },
@@ -4461,9 +3924,7 @@
           "name": "admins_read_disputed",
           "as": "PERMISSIVE",
           "for": "SELECT",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') and app_revision_disputed(id)"
         }
       },
@@ -4582,12 +4043,8 @@
           "name": "work_items_organization_id_organizations_id_fk",
           "tableFrom": "work_items",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4595,12 +4052,8 @@
           "name": "work_items_junior_id_users_id_fk",
           "tableFrom": "work_items",
           "tableTo": "users",
-          "columnsFrom": [
-            "junior_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -4608,12 +4061,8 @@
           "name": "work_items_engagement_id_engagements_id_fk",
           "tableFrom": "work_items",
           "tableTo": "engagements",
-          "columnsFrom": [
-            "engagement_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["engagement_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -4625,9 +4074,7 @@
           "name": "owner_only",
           "as": "PERMISSIVE",
           "for": "ALL",
-          "to": [
-            "public"
-          ],
+          "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
         }
@@ -4640,90 +4087,52 @@
     "public.check_status": {
       "name": "check_status",
       "schema": "public",
-      "values": [
-        "running",
-        "done",
-        "failed"
-      ]
+      "values": ["running", "done", "failed"]
     },
     "public.check_trigger": {
       "name": "check_trigger",
       "schema": "public",
-      "values": [
-        "check",
-        "submit"
-      ]
+      "values": ["check", "submit"]
     },
     "public.dispute_status": {
       "name": "dispute_status",
       "schema": "public",
-      "values": [
-        "open",
-        "upheld",
-        "rejected"
-      ]
+      "values": ["open", "upheld", "rejected"]
     },
     "public.evidence_kind": {
       "name": "evidence_kind",
       "schema": "public",
-      "values": [
-        "first_draft",
-        "coaching",
-        "practice"
-      ]
+      "values": ["first_draft", "coaching", "practice"]
     },
     "public.evidence_result": {
       "name": "evidence_result",
       "schema": "public",
-      "values": [
-        "correct",
-        "error"
-      ]
+      "values": ["correct", "error"]
     },
     "public.evidence_status": {
       "name": "evidence_status",
       "schema": "public",
-      "values": [
-        "counted",
-        "corrected",
-        "not_scored"
-      ]
+      "values": ["counted", "corrected", "not_scored"]
     },
     "public.finding_kind": {
       "name": "finding_kind",
       "schema": "public",
-      "values": [
-        "problem",
-        "question"
-      ]
+      "values": ["problem", "question"]
     },
     "public.message_author": {
       "name": "message_author",
       "schema": "public",
-      "values": [
-        "mentor",
-        "junior"
-      ]
+      "values": ["mentor", "junior"]
     },
     "public.message_source": {
       "name": "message_source",
       "schema": "public",
-      "values": [
-        "template",
-        "generated",
-        "typed"
-      ]
+      "values": ["template", "generated", "typed"]
     },
     "public.missed_status": {
       "name": "missed_status",
       "schema": "public",
-      "values": [
-        "open",
-        "rejected",
-        "example_added",
-        "found_now",
-        "rule_needed"
-      ]
+      "values": ["open", "rejected", "example_added", "found_now", "rule_needed"]
     },
     "public.outcome": {
       "name": "outcome",
@@ -4743,66 +4152,37 @@
     "public.report_state": {
       "name": "report_state",
       "schema": "public",
-      "values": [
-        "draft",
-        "shared",
-        "commented",
-        "final"
-      ]
+      "values": ["draft", "shared", "commented", "final"]
     },
     "public.role": {
       "name": "role",
       "schema": "public",
-      "values": [
-        "junior",
-        "manager",
-        "admin"
-      ]
+      "values": ["junior", "manager", "admin"]
     },
     "public.thread_state": {
       "name": "thread_state",
       "schema": "public",
-      "values": [
-        "open",
-        "waiting",
-        "disputed",
-        "closed"
-      ]
+      "values": ["open", "waiting", "disputed", "closed"]
     },
     "public.trend": {
       "name": "trend",
       "schema": "public",
-      "values": [
-        "improving",
-        "slipping",
-        "no_clear_change",
-        "not_enough_evidence"
-      ]
+      "values": ["improving", "slipping", "no_clear_change", "not_enough_evidence"]
     },
     "public.viewed_thing": {
       "name": "viewed_thing",
       "schema": "public",
-      "values": [
-        "junior_page",
-        "report"
-      ]
+      "values": ["junior_page", "report"]
     },
     "public.work_item_status": {
       "name": "work_item_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "submitted",
-        "closed"
-      ]
+      "values": ["draft", "submitted", "closed"]
     },
     "public.work_type": {
       "name": "work_type",
       "schema": "public",
-      "values": [
-        "email",
-        "workpaper"
-      ]
+      "values": ["email", "workpaper"]
     }
   },
   "schemas": {},
