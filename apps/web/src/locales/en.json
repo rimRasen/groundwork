@@ -122,7 +122,7 @@
     }
   },
   "playbook": {
-    "about": "The firm's standards as rules. Everyone in the firm can read them, but juniors don't see the guiding questions. Only admins change them.",
+    "about": "The firm's standards as rules. Managers can read them, and only admins change them. Juniors don't have this page, because its questions and examples are the mentor's hints.",
     "loading": "Loading the playbook…",
     "opening": "Opening the rule…",
     "noRules": "There are no rules for this skill yet.",

@@ -14,23 +14,26 @@ import {
 } from "@/components/ui/table";
 import { onlyFor } from "@/session";
 
-/** The rules, grouped by skill. */
+/** The rules, grouped by skill. Managers read them, admins also change them. */
 export const Route = createFileRoute("/_signed-in/playbook/")({
-  beforeLoad: ({ context }) => onlyFor(context.person, "admin"),
+  beforeLoad: ({ context }) => onlyFor(context.person, "admin", "manager"),
   component: PlaybookPage,
 });
 
 function PlaybookPage() {
   const { t } = useTranslation();
+  const { person } = Route.useRouteContext();
   const { data: playbook, error, refetch } = useQuery(playbookQuery);
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
         <PageTitle tab={t("nav.playbook")}>{t("nav.playbook")}</PageTitle>
         <p className="text-sm text-muted-foreground">{t("playbook.about")}</p>
-        <Link to="/playbook/health" className="w-fit text-sm underline underline-offset-4">
-          {t("playbook.health.open")}
-        </Link>
+        {person.role === "admin" && (
+          <Link to="/playbook/health" className="w-fit text-sm underline underline-offset-4">
+            {t("playbook.health.open")}
+          </Link>
+        )}
       </div>
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!playbook && !error && <p>{t("playbook.loading")}</p>}

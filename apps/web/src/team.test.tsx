@@ -297,7 +297,7 @@ describe("hard for everyone", () => {
     expect(section.getByText(/Professional tone/)).toBeVisible();
     expect(section.getByText(/at least half of the 6 juniors/i)).toBeVisible();
     expect(section.getByText(/not only your team/)).toBeVisible();
-    // The playbook pages are the admin's, so a link would lead a manager nowhere.
+    // Only an admin can do something about it.
     expect(section.getByText(/Your firm's admin can change/)).toBeVisible();
     expect(section.queryByRole("link")).toBeNull();
     const heading = screen.getByRole("heading", { name: TITLE });

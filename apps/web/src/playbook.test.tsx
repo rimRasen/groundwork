@@ -150,7 +150,27 @@ describe("the list of rules", () => {
     await waitFor(async () => expect(await heading(SUBJECT.title)).toHaveFocus());
   });
 
-  it.each(["manager", "junior"] as const)("isn't open to a %s, nor is a rule", async (who) => {
+  it("can be read by a manager, who can't change it and sees no counts", async () => {
+    role = "manager";
+    open("/playbook");
+    await userEvent.click(await screen.findByRole("link", { name: "Playbook" }));
+    await userEvent.click(await screen.findByRole("link", { name: SUBJECT.title }));
+    await heading(SUBJECT.title);
+    const details = within(screen.getByRole("region", { name: "The rule in detail" }));
+    expect(details.getByText(SUBJECT.statement)).toBeVisible();
+    // Whether it is on is told in words: there is nothing to switch.
+    expect(screen.getByText(/^COMM-.* · On$/)).toBeVisible();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Edit|Save/ })).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Back to the playbook" }));
+    await heading("Playbook");
+    expect(screen.queryByRole("link", { name: "See how each rule does" })).toBeNull();
+    const { router } = open("/playbook/health");
+    await waitFor(() => expect(router.state.location.pathname).toBe("/team"));
+  });
+
+  // Its rules have the examples that the mentor shows as the last hint.
+  it.each(["junior"] as const)("isn't open to a %s, nor is a rule", async (who) => {
     role = who;
     for (const path of ["/playbook", `/playbook/${SUBJECT.id}`]) {
       const { router } = open(path);

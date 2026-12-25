@@ -1,6 +1,6 @@
 /**
  * The rules that were hard for everyone, as a question to the standard and the training
- * (M7.2). No link to the rule: the playbook's pages are the admin's.
+ * (M7.2). It names the rule, and only an admin can change it.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
