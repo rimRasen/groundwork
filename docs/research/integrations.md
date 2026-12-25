@@ -1,6 +1,6 @@
 # Coaching inside the mail program and the spreadsheet: what is possible
 
-Slices M11.1 and M12.1. Documentation read on **2026-12-25**. This prepares two decisions; **neither is made yet**. Nothing was built or tried, so "possible" means "documented", not "seen working".
+Slices M11.1 and M12.1. Documentation read on **2026-12-25**. This prepares two decisions. The one for spreadsheets is made: our page follows the saved file (D-035, built in M3.9). The one for email is open. Apart from [following a file](integrations/spreadsheets.md), nothing was tried, so "possible" means "documented", not "seen working".
 
 | Part | What is in it |
 |---|---|
@@ -41,7 +41,7 @@ Slices M11.1 and M12.1. Documentation read on **2026-12-25**. This prepares two 
 
 | | Reads the sheet | Marks cells | Our panel beside it | Needed to try it | How fragile |
 |---|---|---|---|---|---|
-| **Our page follows the saved file** | After each save | Yes, in our page | It is our page, beside Excel | Chrome or Edge. Any program that saves .xlsx | Low to medium: how Excel replaces the file is untested |
+| **Our page follows the saved file** | After each save | Yes, in our page | It is our page, beside Excel | Chrome or Edge. Any program that saves .xlsx | Low: swapped files were tried and work; real Excel wasn't |
 | **Excel add-in** | Yes, also unsaved | It can select a cell. Colouring **changes the workpaper** | Yes | Excel on the web (free) or on the desktop (paid), HTTPS | Low |
 | **Google Sheets add-on** | Yes | As above | Yes, with work | Google account; **a server on the internet** | Low |
 | **Browser extension on Excel for the web** | No documented way | No | Yes | Chrome or Edge | Very high |

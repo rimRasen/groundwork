@@ -30,6 +30,8 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | Nothing is sent unless the mode is `live`; the API refuses `record` | `src/ai/settings.ts`, `src/ai/record-replay.ts`; `src/ai/settings.test.ts`, `src/ai/client.test.ts` |
 | The junior is told who gets the text, and only when it is sent | `COMPANIES` in `src/ai/providers.ts`, `GET /me` in `src/app.ts`, `apps/web/src/components/work/where-text-goes.tsx`; `src/ai/client.test.ts`, `people.test.ts`, `apps/web/src/mentor-panel.test.tsx` |
 | Gemini is the default; a local model only if named | `src/ai/settings.ts`, `src/ai/providers.ts` |
+| A followed file is read only after the junior asks for it, only while its page is open, and never written to | `file-field.tsx` and `follow-file.ts` in `apps/web/src/components/work`; `follow-file.test.ts` beside them, `apps/web/src/work.test.tsx`, `apps/web/e2e/follow-file.spec.ts` (added and run with M3.9) |
+| Following starts no check and stores nothing about the file; its name is sent with each version, as with an upload, and isn't kept | `followedFiles` in `follow-file.ts`, `replaceWorkpaper` in `src/work/work-items.ts`; `workpapers.test.ts` |
 
 ## Who decides
 

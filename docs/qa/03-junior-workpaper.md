@@ -13,6 +13,13 @@ Sign in as `omar@quillmont.example`. The files are in `data/labelled/workpapers/
 | 5b | "Upload a new version", choose `W01.xlsx`, which has another reference | It says which two references they are, and that the file would take the place of this work. Nothing is replaced until "Replace it anyway". Choose another file instead |
 | 6 | "Upload a new version", choose `W05.xlsx` (the corrected sheet) | "This is the new version." No marks. Each conversation says that it was in the version before |
 | 7 | "Check my work" | Three times "Fixed", "0 open" |
+| 7b | In Chrome or Edge: copy `W10.xlsx` to your Documents. "Upload a new version", tick "Follow this file", choose the copy, "Upload" | A box above the sheet names the file and the time of the last version |
+| 7c | Open the copy in Excel or LibreOffice, change an amount, save | The new amount is on the page within a few seconds. Nothing is checked, and what you do on the page isn't disturbed |
+| 7d | Change it again, save, and press "Check my work" at once | The newest save is checked, not the one before |
+| 7e | Change the label in A1, save | One line says what is wrong. The version before stays. Put the label back and save: the line goes away |
+| 7f | Rename the file | After about 10 seconds a line says that it isn't there any more. Rename it back: it goes on |
 | 8 | "Submit" | Locked, and no button for a new version any more |
 
 **Run on 25 December 2026:** passes. In step 6 every conversation said "You changed this place", also with another file in which that wasn't true; fixed. Step 4 was run with the mouse; `look-first.spec.ts` marks cells with the keyboard. There was nowhere to get the template; fixed. Another reference replaced the sheet without a word; fixed, that is step 5b.
+
+Steps 7b to 7f are new with M3.9 and weren't run by hand. `follow-file.spec.ts` does 7b to 7d and the first half of 7f with a real file that is swapped, but without Excel; 7e is tested with a pretend file.

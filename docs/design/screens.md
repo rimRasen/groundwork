@@ -75,6 +75,18 @@ One quiet line under the title of the page a person opens first. Without news it
 - **Managers read it,** without the switches, "Edit" and the numbers of "Rule health".
 - **Juniors have no page for it.** A rule's example is what the mentor shows as the last hint. They read the sections through the mentor.
 
+## Following a saved workpaper (M3.9)
+
+Only in browsers that can do it (Chrome and Edge). Elsewhere nothing mentions it.
+
+- **An offer, not a default.** "Follow this file" in the dialog that uploads is off until the junior ticks it, because reading a file again and again needs a clear yes. What it means stands below it, with who gets the text.
+- **One quiet box above the sheet:** which file, when the last version came, "Stop following". It is read out politely and never takes the focus.
+- **A check stays a click.** "Check my work" takes the newest save first. If that isn't possible, nothing is checked and the box says why. "Submit" never takes along a save that the junior hasn't seen here.
+- **A version waits** while a dialog is open, a check is running, or somebody is typing on the page. Half a reply doesn't get lost when it comes in. It also waits when the junior marked places before the first check, because those marks belong to the sheet on the page: then "Take the new version" decides.
+- **What a new version does** is the same as after an upload: no marks, and each conversation says that it was in the version before.
+- **What goes wrong is one line,** and the last good version stays. A file that is locked, half written or missing is tried again for about 10 seconds before anything is said. Another reference asks: "Replace it anyway".
+- **It ends** with "Stop following", submitting, signing out, closing the tab, or a change from elsewhere. Then the box says so, and nothing was overwritten. On another page of ours it pauses.
+
 ## The mentor panel
 
 The work is on the left, the panel on the right; on a phone the panel is below the work. The junior makes every change in the work. The panel has no button that does.

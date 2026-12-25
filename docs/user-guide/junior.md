@@ -19,6 +19,12 @@ The result stands below the text. Places to look at again are marked and numbere
 2. **Check my work**. Cells are marked instead of sentences.
 3. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
 
+Without uploading again: in Chrome and Edge you can tick **Follow this file: take each version I save** when you upload. Then save in your spreadsheet as usual: the new version is on the page a few seconds later, as long as that page is open. You still press **Check my work** yourself.
+- The page says which file it follows and when it last took a version. **Stop following** ends it. So does closing the tab, signing out or submitting.
+- If a save can't be used, the page says why and keeps the version before. If you marked places before the first check, it asks: **Take the new version**.
+
+*Who sees it:* only you. Groundwork reads this one file and never writes to it. An AI service gets the text only when you check or submit, as always.
+
 ## Work through a problem with the mentor
 Each problem has a conversation under **Mentor**. Choose a mark to open it. On a phone, **Go to conversation …** takes you there.
 
