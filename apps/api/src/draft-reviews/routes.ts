@@ -1,9 +1,10 @@
-/** Reviewing AI drafts (M15.2). For juniors, about their own reviews. Nobody else can call these. */
+/** Reviewing AI drafts (M15.2, M15.3). For juniors, about their own reviews. Nobody else can call these. */
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { body, type SignedIn, signedIn } from "../http.js";
+import { myJudgment } from "./judgment.js";
 import {
   addMark,
   changeMark,
@@ -23,6 +24,7 @@ const NextLevel = z.object({ level: z.union([z.literal(1), z.literal(2), z.liter
 export function draftReviewRoutes(db: Database, auth: Auth) {
   const junior = signedIn(auth, "junior");
   return new Hono<SignedIn>()
+    .get("/me/judgment", junior, async (c) => c.json(await myJudgment(db, c.var.person)))
     .get("/exercises", junior, async (c) => c.json({ drafts: await listDrafts(db, c.var.person) }))
     .get("/exercises/:id", junior, async (c) =>
       c.json(await openDraft(db, c.var.person, c.req.param("id"))),
