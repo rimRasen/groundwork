@@ -24,7 +24,6 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | Only the checker, the mentor (with its guard) and an admin's example call the model | Callers of `generate`: `src/checker/judge.ts`, `src/mentor/reply.ts`, `src/mentor/guard.ts`; `src/missed/example.ts` uses `judge` |
 | The whole work is sent, with these fields | `materialOf` in `src/checker/material.ts`; `src/checker/judge.test.ts` |
 | Once per AI-judged rule, twice if its quote isn't found | `askModel` in `src/checker/checker.ts`, `judge` in `src/checker/judge.ts` |
-| Four such rules for emails, four for workpapers | `type: ai_judged` in `data/firm/playbook.yaml` |
 | The mentor sends marked words and at most ten earlier messages | `replyPrompt` in `src/mentor/prompt.ts`, `opinionPrompt` in `src/mentor/guard.ts` |
 | Buttons use fixed sentences | `showLevel`, `showFix` in `src/mentor/conversations.ts` |
 | Nothing is sent unless the mode is `live`; the API refuses `record` | `src/ai/settings.ts`, `src/ai/record-replay.ts`; `src/ai/settings.test.ts`, `src/ai/client.test.ts` |

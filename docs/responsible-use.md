@@ -35,15 +35,15 @@ The provider is Google's Gemini API. Text leaves the server only with `LLM_MODE=
 
 | When | What is sent |
 |---|---|
-| **Every check and every submit**, once for each AI-judged rule that may apply (the demo playbook has four for emails, four for workpapers) and sometimes a second time | The rule, and **the whole work**. Email: recipient's name, subject, attachment names, body with signature. Workpaper: client, all lines and amounts, initials, dates, conclusion |
+| **Every check and every submit**, once for each AI-judged rule that may apply and sometimes a second time | The rule, and **the whole work**. Email: recipient's name, subject, attachment names, body with signature. Workpaper: client, all lines and amounts, initials, dates, conclusion |
 | **The junior types to the mentor** | The rule, the marked words, up to ten earlier messages, the new message. Often a second call with the drafted reply, to check it for leaks of the fix |
 | **An admin adds a made-up example** for an AI-judged rule | The rule and the example |
 
 Not added by us: account name, email address, firm, skill numbers. They can still be in the text. Never sent: dispute reasons, notes about missed problems, report comments, questions about numbers, practice reviews. Buttons ("Another hint") use fixed sentences and send nothing.
 
 **Free or paid** ([Google's terms](https://aistudio.google.com/docs/terms), effective 23 March 2026):
-- *Free:* Google uses the text to improve its products, people may read it, and confidential or personal information isn't allowed. So never real work.
-- *Paid:* not used to improve products, and covered by a data processing addendum. Prompts are [kept for 55 days](https://aistudio.google.com/docs/usage-policies) to detect misuse.
+- *Free:* Google uses the text to improve its products, people may read it, and confidential or personal information isn't allowed. For users in the EEA, Switzerland and the UK, the terms apply the paid rules on data to the free service too. Still never real work: see the last point.
+- *Paid:* not used to improve products, and covered by a data processing addendum. Prompts and answers are [kept for 55 days](https://aistudio.google.com/docs/usage-policies) to detect misuse.
 - *In the EEA, Switzerland and the UK* an app may be offered to users only on the paid service. The app doesn't know which kind its key belongs to.
 
 ## Who decides
