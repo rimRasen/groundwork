@@ -18,7 +18,7 @@ export function Questions({ questions, name, isFinal = false }: Props) {
   if (questions.length === 0) return null;
   return (
     <Note title={t("questions.title", { name })}>
-      <ul className="grid divide-y border-y">
+      <ul className="grid divide-y border-y print:block">
         {questions.map((question) => (
           <li key={question.id} className="grid gap-3 py-3 break-inside-avoid">
             <Asked question={question} />

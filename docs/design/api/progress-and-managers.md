@@ -73,7 +73,8 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 
 - **A skill or month** with fewer than 5 checks (also none) has `problems`, `rate` and `range` `null`.
 - **A longer period** is left out when the small month could be calculated from it and the others: 4 of 23 in three months, less 1 of 10 and 2 of 10, is 1 of 3. So months with 1 to 4 checks are put together, oldest first, until a group has 5 checks. A total is told only if it has each group completely or not at all. This is for a report's numbers, the halves of a `change`, and the periods of a `trend` (then `now` or `before` is `null`).
-- **Not left out:** the number of checks, `label`, the name of a trend and the lists of a report. **Known limit:** a label is calculated from all checks, so someone who knows the formula can sometimes narrow down a small month, for example when 0 of 25 is "Strong" and three more checks make it "Strong or Developing".
+- **Left out as well:** the label of a report's later months (`change.now`, D-033) when their number is.
+- **Not left out:** the number of checks, the `label` of a whole period, the name of a trend and the lists of a report. **Known limit:** a label is calculated from all checks, so someone who knows the formula can sometimes narrow down a small month, for example when 0 of 25 is "Strong" and three more checks make it "Strong or Developing".
 - **Numbers that change** after an upheld dispute can be compared with what was read before. Nothing here prevents that.
 
 ### What managers can never read

@@ -29,7 +29,7 @@ Run on 25 December 2026 with saved AI answers, in Chromium at 1280 and 375 pixel
 | [5 · Progress and less help](05-progress.md) | `eaa90dc`; 6 and 7 again `36ab6d3` | pass | open: 7 |
 | [6 · Practice on AI drafts](06-ai-drafts.md) | `eaa90dc`; 1 to 7 again `36ab6d3` | pass | open: 10 |
 | [7 · Manager: team and junior](07-manager-pages.md) | `eaa90dc`; 3 and 6 to 8 again `8a7da7d` | pass | open: 7 |
-| [8 · Readiness report](08-readiness-report.md) | `eaa90dc`; 1, 3 and 4 again `8a7da7d`; 1, 3, 4, 6, 7 again `9169021` | pass after fixes | fixed: H, J; open: 4 |
+| [8 · Readiness report](08-readiness-report.md) | `eaa90dc`; 1, 3 and 4 again `8a7da7d`; 1, 3, 4, 6, 7 again `9169021`; 9 with D-033 | pass after fixes | fixed: H, J, and 4 (D-033) |
 | [9 · A question, and deleting a draft](09-question-and-deleted-draft.md) | `eaa90dc`; 1 and 7 again `36ab6d3`; 2 to 4 again `9169021` | pass after fixes | fixed: H, I, J; open: 18 |
 | [10 · Disputes and missed problems](10-disputes-and-missed.md) | `eaa90dc`; the dialog of 7 again `8a7da7d` | pass | fixed: J (the line in 4 by automated tests only) |
 | [11 · Deleting an account](11-delete-account.md) | `eaa90dc`; 1 and 3 to 5 again `8a7da7d` | pass | – |

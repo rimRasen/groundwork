@@ -237,5 +237,15 @@ test("a skill that changed is read with its later months first, by both and on p
       }
     }
   }
+  // Parts of a grid that goes over the end of a sheet are printed over each other.
+  await theirs.emulateMedia({ media: "print" });
+  const displays = await theirs
+    .getByRole("article", { name: /^junior, / })
+    .evaluate((report) =>
+      [report, ...report.querySelectorAll("section, ul")].map(
+        (part) => getComputedStyle(part).display,
+      ),
+    );
+  expect(new Set(displays)).toEqual(new Set(["block"]));
   await theirs.close();
 });

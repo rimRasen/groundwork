@@ -32,7 +32,8 @@ Report = {
 Statement = {
   skill, opportunities, problems, rate, range, label,        // the whole period
   reason: "level" | "change",
-  change: { label: "improving" | "slipping", before: Period | null, now: Period | null } | null,
+  change: { label: "improving" | "slipping", before: Period | null,
+            now: Period & { range, label } | null } | null,  // the later months
   hardForMany
 }                                                            // M7.5 adds the text
 ```
@@ -42,6 +43,7 @@ Statement = {
 - **`notes`** are what a reader must always be told; the web app has the sentences. The first four are always there (D-016, D-020, D-030), also on a report made final before one of them existed: they are how to read a report, not part of what it froze.
 - **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
 - **Small counts:** `problems`, `rate`, `range` and the periods can be `null`, also when the period has 5 checks or more ([why](progress-and-managers.md#small-counts)). The label, the list and the reason stay. A final report has all counts in its stored content; they are left out each time it is read, so this holds for old reports too.
+- **The later months** (D-033): `change.now` has their own `label` and `range`, because with the reason `change` they decided the list, and `label` of the whole period can say the opposite. Both follow from the counts beside them (`tellChange` in `packages/core/src/skills/readiness.ts`), so they tell nothing new. When the counts aren't told, `now` is `null`, label included. Calculated on every reading and never stored, so final reports from before have them too.
 - **`hardForMany`** (D-029): `true` when at least half of the juniors find a rule in this skill hard. See [below](#when-many-juniors-find-a-rule-hard).
 - `unanswered_question`: a question holds the report back ([below](#questions-without-an-answer)). A final report keeps the questions it was made final with.
 - A PDF is the browser's print of the page, not an endpoint.

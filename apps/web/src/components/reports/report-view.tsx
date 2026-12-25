@@ -33,14 +33,16 @@ export function ReportView({ report, firm }: Props) {
       <Comment report={report} section={section} />
     </Note>
   );
+  // On paper everything that can go over the end of a sheet is a block: browsers lay the parts
+  // of a grid over each other there.
   return (
     <article
       aria-label={t("reports.of", { name, period })}
-      className="grid max-w-3xl grid-cols-1 gap-6 rounded-xl border p-4 sm:p-6 print:max-w-none print:border-0 print:p-0"
+      className="grid max-w-3xl grid-cols-1 gap-6 rounded-xl border p-4 sm:p-6 print:block print:max-w-none print:space-y-6 print:border-0 print:p-0"
     >
       <Head report={report} firm={firm} period={period} />
       <Note title={t("reports.notes.title")}>
-        <ul className="grid list-disc gap-1 pl-5">
+        <ul className="grid list-disc gap-1 pl-5 print:block print:space-y-1">
           {notes.map((note) => (
             <li key={note}>{t(`reports.notes.${note}`, { name })}</li>
           ))}
@@ -51,7 +53,7 @@ export function ReportView({ report, firm }: Props) {
         skills.some(hasEvidence) ? (
           <>
             <p>{t("reports.skills.about")}</p>
-            <ul className="grid divide-y border-y">
+            <ul className="grid divide-y border-y print:block">
               {skills.map((one) => (
                 <Skill key={one.skill.id} {...one}>
                   <Trend trend={one.trend} rate={one.rate} month={report.to} />
@@ -130,7 +132,7 @@ function Skill({ skill, hardForMany, periods, children, ...whole }: SkillProps) 
         <>
           {name}
           {periods.map(({ title, ...numbers }) => (
-            <Evidence key={title} title={<p className="font-medium">{title}</p>} {...numbers} />
+            <Evidence key={title} title={<p>{title}</p>} {...numbers} />
           ))}
         </>
       ) : (
@@ -206,7 +208,7 @@ function Named({ section, statements, report }: NamedProps) {
   return (
     <>
       <p>{t(`reports.${section}.about`)}</p>
-      <ul className="grid divide-y border-y">
+      <ul className="grid divide-y border-y print:block">
         {statements.map((statement) => {
           const { reason, change, ...evidence } = statement;
           return (
