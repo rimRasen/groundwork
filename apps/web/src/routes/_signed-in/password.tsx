@@ -28,7 +28,7 @@ function PasswordPage() {
           {t("password.done")}
         </p>
       )}
-      <p className="text-sm text-muted-foreground">{t("password.about")}</p>
+      {!done && <p className="text-sm text-muted-foreground">{t("password.about")}</p>}
       <PasswordForm email={person.user.email} onDone={() => setDone({})} />
     </div>
   );
