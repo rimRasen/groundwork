@@ -14,6 +14,7 @@ Large documents are split: an index plus parts. **Read the index, then only the 
 | Report | `docs/PROJECT_REPORT.md` | `docs/report/` |
 | API contract | `docs/design/api.md` | `docs/design/api/` |
 | Research | `docs/research/background.md` | `docs/research/background/` |
+| User guide | `docs/USER_GUIDE.md` | `docs/user-guide/`, one page per role |
 
 Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the current slice needs them. Keep new documents under about 10 KB; split one that grows past 20 KB.
 
@@ -122,6 +123,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - TypeScript strict everywhere; zod for all data crossing a boundary (API, LLM output, files).
 - `packages/core` has no I/O and no Node-only imports, so it runs in browsers and add-ins.
 - Errors: domain errors in services; HTTP mapping only in the API's error handler. Log errors with `logError` or `reasonOf` (`apps/api/src/errors.ts`): a failed query's message contains people's work.
+- The user guide writes what is on the screen in bold, word for word, with "…" for a filled-in value, and uses bold for nothing else. `apps/web/src/user-guide.test.ts` compares it with `en.json`: after renaming a button, change the guide too. Say who sees something only after checking the code.
 - No user-visible text hard-coded: interface text in `apps/web/src/locales/en.json` (English only, D-009), used with `t("key")`; keys are type-checked. The API returns codes plus data.
 - Config from environment variables, documented in `.env.example`: core API settings are validated at startup (`apps/api/src/config.ts`); LLM settings are separate (`apps/api/src/ai/settings.ts`), so scripts can use the AI client without a database. Secrets never in code, tests, logs or commits.
 - Tests next to the code (`*.test.ts`) or under `apps/api/test/`. Fictional data only.
@@ -133,4 +135,4 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - Contracts once `Decided` in `DECISIONS.md` (playbook model, skill model, mentor policy, schema)
 
 ## Current status
-M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M2.9 (with simulated juniors), M3.1, M3.2, M3.3, M3.4, M3.5, M3.6, M3.7, M3.8, M4.1, M4.2, M4.3, M4.4, M4.5, M4.6, M5.2, M5.3, M5.4, M5.5, M5.6, M5.8, M6.1, M6.2, M6.3, M6.4, M6.6, M6.7, M7.1, M7.2, M7.3, M7.4, M7.6, M7.7, M8.3, M8.4, M9.3 (with a simulated first-time user), M10.1, M10.2, M14.5, M15.1, M15.2, M15.3. M5.1 is done except that a person must read the samples (`docs/review/mentor-samples.md`). M2.1 is done except that a person must confirm the hint labels. M1.5 is done with AI labels only, which stay provisional (D-026). M6.8 is done except the practice items, which need M6.5. The rest of M4 and later not started.
+M0 (Foundation) done. Also done: M1.1 (except trying other tutors, which needs accounts), M1.2, M1.3, M1.4, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M2.9 (with simulated juniors), M3.1, M3.2, M3.3, M3.4, M3.5, M3.6, M3.7, M3.8, M4.1, M4.2, M4.3, M4.4, M4.5, M4.6, M5.2, M5.3, M5.4, M5.5, M5.6, M5.8, M6.1, M6.2, M6.3, M6.4, M6.6, M6.7, M7.1, M7.2, M7.3, M7.4, M7.6, M7.7, M8.3, M8.4, M9.3 (with a simulated first-time user), M10.1, M10.2, M10.3, M14.5, M15.1, M15.2, M15.3. M5.1 is done except that a person must read the samples (`docs/review/mentor-samples.md`). M2.1 is done except that a person must confirm the hint labels. M1.5 is done with AI labels only, which stay provisional (D-026). M6.8 is done except the practice items, which need M6.5. M4.7 is begun: `pnpm eval:checker` exists, but nothing was measured on the held-out part, so no rule of the demo firm is scored. The rest of M4 and later not started.
