@@ -44,11 +44,13 @@ type Props = {
   };
   /** Left of the buttons. */
   actions?: ReactNode;
-
+  /** Below what came out of the check, which on a phone would be easy to miss otherwise. */
+  below?: ReactNode;
   children: ReactNode;
 };
 
-export function ItemFrame({ title, tab, item, status, coaching, actions, children }: Props) {
+export function ItemFrame(props: Props) {
+  const { title, tab, item, status, coaching, actions, below, children } = props;
   const { t } = useTranslation();
   const { data: engagements } = useQuery(engagementsQuery);
   const { code, client } = item.engagement;
@@ -102,6 +104,7 @@ export function ItemFrame({ title, tab, item, status, coaching, actions, childre
               actions={actions}
             />
           )}
+          {below}
           {coaching?.check.isFirst && !coaching.check.isChecking && (
             <DeleteDraft
               id={item.id}

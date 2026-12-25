@@ -714,6 +714,17 @@ describe("checking and submitting", () => {
     expect(screen.getByText("Checked")).toBeVisible();
   });
 
+  it("shows the result before it asks whether something was missed", async () => {
+    items = [item({ state: "checked" }), paper({ state: "checked" })];
+    checked = checkOf([finding()]);
+    for (const path of ["/work/mail", "/work/paper"]) {
+      const { unmount } = open(path);
+      const title = await screen.findByRole("heading", { name: "Did Groundwork miss something?" });
+      expect(result()?.compareDocumentPosition(title)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      unmount();
+    }
+  });
+
   it("says that there is nothing only when the whole check worked", async () => {
     items = [item()];
     open("/work/mail");
