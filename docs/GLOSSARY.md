@@ -48,7 +48,7 @@ Words this project uses with a specific meaning.
 
 **Snapshot.** A skill estimate frozen at the end of a month, so trends can be shown. Only an upheld dispute changes it.
 
-**Readiness report.** A report on a junior's skills for a hiring or end-of-internship decision. Evidence only, no score or recommendation; the junior can comment.
+**Readiness report.** A report on a junior's skills for a hiring or end-of-internship decision. Evidence only, no score or recommendation; the junior can comment. It can become final once the junior says "I'm done", or 7 days after it was shared.
 
 **Learning trial.** An optional small study comparing the mentor with auto-fix on an unaided final task (M9.4).
 
