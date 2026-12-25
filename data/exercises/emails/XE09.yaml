@@ -1,6 +1,6 @@
 id: XE09
 type: email
-note: "Amounts without the disclaimer, and another client described but not named."
+note: "Amounts without the disclaimer."
 engagement: TWB-FY26
 from: SW
 clean:
@@ -9,7 +9,7 @@ clean:
   body: |
     Dear Ben,
 
-    Could you explain by Wednesday 3 February 2027 how the provision of €11,200 for slow-moving stock was calculated? We can follow the total to your ledger, but not the percentages behind it.
+    Could you explain by Wednesday 3 February 2027 how the provision of €11,200 for slow-moving stock was calculated, with the percentage used for each line, the reason for it and who approved it? We can follow the total to your ledger, but not the percentages behind it.
 
     Your stock listing at 31 December 2026 shows three lines without any sales for more than six months:
 
@@ -17,11 +17,9 @@ clean:
     - Seasonal packaging: €6,100
     - Printed paper bags: €2,400
 
-    Together they cost €16,400, so the provision covers about two thirds of the total. For each line, please tell us the percentage used, the reason for it and who approved it.
+    Together they cost €16,400, so the provision covers about two thirds of the total. Seasonal items are often sold in the following year, so the percentage for the first two lines matters most.
 
     These figures are draft, unaudited and subject to change. They should not be relied upon or shared outside your organisation.
-
-    Seasonal items are often sold in the following year.
 
     Kind regards,
 
@@ -50,14 +48,3 @@ plants:
     consequence: >-
       Nothing would tell the reader that these amounts can still change. If Ben forwarded the email to the
       bank, it could be taken as the auditors' figures for old stock.
-  - rule: COMM-CONF-02
-    subtlety: subtle
-    changes:
-      - in: body
-        find: Seasonal items are often sold in the following year.
-        put: At another bakery we audit, most seasonal items were sold in the following year.
-    places:
-      - { location: email.body, words: another bakery we audit }
-    consequence: >-
-      There are few bakeries of this size, so Ben could guess which competitor is meant and learn how its
-      stock sells. No name is needed for a breach of confidentiality.

@@ -51,4 +51,5 @@ Editing a draft's text discards the reviews juniors have open on it, and hides f
 
 - No rule checks sums in an email, or an engagement code that belongs to another client. Such problems can't be planted, because nothing could confirm them.
 - The place is where the checker points. In XW01 that is the difference (`E11`), while the wrong amount is beside it (`C11`): a junior who marks either has found it.
+- No draft has a blaming or impatient sentence. The model found the one there was, but also called it a second topic (COMM-STR-03), so the checker found more than was planted.
 - Written by one person (Claude) in one pass. Nobody has yet tried how hard the drafts are.
