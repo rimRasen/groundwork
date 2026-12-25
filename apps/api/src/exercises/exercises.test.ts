@@ -89,6 +89,31 @@ describe("planting problems in an email", () => {
     }
   });
 
+  it("says what was changed, and where that stands after every change", () => {
+    const earlier = {
+      ...names,
+      rule: "COMM-TONE-02",
+      changes: [{ in: "body", find: "The list is attached.", put: "FYI, the list is attached." }],
+      places: [{ location: "email.body", words: "FYI" }],
+    };
+    const { work, plants } = applyPlants(email([names, earlier]));
+    if (work.type !== "email") throw new Error("not an email");
+    const [change] = plants[0]?.changes ?? [];
+    if (change?.in !== "body") throw new Error("no change");
+    expect(change).toMatchObject({ was: "Your team made", now: "Northgate Logistics made" });
+    expect(work.content.body.slice(change.span.start, change.span.end)).toBe(change.now);
+  });
+
+  it("refuses two changes of the same words", () => {
+    const again = {
+      ...names,
+      rule: "COMM-TONE-02",
+      changes: [{ in: "body", find: "Logistics made", put: "Logistics wrote" }],
+      places: [{ location: "email.body", words: "wrote" }],
+    };
+    expect(() => applyPlants(email([names, again]))).toThrow("two changes");
+  });
+
   it("can take an attachment away", () => {
     const { work } = applyPlants(
       email([
@@ -134,6 +159,11 @@ describe("planting problems in a workpaper", () => {
     const { work, plants } = applyPlants(workpaper([wrongTotal]));
     expect(work.content).toMatchObject({ totals: { per_client: 110, per_audit: 100 } });
     expect(plants[0]?.places).toEqual([{ location: "wp.totals", span: { cells: ["C11"] } }]);
+  });
+
+  it("says what each changed cell held before", () => {
+    const { plants } = applyPlants(workpaper([wrongTotal]));
+    expect(plants[0]?.changes).toEqual([{ in: "cell", cell: "C11", was: 100, now: 110 }]);
   });
 
   it("can change part of a text, and fill an empty cell", () => {

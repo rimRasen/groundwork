@@ -44,6 +44,8 @@ plants:
       - { cell: B12, from: Supplier invoice of 06.01.27, to: "" }
     places:
       - { location: wp.lines, cells: [B12] }
+    accept: # "something is missing": the source
+      - { location: wp.lines }
     consequence: >-
       Nobody could repeat the test of the van repairs. If the client asked where €3,150 comes from,
       the firm would have no answer in its file.

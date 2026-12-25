@@ -14,6 +14,7 @@ export type Role = Person["role"];
 export const NAVIGATION = {
   junior: [
     { to: "/work", label: "nav.work" },
+    { to: "/exercises", label: "nav.exercises" },
     { to: "/progress", label: "nav.progress" },
     { to: "/manager-view", label: "nav.managerView" },
     { to: "/reports", label: "nav.reports" },

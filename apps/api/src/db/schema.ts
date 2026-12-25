@@ -75,6 +75,9 @@ export const trend = pgEnum("trend", [
   "not_enough_evidence",
 ]);
 export const reportState = pgEnum("report_state", ["draft", "shared", "commented", "final"]);
+/** What the junior would do with an AI's draft (M15.2). */
+export const draftDecision = pgEnum("draft_decision", ["send", "fix", "reject"]);
+export const certainty = pgEnum("certainty", ["not_sure", "fairly_sure", "very_sure"]);
 export const viewedThing = pgEnum("viewed_thing", ["junior_page", "report"]);
 
 // --- Building blocks -----------------------------------------------------------------
@@ -918,6 +921,124 @@ export const numberQuestions = pgTable(
   ],
 );
 
+// --- Reviewing AI drafts (M15.2, D-027) ------------------------------------------------------
+
+/**
+ * Practice, apart from real work on purpose: no table above refers to these or the other way
+ * round, and not even background jobs can read them. Only the junior can.
+ *
+ * A finished review can't be changed or deleted, except with the account. These policies
+ * decide that, not the API: they apply to every query the app can make.
+ */
+const reviewIs = (state: SQL) =>
+  sql`exists (select 1 from draft_reviews r where r.id = review_id and ${state})`;
+const reviewIsOpen = reviewIs(sql`r.finished_at is null`);
+const reviewIsFinished = reviewIs(sql`r.finished_at is not null`);
+const draftReviewId = () =>
+  uuid()
+    .notNull()
+    .references(() => draftReviews.id, { onDelete: "cascade" });
+
+/** One time a junior reviews one AI draft of data/exercises. */
+export const draftReviews = pgTable(
+  "draft_reviews",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    /** The draft's id in data/exercises, "XE01". Drafts are files, not rows. */
+    exerciseId: text().notNull(),
+    type: workType().notNull(),
+    /** 1 is the first time. From 2 on, the junior has seen the answers before. */
+    attempt: integer().notNull(),
+    /** Which text it was: marks point into it, and a draft can be edited later. */
+    draftVersion: text().notNull(),
+    startedAt: createdAt(),
+    decision: draftDecision(),
+    finishedAt: at(),
+  },
+  (t) => [
+    unique().on(t.juniorId, t.exerciseId, t.attempt),
+    uniqueIndex("one_open_draft_review")
+      .on(t.juniorId, t.exerciseId)
+      .where(sql`finished_at is null`),
+    check("draft_review_attempt_from_1", sql`attempt >= 1`),
+    check("finished_has_decision", sql`(finished_at is null) = (decision is null)`),
+    read("owner_reads", isOwner),
+    pgPolicy("owner_starts", {
+      for: "insert",
+      withCheck: sql`${isOwner} and finished_at is null`,
+    }),
+    pgPolicy("owner_changes_open", {
+      for: "update",
+      using: sql`${isOwner} and finished_at is null`,
+      withCheck: isOwner,
+    }),
+    pgPolicy("owner_deletes_open", {
+      for: "delete",
+      using: sql`${isOwner} and finished_at is null`,
+    }),
+  ],
+);
+
+/** A place the junior marked, why, and how sure they were. */
+export const draftReviewMarks = pgTable(
+  "draft_review_marks",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    reviewId: draftReviewId(),
+    location: text().notNull(),
+    /** Empty when the junior says that something is missing there. */
+    span: jsonb().$type<{ start: number; end: number } | { cells: string[] }>(),
+    /** The draft's words at that place. */
+    quote: text(),
+    reason: text().notNull(),
+    certainty: certainty().notNull(),
+    /** The rules whose planted problem is at this place; none if it was fine. Null until the
+     * review is finished. */
+    caught: text().array(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("one_mark_per_place").on(t.reviewId, t.location, t.span).nullsNotDistinct(),
+    read("owner_reads", isOwner),
+    write("owner_writes_open", sql`${isOwner} and ${reviewIsOpen}`),
+  ],
+);
+
+/** A problem that was planted in the draft. Written when the review is finished, not before. */
+export const draftReviewProblems = pgTable(
+  "draft_review_problems",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    reviewId: draftReviewId(),
+    /** The rule it breaks, "COMM-DIS-01". Each draft breaks a rule once at most. */
+    rule: text().notNull(),
+    caught: boolean().notNull(),
+    /** The highest hint level shown, 0 to 3 as in `mentor_threads`. Only for missed ones. A
+     * trigger lets nothing else change, and the level only go up (migration 0007). */
+    level: smallint(),
+  },
+  (t) => [
+    unique().on(t.reviewId, t.rule),
+    check("only_missed_has_level", sql`caught = (level is null)`),
+    check("hint_level_0_to_3", sql`level between 0 and 3`),
+    read("owner_reads", isOwner),
+    pgPolicy("owner_adds_open", {
+      for: "insert",
+      withCheck: sql`${isOwner} and ${reviewIsOpen}`,
+    }),
+    pgPolicy("owner_takes_hints", {
+      for: "update",
+      using: sql`${isOwner} and ${reviewIsFinished}`,
+    }),
+  ],
+);
+
 // --- Where a person's work text can be ------------------------------------------------------
 
 /**
@@ -984,4 +1105,12 @@ export const NOT_WORK_TEXT = [
   "readiness_reports.comments",
   "number_questions.text",
   "number_questions.answer",
+  // About the firm's teaching material, not about anyone's work. It goes with the account.
+  "draft_reviews.exercise_id",
+  "draft_reviews.draft_version",
+  "draft_review_marks.location",
+  "draft_review_marks.span",
+  "draft_review_marks.quote",
+  "draft_review_marks.reason",
+  "draft_review_problems.rule",
 ];

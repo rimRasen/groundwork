@@ -3,7 +3,7 @@
  * see; `answerOf` is what they are measured against. They are never one object, and an
  * answer refuses to become JSON.
  */
-import { readExerciseFiles } from "./file.js";
+import { type ExerciseFile, readExerciseFiles } from "./file.js";
 import { applyPlants, type ExerciseWork, type Plant } from "./plant.js";
 
 /** Its type is not a work item's, so the API refuses a draft where it expects real work. */
@@ -28,9 +28,15 @@ export class ExerciseAnswer {
   }
 }
 
-const find = (id: string) => readExerciseFiles().find((file) => file.id === id);
+/** Read once: the files only change with a new version of the app. */
+let files: ExerciseFile[] | undefined;
+const allFiles = () => {
+  files ??= readExerciseFiles();
+  return files;
+};
+const find = (id: string) => allFiles().find((file) => file.id === id);
 
-export const exerciseIds = (): string[] => readExerciseFiles().map((file) => file.id);
+export const exerciseIds = (): string[] => allFiles().map((file) => file.id);
 
 export function draftOf(id: string): ExerciseDraft | undefined {
   const file = find(id);

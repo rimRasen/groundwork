@@ -272,7 +272,7 @@ const LinkButton = ({ onClick, className, children }: LinkButtonProps) => (
   </button>
 );
 
-function Steps({ level }: { level: Thread["level"] }) {
+export function Steps({ level }: { level: Thread["level"] }) {
   const { t } = useTranslation();
   return (
     <ol
@@ -348,7 +348,7 @@ const sectionQuery = (document: string, section: string) =>
 type SectionProps = { document: string; section: string; isOpen: boolean };
 
 /** The firm's own text. Below the worked example it is folded: that already says it all. */
-function Section({ document, section, isOpen }: SectionProps) {
+export function Section({ document, section, isOpen }: SectionProps) {
   const { t } = useTranslation();
   const { data, error, refetch } = useQuery(sectionQuery(document, section));
   const title = data?.title;

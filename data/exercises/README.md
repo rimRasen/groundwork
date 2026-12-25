@@ -34,6 +34,8 @@ Each plant:
     …
 ```
 
+`accept` (optional) lists places in the same form where a junior's mark counts as well: the amounts that need a missing disclaimer, or no `words` (no `cells`) for "something is missing here". The page never shows them.
+
 Other changes: `detach: <file name>` for an attachment; `{ cell: C15, from: 23100, to: 32100 }` or `{ cell: A27, find: …, put: … }` for a workpaper. A place in a workpaper names its `cells`. When something is missing from an email, the place has no `words`.
 
 ## Adding or changing a draft
@@ -42,6 +44,8 @@ Other changes: `detach: <file name>` for an attachment; `{ cell: C15, from: 2310
 2. Prefer rules checked by code. Use an AI-judged rule only where the change itself proves the problem.
 3. Run `pnpm --filter @groundwork/api test:exercises` (needs the test database). The checker must find every plant at its place, nothing else, and nothing in the clean draft. If it doesn't, change the draft or leave it out, never the checker or the playbook.
 4. AI-judged rules need saved answers: `LLM_MODE=record pnpm --filter @groundwork/api record:exercises`. Lines that start with `!!` are not as planned.
+
+Editing a draft's text discards the reviews juniors have open on it, and hides finished ones from them (M15.2). Editing only a `consequence` or `note` doesn't.
 
 ## Known limits
 
