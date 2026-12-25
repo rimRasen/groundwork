@@ -143,10 +143,15 @@ rules:
     check:
       type: ai_judged
       criterion: >-
-        The email's main point or request appears within the first two sentences
-        after the greeting, and the email does not mix unrelated topics. Background
-        before the point, or two unrelated requests, violates the rule. One short
-        courtesy line at the start ("Thank you for the documents.") is not counted.
+        Two things violate the rule, nothing else. (1) The opening doesn't say what
+        the email is for. Leave out one short courtesy line ("Thank you for the
+        documents."), then read the next two sentences. If either gives the main
+        news, result, question or request, the opening is fine, also when a request
+        or details follow later. It violates the rule only if both are background.
+        (2) The email adds something that has nothing to do with its topic, such as an
+        invitation or a favour. Reasons, details, next steps, dates, disclaimers and
+        other steps of the same audit belong to the topic. An unsuitable remark in
+        passing is not a second topic: other rules cover it.
     location: email.body
     examples:
       good: |
