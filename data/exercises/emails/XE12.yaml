@@ -48,7 +48,7 @@ plants:
       - { location: email.body }
     consequence: >-
       Hannah would have no reason to put this before her other work, and nobody could say when it is late.
-      The audit team would arrive before the documents do.
+      The audit team could arrive before the documents do.
   - rule: COMM-TONE-02
     subtlety: obvious
     changes:
