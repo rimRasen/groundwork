@@ -48,6 +48,24 @@ async function readFirstDrafts(tx: Transaction, juniorId: string) {
   return { days, since: days[0] ? monthOf(days[0].day) : null };
 }
 
+/** The junior's own first drafts by rule. Only their numbers about AI drafts compare rules
+ * (M15.3), for the junior alone. */
+export async function countOwnRules(
+  tx: Transaction,
+  juniorId: string,
+  window: Days,
+): Promise<Map<string, Counts>> {
+  const all = await tx
+    .select({ rule: rules.key, ...counts })
+    .from(evidenceEvents)
+    .innerJoin(rules, eq(rules.id, evidenceEvents.ruleId))
+    .where(
+      and(eq(evidenceEvents.juniorId, juniorId), firstDrafts, between(day, window.from, window.to)),
+    )
+    .groupBy(rules.key);
+  return new Map(all.map(({ rule, ...own }) => [rule, own]));
+}
+
 /** One skill's numbers for a finished month, and the first month its trend depends on. */
 export async function estimateMonth(
   tx: Transaction,

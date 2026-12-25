@@ -193,7 +193,19 @@ describe("drafts and real work", () => {
       ...["../mentor/hints.js", "../mentor/place.js", "../mentor/words.js"],
       "../playbook/playbook.js",
     ];
-    const outside = imports.filter((name) => name.startsWith("../"));
+    // The numbers about reviewing (M15.3) read the junior's own evidence, with two names only.
+    const evidence = reviewCode.flatMap(({ path, text }) =>
+      [...text.matchAll(/import [^;]*"..\/evidence\/[^;]*;/g)].map(([line]) => [path, line]),
+    );
+    expect(evidence).toEqual([
+      [
+        "src/draft-reviews/judgment.ts",
+        'import { countOwnRules, LIVE_DAYS } from "../evidence/progress.js";',
+      ],
+    ]);
+    const outside = imports.filter(
+      (name) => name.startsWith("../") && name !== "../evidence/progress.js",
+    );
     expect(outside.filter((name) => !allowed.includes(name))).toEqual([]);
     // Of the schema, only their own tables and the playbook's names.
     const fromSchema = [...text.matchAll(/import (?:type )?\{([^}]*)\} from "..\/db\/schema.js"/g)]
@@ -208,6 +220,18 @@ describe("drafts and real work", () => {
     const asking = reviewCode.filter((file) => file.text.includes("reveal()"));
     expect(asking.map(({ path }) => path)).toEqual(["src/draft-reviews/reviews.ts"]);
     expect(text.match(/\.reveal\(\)/g)).toHaveLength(2);
+  });
+
+  it("give numbers to the junior's own page only: no other code asks for them", () => {
+    const users = code
+      .filter(({ text }) => /\b(myJudgment|judgmentOf|spottingOf|countOwnRules)\b/.test(text))
+      .map(({ path }) => path)
+      .sort();
+    expect(users).toEqual([
+      "src/draft-reviews/judgment.ts",
+      "src/draft-reviews/routes.ts",
+      "src/evidence/progress.ts",
+    ]);
   });
 
   it("are made by code that can't reach the database", () => {

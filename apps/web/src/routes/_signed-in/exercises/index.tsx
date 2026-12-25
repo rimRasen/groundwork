@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ExerciseLabel } from "@/components/exercises/exercise-label";
 import { exercisesQuery } from "@/components/exercises/exercises";
+import { JudgmentNote } from "@/components/exercises/judgment-note";
 import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +31,7 @@ function ExercisesPage() {
       <PageTitle tab={t("nav.exercises")}>{t("nav.exercises")}</PageTitle>
       <ExerciseLabel />
       <p className="max-w-3xl text-sm">{t("exercises.about")}</p>
+      <JudgmentNote />
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!drafts && !error && <p>{t("exercises.loading")}</p>}
       {drafts?.length === 0 && <p>{t("exercises.none")}</p>}

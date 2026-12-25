@@ -7,6 +7,7 @@
 export * from "./checks/index.js";
 export * from "./playbook/index.js";
 export * from "./skills/estimate.js";
+export * from "./skills/judgment.js";
 export * from "./skills/lasting.js";
 export * from "./skills/periods.js";
 export * from "./skills/readiness.js";

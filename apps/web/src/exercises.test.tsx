@@ -6,6 +6,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Exercise, Problem, Review } from "./components/exercises/exercises";
+import type { Judgment } from "./components/progress/sentences";
 import { createApp } from "./router";
 
 const BODY = "Dear Ben,\n\nThe list is attached. Northgate has it too.\n\nLena";
@@ -63,7 +64,13 @@ const finished = (decision: "send" | "fix" | "reject", marks: Mark[], problems: 
   result: { finishedAt: "2026-12-24T09:10:00.000Z", decision, problems },
 });
 
+const NO_SHARE = { count: 0, of: 0, rate: null, range: null };
+const NO_NUMBERS: Judgment = {
+  ...{ drafts: 0, found: NO_SHARE, falseAlarms: NO_SHARE, tellsApart: null, spotting: null },
+  certainty: { sure: NO_SHARE, lessSure: NO_SHARE, sureIsRight: null },
+};
 let exercise: Exercise;
+let judgment: Judgment;
 let requests: [string, unknown][];
 let answers: Record<string, () => Response>;
 
@@ -76,6 +83,11 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return Response.json({ user, organization, role: "junior" });
   }
   if (path === "/engagements") return Response.json({ engagements: [] });
+  if (path === "/me/judgment") return Response.json(judgment);
+  if (path === "/exercises") {
+    const draft = { id: "X1", type: "email", title: "The list", engagement: "TWB-FY26" };
+    return Response.json({ drafts: [{ ...draft, state: "finished", finishedAt: null }] });
+  }
   if (path === "/exercises/X1") return Response.json(exercise);
   if (method !== "GET") {
     requests.push([`${method} ${path}`, JSON.parse(String(init?.body ?? null))]);
@@ -86,7 +98,10 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
 
 async function open(review: Review | null, work = EMAIL) {
   exercise = { type: "exercise", id: "X1", engagement: "TWB-FY26", work, review };
-  const history = createMemoryHistory({ initialEntries: ["/exercises/X1"] });
+  return visit("/exercises/X1");
+}
+async function visit(path: string) {
+  const history = createMemoryHistory({ initialEntries: [path] });
   const { router, queryClient } = createApp(history);
   render(
     <QueryClientProvider client={queryClient}>
@@ -98,6 +113,7 @@ async function open(review: Review | null, work = EMAIL) {
 }
 
 beforeEach(() => {
+  judgment = NO_NUMBERS;
   requests = [];
   answers = {};
   vi.stubGlobal("fetch", vi.fn(pretendApi));
@@ -265,5 +281,29 @@ describe("the result", () => {
   it("says when fixing only the marked places would not have been enough", async () => {
     await open(finished("fix", [], [problem("p", NORTHGATE)]));
     expect(screen.getByText(/1 problem that you didn't mark would still/)).toBeInTheDocument();
+  });
+});
+
+describe("the list", () => {
+  const TITLE = "How you review AI drafts";
+
+  it("shows the numbers about reviewing once a review is finished", async () => {
+    judgment = {
+      ...{ ...NO_NUMBERS, drafts: 5 },
+      found: { count: 5, of: 5, rate: 1, range: { low: 0.65, high: 1 } },
+      falseAlarms: { count: 0, of: 5, rate: 0, range: { low: 0, high: 0.35 } },
+    };
+    await visit("/exercises");
+    const numbers = within(await screen.findByRole("region", { name: TITLE }));
+    expect(numbers.getByText(/^From your first review of each of 5 drafts\./)).toBeVisible();
+    expect(numbers.getByText(/^You found 5 of 5 planted problems \(100%\)/)).toBeVisible();
+    expect(numbers.getByText(/^In 0 of 5 drafts you marked something/)).toBeVisible();
+    expect(screen.getByText(/^Only you can see what you do here/)).toBeVisible();
+  });
+
+  it("has no numbers before that", async () => {
+    await visit("/exercises");
+    expect(await screen.findByRole("link", { name: "The list" })).toBeVisible();
+    expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
   });
 });
