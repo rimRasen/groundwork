@@ -163,11 +163,11 @@ export const reasons: Record<string, Reason> = {
   "WP-EVID-01": {
     why: "Nobody can repeat a test without knowing which items you took.",
     lookFor: "which items you tested, how you chose them and out of how many.",
-    about: "whether a colleague could do the same again tomorrow",
+    about: "what a reviewer might ask you next year",
   },
   "WP-EVID-02": {
     why: "If the client's report is wrong or incomplete, so is every figure taken from it.",
     lookFor: "reports from the client: does the sheet say how you tested them?",
-    about: "why a reviewer would believe these figures",
+    about: "how far a reviewer would trust this line",
   },
 };
