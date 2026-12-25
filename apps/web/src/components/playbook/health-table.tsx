@@ -1,6 +1,7 @@
 /** The counts per rule, with the switch beside them. Never a word about a person. */
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { AS_CARDS } from "@/components/as-cards";
 import { sayFalseAlarms } from "@/components/progress/sentences";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -12,15 +13,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { monthAndYear } from "@/dates";
+import { cn } from "@/lib/utils";
 import { RuleSwitch } from "./rule-switch";
 import type { Health } from "./rules";
 
 export function HealthTable({ health: { month, rules } }: { health: Health }) {
   const { t } = useTranslation();
-  const number = "text-right tabular-nums";
+  const number = cn(AS_CARDS.cell, "text-right tabular-nums");
+  const label = (
+    name: "opportunities" | "findings" | "disputes" | "upheld" | "falseAlarms" | "missed",
+  ) => ({
+    "data-label": t(`playbook.health.${name}`),
+  });
   return (
-    <Table aria-label={t("playbook.health.title")}>
-      <TableHeader>
+    <Table aria-label={t("playbook.health.title")} className={AS_CARDS.table}>
+      <TableHeader className={AS_CARDS.header}>
         <TableRow>
           <TableHead>{t("playbook.rule")}</TableHead>
           <TableHead className="text-right">{t("playbook.health.opportunities")}</TableHead>
@@ -32,12 +39,12 @@ export function HealthTable({ health: { month, rules } }: { health: Health }) {
           <TableHead>{t("playbook.state")}</TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className={AS_CARDS.body}>
         {rules.map((rule) => (
-          <TableRow key={rule.id}>
+          <TableRow key={rule.id} className={AS_CARDS.row}>
             <TableHead
               scope="row"
-              className="min-w-56 py-2 whitespace-normal max-sm:sticky max-sm:left-0 max-sm:min-w-40 max-sm:bg-background"
+              className={cn(AS_CARDS.title, "py-2 whitespace-normal lg:min-w-56")}
             >
               <Link
                 to="/playbook/$id"
@@ -56,33 +63,55 @@ export function HealthTable({ health: { month, rules } }: { health: Health }) {
               )}
             </TableHead>
             {rule.opportunities === null ? (
-              <TableCell colSpan={2} className="text-right text-muted-foreground">
+              <TableCell
+                colSpan={2}
+                className={cn(AS_CARDS.cell, "text-right text-muted-foreground")}
+                {...label("opportunities")}
+              >
                 {t("playbook.health.heldBack")}
               </TableCell>
             ) : (
               <>
-                <TableCell className={number}>{rule.opportunities}</TableCell>
-                <TableCell className={number}>{rule.findings}</TableCell>
+                <TableCell className={number} {...label("opportunities")}>
+                  {rule.opportunities}
+                </TableCell>
+                <TableCell className={number} {...label("findings")}>
+                  {rule.findings}
+                </TableCell>
               </>
             )}
-            <TableCell className={number}>
-              {rule.disputes}
-              {rule.waiting > 0 && (
-                <Link to="/disputes" className="block text-xs underline underline-offset-4">
-                  {t("playbook.health.waiting", { count: rule.waiting })}
-                </Link>
-              )}
+            <TableCell className={number} {...label("disputes")}>
+              <span>
+                {rule.disputes}
+                {rule.waiting > 0 && (
+                  <Link to="/disputes" className="block text-xs underline underline-offset-4">
+                    {t("playbook.health.waiting", { count: rule.waiting })}
+                  </Link>
+                )}
+              </span>
             </TableCell>
-            <TableCell className={number}>{rule.upheld}</TableCell>
-            <TableCell className="min-w-44 whitespace-normal">{sayFalseAlarms(t, rule)}</TableCell>
+            <TableCell className={number} {...label("upheld")}>
+              {rule.upheld}
+            </TableCell>
+            <TableCell
+              className={cn(AS_CARDS.cell, "whitespace-normal lg:min-w-44")}
+              {...label("falseAlarms")}
+            >
+              {sayFalseAlarms(t, rule)}
+            </TableCell>
             {rule.missed === null ? (
-              <TableCell className="text-right text-muted-foreground">
+              <TableCell
+                className={cn(AS_CARDS.cell, "text-right text-muted-foreground")}
+                {...label("missed")}
+              >
                 {t("playbook.health.heldBack")}
               </TableCell>
             ) : (
-              <TableCell className={number}>{rule.missed}</TableCell>
+              <TableCell className={number} {...label("missed")}>
+                {rule.missed}
+              </TableCell>
             )}
-            <TableCell>
+            <TableCell className={AS_CARDS.cell} data-label={t("playbook.state")}>
               <RuleSwitch rule={rule} title={rule.title} compact />
             </TableCell>
           </TableRow>
