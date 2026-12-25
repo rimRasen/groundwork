@@ -8,7 +8,7 @@ Part of [api.md](../api.md).
 |---|---|---|
 | `GET /me/progress` | built | `{ window: { from, to }, skills: [Estimate], coaching: { fixedYourself, closed } }` over the last 90 days |
 | `GET /me/manager-view?month=` | built | the same `ManagerView` the manager gets, made by the same function |
-| `PUT /me/skills/:id/help` | M6.7, outline | takes `{ step: "full" }`: more help again |
+| `GET /me/less-help` | built | `{ skills: [{ skill: { id, name }, step: 2 \| 3, opportunities, problems }] }`: where new work gives less help ([fading.md](../fading.md)) |
 | `GET /me/lasting` | built | `{ lasting: [{ rule: { id, title }, since, latest, before, after }] }`: up to three rules that did not come back |
 | `GET /practice`, `POST /practice`, `POST /practice/:id/check` | M6.5, outline | exercises for the weakest skills; never in a number a manager sees |
 
@@ -36,7 +36,7 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 
 - **`/me/lasting`**: `since` is the day the last coaching on the rule ended, `latest` the day of the latest first draft since, both in UTC. `before` and `after` are `{ opportunities, problems }`: the first drafts before the one with the last problem, and since the coaching. When a rule is named: `docs/eval/coaching.md`.
 
-**Who can see it:** `/me/progress` and `/me/lasting` are for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
+**Who can see it:** `/me/progress`, `/me/lasting` and `/me/less-help` are for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
 
 ## Managers
 
