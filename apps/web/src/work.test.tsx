@@ -426,7 +426,7 @@ describe("the composer", () => {
     open("/work/mail");
     expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
     expect(screen.getByText("Dear Ben,")).toBeVisible();
-    expect(await screen.findByText("Ben Clarke (Someone at Tidewater)")).toBeVisible();
+    expect(await screen.findByText("Ben Clarke, Tidewater")).toBeVisible();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
   });

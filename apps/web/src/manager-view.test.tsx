@@ -175,7 +175,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the manager and the junior", () => {
   const drawn = async (who: Who) => {
     open(who);
-    await screen.findByText("Ben Clarke (Someone at Tidewater)");
+    await screen.findByText("Ben Clarke, Tidewater");
     const html = (await shared()).outerHTML.replace(/_r_\w+_/g, "id");
     cleanup();
     return html;

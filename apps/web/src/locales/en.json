@@ -736,6 +736,8 @@
     "email": {
       "to": "To",
       "toClient": "Someone at {{client}}",
+      "sentToClient": "{{name}}, {{client}}",
+      "sentToColleague": "{{name}}, a colleague",
       "toColleague": "A colleague",
       "name": "Name",
       "subject": "Subject",
