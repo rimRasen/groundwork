@@ -13,12 +13,13 @@ import { TextField } from "@/components/text-field";
 import { loginSearch, personQuery } from "@/session";
 import { AiAssisted } from "./ai-assisted";
 import { createAutosave, type Draft } from "./autosave";
+import type { FoundPlace } from "./conversations";
 import { EmailText } from "./email-text";
 import { ItemFrame } from "./item-frame";
 import { goToBox, goToReading, MarkedBox, marksAt, showMark } from "./marked-text";
 import { type Mark, wholePlace } from "./marks";
 import { SaveProblem, troubleOf } from "./save-problem";
-import { type Finding, useCheck } from "./use-check";
+import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
 import { useLeaving } from "./use-leaving";
 import { useLookFirst } from "./use-look-first";
@@ -147,7 +148,7 @@ export function EmailPage({ item, content, personId }: Props) {
     },
   }));
   /** From the finding, so it stays the same while the text changes. */
-  const nameOf = (findings: Finding[]) => {
+  const nameOf = (findings: FoundPlace[]) => {
     const [first] = findings;
     if (!first) return "";
     const { location, quote } = first;

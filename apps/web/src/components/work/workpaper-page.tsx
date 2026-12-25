@@ -7,11 +7,12 @@ import { Sharing } from "@/components/manager-view/sharing";
 import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { listOf } from "@/dates";
+import type { FoundPlace } from "./conversations";
 import { ItemFrame } from "./item-frame";
 import { markedCells } from "./marked-cells";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
-import { type Finding, useCheck } from "./use-check";
+import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
 import { useLookFirst } from "./use-look-first";
 import {
@@ -101,7 +102,7 @@ export function WorkpaperPage({
         look,
         places,
         work: {
-          nameOf: (findings: Finding[]) => {
+          nameOf: (findings: FoundPlace[]) => {
             const cells = markedCells(findings, content).flatMap((mark) => mark.cells);
             return nameOf([...new Set(cells)]);
           },

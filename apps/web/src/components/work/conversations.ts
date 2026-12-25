@@ -5,6 +5,8 @@
 import type { CheckView, Finding } from "./use-check";
 
 export type Thread = CheckView["threads"][number];
+/** Where a check found the problem. */
+export type FoundPlace = Thread["places"][number];
 
 /**
  * What a finding's mark does, by the state of its conversation (docs/design/screens.md):
@@ -63,8 +65,6 @@ export type Remembered = {
   view: CheckView;
   /** Never changes while the page is open, although the API's order does. */
   numbers: ReadonlyMap<string, number>;
-  /** Where each problem was found last. A new check needs a while to find it again. */
-  places: ReadonlyMap<string, Finding[]>;
   /** What the mentor has said since the answer before this one. */
   news: { threadId: string; text: string }[];
 };
@@ -79,11 +79,6 @@ export function lookBack(before: Remembered | undefined, view: CheckView): Remem
   for (const { id } of [...view.threads].sort(byOpening)) {
     if (!numbers.has(id)) numbers.set(id, numbers.size + 1);
   }
-  const places = new Map(before?.places);
-  for (const { id } of view.threads) {
-    const found = view.findings.filter((finding) => finding.threadId === id);
-    if (found.length > 0) places.set(id, found);
-  }
   const known = new Set(
     before?.view.threads.flatMap(({ messages }) => messages.map(({ id }) => id)),
   );
@@ -92,7 +87,7 @@ export function lookBack(before: Remembered | undefined, view: CheckView): Remem
       .filter(({ id, author }) => author === "mentor" && !known.has(id))
       .map(({ text }) => ({ threadId, text: text ?? "" })),
   );
-  return { view, numbers, places, news };
+  return { view, numbers, news };
 }
 
 /** The mentor has finished with it since then, so it folds. One that shows the example or was

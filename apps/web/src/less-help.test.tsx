@@ -36,6 +36,12 @@ const ALL = viewOf({
     {
       ...{ id: "t", state: "open", kind: "problem", level: 0, nextLevel: 1, pending: false },
       ...{ outcome: null, dispute: null, section: null, rule: null, exampleFirst: false },
+      places: [
+        {
+          ...{ id: "f", kind: "problem", location: "email.body" },
+          ...{ span: { start: 11, end: 14 }, quote: "Thx" },
+        },
+      ],
       messages: [
         ...[{ id: "m", author: "mentor", level: 0, source: "template" } as const].map((one) => ({
           ...{ ...one, text: "Take another look at the first line.", createdAt: AT },

@@ -37,19 +37,25 @@ const finding = (quote: string | null, threadId: string): Finding => {
   const span = quote === null ? null : { start, end: start + quote.length };
   return { id: threadId, threadId, kind: "problem", location: "email.body", span, quote };
 };
+const FINDINGS = [
+  finding(null, "whole"),
+  finding("another client", "client"),
+  finding("C-2", "ref"),
+];
 const thread = (id: string): Thread => {
   const text = `Take another look at ${id}.`;
   const said = { id: text, author: "mentor", level: 0, source: "template", text } as const;
   return {
     ...{ id, state: "open", kind: "problem", level: 0, nextLevel: 1, pending: false },
     ...{ outcome: null, dispute: null, section: null, rule: null, exampleFirst: false },
+    places: FINDINGS.filter((one) => one.threadId === id),
     messages: [{ ...said, createdAt: NOW.toISOString() }],
   };
 };
 const viewOf = (selfReview: Review | null, part: Partial<CheckView> = {}): CheckView => ({
   ...{ checkId: "check", revision: 1, trigger: "check", status: "done" },
   ...{ startedAt: NOW.toISOString(), finishedAt: NOW.toISOString() },
-  findings: [finding(null, "whole"), finding("another client", "client"), finding("C-2", "ref")],
+  findings: FINDINGS,
   threads: [thread("ref"), thread("whole"), thread("client")],
   selfReview,
   lessHelp: [],

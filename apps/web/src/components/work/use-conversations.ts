@@ -68,7 +68,7 @@ export function useConversations({ view, isReading, error }: Check) {
     news: remembered?.news ?? [],
     numberOf: (threadId: string) => remembered?.numbers.get(threadId) ?? 0,
     /** Where the problem is, or was when a check found it last. */
-    placesOf: (threadId: string) => remembered?.places.get(threadId) ?? [],
+    placesOf: (threadId: string) => threads.find(({ id }) => id === threadId)?.places ?? [],
     isFound: (threadId: string) =>
       view?.findings.some((finding) => finding.threadId === threadId) ?? false,
     choose: (id: string | null) => setState((old) => ({ ...old, choice: { id, from: "panel" } })),

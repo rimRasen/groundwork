@@ -16,6 +16,8 @@ Thread = {
   pending: boolean,                  // this check has no result for its rule (yet)
   outcome, dispute,                  // dispute: null | "open" | "upheld" | "rejected"
   messages: [{ id, author, level, source, text, createdAt }],
+  places: [{ id, kind, location, span, quote }],  // where the last check that found the problem
+                                     // found it: findings, so also there once it is fixed
   section: { document, section } | null,
   rule: { id, title, statement, goodExample } | null
 }
@@ -27,7 +29,7 @@ Before level 3 nothing in any answer names the rule. These fields are **left out
 
 | | Waiting | 0 · Flag | 1 · Question | 2 · Pointer | 3 · Worked example |
 |---|---|---|---|---|---|
-| Findings: `kind`, `location`, `span`, `quote` (the junior's own words) | yes | yes | yes | yes | yes |
+| Findings and `places`: `kind`, `location`, `span`, `quote` (the junior's own words) | yes | yes | yes | yes | yes |
 | `messages` | none | flag | + prepared question, replies | + pointer | + worked example |
 | `section` | `null` | `null` | `null` | **yes** | yes |
 | `rule` | `null` | `null` | `null` | `null` | **yes** |

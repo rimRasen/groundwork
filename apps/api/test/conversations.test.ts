@@ -117,6 +117,7 @@ type Thread = {
   outcome: string | null;
   dispute: string | null;
   messages: Message[];
+  places: { id: string; kind: string; quote: string | null }[];
   section: unknown;
   rule: { id: string } | null;
 };
@@ -588,6 +589,11 @@ async function begin(content: EmailContent, reached = 0) {
 const only = (view: View) => {
   expect(view.threads).toHaveLength(1);
   return view.threads[0] as Thread;
+};
+/** Without the places: those follow the newest check that found the problem. */
+const talkOf = (view: View) => {
+  const { places: _, ...talk } = only(view);
+  return talk;
 };
 /** What the mentor said after the first `n` messages. */
 const since = (thread: Thread, n: number) => texts(thread).slice(n);
@@ -1278,12 +1284,25 @@ describe("what a conversation reveals", () => {
     }
   });
 
+  it("says where the problem was, also once a later check finds it fixed", async () => {
+    const id = await newId();
+    const { id: thx } = await threadOf(await check(id), "COMM-TONE-02");
+    const before = threadIn(await newest(id), thx).places;
+    expect(before).toMatchObject([{ kind: "problem", quote: "Thx" }]);
+    const now = threadIn(await revise(id, clean()), thx);
+    expect(now).toMatchObject({ state: "closed", places: before });
+    // No more than a finding says: nothing that names the rule.
+    expect(Object.keys(before[0] as object).sort()).toEqual(
+      ["id", "kind", "location", "quote", "span"].sort(),
+    );
+  });
+
   it("has exactly the fields of the contract", async () => {
     const [thread] = (await check(await newId())).threads as [Thread];
     expect(Object.keys(thread).sort()).toEqual(
       [
         ...["id", "state", "kind", "level", "nextLevel", "pending", "outcome", "dispute"],
-        ...["exampleFirst", "messages", "section", "rule"],
+        ...["exampleFirst", "messages", "section", "rule", "places"],
       ].sort(),
     );
     expect(Object.keys(thread.messages[0] as Message).sort()).toEqual(
@@ -1418,11 +1437,11 @@ describe("short on time", () => {
 
   it("stays closed when the problem is fixed, comes back or is submitted", async () => {
     const { id, threadId } = await begin(INTERNAL, 1);
-    const closed = only(await act(threadId, SHORT));
+    const closed = talkOf(await act(threadId, SHORT));
     for (const sentence of ["Per B-1 it is done.", SENTENCE, "Per C-2 it is done."]) {
-      expect(only(await revise(id, clean(sentence)))).toEqual(closed);
+      expect(talkOf(await revise(id, clean(sentence)))).toEqual(closed);
     }
-    expect(only(await submit(id))).toEqual(closed);
+    expect(talkOf(await submit(id))).toEqual(closed);
   });
 });
 
@@ -1516,11 +1535,11 @@ describe("a dispute", () => {
 
   it("stays as it is when the work is checked again and submitted", async () => {
     const { id, threadId } = await begin(INTERNAL, 1);
-    const disputed = only(await act(threadId, dispute()));
+    const disputed = talkOf(await act(threadId, dispute()));
     for (const sentence of ["Per B-1 it is done.", SENTENCE, "Per C-2 it is done."]) {
-      expect(only(await revise(id, clean(sentence)))).toEqual(disputed);
+      expect(talkOf(await revise(id, clean(sentence)))).toEqual(disputed);
     }
-    expect(only(await submit(id))).toEqual(disputed);
+    expect(talkOf(await submit(id))).toEqual(disputed);
   });
 
   it.each([0, 3] as const)(
@@ -1529,9 +1548,9 @@ describe("a dispute", () => {
       const { id, threadId } = await begin(INTERNAL);
       await revise(id, clean());
       if (reached === 3) await act(threadId, SHORT);
-      const thread = only(await act(threadId, dispute()));
-      expect(only(await revise(id, INTERNAL))).toEqual(thread);
-      expect(only(await submit(id))).toEqual(thread);
+      const thread = talkOf(await act(threadId, dispute()));
+      expect(talkOf(await revise(id, INTERNAL))).toEqual(thread);
+      expect(talkOf(await submit(id))).toEqual(thread);
     },
   );
 

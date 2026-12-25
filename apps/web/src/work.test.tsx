@@ -958,7 +958,7 @@ describe("marks", () => {
         {
           ...{ id: "thread", state: "open", kind: "problem", level: 0, nextLevel: 1 },
           ...{ exampleFirst: false, pending: false, outcome: null, dispute: null },
-          ...{ section: null, rule: null },
+          ...{ section: null, rule: null, places: [] },
           messages: [{ ...said, text: "Take another look.", createdAt: NOW.toISOString() }],
         },
       ],

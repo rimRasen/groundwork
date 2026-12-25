@@ -5,7 +5,10 @@ import type { WorkpaperContent } from "./work-items";
 
 export type MarkedCells = { id: string; kind: Finding["kind"]; cells: string[]; look?: Look };
 
-export function markedCells(findings: Finding[], content: WorkpaperContent): MarkedCells[] {
+export function markedCells(
+  findings: Omit<Finding, "threadId">[],
+  content: WorkpaperContent,
+): MarkedCells[] {
   return findings.map(({ id, kind, location, span }) => ({
     id,
     kind,

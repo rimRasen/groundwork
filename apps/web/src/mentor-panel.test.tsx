@@ -32,6 +32,7 @@ const said = (text: string, part: Partial<Thread["messages"][number]> = {}) => (
   createdAt: new Date().toISOString(),
   ...part,
 });
+const PLACES = [finding("Thx", "one"), finding("Hurry up", "two", { kind: "question" })];
 const thread = (id: string, part: Partial<Thread> = {}): Thread => ({
   id,
   state: "open",
@@ -42,6 +43,8 @@ const thread = (id: string, part: Partial<Thread> = {}): Thread => ({
   pending: false,
   outcome: null,
   dispute: null,
+  // Where the newest check, or an earlier one, found it: beside "Thx" or "Hurry up".
+  places: PLACES.filter((place) => place.threadId === id).map(({ threadId: _, ...place }) => place),
   messages: part.state === "waiting" ? [] : [said(`Take another look at ${id}.`)],
   section: null,
   rule: null,
@@ -54,7 +57,7 @@ const viewOf = (threads: Thread[], part: Partial<CheckView> = {}): CheckView => 
   status: "done",
   startedAt: NOW.toISOString(),
   finishedAt: NOW.toISOString(),
-  findings: [finding("Thx", "one"), finding("Hurry up", "two", { kind: "question" })],
+  findings: PLACES,
   threads,
   selfReview: null,
   lessHelp: [],
@@ -244,9 +247,15 @@ describe("the list of conversations", () => {
     const messages = [said("Take another look at one.", { createdAt }), said("That works now.")];
     const closed = thread("one", { state: "closed", outcome: "fixed_after_flag", messages });
     await open(viewOf([two(), closed], { findings: [finding("Hurry up", "two")] }));
-    expect(conversation("one")).toHaveTextContent(/^1Problem 1Fixed$/);
+    expect(conversation("one")).toHaveTextContent(/^1“Thx” in the messageFixed$/);
     await user.click(inside("one").getByRole("button"));
     expect(inside("one").getByText("That works now.")).toBeVisible();
+  });
+
+  it("are called by their place also while a new check hasn't found it yet", async () => {
+    const running = { status: "running", finishedAt: null, findings: [] as Finding[] } as const;
+    await open(viewOf([thread("one", { pending: true })], running));
+    expect(conversation("one")).toHaveTextContent("“Thx” in the message");
   });
 
   it("says what to do before a check, and is honest when nothing was found", async () => {

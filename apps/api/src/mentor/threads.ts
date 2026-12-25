@@ -201,6 +201,10 @@ function viewOf(thread: Thread) {
     outcome,
     dispute,
     messages: thread.messages.map(({ threadId: _, ...message }) => message),
+    /** Where the last check that found the problem found it, also once it is fixed. */
+    places: thread.places.map(({ id, kind, location, span, quote }) => ({
+      ...{ id, kind, location: location as string, span, quote },
+    })),
     section: level >= 2 ? { ...rule.source } : null,
     rule:
       level === 3

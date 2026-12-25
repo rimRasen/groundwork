@@ -2,18 +2,18 @@
 import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Conversation } from "./conversation";
-import { outcomeOf, type Thread } from "./conversations";
+import { type FoundPlace, outcomeOf, type Thread } from "./conversations";
 import { LessHelp } from "./less-help";
 import { LookFirstStep } from "./look-first-step";
 import { LookResult } from "./look-result";
-import type { Check, Finding } from "./use-check";
+import type { Check } from "./use-check";
 import { type Conversations, isBeside } from "./use-conversations";
 import type { LookFirst } from "./use-look-first";
 
 /** How the panel finds its way in the work. */
 export type Work = {
   /** Where these findings are, never what they are about. */
-  nameOf: (findings: Finding[]) => string;
+  nameOf: (places: FoundPlace[]) => string;
   /** The marks that still stand, by their finding. */
   marked: { id: string }[];
   /** Puts the focus on the finding's mark. */
