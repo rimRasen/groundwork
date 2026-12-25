@@ -65,6 +65,8 @@ let role: Who;
 let report: Report;
 let listed: Listed[];
 let view: ManagerView;
+let hasChecks: boolean;
+let views: { viewer: { id: string; name: string } | null; day: string }[];
 let instead: Record<string, () => Response | Promise<Response>>;
 let requests: { method: string; path: string; body?: unknown }[];
 
@@ -96,9 +98,10 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return Response.json({ juniors: [view.junior, { id: "tom", name: "Tom Hale" }] });
   }
   if (path === "/team/juniors/lena") return Response.json(view);
-  if (path === "/team/juniors/tom") {
-    return Response.json({ ...view, junior: { id: "tom", name: "Tom Hale" }, months: [] });
-  }
+  if (path === "/team/juniors/lena/months")
+    return Response.json({ months: view.months, hasChecks });
+  if (path === "/team/juniors/tom/months") return Response.json({ months: [], hasChecks: false });
+  if (path === "/me/views?report=r1") return Response.json({ views, next: null });
   if (path === "/reports") return Response.json({ reports: listed });
   if (path.startsWith("/reports?junior=")) {
     const id = path.split("=")[1];
@@ -178,6 +181,8 @@ beforeEach(() => {
     skills: [estimate(TONE, { ...LOW, label: "strong" })],
     ...{ sharedExamples: [], questions: [] },
   };
+  hasChecks = true;
+  views = [];
   instead = {};
   requests = [];
   vi.stubGlobal("fetch", vi.fn(pretendApi));
@@ -567,6 +572,8 @@ describe("the list", () => {
     it("says first who sees it and that it can't be deleted", async () => {
       const { router, dialog } = await start();
       expect(await dialog.findByText(/^Only Lena Fischer's managers can see/)).toBeVisible();
+      // Lena is told when her page is opened, and this isn't that (M7.7).
+      expect(requests.map(({ path }) => path)).not.toContain("/team/juniors/lena");
       expect(dialog.getByText(/^A draft can't be deleted/)).toBeVisible();
       expect(dialog.getByLabelText("From")).toHaveDisplayValue("November 2025");
       expect(dialog.getByLabelText("To")).toHaveDisplayValue("January 2026");
@@ -596,7 +603,7 @@ describe("the list", () => {
     });
 
     it("says that a report would have no numbers", async () => {
-      view = { ...view, skills: [estimate(TONE)] };
+      hasChecks = false;
       const { dialog } = await start();
       expect(await dialog.findByText(/a report would have no numbers/)).toBeVisible();
     });

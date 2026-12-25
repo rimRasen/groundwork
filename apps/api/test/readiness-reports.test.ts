@@ -70,7 +70,12 @@ const Report = z.strictObject({
   comments: z.array(
     z.strictObject({ section: z.enum(["skills", "strengths", "needs_support"]), text: z.string() }),
   ),
-  questions: z.tuple([]),
+  questions: z.array(
+    z.strictObject({
+      ...{ id: z.uuid(), skill: Skill, from: MonthText, to: MonthText, text: z.string() },
+      answer: z.strictObject({ text: z.string(), by: Name.nullable() }).nullable(),
+    }),
+  ),
   ...{ createdAt: Moment, sharedAt: Moment, finalizedAt: Moment },
 });
 type Report = z.infer<typeof Report>;

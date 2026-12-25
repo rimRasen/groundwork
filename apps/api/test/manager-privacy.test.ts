@@ -57,6 +57,8 @@ let disputed: string;
 const LAST = lastFinishedMonth(new Date());
 const PERIOD = { from: LAST, to: LAST };
 let sharedReport: string;
+/** The junior's question about a number, which is answered. */
+let question: string;
 
 /** A frozen month, so that there is something to report. */
 async function addReports() {
@@ -77,6 +79,13 @@ async function addReports() {
     expect(res.status).toBe(201);
     return ((await res.json()) as { id: string }).id;
   };
+  const about = { skill: "comm.confidentiality", month: LAST, text: "Which checks were these?" };
+  const asked = await firm.call("junior", "POST", "/me/number-questions", about);
+  expect(asked.status).toBe(201);
+  question = ((await asked.json()) as { id: string }).id;
+  const reply = { text: "Let us look at them together." };
+  const path = `/number-questions/${question}/answer`;
+  expect((await firm.call("manager", "PUT", path, reply)).status).toBe(200);
   sharedReport = await add();
   expect((await firm.call("manager", "POST", `/reports/${sharedReport}/share`)).status).toBe(200);
   await add();
@@ -125,12 +134,18 @@ const calls = (): Record<string, Call[]> => {
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
     "GET /me/manager-view": one("/me/manager-view", 403),
+    "GET /me/views": one("/me/views", 403),
+    "POST /me/number-questions": one("/me/number-questions", 403, {}),
     "GET /me/shared-examples": one("/me/shared-examples", 403),
     "POST /me/shared-examples": one("/me/shared-examples", 403, { workItemId: work.id, note: "" }),
     "DELETE /me/shared-examples/:id": one(`/me/shared-examples/${work.id}`, 403),
     "GET /team/juniors": one("/team/juniors", 200),
     "GET /team/overview": one("/team/overview", 200),
     "GET /team/juniors/:id": one(`/team/juniors/${firm.ids.junior}`, 200),
+    "GET /team/juniors/:id/months": one(`/team/juniors/${firm.ids.junior}/months`, 200),
+    "PUT /number-questions/:id/answer": one(`/number-questions/${question}/answer`, 409, {
+      text: "Another answer.",
+    }),
     // Answers the draft that is there already.
     "POST /team/juniors/:id/reports": one(`/team/juniors/${firm.ids.junior}/reports`, 201, PERIOD),
     "GET /reports": one("/reports", 200),

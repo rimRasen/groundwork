@@ -4,11 +4,15 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
+import { AnswerQuestions } from "@/components/questions/answer";
+import { AskAboutNumber } from "@/components/questions/ask";
+import { SeenBy } from "@/components/questions/seen-by";
 import { MyComments } from "@/components/reports/my-comments";
 import { NextStep } from "@/components/reports/next-step";
 import { Paper } from "@/components/reports/paper";
 import { type Report, reportQuery } from "@/components/reports/queries";
 import { ReportView } from "@/components/reports/report-view";
+import { monthsText } from "@/components/reports/words";
 import { onlyFor } from "@/session";
 
 /** One report. Both read the same; what only one of them can do stands below it. */
@@ -61,7 +65,28 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
         >
           {t("reports.months")}
         </Link>
-        {isManager ? <NextStep report={report} /> : <MyComments report={report} />}
+        {isManager ? (
+          <>
+            {report.state !== "final" && (
+              <AnswerQuestions questions={report.questions} name={junior.name} />
+            )}
+            <NextStep report={report} />
+            <p className="max-w-3xl text-sm text-muted-foreground">
+              {t("seenBy.tell.report", { name: junior.name })}
+            </p>
+          </>
+        ) : (
+          <>
+            <AskAboutNumber
+              skills={report.skills}
+              months={monthsText(t, report)}
+              about={{ reportId: report.id }}
+              isOver={report.state === "final"}
+            />
+            <MyComments report={report} />
+            <SeenBy report={report.id} />
+          </>
+        )}
       </div>
     </>
   );

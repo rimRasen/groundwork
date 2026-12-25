@@ -5,6 +5,9 @@ import { MonthOf } from "@/components/manager-view/month-of";
 import { MyShared } from "@/components/manager-view/my-shared";
 import { monthSearch, myManagerViewQuery } from "@/components/manager-view/queries";
 import { PageTitle } from "@/components/page-title";
+import { AskAboutNumber } from "@/components/questions/ask";
+import { SeenBy } from "@/components/questions/seen-by";
+import { monthAndYear } from "@/dates";
 import { onlyFor } from "@/session";
 
 /** The junior sees their manager's page about them (D-013). */
@@ -24,9 +27,19 @@ function ManagerViewPage() {
         <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.same")}</p>
         <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.team")}</p>
       </div>
+      <SeenBy />
       <MyShared />
       <MonthOf query={myManagerViewQuery(month)} month={month} loading={t("managerView.loading")}>
-        {(shown) => <ManagerView {...shown} />}
+        {(shown) => (
+          <>
+            <ManagerView {...shown} />
+            <AskAboutNumber
+              skills={shown.view.skills}
+              months={monthAndYear(shown.view.month)}
+              about={{ month: shown.view.month }}
+            />
+          </>
+        )}
       </MonthOf>
     </div>
   );

@@ -116,6 +116,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     const examples = mine.map((one) => ({ ...one, sharedAt: "2026-12-04T10:00:00.000Z" }));
     return Response.json({ examples });
   }
+  if (path === "/me/views") return Response.json({ views: [], next: null });
   if (path.startsWith("/me/shared-examples/") && method === "DELETE") {
     mine = mine.filter(({ id }) => !path.endsWith(id));
     return Response.json({ deleted: true });

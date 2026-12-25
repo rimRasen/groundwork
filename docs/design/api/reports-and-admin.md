@@ -9,10 +9,10 @@ Made with `POST /team/juniors/:id/reports` ([Managers](progress-and-managers.md#
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
 | `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state, createdAt }] }`, newest first | |
-| `GET /reports/:id` | manager, junior | built | | `Report`; from M7.7 on a manager's visit is logged | |
+| `GET /reports/:id` | manager, junior | built | | `Report`; a manager's visit is logged | |
 | `POST /reports/:id/share` | manager | built | | `{ state: "shared" }` | 409 `report_not_a_draft` |
 | `PUT /reports/:id/comments` | junior | built | `{ comments: [{ section, text }] }`: all comments, at most one per section and 2,000 characters each; can be changed until it is final | `{ state: "commented" }`, or `"shared"` when none is left | 409 `report_final` |
-| `POST /reports/:id/finalize` | manager | built | | `{ state: "final" }` | 409 `waiting_for_comment`, `report_final`; `unanswered_question` from M7.7 on |
+| `POST /reports/:id/finalize` | manager | built | | `{ state: "final" }` | 409 `waiting_for_comment`, `report_final`, `unanswered_question` |
 
 ```
 Report = {
@@ -23,7 +23,7 @@ Report = {
   skills: [Estimate & { hardForMany }],
   strengths: [Statement], needsSupport: [Statement],
   comments: [{ section: "skills" | "strengths" | "needs_support", text }],
-  questions: [{ id, skill, text, answer }],     // [] until M7.7
+  questions: [{ id, skill, from, to, text, answer: { text, by } | null }],
   createdAt, sharedAt, finalizedAt
 }
 Statement = {
@@ -39,7 +39,7 @@ Statement = {
 - **`notes`** are what a reader must always be told; the web app has the sentences. The first three are always there (D-016, D-020).
 - **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
 - **`hardForMany`** (D-029): `true` when at least half of the juniors find a rule in this skill hard. See [below](#when-many-juniors-find-a-rule-hard).
-- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered.
+- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered. A final report keeps the questions it was made final with.
 - A PDF is the browser's print of the page, not an endpoint.
 
 ### Which skills are named

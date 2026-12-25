@@ -6,6 +6,7 @@ import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
 import { juniorQuery, juniorsQuery, monthSearch } from "@/components/manager-view/queries";
 import { PageTitle } from "@/components/page-title";
+import { AnswerQuestions } from "@/components/questions/answer";
 import { onlyFor } from "@/session";
 
 /** One junior, for their manager. The junior reads the same under `/manager-view`. */
@@ -47,7 +48,15 @@ function JuniorPage() {
         <p>{t("managerView.notFoundAbout")}</p>
       ) : (
         <MonthOf key={id} query={query} month={month} loading={t("managerView.loading")}>
-          {(shown) => <ManagerView {...shown} />}
+          {(shown) => (
+            <>
+              <p className="max-w-3xl text-sm text-muted-foreground">
+                {t("seenBy.tell.page", { name: shown.view.junior.name })}
+              </p>
+              <AnswerQuestions questions={shown.view.questions} name={shown.view.junior.name} />
+              <ManagerView {...shown} />
+            </>
+          )}
         </MonthOf>
       )}
     </div>

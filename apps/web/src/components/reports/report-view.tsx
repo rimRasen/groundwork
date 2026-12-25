@@ -1,8 +1,8 @@
 /**
  * A readiness report (M7.6, D-016). The junior and their managers both read this, on screen
  * and on paper. It isn't told who is looking, so it can't show them something different; what
- * only one of them can do is outside of it. The API's facts in sentences come with M7.5, and
- * questions about a number with M7.7: until then there is nothing in their place.
+ * only one of them can do is outside of it. The API's facts in sentences come with M7.5: until
+ * then there is nothing in their place.
  */
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { fullDate, monthAndYear } from "@/dates";
 import { SkillNames } from "../progress/area";
 import { hasEvidence } from "../progress/progress";
 import { isWithoutPeriods, sayNumbers, trendSentence } from "../progress/sentences";
+import { Questions } from "../questions/questions";
 import type { Report, Section, Statement } from "./queries";
 import { monthsText, sayChange } from "./words";
 
@@ -67,6 +68,7 @@ export function ReportView({ report, firm }: Props) {
       )}
       {part("strengths", <Named section="strengths" statements={strengths} />)}
       {part("needs_support", <Named section="needs_support" statements={needsSupport} />)}
+      <Questions questions={report.questions} name={name} />
       <Note title={t("reports.how.title")}>
         <p>{t("reports.how.scored")}</p>
         <p>{t("progress.how.range")}</p>

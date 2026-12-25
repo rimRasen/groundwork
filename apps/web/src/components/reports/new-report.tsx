@@ -9,8 +9,7 @@ import { LoadError } from "@/components/load-error";
 import { SelectField } from "@/components/select-field";
 import { Button } from "@/components/ui/button";
 import { monthAndYear } from "@/dates";
-import { juniorQuery } from "../manager-view/queries";
-import { hasEvidence } from "../progress/progress";
+import { reportMonthsQuery } from "../manager-view/queries";
 import { reportsQuery } from "./queries";
 
 /** As many months as a skill's chart shows. */
@@ -29,7 +28,10 @@ export function NewReport({ juniors, junior }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const preset = juniors.find(({ id }) => id === (chosen.id ?? junior)) ?? juniors[0];
   const id = preset?.id ?? "";
-  const { data, error, refetch } = useQuery({ ...juniorQuery(id), enabled: isOpen && id !== "" });
+  const { data, error, refetch } = useQuery({
+    ...reportMonthsQuery(id),
+    enabled: isOpen && id !== "",
+  });
   const { data: reports } = useQuery({ ...reportsQuery(id), enabled: isOpen && id !== "" });
   if (!preset) return null;
 
@@ -112,7 +114,7 @@ export function NewReport({ juniors, junior }: Props) {
                       )}
                     </p>
                   )}
-                  {!data.skills.some(hasEvidence) && (
+                  {!data.hasChecks && (
                     <p className="font-medium">{t("reports.create.noNumbers", { name })}</p>
                   )}
                   <p className="font-medium">{t("reports.create.forever")}</p>

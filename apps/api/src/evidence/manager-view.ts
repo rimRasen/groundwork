@@ -6,6 +6,7 @@
  * doesn't let a manager read either.
  */
 import {
+  addMonths,
   type EmailContent,
   estimate,
   lastFinishedMonth,
@@ -14,7 +15,7 @@ import {
   type WorkpaperContent,
   wholeMonths,
 } from "@groundwork/core";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
@@ -23,6 +24,8 @@ import { managerAssignments, skillSnapshots, skills, users } from "../db/schema.
 import { AppError } from "../errors.js";
 import { latestVersions } from "../playbook/playbook.js";
 import type { Estimate } from "./progress.js";
+import { about, readQuestions, unanswered } from "./questions.js";
+import { logView } from "./view-log.js";
 
 export const MonthText = z.string().regex(/^2\d{3}-(0[1-9]|1[0-2])$/);
 export const ChosenMonth = z.object({ month: MonthText.optional() });
@@ -165,15 +168,41 @@ async function managerView(
     months: monthsIn(rows),
     skills: skillsIn(month, rows),
     sharedExamples: await readSharedExamples(tx, junior.id),
-    /** Questions about a number come with M7.7. */
-    questions: [],
+    // Those about this month, and every one that waits for an answer: nothing else tells a
+    // manager that there is one.
+    questions: await readQuestions(
+      tx,
+      junior.id,
+      or(unanswered, about({ from: month, to: month })),
+    ),
   };
 }
 
+/** A junior of another firm, of another manager now, and one who doesn't exist: the same. */
+async function findJunior(tx: Transaction, manager: Person, juniorId: string) {
+  const id = z.uuid().safeParse(juniorId);
+  const [junior] = id.success ? await assignedJuniors(tx, manager, id.data) : [];
+  if (!junior) throw new AppError("junior_not_found", 404);
+  return junior;
+}
+
 /**
- * For a manager. A junior of another firm, one who has another manager now, and one who
- * doesn't exist all give the same answer.
+ * The months a report can be about, and whether a check has counted in the last six. For the
+ * form that makes a report: it doesn't open the junior's page, so nothing is logged.
  */
+export function monthsForReport(db: Database, manager: Person, juniorId: string, now = new Date()) {
+  return asPerson(db, manager, async (tx) => {
+    const junior = await findJunior(tx, manager, juniorId);
+    const rows = await readSnapshots(tx, [junior.id], now);
+    const sixMonthsAgo = addMonths(lastFinishedMonth(now), -5);
+    return {
+      months: monthsIn(rows),
+      hasChecks: rows.some((row) => row.opportunities > 0 && row.month >= sixMonthsAgo),
+    };
+  });
+}
+
+/** For a manager. The junior sees that they opened it (view-log.ts). */
 export function juniorForManager(
   db: Database,
   manager: Person,
@@ -183,10 +212,10 @@ export function juniorForManager(
 ) {
   const month = finishedMonth(now, chosen);
   return asPerson(db, manager, async (tx) => {
-    const id = z.uuid().safeParse(juniorId);
-    const [junior] = id.success ? await assignedJuniors(tx, manager, id.data) : [];
-    if (!junior) throw new AppError("junior_not_found", 404);
-    return managerView(tx, junior, month, now);
+    const junior = await findJunior(tx, manager, juniorId);
+    const view = await managerView(tx, junior, month, now);
+    await logView(tx, manager, junior.id);
+    return view;
   });
 }
 

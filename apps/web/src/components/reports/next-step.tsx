@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useNews } from "@/components/use-news";
 import { dateAndTime } from "@/dates";
 import { errorText } from "@/error-text";
+import { isOpen } from "../questions/answer";
 import { finalFrom, isOutdated, type Report, readReport, readReportAgain } from "./queries";
 
 /** Whether this moment is over. The page changes by itself when it comes. */
@@ -48,18 +49,21 @@ export function NextStep({ report }: { report: Report }) {
     },
   };
   const waits = state === "shared" && !isOver;
+  const isAsked = state !== "draft" && shown.questions.some(isOpen);
+  const canBeFinal = !isAsked && (state === "commented" || (state === "shared" && isOver));
   return (
     <Note title={t("reports.next.title")}>
       {news}
       {state === "draft" && <p>{t("reports.next.draft", { name })}</p>}
-      {state === "commented" && <p>{t("reports.next.commented", { name })}</p>}
+      {isAsked && <p>{t("reports.next.question", { name })}</p>}
+      {state === "commented" && !isAsked && <p>{t("reports.next.commented", { name })}</p>}
       {waits && (
         <>
           <p>{t("reports.next.waiting", { name, moment: dateAndTime(finalFrom(shown)) })}</p>
           <p>{t("reports.next.waitingWhy", { name })}</p>
         </>
       )}
-      {state === "shared" && isOver && <p>{t("reports.next.noComment", { name })}</p>}
+      {state === "shared" && isOver && !isAsked && <p>{t("reports.next.noComment", { name })}</p>}
       {state === "draft" && (
         <Step
           {...step}
@@ -70,7 +74,7 @@ export function NextStep({ report }: { report: Report }) {
           <p>{t("reports.share.tell", { name })}</p>
         </Step>
       )}
-      {(state === "commented" || (state === "shared" && isOver)) && (
+      {canBeFinal && (
         <Step
           {...step}
           words="final"
