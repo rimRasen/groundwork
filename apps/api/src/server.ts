@@ -25,15 +25,18 @@ const app = createApp({
     db: authDatabase.db,
     secret: config.AUTH_SECRET,
     webOrigin: config.WEB_ORIGIN,
+    limitTries: config.APP_ENV === "prod",
   }),
   ai: createAiClientFromSettings(loadServerAiSettings()),
   background,
+  webOrigin: config.WEB_ORIGIN,
 });
 
 const server = serve(
   {
     fetch: app.fetch,
     port: config.API_PORT,
+    ...listensOn(config),
   },
   (info) => console.log(`API listening on http://localhost:${info.port} (${config.APP_ENV})`),
 );

@@ -12,17 +12,25 @@ import { fakeJudge } from "./fakes.js";
 const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 1 });
 const main = createDatabase(testDatabaseUrl, { maxConnections: 4 });
 const authDb = createAuthDatabase(testDatabaseUrl);
-const auth = createAuth({
-  db: authDb.db,
-  secret: "test-secret-".repeat(4),
-  webOrigin: "http://localhost:5173",
-});
-const app = createApp({
-  checkDatabase: async () => true,
-  db: main.db,
-  auth,
-  ai: fakeJudge().ai,
-});
+const WEB = "http://localhost:5173";
+const appWith = ({ webOrigin = WEB, limitTries = false } = {}) =>
+  createApp({
+    checkDatabase: async () => true,
+    db: main.db,
+    auth: createAuth({
+      ...{ db: authDb.db, secret: "test-secret-".repeat(4) },
+      ...{ webOrigin, limitTries },
+    }),
+    ai: fakeJudge().ai,
+    webOrigin,
+  });
+const app = appWith();
+const signInFor = async (to: typeof app, origin = WEB) =>
+  to.request("/auth/sign-in/email", {
+    method: "POST",
+    headers: { "content-type": "application/json", origin },
+    body: JSON.stringify({ email: "junior@people.test", password }),
+  });
 const password = "correct-horse-battery";
 const slug = "people-test";
 
@@ -110,6 +118,61 @@ describe("signing in", () => {
     expect((await call("", "POST", "/auth/sign-up/email", body)).status).toBeGreaterThanOrEqual(
       400,
     );
+  });
+
+  it("offers nothing of the sign-in library but signing in and out", async () => {
+    // Its other endpoints would let people rename themselves or read their session token.
+    for (const [method, path] of [
+      ["GET", "/auth/get-session"],
+      ["GET", "/auth/list-sessions"],
+      ["POST", "/auth/update-user"],
+      ["POST", "/auth/change-password"],
+      ["POST", "/auth/change-email"],
+      ["POST", "/auth/sign-up/email"],
+      ["POST", "/auth/sign-in/social"],
+    ] as const) {
+      const body = method === "POST" ? { name: "Ada Admin" } : undefined;
+      expect((await call(as("junior"), method, path, body)).status, path).toBe(404);
+    }
+    expect(await (await call(as("junior"), "GET", "/me")).json()).toMatchObject({
+      user: { name: "Jo Junior" },
+    });
+  });
+
+  it("gives a cookie that scripts can't read and other sites don't send", async () => {
+    const res = await signInFor(app);
+    const cookie = res.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/; HttpOnly/i);
+    expect(cookie).toMatch(/; SameSite=Lax/i);
+    // Over https it is sent encrypted only.
+    const hosted = appWith({ webOrigin: "https://groundwork.example" });
+    const secure = await signInFor(hosted, "https://groundwork.example");
+    expect(secure.headers.get("set-cookie")).toMatch(/^__Secure-.*; Secure/i);
+  });
+
+  it("is refused after a few tries in a row where that is switched on", async () => {
+    const limited = appWith({ limitTries: true });
+    const statuses: number[] = [];
+    for (let i = 0; i < 4; i++) statuses.push((await signInFor(limited)).status);
+    expect(statuses).toEqual([200, 200, 200, 429]);
+  });
+
+  it("follows a changed role and a removed membership at once", async () => {
+    const member = sql`user_id = ${ids.junior2}`;
+    const me = async () => (await call(as("junior2"), "GET", "/me")).json();
+    try {
+      await owner.db.execute(sql`update members set role = 'manager' where ${member}`);
+      expect(await me()).toMatchObject({ role: "manager" });
+      expect((await call(as("junior2"), "GET", "/work-items")).status).toBe(403);
+      expect((await call(as("junior2"), "GET", "/team/juniors")).status).toBe(200);
+      const [row] = await owner.db.execute(sql`delete from members where ${member} returning *`);
+      expect(await me()).toEqual({ error: { code: "not_signed_in" } });
+      await owner.db.execute(sql`insert into members (organization_id, user_id, role)
+        values (${row?.organization_id}, ${ids.junior2}, 'junior')`);
+    } finally {
+      await owner.db.execute(sql`update members set role = 'junior' where ${member}`);
+    }
+    expect(await me()).toMatchObject({ role: "junior" });
   });
 
   it("keeps password hashes out of reach of ordinary queries", async () => {

@@ -130,7 +130,7 @@ afterAll(() => firm.tearDown());
 
 // --- Every route, as a manager would call it -----------------------------------------------
 
-type Call = { path: string; body?: unknown; status: number };
+type Call = { path: string; body?: unknown; status: number; withoutCookie?: true };
 /** Every route of the API: how a manager calls it for this junior and this work, and what
  * they get. A route that answers something must be listed with a call that really does. */
 const calls = (): Record<string, Call[]> => {
@@ -142,12 +142,13 @@ const calls = (): Record<string, Call[]> => {
   const markId = reviewed.marks[0]?.id;
   return {
     "GET /health": one("/health", 200),
-    "GET /auth/*": [...one("/auth/get-session", 200), ...one("/auth/list-sessions", 200)],
     // Signing in reads people and passwords only; a success would answer a new token.
-    "POST /auth/*": one("/auth/sign-in/email", 401, {
+    "POST /auth/sign-in/email": one("/auth/sign-in/email", 401, {
       email: "manager@manager-privacy.test",
       password: "not-the-password",
     }),
+    // With their cookie it would end their session, and every later call would answer 401.
+    "POST /auth/sign-out": [{ path: "/auth/sign-out", status: 200, body: {}, withoutCookie: true }],
     "GET /me": one("/me", 200),
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
@@ -238,14 +239,19 @@ const calls = (): Record<string, Call[]> => {
     ),
   };
 };
-const routesOfApp = () => [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))].sort();
+/** "ALL /*" is what runs before every route (app.ts), and answers nothing itself. */
+const routesOfApp = () =>
+  [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))]
+    .filter((route) => route !== "ALL /*")
+    .sort();
 
 /** Status, headers and body of every call, by route and path. */
 async function everyAnswer(who: Who) {
   const answers: Record<string, unknown> = {};
   for (const [route, list] of Object.entries(calls())) {
-    for (const { path, body } of list) {
-      const res = await firm.call(who, route.split(" ")[0] as string, path, body);
+    for (const { path, body, withoutCookie } of list) {
+      const caller = withoutCookie ? undefined : who;
+      const res = await firm.call(caller, route.split(" ")[0] as string, path, body);
       const headers = Object.fromEntries(res.headers);
       answers[`${route} → ${path}`] = [res.status, headers, await res.text()];
     }

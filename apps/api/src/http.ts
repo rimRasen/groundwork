@@ -20,6 +20,33 @@ export function signedIn(auth: Auth, ...roles: Role[]): MiddlewareHandler<Signed
   };
 }
 
+const READS = ["GET", "HEAD", "OPTIONS"];
+
+/**
+ * Refuses a change that a page of another site asks for with the person's cookie (M10.2).
+ * Browsers name the page's origin with every such request, and a page can't change that.
+ * Another port of this computer is another origin, although the cookie is sent from there.
+ */
+export function fromOurPages(webOrigin: string): MiddlewareHandler {
+  const ours = new URL(webOrigin).origin;
+  return async (c, next) => {
+    const origin = c.req.header("origin");
+    if (!READS.includes(c.req.method) && origin !== undefined && origin !== ours) {
+      throw new AppError("wrong_origin", 403);
+    }
+    await next();
+  };
+}
+
+/** Answers hold people's work: no cache keeps them, no page frames them (M10.2). */
+export const answerHeaders: MiddlewareHandler = async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-store");
+  c.header("Referrer-Policy", "no-referrer");
+  c.header("X-Content-Type-Options", "nosniff");
+  c.header("X-Frame-Options", "DENY");
+};
+
 /** The names of the wrong fields go back with the error code. */
 function check<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value);
@@ -39,10 +66,10 @@ export const query = <T>(schema: z.ZodType<T>) =>
 export const form = <T>(schema: z.ZodType<T>) => validator("form", (value) => check(schema, value));
 
 /** Refuses a large request before it is read into memory. */
-export const maxSize = (bytes: number) =>
+export const maxSize = (bytes: number, code = "file_too_large") =>
   bodyLimit({
     maxSize: bytes,
     onError: () => {
-      throw new AppError("file_too_large", 413);
+      throw new AppError(code, 413);
     },
   });

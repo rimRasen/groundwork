@@ -13,7 +13,7 @@ import { disputeRoutes } from "./disputes/routes.js";
 import { draftReviewRoutes } from "./draft-reviews/routes.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
 import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
-import { body, type SignedIn, signedIn } from "./http.js";
+import { answerHeaders, body, fromOurPages, maxSize, type SignedIn, signedIn } from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
 import { missedRoutes } from "./missed/routes.js";
 import {
@@ -34,22 +34,33 @@ export type AppDeps = {
   db: Database;
   auth: Auth;
   ai: AiClient;
+  /** Where the web app is served. Pages of other sites can't change anything. */
+  webOrigin: string;
   /** Passed in by whoever has to wait for this work, such as the server when it stops. */
   background?: Background;
 };
+
+/** For every request. Above the 2 MB of an uploaded file, which has its own limit. */
+const MAX_REQUEST_BYTES = 3 * 1024 * 1024;
 
 export function createApp(deps: AppDeps) {
   const { db, auth, ai, background = createBackground() } = deps;
   const admin = signedIn(auth, "admin");
 
-  const app = new Hono<SignedIn>()
+  const app = new Hono<SignedIn>();
+  app.use(answerHeaders);
+  app.use(fromOurPages(deps.webOrigin));
+  app.use(maxSize(MAX_REQUEST_BYTES, "request_too_large"));
+  const routes = app
     .get("/health", async (c) => {
       if (await deps.checkDatabase()) {
         return c.json({ status: "ok" as const, database: "ok" as const }, 200);
       }
       return c.json({ status: "degraded" as const, database: "unreachable" as const }, 503);
     })
-    .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+    // Nothing else of the sign-in library: people don't change their own account.
+    .post("/auth/sign-in/email", (c) => auth.handler(c.req.raw))
+    .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
     .get("/me", signedIn(auth), (c) => c.json(c.var.person))
     .get("/admin/users", admin, async (c) => c.json({ users: await listPeople(db, c.var.person) }))
     .post("/admin/users", admin, body(NewPerson), async (c) =>
@@ -91,7 +102,7 @@ export function createApp(deps: AppDeps) {
     return c.json<ErrorBody>({ error: { code: "internal_error" } }, 500);
   });
 
-  return app;
+  return routes;
 }
 
 export type AppType = ReturnType<typeof createApp>;
