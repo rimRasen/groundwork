@@ -37,6 +37,7 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 - **Where you are** is a quiet line: Flag · Question · Section · Example.
 - **Always there**, below a dotted line: "Short on time: show me the fix" and "I think this is wrong". Also on waiting conversations.
 - **The next step says what it is.** "Another hint" for levels 1 and 2, "Show me a worked example" for level 3, so nobody sees the answer by accident.
+- **The first time a rule comes up** (D-030), two equal buttons take the place of "Another hint": "Think it through" and "Show me an example", under one sentence that says that no manager or admin sees the choice.
 - **Replies written by AI say so.** Everything else is prepared text.
 
 | State | What the junior sees |
@@ -45,7 +46,7 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 | More than three problems | three open, "2 more waiting" with their places; every mark visible, waiting ones lighter |
 | AI-judged checks still running | "Still reading your email…"; what is already there can be used |
 | A check failed | "Part of the check didn't work", with "Try again", also on a submitted item. Never "nothing found" |
-| Something is missing, so there are no words to mark | a line beside the whole text, and "Take another look at the text of this email." |
+| Something is missing, so there are no words to mark | a line beside the whole text, and the question at once. The first time: "There's one thing here that we haven't talked about yet." and the two ways to start |
 | Submitted | conversations closed, their help still readable |
 
 What a mark does, by its conversation (M5.6):
@@ -91,9 +92,9 @@ The whole path with pictures: [walkthrough](screens/walkthrough.html). Lena asks
 | Step | Lena | Groundwork |
 |---|---|---|
 | 1 · First draft | writes | saves, and says nothing |
-| 2 · Check | presses "Check my work" | shows the first conversation at once: "Take another look at the text of this email." |
+| 2 · Check | presses "Check my work" | shows the first conversation at once, about the whole text: the question, because there is no place to point at |
 | 3 · Check complete | | a few seconds later the second: "Take another look at the second paragraph." |
-| 4 · Hint | asks for a hint on both, and reads section 3.1 for the first | a question each, then the section. Never what is wrong |
+| 4 · Hint | asks for a hint on both, and reads section 3.1 for the first | the question for the second, the section for the first. Never what is wrong |
 | 5 · Revision | changes both places | saves revision 2, and waits |
 | 6 · Fixed | checks again | "That works now.", twice |
 | 7 · Submit | submits | one more check, then the email is locked |

@@ -301,10 +301,14 @@ describe("what it doesn't touch", () => {
       .set({ scored: true })
       .where(eq(s.ruleVersions.organizationId, firm.organizationId));
     const [marked, clean, skipped] = [await newEmail(), await newEmail(), await newEmail()];
-    const views = [
-      await checked(marked, [words(REFERENCE), words("Dear Ben,")]),
-      await checked(clean, []),
-    ];
+    // Each time the first encounter with these rules, which starts differently (D-030).
+    const forget = () =>
+      db.delete(s.mentorThreads).where(eq(s.mentorThreads.organizationId, firm.organizationId));
+    await forget();
+    const views = [await checked(marked, [words(REFERENCE), words("Dear Ben,")])];
+    await forget();
+    views.push(await checked(clean, []));
+    await forget();
     await read(await call("POST", `/work-items/${skipped.id}/check`));
     views.push(await finished(skipped));
     const events = await eventsOf(skipped);

@@ -34,6 +34,8 @@ For each finding, the mentor opens a short conversation in a side panel and clim
 | 2 · Pointer | Points to the playbook section | "Section 3.2 of the client communication template covers this." |
 | 3 · Reveal | Shows the fix and why | "Add the draft disclaimer under the figures: '…'. Draft figures can change before sign-off." |
 
+The first time a rule comes up, the junior can start with the example instead of the question (D-030).
+
 Hard rules:
 - The mentor never edits the work. The junior makes every change.
 - It never gives the fix before level 3 unless the junior asks.

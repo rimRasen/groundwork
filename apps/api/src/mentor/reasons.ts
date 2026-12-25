@@ -48,7 +48,7 @@ export const reasons: Record<string, Reason> = {
     about: "what a reader might do with what this email says",
   },
   "COMM-DIS-02": {
-    why: "Only the signed report may say that, and a client could quote you.",
+    why: "Only the signed report may say that figures are right, and a client could quote you.",
     lookFor: "words like fine, correct, no issues.",
     about: "what the client could tell other people after reading this",
   },
@@ -122,7 +122,7 @@ export const reasons: Record<string, Reason> = {
     shape: "what was done, and with which document",
   },
   "WP-ACC-01": {
-    why: "Whoever uses this total carries the error on.",
+    why: "Whoever uses a wrong total carries the error on.",
     lookFor: "totals typed in instead of calculated.",
     about: "whether a reviewer can rely on this figure",
   },
