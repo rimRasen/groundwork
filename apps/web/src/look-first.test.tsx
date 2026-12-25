@@ -283,6 +283,26 @@ describe("before the first check", () => {
     expect(screen.queryByRole("button", { name: "Mark places" })).toBeNull();
   });
 
+  it("can submit a workpaper that another tab has checked, on the second try", async () => {
+    isPaper = true;
+    await open();
+    await press("Mark places");
+    await press("An entry in the legend");
+    refusal = () => {
+      [state, checked, refusal] = ["checked", next, undefined];
+      return json({ error: { code: "already_checked" } }, 409);
+    };
+    await press("Submit");
+    const dialog = within(await screen.findByRole("dialog"));
+    await user.click(dialog.getByRole("button", { name: "Submit" }));
+    await wait();
+    expect(dialog.getByRole("alert")).toHaveTextContent("your marks weren't compared");
+    await user.click(dialog.getByRole("button", { name: "Submit" }));
+    await wait();
+    expect(sent.map(({ body }) => Boolean(body.selfReview))).toEqual([true, false]);
+    expect(state).toBe("submitted");
+  });
+
   it("works on the cells of a workpaper", async () => {
     isPaper = true;
     await open();

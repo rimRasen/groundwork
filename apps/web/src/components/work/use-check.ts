@@ -152,7 +152,14 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     check: (instead?: Instead) => {
       if (!press.isPending) press.mutate(instead);
     },
-    submit: () => send("submit"),
+    submit: () =>
+      send("submit").catch(async (error) => {
+        // Another tab was faster. Once the page knows, the next try takes no marks along.
+        if (error instanceof ApiError && error.code === "already_checked") {
+          await onChecked().catch(() => {});
+        }
+        throw error;
+      }),
     /** Something the junior does in a conversation. Throws if it didn't work. */
     act: (request: () => Promise<CheckView>) =>
       take(request).catch(async (error) => {
