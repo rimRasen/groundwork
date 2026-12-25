@@ -660,8 +660,8 @@ rules:
         (names, numbers, dates) or a rule that finds them (all above €5,000, the four
         largest, every tenth line), says how they were chosen, and says how many items
         or which amount there is in all. A rule that finds the items also says how they
-        were chosen. All of this may stand in different places on the sheet, or in a
-        workpaper that the sheet names. The rule is followed when every item was tested
+        were chosen. All of this may stand anywhere on the sheet, or in a workpaper that the
+        sheet names. The rule is followed when every item was tested
         and when a part of the balance is openly left untested.
       hints:
         usual_mistakes:
