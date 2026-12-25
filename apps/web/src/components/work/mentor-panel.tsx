@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Conversation } from "./conversation";
-import { type FoundPlace, outcomeOf, type Thread } from "./conversations";
+import { type FoundPlace, needsChange } from "./conversations";
 import { LessHelp } from "./less-help";
 import { LookFirstStep } from "./look-first-step";
 import { LookResult } from "./look-result";
@@ -24,16 +24,13 @@ export type Work = {
   isReplaced?: boolean;
 };
 
-/** The junior still has to change the text, or has to check whether the change works. */
-const needsChange = (thread: Thread) =>
-  thread.state === "open" || (thread.state === "closed" && outcomeOf(thread, true) === "shown");
-
 type Props = { check: Check; conversations: Conversations; look: LookFirst; work: Work };
 
 export function MentorPanel({ check, conversations, look, work }: Props) {
   const { t } = useTranslation();
   const { view } = check;
-  const { threads, unfolded, chosenInWork, news, numberOf, placesOf, isFound } = conversations;
+  const { threads, unfolded, chosenInWork, news, open, numberOf, placesOf, isFound } =
+    conversations;
   const panel = useRef<HTMLElement>(null);
 
   // A mark was chosen: its conversation comes into sight. On a phone the panel is below the
@@ -62,8 +59,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
       ? work.nameOf(places)
       : t("work.mentor.name", { number: numberOf(id) });
   };
-  const count = (state: string) => threads.filter((thread) => thread.state === state).length;
-  const [open, waiting] = [count("open"), count("waiting")];
+  const waiting = threads.filter(({ state }) => state === "waiting").length;
   const firstWaiting = threads.find((thread) => thread.state === "waiting")?.id;
   const lessHelp = view?.lessHelp ?? [];
   const isNothing =
@@ -144,7 +140,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
                 name={nameOf(id)}
                 isUnfolded={id === unfolded}
                 isFound={isFound(id)}
-                isChanged={isFound(id) && !mark && needsChange(thread)}
+                isChanged={isFound(id) && !mark && needsChange(thread, true)}
                 isReplaced={work.isReplaced}
                 check={check}
                 onToggle={() => {

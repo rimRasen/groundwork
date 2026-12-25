@@ -267,6 +267,47 @@ describe("the list of conversations", () => {
   });
 });
 
+describe("after the worked example", () => {
+  const part = { state: "closed", outcome: "revealed", level: 3, nextLevel: null } as const;
+  const shown = () => thread("one", { ...part, rule: RULE });
+  const order = () =>
+    [...document.querySelectorAll("[data-thread]")].map((one) => one.getAttribute("data-thread"));
+  const third = (more: Partial<Thread> = {}) => thread("three", { nextLevel: null, ...more });
+
+  it("the conversation stays where the junior reads it, and still counts", async () => {
+    await open(viewOf([one(), two(), third({ state: "waiting" })]));
+    expect(panel().getByText("2 open, 1 waiting")).toBeVisible();
+    // The API puts closed ones last, and opens the next.
+    answers["POST /threads/one/short-on-time"] = () => json(viewOf([two(), third(), shown()]));
+    await press("one", "Short on time: show me the fix");
+    await waitFor(() => expect(conversation("one")).toHaveTextContent("Example shown"));
+    expect(order()).toEqual(["one", "two", "three"]);
+    // All three places still have to be changed.
+    expect(panel().getByText("3 open")).toBeVisible();
+  });
+
+  it("the order is the same after a reload, with the waiting ones last", async () => {
+    const earlier = said("Take another look.", {
+      createdAt: new Date(2026, 11, 8, 9).toISOString(),
+    });
+    const waiting = third({ state: "waiting" });
+    await open(viewOf([two(), waiting, { ...shown(), messages: [earlier] }]));
+    expect(order()).toEqual(["one", "two", "three"]);
+    expect(unfolded()).toEqual(["two"]);
+    expect(panel().getByText("2 open, 1 waiting")).toBeVisible();
+  });
+
+  it("it stops counting once a check finds it fixed, or the work is submitted", async () => {
+    const findings = [finding("Hurry up", "two")];
+    const { unmount } = await open(viewOf([two(), shown()], { findings }));
+    expect(panel().getByText("1 open")).toBeVisible();
+    unmount();
+    state = "submitted";
+    await open(viewOf([shown()], { trigger: "submit" }));
+    expect(panel().getByText("0 open")).toBeVisible();
+  });
+});
+
 describe("where the text goes", () => {
   const CHECKING =
     "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it.";

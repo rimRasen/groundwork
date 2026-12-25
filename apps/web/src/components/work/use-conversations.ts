@@ -4,9 +4,11 @@
  */
 import { useState } from "react";
 import {
+  inOrder,
   isDone,
   type Look,
   lookBack,
+  needsChange,
   type Remembered,
   type Standing,
   standingOf,
@@ -28,7 +30,7 @@ type State = {
 
 export type Conversations = ReturnType<typeof useConversations>;
 
-export function useConversations({ view, isReading, error }: Check) {
+export function useConversations({ view, isReading, error, isLocked }: Check) {
   const [state, setState] = useState<State>({ isEarlier: true, choice: undefined });
   let now = state;
   if (view && now.remembered?.view !== view) {
@@ -51,7 +53,9 @@ export function useConversations({ view, isReading, error }: Check) {
   if (now !== state) setState(now);
 
   const { remembered, choice } = now;
-  const threads = view?.threads ?? [];
+  const threads = inOrder(view?.threads ?? [], remembered?.numbers);
+  const isFound = (threadId: string) =>
+    view?.findings.some((finding) => finding.threadId === threadId) ?? false;
   const unfolded = choice ? choice.id : threads.find(({ state }) => state === "open")?.id;
   const threadOf = ({ threadId }: Finding) => threads.find(({ id }) => id === threadId);
   const standings = new Map<string, Standing>(
@@ -69,8 +73,9 @@ export function useConversations({ view, isReading, error }: Check) {
     numberOf: (threadId: string) => remembered?.numbers.get(threadId) ?? 0,
     /** Where the problem is, or was when a check found it last. */
     placesOf: (threadId: string) => threads.find(({ id }) => id === threadId)?.places ?? [],
-    isFound: (threadId: string) =>
-      view?.findings.some((finding) => finding.threadId === threadId) ?? false,
+    isFound,
+    /** How many still need a change. Nothing does once the work is submitted. */
+    open: isLocked ? 0 : threads.filter((one) => needsChange(one, isFound(one.id))).length,
     choose: (id: string | null) => setState((old) => ({ ...old, choice: { id, from: "panel" } })),
     /** The first of these marks that has a conversation, from a click in the work. */
     chooseMark: (findingIds: string[]) => {

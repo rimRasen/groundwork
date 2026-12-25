@@ -72,7 +72,9 @@ What a mark does, by its conversation (M5.6):
 | closed: fine as it is | none | no |
 | disputed | light, so the conversation keeps its place | no, the junior has answered |
 
-Any mark also goes away once its words change (M4.6). Numbers stay the same while the page is open, although the order of the conversations changes.
+Any mark also goes away once its words change (M4.6). Numbers stay the same while the page is open, and the conversations stand in the order of their numbers, the waiting ones last. So the one with the worked example stays where the junior reads it.
+
+**"3 open"** counts what still needs a change: open conversations, and those whose example was shown, until a check no longer finds the problem. After submitting it is 0.
 
 ## Looking first (M5.8)
 

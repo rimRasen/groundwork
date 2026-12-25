@@ -26,6 +26,21 @@ export function standingOf(thread: Thread | undefined): Standing {
   return state === "waiting" ? "waits" : "asks";
 }
 
+/** The junior still has to change the text, or to check whether the change works. Reading the
+ * worked example isn't the end of it. */
+export const needsChange = (thread: Thread, isFound: boolean) =>
+  thread.state === "open" || (thread.state === "closed" && outcomeOf(thread, isFound) === "shown");
+
+/**
+ * As the panel shows them: by their number, so nothing moves while somebody reads it, and
+ * the ones that wait below the others. The API has the closed ones last.
+ */
+export const inOrder = (threads: Thread[], numbers: ReadonlyMap<string, number> | undefined) => {
+  const waits = ({ state }: Thread) => Number(state === "waiting");
+  const number = ({ id }: Thread) => numbers?.get(id) ?? 0;
+  return threads.toSorted((a, b) => waits(a) - waits(b) || number(a) - number(b));
+};
+
 /** What the button to the next hint says, by its key. The first one can't be "another". */
 export function hintButton<Last extends string>(level: number, next: number, last: Last) {
   if (next === 3) return last;
