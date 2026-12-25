@@ -152,6 +152,7 @@ const calls = (): Record<string, Call[]> => {
     // With their cookie it would end their session, and every later call would answer 401.
     "POST /auth/sign-out": [{ path: "/auth/sign-out", status: 200, body: {}, withoutCookie: true }],
     "GET /me": one("/me", 200),
+    "POST /me/password": one("/me/password", 422, {}),
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
     "GET /me/less-help": one("/me/less-help", 403),
@@ -187,6 +188,7 @@ const calls = (): Record<string, Call[]> => {
     "GET /admin/users": one("/admin/users", 403),
     "POST /admin/users": one("/admin/users", 403, {}),
     "DELETE /admin/users/:id": one(`/admin/users/${firm.ids.junior}`, 403),
+    "PUT /admin/users/:id/password": one(`/admin/users/${firm.ids.junior}/password`, 403, {}),
     "POST /admin/assignments": one("/admin/assignments", 403, {}),
     "DELETE /admin/assignments/:managerId/:juniorId": one(
       `/admin/assignments/${firm.ids.manager}/${firm.ids.junior}`,
