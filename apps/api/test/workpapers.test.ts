@@ -5,7 +5,7 @@ import type { WorkpaperContent } from "@groundwork/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadRegister } from "../src/firm/register.js";
 import { labelledDir } from "../src/labelled/format.js";
-import { startCheck } from "../src/work/work-items.js";
+import { isSameReference, startCheck } from "../src/work/work-items.js";
 import { createTestFirm, type Who } from "./firm.js";
 
 const firm = createTestFirm("workpapers-test");
@@ -34,8 +34,11 @@ const newId = async () => {
   const res = await create({ engagement: "TWB-FY26", file: labelled("W01") });
   return ((await res.json()) as { id: string }).id;
 };
+const send = (id: string, fields: Record<string, string | Buffer>, who: Who = "junior") =>
+  firm.call(who, "PUT", `/work-items/${id}/workpaper`, upload(fields));
+/** With the junior's word that another reference is meant: the labelled files all differ. */
 const replace = (id: string, name: string, who: Who = "junior") =>
-  firm.call(who, "PUT", `/work-items/${id}/workpaper`, upload({ file: labelled(name) }));
+  send(id, { file: labelled(name), evenIfOtherReference: "true" }, who);
 type Item = { type: string; revision: number; aiAssisted: boolean; content: WorkpaperContent };
 const read = async (id: string) =>
   (await (await firm.call("junior", "GET", `/work-items/${id}`)).json()) as Item;
@@ -69,6 +72,31 @@ describe("uploading a workpaper", () => {
     await startCheck(firm.main.db, person, id, "check");
     expect(await (await replace(id, "W03")).json()).toEqual({ revision: 2 });
     expect((await read(id)).revision).toBe(2);
+  });
+
+  it("asks before a sheet with another reference takes the place of this one", async () => {
+    const id = await newId();
+    const now = (await read(id)).content.header.reference;
+    const res = await send(id, { file: labelled("W03") });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({
+      error: { code: "other_reference", references: { now, uploaded: "D-2" } },
+    });
+    expect((await read(id)).content.header.reference).toBe(now);
+    // The same reference needs no question, however often it is uploaded.
+    expect((await send(id, { file: labelled("W01") })).status).toBe(200);
+    expect((await replace(id, "W03")).status).toBe(200);
+    expect((await read(id)).content.header.reference).toBe("D-2");
+    expect((await send(id, { file: labelled("W03") })).status).toBe(200);
+  });
+
+  it.each([
+    ["C-2", " c-2 ", true],
+    ["C-2", "", true],
+    ["", "C-2", true],
+    ["C-2", "C-3", false],
+  ])("takes %j and %j for the same reference: %s", (now, uploaded, isSame) => {
+    expect(isSameReference(now, uploaded)).toBe(isSame);
   });
 
   it("says what is wrong with the request or the file", async () => {

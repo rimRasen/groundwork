@@ -2,7 +2,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { answer, api } from "@/api";
+import { ApiError, answer, api } from "@/api";
 import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
 import { AiAssisted } from "./ai-assisted";
@@ -50,11 +50,21 @@ export function NewWorkpaper({ onDone }: { onDone: (id: string) => void }) {
 export function NewVersion({ id, onDone }: { id: string; onDone: () => void }) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<File>();
+  /** The chosen file has another reference, and the junior was told so. */
+  const [isOther, setOther] = useState(false);
+  const choose = (file: File | undefined) => {
+    setChosen(file);
+    setOther(false);
+  };
   async function send() {
     const file = await readFile(chosen);
-    await atFileField(
-      answer(api["work-items"][":id"].workpaper.$put({ param: { id }, form: { file } })),
-    );
+    const form = { file, ...(isOther && { evenIfOtherReference: true }) };
+    try {
+      await atFileField(answer(api["work-items"][":id"].workpaper.$put({ param: { id }, form })));
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "other_reference") setOther(true);
+      throw error;
+    }
     return id;
   }
   return (
@@ -62,14 +72,14 @@ export function NewVersion({ id, onDone }: { id: string; onDone: () => void }) {
       trigger={<Button variant="outline">{t("work.newVersion.open")}</Button>}
       title={t("work.newVersion.open")}
       description={t("work.newVersion.about")}
-      submit={t("work.newWorkpaper.submit")}
+      submit={t(isOther ? "work.newVersion.anyway" : "work.newWorkpaper.submit")}
       ready={chosen !== undefined}
-      onOpen={() => setChosen(undefined)}
+      onOpen={() => choose(undefined)}
       send={send}
       onDone={onDone}
       fields={["file"]}
     >
-      {(_, error) => <FileField error={error} onChoose={setChosen} />}
+      {(_, error) => <FileField error={error} onChoose={choose} />}
     </FormDialog>
   );
 }

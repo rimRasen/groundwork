@@ -7,5 +7,6 @@ type KnownCode = keyof typeof en.errors;
 
 export function errorText(t: TFunction, error: unknown): string {
   const code = error instanceof ApiError && Object.hasOwn(en.errors, error.code) ? error.code : "";
-  return t(`errors.${(code || "internal_error") as KnownCode}`);
+  const references = error instanceof ApiError ? error.references : undefined;
+  return t(`errors.${(code || "internal_error") as KnownCode}`, { ...references });
 }

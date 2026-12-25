@@ -688,6 +688,45 @@ describe("a workpaper", () => {
   });
 });
 
+describe("a new version with another reference", () => {
+  const references = { now: "C-2", uploaded: "E-1" };
+  const PUT = "PUT /work-items/paper/workpaper";
+  const upload = async () => {
+    items = [paper()];
+    instead[PUT] = refuse(409, "other_reference", { references });
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "e1.xlsx"));
+    await user.click(await button("Upload"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/says E-1, but this work is C-2/);
+  };
+
+  it("replaces the old one only after the junior said so", async () => {
+    await upload();
+    expect(lastForm).toBeUndefined();
+    instead = {};
+    await user.click(await button("Replace it anyway"));
+    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    expect(lastForm?.get("evenIfOtherReference")).toBe("true");
+  });
+
+  it("asks again about another file, and changes nothing when cancelled", async () => {
+    await upload();
+    await user.upload(await screen.findByLabelText(/^File/), new File(["y"], "c2.xlsx"));
+    expect(screen.queryByRole("button", { name: "Replace it anyway" })).toBeNull();
+    instead = {};
+    await user.click(await button("Upload"));
+    await waitFor(() => expect(lastForm).toBeDefined());
+    expect(lastForm?.has("evenIfOtherReference")).toBe(false);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await user.click(await button("Upload a new version"));
+    expect(await button("Upload")).toBeDisabled();
+    await user.click(await button("Cancel"));
+    expect(requests.filter((one) => one === PUT)).toHaveLength(2);
+  });
+});
+
 describe("checking and submitting", () => {
   /** The text that is read out when a check changes. */
   const result = () =>

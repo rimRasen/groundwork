@@ -13,6 +13,7 @@ const ABOUT_THE_FILE = [
   "not_an_xlsx_file",
   "not_the_template",
   "file_unreadable",
+  "other_reference",
 ];
 
 /** The file, read completely. */
@@ -31,7 +32,7 @@ export async function readFile(file: File | undefined): Promise<File> {
 export async function atFileField<T>(upload: Promise<T>): Promise<T> {
   return upload.catch((error: unknown) => {
     if (error instanceof ApiError && ABOUT_THE_FILE.includes(error.code)) {
-      throw new ApiError(error.code, ["file"], error.issues);
+      throw new ApiError(error.code, ["file"], error.issues, [], error.references);
     }
     throw error;
   });
