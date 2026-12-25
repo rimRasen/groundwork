@@ -48,6 +48,8 @@ A report brings a junior's finished months together for a decision that people m
 4. Wait for the junior to say that they are done, or for 7 days. A saved comment doesn't end that time. An open question holds the report back longer.
 5. Read the comments, then **Make final**. After that nothing in it changes, and it can't be deleted.
 
+Where a skill is named because its rate clearly changed, the later months come first with their own label, then the whole period. The two labels can differ: the later months decided.
+
 **Print or save as PDF** works at every step, and each page of a print says whether the report was final.
 
 *Who sees it:* a draft only the junior's managers. A shared or final report the junior and their managers, the same text for all. If a junior gets another manager, that manager can read the reports and you no longer can.
