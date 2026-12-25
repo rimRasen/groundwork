@@ -14,15 +14,15 @@ const times = <T>(count: number, make: (i: number) => T) =>
 
 describe("problems caught", () => {
   it("is a share of the planted problems, with the skill model's range", () => {
-    const { caught } = judgmentOf([draft([true, true, false]), draft([]), draft([true, true])]);
-    expect(caught).toMatchObject({ count: 4, of: 5, rate: 0.8 });
-    expect(caught.range?.low).toBeCloseTo(0.4353, 3);
-    expect(caught.range?.high).toBeCloseTo(0.9541, 3);
+    const { found } = judgmentOf([draft([true, true, false]), draft([]), draft([true, true])]);
+    expect(found).toMatchObject({ count: 4, of: 5, rate: 0.8 });
+    expect(found.range?.low).toBeCloseTo(0.4353, 3);
+    expect(found.range?.high).toBeCloseTo(0.9541, 3);
   });
 
   it("has no rate below 5 problems, but says how many there were", () => {
-    const { caught } = judgmentOf([draft([true, true, false]), draft([true])]);
-    expect(caught).toEqual({ count: 3, of: 4, rate: null, range: null });
+    const { found } = judgmentOf([draft([true, true, false]), draft([true])]);
+    expect(found).toEqual({ count: 3, of: 4, rate: null, range: null });
   });
 });
 
@@ -122,24 +122,24 @@ describe("simulated reviewers", () => {
   const all: Reviewer["sure"] = [1, 1];
 
   it("flagging everything scores badly: every draft is a false alarm, and sure means little", () => {
-    const { caught, falseAlarms, tellsApart, certainty } = review({
+    const { found, falseAlarms, tellsApart, certainty } = review({
       finds: 1,
       flags: 1,
       sure: all,
     });
-    expect(caught.rate).toBe(1);
+    expect(found.rate).toBe(1);
     expect(falseAlarms.rate).toBe(1);
     expect(tellsApart).toBe(false);
     expect(certainty.sure.rate).toBeLessThan(0.1);
   });
 
   it("flagging nothing scores badly: no false alarm, and nothing caught", () => {
-    const { caught, falseAlarms, tellsApart, certainty } = review({
+    const { found, falseAlarms, tellsApart, certainty } = review({
       finds: 0,
       flags: 0,
       sure: all,
     });
-    expect(caught.rate).toBe(0);
+    expect(found.rate).toBe(0);
     expect(falseAlarms.rate).toBe(0);
     expect(tellsApart).toBe(false);
     expect(certainty).toMatchObject({ sure: { of: 0, rate: null }, sureIsRight: null });
@@ -163,9 +163,9 @@ describe("simulated reviewers", () => {
     // Not only on average: in nearly every pair, both likely ranges lie apart.
     const apart = SEEDS.filter((seed) => {
       const [one, other] = [review(good, seed), review(careless, seed + 1000)];
-      const below = (a: typeof one.caught, b: typeof one.caught) =>
+      const below = (a: typeof one.found, b: typeof one.found) =>
         (a.range?.high ?? 1) < (b.range?.low ?? 0);
-      return below(other.caught, one.caught) && below(one.falseAlarms, other.falseAlarms);
+      return below(other.found, one.found) && below(one.falseAlarms, other.falseAlarms);
     });
     expect(apart.length / SEEDS.length).toBeGreaterThan(0.8);
   });

@@ -136,7 +136,7 @@ const NONE = { count: 0, of: 0, rate: null, range: null };
 describe("what counts", () => {
   it("is nothing at first", async () => {
     expect(await judgment()).toEqual({
-      ...{ drafts: 0, caught: NONE, falseAlarms: NONE, tellsApart: null, spotting: null },
+      ...{ drafts: 0, found: NONE, falseAlarms: NONE, tellsApart: null, spotting: null },
       certainty: { sure: NONE, lessSure: NONE, sureIsRight: null },
     });
   });
@@ -149,7 +149,7 @@ describe("what counts", () => {
   it("is only the first review of a draft: after it the answer is known", async () => {
     await review("XE07");
     const first = await judgment();
-    expect(first).toMatchObject({ drafts: 1, caught: { count: 0, of: 1 } });
+    expect(first).toMatchObject({ drafts: 1, found: { count: 0, of: 1 } });
     // Now they find it, very sure.
     const again = plantedPlaces("XE07").map((place) => ({
       place,
@@ -195,9 +195,9 @@ describe("reviewers of all the real drafts", () => {
         plantedPlaces(id).map((place) => ({ place, certainty: "very_sure" })),
       );
     }
-    const { drafts, caught, falseAlarms, tellsApart, certainty } = await judgment();
+    const { drafts, found, falseAlarms, tellsApart, certainty } = await judgment();
     expect(drafts).toBe(exerciseIds().length);
-    expect(caught).toMatchObject({ count: problems, of: problems, rate: 1 });
+    expect(found).toMatchObject({ count: problems, of: problems, rate: 1 });
     expect(falseAlarms).toMatchObject({ count: 0, of: drafts, rate: 0 });
     expect(certainty.sure.rate).toBe(1);
     expect(tellsApart).toBe(true);
@@ -210,8 +210,8 @@ describe("reviewers of all the real drafts", () => {
         everyPlace(id).map((place) => ({ place, certainty: "very_sure" })),
       );
     }
-    const { drafts, caught, falseAlarms, tellsApart, certainty } = await judgment();
-    expect(caught.rate).toBeGreaterThan(0.9);
+    const { drafts, found, falseAlarms, tellsApart, certainty } = await judgment();
+    expect(found.rate).toBeGreaterThan(0.9);
     expect(falseAlarms).toMatchObject({ count: drafts, rate: 1 });
     expect(certainty.sure.rate).toBeLessThan(0.2);
     expect(tellsApart).toBe(false);
@@ -219,8 +219,8 @@ describe("reviewers of all the real drafts", () => {
 
   it("who flag nothing score badly", async () => {
     for (const id of exerciseIds()) await review(id);
-    const { caught, falseAlarms, tellsApart } = await judgment();
-    expect(caught).toMatchObject({ count: 0, of: problems, rate: 0 });
+    const { found, falseAlarms, tellsApart } = await judgment();
+    expect(found).toMatchObject({ count: 0, of: problems, rate: 0 });
     expect(falseAlarms).toMatchObject({ count: 0, rate: 0 });
     expect(tellsApart).toBe(false);
   });

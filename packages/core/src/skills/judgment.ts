@@ -25,8 +25,8 @@ export type SureIsRight = "more_often" | "less_often" | "no_clear_difference" | 
 
 export type JudgmentNumbers = {
   drafts: number;
-  /** Of the planted problems. */
-  caught: Share;
+  /** Problems caught, of the planted ones. */
+  found: Share;
   /** Of the drafts, those with at least one mark where no problem was planted. */
   falseAlarms: Share;
   /**
@@ -65,9 +65,9 @@ function difference(one: Share, other: Share): SureIsRight {
 export function judgmentOf(reviews: readonly ReviewedDraft[]): JudgmentNumbers {
   const planted = reviews.flatMap((review) => review.planted);
   const marks = reviews.flatMap((review) => review.marks);
-  const caught = shareOf(planted, (problem) => problem.caught);
+  const found = shareOf(planted, (problem) => problem.caught);
   const falseAlarms = shareOf(reviews, (review) => review.marks.some(({ right }) => !right));
-  const apart = difference(caught, falseAlarms);
+  const apart = difference(found, falseAlarms);
   const isSure = ({ certainty }: ReviewMark) => certainty === "very_sure";
   const isRight = ({ right }: ReviewMark) => right;
   const sure = shareOf(marks.filter(isSure), isRight);
@@ -77,7 +77,7 @@ export function judgmentOf(reviews: readonly ReviewedDraft[]): JudgmentNumbers {
   );
   return {
     drafts: reviews.length,
-    caught,
+    found,
     falseAlarms,
     tellsApart: apart && apart === "more_often",
     certainty: { sure, lessSure, sureIsRight: difference(sure, lessSure) },

@@ -100,6 +100,10 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   await expect(page.getByRole("row", { name: /Two proposed adjustments/ })).toContainText(
     "Finished",
   );
+  // The first numbers (M15.3): counts, and no rate yet.
+  const numbers = region(page, "How you review AI drafts");
+  await expect(numbers).toContainText("You found 1 of 2 planted problems. A rate is shown from 5");
+  await expect(numbers).toContainText("In 1 of 1 draft you marked something where no problem");
 });
 
 test("a workpaper on a phone: found beside the wrong cell, missed, and again", async ({ page }) => {

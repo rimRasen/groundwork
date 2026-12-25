@@ -15,6 +15,12 @@ export const exercisesQuery = queryOptions({
   queryFn: async () => (await answer(api.exercises.$get())).drafts,
 });
 
+/** The junior's numbers about their reviews (M15.3). Theirs alone. */
+export const judgmentQuery = queryOptions({
+  queryKey: ["judgment"],
+  queryFn: () => answer(api.me.judgment.$get()),
+});
+
 export const exerciseQuery = (id: string) =>
   queryOptions({
     queryKey: ["exercise", id],
@@ -38,6 +44,7 @@ export function useReviewStep(exerciseId: string) {
         (old) => old && { ...old, review },
       );
       void queryClient.invalidateQueries({ queryKey: exercisesQuery.queryKey });
+      void queryClient.invalidateQueries({ queryKey: judgmentQuery.queryKey });
     },
   });
 }
