@@ -143,6 +143,8 @@ describe("signing in", () => {
     const res = await signInFor(app);
     const cookie = res.headers.get("set-cookie") ?? "";
     expect(cookie).toMatch(/; HttpOnly/i);
+    // Nor from the answer, where the sign-in library repeats the token.
+    expect(await res.json()).toEqual({});
     expect(cookie).toMatch(/; SameSite=Lax/i);
     // Over https it is sent encrypted only.
     const hosted = appWith({ webOrigin: "https://groundwork.example" });

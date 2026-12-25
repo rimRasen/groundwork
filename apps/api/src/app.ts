@@ -59,7 +59,15 @@ export function createApp(deps: AppDeps) {
       return c.json({ status: "degraded" as const, database: "unreachable" as const }, 503);
     })
     // Nothing else of the sign-in library: people don't change their own account.
-    .post("/auth/sign-in/email", (c) => auth.handler(c.req.raw))
+    .post("/auth/sign-in/email", async (c) => {
+      const res = await auth.handler(c.req.raw);
+      if (!res.ok) return res;
+      // Its body repeats the session token, which scripts must not get. The cookie is enough.
+      for (const cookie of res.headers.getSetCookie()) {
+        c.header("Set-Cookie", cookie, { append: true });
+      }
+      return c.json({});
+    })
     .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
     .get("/me", signedIn(auth), (c) => c.json(c.var.person))
     .get("/admin/users", admin, async (c) => c.json({ users: await listPeople(db, c.var.person) }))
