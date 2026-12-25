@@ -32,7 +32,7 @@ export function NewReport({ juniors, junior }: Props) {
     ...reportMonthsQuery(id),
     enabled: isOpen && id !== "",
   });
-  const { data: reports } = useQuery({ ...reportsQuery(id), enabled: isOpen && id !== "" });
+  const { data: listed } = useQuery({ ...reportsQuery(id), enabled: isOpen && id !== "" });
   if (!preset) return null;
 
   const { name } = preset;
@@ -40,7 +40,7 @@ export function NewReport({ juniors, junior }: Props) {
   const from = chosen.from ?? months[Math.min(USUAL_MONTHS, months.length) - 1] ?? "";
   const ends = months.filter((month) => month >= from);
   const to = chosen.to && ends.includes(chosen.to) ? chosen.to : (ends[0] ?? "");
-  const same = reports?.filter((report) => report.from === from && report.to === to) ?? [];
+  const same = listed?.reports.filter((report) => report.from === from && report.to === to) ?? [];
   const optionsOf = (some: readonly string[]) =>
     some.map((month) => ({ value: month, text: monthAndYear(month) }));
 
@@ -117,7 +117,7 @@ export function NewReport({ juniors, junior }: Props) {
                   {!data.hasChecks && (
                     <p className="font-medium">{t("reports.create.noNumbers", { name })}</p>
                   )}
-                  <p className="font-medium">{t("reports.create.forever")}</p>
+                  <p className="font-medium">{t("reports.create.forever", { name })}</p>
                   <p>{t("reports.create.private", { name })}</p>
                   <p>{t("reports.create.live")}</p>
                 </div>

@@ -18,9 +18,11 @@ type Props = {
   about: { month: string } | { reportId: string };
   /** Nobody can ask any more: only the news of what happened is left. */
   isOver?: boolean;
+  /** The junior is done with this report, so a question doesn't hold it back any more. */
+  isDone?: boolean;
 };
 
-export function AskAboutNumber({ skills, months, about, isOver = false }: Props) {
+export function AskAboutNumber({ skills, months, about, isOver = false, isDone = false }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { news, onDone } = useNews(() => readQuestionsAgain(queryClient));
@@ -31,7 +33,7 @@ export function AskAboutNumber({ skills, months, about, isOver = false }: Props)
       {news}
       {!isOver && (
         <>
-          <p>{t("questions.ask.what")}</p>
+          <p>{t(isDone ? "questions.ask.whatDone" : "questions.ask.what")}</p>
           <FormDialog
             trigger={
               <Button variant="outline" className="w-fit">

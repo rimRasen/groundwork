@@ -1,6 +1,7 @@
 /**
  * A readiness report from draft to final with a comment of the junior, on screen and on
- * paper (M7.6), with a firm, evidence and frozen months of its own.
+ * paper (M7.6), and a draft that is deleted (D-030), with a firm, evidence and frozen months
+ * of its own.
  */
 import { expect, type Page, test } from "@playwright/test";
 import { runSnapshots } from "../../api/src/evidence/snapshots.js";
@@ -33,7 +34,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await page.goto("/reports");
   await page.getByRole("button", { name: "Make a report" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^A draft can't be deleted/)).toBeVisible();
+  await expect(dialog.getByText(/You can delete it as long as nobody has shared it/)).toBeVisible();
   await dialog.getByRole("button", { name: "Make the draft" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Readiness report: junior");
   const skill = page.getByRole("region", { name: "All skills in these months" });
@@ -53,13 +54,16 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await dialog.getByRole("button", { name: "Share with junior" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/^Shared\. junior can read/)).toBeFocused();
-  await expect(page.getByText(/^You can make this report final once/)).toBeVisible();
+  const waiting = page.getByText(/^junior hasn't said yet that they are done/);
+  await expect(waiting).toBeVisible();
 
   await theirs.goto("/reports");
   await theirs.getByRole("link", { name: /^junior, / }).click();
   await theirs.getByLabel("On “All skills in these months”").fill(COMMENT);
   await theirs.getByRole("button", { name: "Save my comments" }).click();
   await expect(theirs.getByText(/^Saved\. Your managers can read/)).toBeFocused();
+  // A comment alone ends nothing.
+  await expect(theirs.getByText(/^Your comments are saved\. The report stays open/)).toBeVisible();
 
   // A question holds the report back until it is answered.
   await theirs.getByRole("button", { name: "Question a number" }).click();
@@ -82,6 +86,17 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
     "Two of these clients were new to me.",
   );
   expect(await bothRead(page)).toBe(await bothRead(theirs));
+  await expect(waiting).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);
+  await theirs.getByRole("button", { name: "I'm done" }).click();
+  await expect(theirs.getByText(/^You have said that you are done/)).toBeFocused();
+  // This one comes after it: it doesn't hold the report back, and is in it without an answer.
+  await theirs.getByRole("button", { name: "Question a number" }).click();
+  await theirs.getByLabel("Your question").fill("And since when?");
+  await theirs.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(theirs.getByText(/^Asked\. Your/)).toBeFocused();
+  await page.reload();
+  await expect(page.getByText(/^junior has said that they are done/)).toBeVisible();
   await page.getByRole("button", { name: "Make final" }).click();
   await dialog.getByRole("button", { name: "Make final" }).click();
   await expect(page.getByText("This report is final now.")).toBeFocused();
@@ -96,6 +111,12 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.setViewportSize({ width: 680, height: 1000 });
   await expect(theirs.getByText(/^Printed from Groundwork/)).toBeVisible();
   await expect(theirs.getByText("Ten of them were in one month.")).toBeVisible();
+  await expect(
+    theirs.getByText(/^Asked on .* not answered by the time this report became final\.$/),
+  ).toBeVisible();
+  await expect(
+    theirs.getByText(/^These skills are about how work is written up\. They say nothing/),
+  ).toBeVisible();
   await expect(theirs.getByRole("figure").first()).toContainText(
     "I have asked for a second example.",
   );
@@ -106,6 +127,30 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
 
   // On a phone.
   await theirs.emulateMedia({ media: "screen" });
+  await theirs.setViewportSize({ width: 360, height: 800 });
+  expect(await tooWide(theirs)).toBeLessThanOrEqual(0);
+  await theirs.close();
+});
+
+test("a draft that is deleted leaves a line that both read", async ({ page, browser }) => {
+  await signInAs(page, firm, "manager");
+  await page.goto("/reports");
+  await page.getByRole("button", { name: "Make a report" }).click();
+  const dialog = page.getByRole("dialog");
+  // Other months than in the test above, which runs at the same time.
+  const from = dialog.getByLabel("From");
+  await from.selectOption(await dialog.getByLabel("To").inputValue());
+  await dialog.getByRole("button", { name: "Make the draft" }).click();
+  await page.getByRole("button", { name: "Delete this draft" }).click();
+  await dialog.getByRole("button", { name: "Delete this draft" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reports");
+  const line = /^junior: a draft for .* was deleted on .* It was never shared\.$/;
+  await expect(page.getByText(line)).toBeVisible();
+
+  const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  await signInAs(theirs, firm, "junior");
+  await theirs.goto("/reports");
+  await expect(theirs.getByText(line)).toHaveText((await page.getByText(line).textContent()) ?? "");
   await theirs.setViewportSize({ width: 360, height: 800 });
   expect(await tooWide(theirs)).toBeLessThanOrEqual(0);
   await theirs.close();
