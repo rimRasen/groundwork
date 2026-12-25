@@ -161,6 +161,21 @@ const calls = (): Record<string, Call[]> => {
     "GET /admin/disputes": one("/admin/disputes", 403),
     "PUT /admin/disputes/:id": one(`/admin/disputes/${work.id}`, 403, { decision: "upheld" }),
     "GET /admin/rules/health": one("/admin/rules/health", 403),
+    "GET /admin/missed-problems": one("/admin/missed-problems", 403),
+    "PUT /admin/missed-problems/:id": one(`/admin/missed-problems/${work.id}`, 403, {}),
+    "PUT /admin/missed-problems/:id/workpaper": one(
+      `/admin/missed-problems/${work.id}/workpaper`,
+      403,
+      new FormData(),
+    ),
+    "GET /work-items/:id/missed-problems": one(`${item}/missed-problems`, 403),
+    "POST /work-items/:id/missed-problems": one(`${item}/missed-problems`, 403, {}),
+    // Not shared, so there is nothing to report on.
+    "POST /team/shared-examples/:id/missed-problems": one(
+      `/team/shared-examples/${work.id}/missed-problems`,
+      404,
+      { rule: null, place: null, note: "Hm?" },
+    ),
     "GET /work-items": one("/work-items", 403),
     "POST /work-items": one("/work-items", 403, {}),
     "POST /work-items/workpaper": one("/work-items/workpaper", 403, new FormData()),
@@ -218,6 +233,8 @@ const COACHING = [
     "disputes",
     "evidence_events",
     "shared_examples",
+    "missed_problems",
+    "checker_examples",
   ],
 ];
 
@@ -326,4 +343,30 @@ describe("what a manager can learn", () => {
       expect(await seen()).toEqual(before);
     },
   );
+
+  it("is the same after the junior reported a missed problem, and an admin decided", async () => {
+    const { id } = await checkedEmail();
+    const seen = async () => [await everyAnswer("manager"), await everyRow("manager")];
+    const before = await seen();
+    const change = { revision: 1, rule: "COMM-CONF-03", place: null, note: REASON };
+    const path = `/work-items/${id}/missed-problems`;
+    expect((await firm.call("junior", "POST", path, change)).status).toBe(201);
+    expect(await seen()).toEqual(before);
+    // To an admin the report is new, and nothing around it: no finding, no check, no item.
+    const admin = await everyRow("admin");
+    const [report] = admin.missed_problems ?? [];
+    expect(report).toMatchObject({ note: REASON, status: "open" });
+    for (const table of ["work_items", "checks", "opportunities", "mentor_threads"]) {
+      expect(admin[table], table).toEqual([]);
+    }
+    const decision = { decision: "found_now", rule: "COMM-CONF-03" };
+    const decided = await firm.call(
+      "admin",
+      "PUT",
+      `/admin/missed-problems/${report?.id}`,
+      decision,
+    );
+    expect(decided.status).toBe(200);
+    expect(await seen()).toEqual(before);
+  });
 });

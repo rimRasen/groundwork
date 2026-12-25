@@ -47,7 +47,8 @@ const limit = (now: Date) => {
   return sql`${date.toISOString()}::timestamptz`;
 };
 
-/** Checks, coaching and disputes don't change the item's own row, so they are asked too. */
+/** Checks, coaching and disputes don't change the item's own row, so they are asked too. A
+ * report of a missed problem isn't activity: a manager's must not keep a junior's text longer. */
 const lastTouched = sql`greatest(
   work_items.updated_at,
   (select max(s.created_at) from self_reviews s where s.work_item_id = work_items.id),
@@ -100,6 +101,10 @@ async function clearText(tx: Transaction, now: Date): Promise<number> {
       (select t.id from mentor_threads t where t.work_item_id in ${expired})`);
   await tx.execute(sql`update disputes set reason = null
     where reason is not null and finding_id in ${expiredFindings}`);
+  await tx.execute(sql`update missed_problems set note = null
+    where note is not null and check_id in
+      (select c.id from checks c join work_item_revisions r on r.id = c.revision_id
+        where r.work_item_id in ${expired})`);
   // Without the text there is nothing left to show, so the junior's choice goes with it.
   await tx.execute(sql`delete from shared_examples where work_item_id in ${expired}`);
 

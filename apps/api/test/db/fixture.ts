@@ -190,6 +190,29 @@ export async function seed(tx: Tx) {
       .values({ ...about, kind: "problem", location: "email.body", quote: "secret" })
       .returning(),
   );
+  const [missed, checkerExample] = [
+    one(
+      await tx
+        .insert(s.missedProblems)
+        .values({
+          ...{ ...mine, reportedBy: people.manager, checkId: check.id, ruleId: rule.id },
+          ...{ location: "email.body", span: { start: 0, end: 6 }, note: "secret report" },
+          ...{ status: "example_added", decidedRuleId: rule.id, ruleVersionId: version.id },
+          ...{ decidedBy: people.admin, decidedAt: new Date() },
+        })
+        .returning(),
+    ),
+    one(
+      await tx
+        .insert(s.checkerExamples)
+        .values({
+          ...{ organizationId, ruleVersionId: version.id, ruleApplied: true },
+          ...{ work: {} as never, expected: { location: "email.body" } },
+          createdBy: people.admin,
+        })
+        .returning(),
+    ),
+  ];
   const thread = one(
     await tx
       .insert(s.mentorThreads)
@@ -241,7 +264,22 @@ export async function seed(tx: Tx) {
     .insert(s.viewLog)
     .values({ ...mine, viewerId: people.manager, viewed: "report", reportId: report.id });
 
-  return { org, otherOrg, people, workItem, revision, finding, thread, version, event, report };
+  return {
+    ...{
+      org,
+      otherOrg,
+      people,
+      workItem,
+      revision,
+      check,
+      finding,
+      thread,
+      version,
+      event,
+      report,
+    },
+    ...{ missed, checkerExample },
+  };
 }
 
 export type Seeded = Awaited<ReturnType<typeof seed>>;

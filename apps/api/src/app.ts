@@ -14,6 +14,7 @@ import { AppError, type ErrorBody, logError } from "./errors.js";
 import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
 import { body, type SignedIn, signedIn } from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
+import { missedRoutes } from "./missed/routes.js";
 import {
   Assignment,
   addPerson,
@@ -71,7 +72,8 @@ export function createApp(deps: AppDeps) {
     .route("/", progressRoutes(db, auth))
     .route("/", teamRoutes(db, auth))
     .route("/", reportRoutes(db, auth))
-    .route("/", disputeRoutes(db, auth));
+    .route("/", disputeRoutes(db, auth))
+    .route("/", missedRoutes(db, auth, ai));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 
