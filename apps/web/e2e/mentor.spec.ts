@@ -125,3 +125,47 @@ test("a mark and its conversation lead to each other", async ({ page }) => {
   expect((words?.x ?? 0) - (box?.x ?? 0)).toBeCloseTo(13, 0);
   await expect(page.locator("[data-layer] [data-mark]", { hasText: "Bank" })).toBeInViewport();
 });
+
+test("on a phone: from a mark to its conversation, the example, and submitting", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await writeEmail(page);
+  await check(page);
+  await expect(panel(page)).toContainText("3 open");
+  // The panel is below the work. Choosing a mark doesn't move the page while someone may type.
+  const at = await page.locator("[data-layer] [data-mark]", { hasText: "Thx" }).boundingBox();
+  if (!at) throw new Error("no mark");
+  await page.evaluate((y) => window.scrollTo(0, y), at.y + (await page.evaluate("scrollY")) - 300);
+  const now = await page.locator("[data-layer] [data-mark]", { hasText: "Thx" }).boundingBox();
+  if (!now) throw new Error("no mark");
+  await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2);
+  const thx = "“Thx” in the message";
+  await expect(conversation(page, thx)).not.toBeInViewport();
+  await page.getByRole("button", { name: /^Go to conversation \d$/ }).click();
+  const heading = conversation(page, thx).getByRole("button", { name: thx });
+  await expect(heading).toBeInViewport();
+  await expect(heading).toBeFocused();
+
+  await conversation(page, thx)
+    .getByRole("button", { name: /^Short on time/ })
+    .click();
+  await expect(conversation(page, thx)).toContainText("Now change your work, then check it again.");
+  await page.getByRole("button", { name: "Submit" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("3 places are still marked.");
+  await dialog.getByRole("button", { name: "Submit" }).click();
+  await expect(page.getByText(/^Submitted .* It can't be changed any more\.$/)).toBeVisible();
+
+  // Nobody is left without the help: it can still be read, and its button looks like one.
+  const subject = "“Bank statements” in the subject";
+  await unfold(page, subject);
+  const next = conversation(page, subject).getByRole("button", {
+    name: /^(Another hint|Think it through)$/,
+  });
+  await expect(next).toBeVisible();
+  const colour = (element: Element) => getComputedStyle(element).color;
+  expect(await next.evaluate(colour)).toBe(await page.locator("h1").evaluate(colour));
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(over).toBeLessThanOrEqual(0);
+});

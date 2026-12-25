@@ -222,6 +222,15 @@ describe("the list of conversations", () => {
     expect(unfolded()).toEqual(["two"]);
   });
 
+  it("are one step away from the work, because on a phone they are below it", async () => {
+    await open(viewOf([one(), two()]));
+    await user.click(screen.getByRole("button", { name: "Go to conversation 1" }));
+    expect(inside("one").getByRole("button", { expanded: true })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: /^“Hurry up” in the message/ }));
+    await user.click(screen.getByRole("button", { name: "Go to conversation 2" }));
+    expect(inside("two").getByRole("button", { expanded: true })).toHaveFocus();
+  });
+
   it("folds closed ones to one line, which can be read again", async () => {
     const createdAt = new Date(2026, 11, 8, 9, 0).toISOString();
     const messages = [said("Take another look at one.", { createdAt }), said("That works now.")];

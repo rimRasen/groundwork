@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { JumpTo } from "@/components/jump-to";
 import { PageTitle } from "@/components/page-title";
 import { Badge } from "@/components/ui/badge";
 import { dayOf } from "@/dates";
@@ -48,6 +49,7 @@ export function ItemFrame({ title, tab, item, status, coaching, actions, childre
   const { code, client } = item.engagement;
   const clientName = engagements?.find((engagement) => engagement.client === client)?.clientName;
   const locked = isLocked(item.state);
+  const unfolded = coaching?.conversations.unfolded;
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -66,6 +68,17 @@ export function ItemFrame({ title, tab, item, status, coaching, actions, childre
               {t("work.about", { code, client: clientName ?? client })}
             </span>
             {status && <span className="ml-auto">{status}</span>}
+            {/* On a phone the mentor is below the work, out of sight. */}
+            {unfolded && (
+              <JumpTo
+                className="lg:hidden"
+                target={() => document.querySelector(`[data-thread="${unfolded}"]`)}
+              >
+                {t("work.mentor.toConversation", {
+                  number: coaching?.conversations.numberOf(unfolded),
+                })}
+              </JumpTo>
+            )}
           </div>
           {locked && (
             <p className="text-sm">

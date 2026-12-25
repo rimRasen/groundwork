@@ -111,7 +111,7 @@ export function Conversation(props: Props) {
       ref={box}
       data-thread={id}
       className={cn(
-        "grid gap-2 border-t px-4 py-3 first:border-t-0",
+        "grid scroll-mt-14 gap-2 border-t px-4 py-3 first:border-t-0",
         isClosed && "text-muted-foreground",
       )}
     >
@@ -277,7 +277,7 @@ const StepButton = ({ isBusy, onClick, children }: StepButtonProps) => (
   <Button
     variant="outline"
     size="sm"
-    className="aria-disabled:opacity-50"
+    className="text-foreground aria-disabled:opacity-50"
     aria-disabled={isBusy}
     onClick={onClick}
   >
