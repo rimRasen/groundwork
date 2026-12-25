@@ -248,6 +248,8 @@ describe("my work", () => {
     instead = {};
     await user.click(await button("Try again"));
     expect(await screen.findByText(/no work here yet/)).toBeVisible();
+    // Nobody has told a new junior what this place is for.
+    expect(screen.getByText(/checks it against your firm's standards/)).toBeVisible();
   });
 
   it("starts an email to the client of the chosen engagement", async () => {
