@@ -1,17 +1,14 @@
 /**
- * Reads the cells of one sheet in a thread of its own, for excel.ts. ExcelJS visits
+ * Reads the cells of one sheet in a process of its own, for excel.ts. ExcelJS visits
  * every cell of a range one by one, so a tiny file can make it use all memory and time. Here
- * that ends this thread and not the API. Plain JavaScript, so that Node can start it as it is.
+ * that ends this process and not the API. Plain JavaScript, so that Node can start it as it is.
  */
-import { parentPort, workerData } from "node:worker_threads";
 import ExcelJS from "exceljs";
 
-const { sheetName, maxRows, columns } = workerData;
-
-async function read(bytes) {
+async function read({ bytes, sheetName, maxRows, columns }) {
   const workbook = new ExcelJS.Workbook();
   try {
-    await workbook.xlsx.load(bytes.buffer);
+    await workbook.xlsx.load(new Uint8Array(bytes).buffer);
   } catch {
     return { problem: "unreadable" };
   }
@@ -45,4 +42,4 @@ function dayOf(date) {
   return `${two(date.getUTCDate())}.${two(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
 }
 
-parentPort.on("message", async (bytes) => parentPort.postMessage(await read(bytes)));
+process.on("message", async (request) => process.send(await read(request)));

@@ -1,6 +1,6 @@
 /** Reads an uploaded .xlsx workpaper (M3.6). The file itself is not kept. */
+import { type ChildProcess, fork } from "node:child_process";
 import { promisify } from "node:util";
-import { Worker } from "node:worker_threads";
 import { inflateRaw } from "node:zlib";
 import { type Cell, COLUMNS, parseWorkpaper, type WorkpaperContent } from "@groundwork/core";
 import { AppError } from "../errors.js";
@@ -36,11 +36,12 @@ const notAnXlsx = () => new AppError("not_an_xlsx_file", 422);
 type Read = { cells: Cell[][] } | { problem: "unreadable" | "sheet_missing" };
 
 /**
- * One thread reads all files, one after the other, so their memory doesn't add up. It stays,
+ * One process reads all files, one after the other, so their memory doesn't add up. It stays,
  * because loading the library takes most of the time. A file that takes too much memory or
- * time ends it (excel-worker.mjs), and the next file starts a new one.
+ * time ends it (excel-worker.mjs), and the next file starts a new one. Not a thread: running
+ * out of memory in one can end the whole API.
  */
-let reader: Worker | undefined;
+let reader: ChildProcess | undefined;
 let queue: Promise<unknown> = Promise.resolve();
 
 function readCells(bytes: Uint8Array): Promise<Read> {
@@ -49,48 +50,59 @@ function readCells(bytes: Uint8Array): Promise<Read> {
   return turn;
 }
 
-function startReader(): Worker {
-  const worker = new Worker(new URL("./excel-worker.mjs", import.meta.url), {
-    workerData: { sheetName: SHEET, maxRows: MAX_ROWS, columns: COLUMNS.length },
-    resourceLimits: { maxOldGenerationSizeMb: READING_LIMIT_MB },
-    execArgv: [],
+function startReader(): ChildProcess {
+  const child = fork(new URL("./excel-worker.mjs", import.meta.url), {
+    execArgv: [`--max-old-space-size=${READING_LIMIT_MB}`],
+    // It reads files of strangers, so it gets none of our settings and secrets.
+    env: process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {},
+    serialization: "advanced",
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
   });
-  // Without listeners an error would end the API, and a waiting thread keeps no process open.
-  worker.on("error", () => {});
-  worker.once("exit", () => {
-    if (reader === worker) reader = undefined;
+  // Without a listener an error would end the API.
+  child.on("error", () => {});
+  child.once("exit", () => {
+    if (reader === child) reader = undefined;
   });
-  worker.unref();
-  return worker;
+  return child;
+}
+
+/** A process that waits for the next file keeps the API from ending only while it reads. */
+function keepOpen(child: ChildProcess, isReading: boolean): void {
+  if (isReading) {
+    child.ref();
+    child.channel?.ref();
+  } else {
+    child.unref();
+    child.channel?.unref();
+  }
 }
 
 async function readNow(bytes: Uint8Array): Promise<Read> {
   reader ??= startReader();
-  const worker = reader;
-  worker.ref();
+  const child = reader;
+  keepOpen(child, true);
   let resolve: (read: Read) => void = () => {};
   let reject: (error: Error) => void = () => {};
   const promise = new Promise<Read>((yes, no) => {
     resolve = yes;
     reject = no;
   });
-  const failed = (error: Error & { code?: string }) =>
-    reject(error.code === "ERR_WORKER_OUT_OF_MEMORY" ? tooLarge() : error);
-  const stopped = () => reject(new Error("the workpaper reader stopped without an answer"));
+  // Node ends with 1 when the program itself fails, and differently when memory runs out.
+  const stopped = (code: number | null) =>
+    reject(code === 0 || code === 1 ? new Error("the workpaper reader stopped") : tooLarge());
   const timer = setTimeout(() => reject(tooLarge()), READING_LIMIT_MS);
-  worker.once("message", resolve).once("error", failed).once("exit", stopped);
+  child.once("message", resolve).once("error", reject).once("exit", stopped);
   try {
-    // A copy with its own ArrayBuffer: a Buffer may be a view on a shared one.
-    worker.postMessage(new Uint8Array(bytes));
+    child.send({ bytes, sheetName: SHEET, maxRows: MAX_ROWS, columns: COLUMNS.length });
     return await promise;
   } catch (error) {
-    if (reader === worker) reader = undefined;
-    await worker.terminate();
+    if (reader === child) reader = undefined;
+    child.kill("SIGKILL");
     throw error;
   } finally {
     clearTimeout(timer);
-    worker.off("message", resolve).off("error", failed).off("exit", stopped);
-    worker.unref();
+    child.off("message", resolve).off("error", reject).off("exit", stopped);
+    keepOpen(child, false);
   }
 }
 

@@ -42,7 +42,7 @@ A review of our own app, run in December 2026. Groundwork runs on one computer w
 
 | Item | How it is ensured | Proof | Result |
 |---|---|---|---|
-| A small file that uses all memory | Read in its own thread, with 256 MB and 10 seconds. Before, a file under 10 KB ended the API | `src/work/excel.test.ts` | fixed |
+| A small file that uses all memory | Read in its own process, with 256 MB and 10 seconds. Before, a file under 10 KB ended the API | `src/work/excel.test.ts` | fixed |
 | A zip bomb that lies about its size | Every entry is unpacked with a limit of 30 MB in all | `src/work/excel.test.ts` | fixed |
 | Many or slow uploads | One file at a time, so memory doesn't add up | – | known limit: one person can make others wait up to 10 seconds per file |
 | Formulas, links, macros | Only values are read. The file and its name aren't kept, and nothing is exported to a spreadsheet | `src/work/excel.test.ts` | pass |
