@@ -17,6 +17,7 @@ import {
   ruleVersions,
   workItemRevisions,
 } from "../db/schema.js";
+import { spottedRules } from "../self-review/self-review.js";
 import { type Level, nextLevel } from "./hints.js";
 
 export type SeenFrom = {
@@ -86,6 +87,7 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
     .innerJoin(ruleVersions, eq(ruleVersions.id, opportunities.ruleVersionId))
     .where(eq(opportunities.checkId, check.checkId));
   const hasResult = new Set(results.map((result) => result.ruleId));
+  const spotted = await spottedRules(tx, check.workItemId);
 
   return rows.map(({ enabled, ...row }) => {
     const ofRule = found.filter((finding) => finding.ruleId === row.ruleId);
@@ -114,15 +116,22 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
       isOff: !enabled && !hasResult.has(row.ruleId),
       /** The check has no result for the rule, and may still get one. */
       pending: !hasResult.has(row.ruleId) && check.status !== "done",
+      /** The junior had marked it before the first check. */
+      spotted: spotted.has(row.ruleId),
     };
   });
 }
 
-/** The most severe first, then in the order of the text (docs/design/mentor-policy.md). */
+/** The most severe first, then what the junior didn't spot, then in the order of the text
+ * (docs/design/mentor-policy.md). */
 export function byPriority(a: Thread, b: Thread): number {
   const severity = (thread: Thread) => SEVERITIES.indexOf(thread.rule.severity);
   const [x, y] = [a.places[0], b.places[0]];
-  return severity(a) - severity(b) || (x && y ? byPlace(x, y) : 0);
+  return (
+    severity(a) - severity(b) ||
+    Number(a.spotted) - Number(b.spotted) ||
+    (x && y ? byPlace(x, y) : 0)
+  );
 }
 
 const STATES = { open: 0, waiting: 1, disputed: 2, closed: 2 };

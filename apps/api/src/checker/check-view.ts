@@ -10,6 +10,7 @@ import { asPerson, type Transaction } from "../db/request.js";
 import { checks, findings, ruleVersions, workItemRevisions, workItems } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { loadThreads, threadViews } from "../mentor/threads.js";
+import { selfReviewIn } from "../self-review/self-review.js";
 import { byPlace } from "./by-place.js";
 
 /** If the server stopped halfway, nobody ends the check. So one that has been running for
@@ -88,8 +89,8 @@ async function viewOf(tx: Transaction, which: SQL) {
       ...finding,
     })),
     threads: threadViews(threads),
-    // Empty until their slices: self-review M5.8, fading help M6.7.
-    selfReview: null,
+    selfReview: await selfReviewIn(tx, check, threadOf),
+    // Until its slice: fading help, M6.7.
     hidden: 0,
   };
 }

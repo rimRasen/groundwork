@@ -25,6 +25,7 @@ const REVIEW_REASON = "Nobody greets a client like this.";
 type View = {
   threads: { id: string; state: string; outcome: string | null; dispute: string | null }[];
   findings: { id: string; threadId: string }[];
+  selfReview: object | null;
 };
 
 const viewIn = async (res: Response) => {
@@ -35,17 +36,20 @@ const asJunior = async (method: string, path: string, body?: unknown) =>
   viewIn(await firm.call("junior", method, path, body));
 
 /** An email with six problems, checked. */
-async function checkedEmail() {
+async function checkedEmail(marks?: object[]) {
   const content = {
     to: { type: "client", client: "TWB", name: "Ben Clarke" },
     subject: "Ledger",
     body: "Dear Ben,\nPer C-2 and B-1 the total is €4,200.\n\nThx,\njunior",
     attachments: [],
   };
-  const item = { type: "email", engagement: "TWB-FY26", content };
-  const res = await firm.call("junior", "POST", "/work-items", item);
+  const email = { type: "email", engagement: "TWB-FY26", content };
+  const res = await firm.call("junior", "POST", "/work-items", email);
   const { id } = (await res.json()) as { id: string };
-  await asJunior("POST", `/work-items/${id}/check`);
+  const item = await firm.call("junior", "GET", `/work-items/${id}`);
+  const { updatedAt } = (await item.json()) as { updatedAt: string };
+  const selfReview = marks && { updatedAt, looksClean: false, marks };
+  await asJunior("POST", `/work-items/${id}/check`, { selfReview });
   await firm.background.idle();
   return { id, view: await asJunior("GET", `/work-items/${id}/check`) };
 }
@@ -395,6 +399,33 @@ describe("what a manager can learn", () => {
       expect(await seen()).toEqual(before);
     },
   );
+
+  it("is the same after the junior looked for problems before the check, for an admin too", async () => {
+    const seen = async () => ({
+      manager: [await everyAnswer("manager"), await everyRow("manager")],
+      admin: await everyRow("admin"),
+    });
+    const before = await seen();
+    const greeting = "Dear Ben,";
+    const marks = [{ location: "email.body", span: { start: 0, end: greeting.length } }];
+    const { id, view } = await checkedEmail(marks);
+    expect(view.selfReview).toMatchObject({ marks: [{ quote: greeting }], result: { spotted: 0 } });
+    expect((await everyRow("junior")).self_reviews).toEqual([
+      expect.objectContaining({ workItemId: id, marks }),
+    ]);
+    expect(await seen()).toEqual(before);
+
+    // A dispute shows an admin the work, but not what the junior had marked in it.
+    const [thread] = view.threads;
+    await asJunior("POST", `/threads/${thread?.id}/dispute`, { reason: REASON });
+    const admin = await everyRow("admin");
+    expect(admin.disputes?.length).toBeGreaterThan(0);
+    expect(admin.self_reviews).toEqual([]);
+    const queue = await firm.call("admin", "GET", "/admin/disputes");
+    expect(await queue.text()).not.toMatch(/selfReview|looksClean|spotted/);
+    const { manager } = await seen();
+    expect(manager).toEqual(before.manager);
+  });
 
   it("is the same after the junior reported a missed problem, and an admin decided", async () => {
     const { id } = await checkedEmail();

@@ -1,7 +1,8 @@
 /**
  * Compares the places a junior marked in an AI draft with the places of the planted problems
  * (M15.2). Only places: code can't judge the reason, so the page shows both side by side.
- * Pure. The rules in words: docs/design/screens.md, "Reviewing an AI draft".
+ * The same rules hold for a junior's own work and what the check found there (M5.8,
+ * ../self-review/compare.ts). Pure. In words: docs/design/screens.md, "Reviewing an AI draft".
  */
 import type { Location } from "@groundwork/core";
 import type { ExerciseWork, Plant } from "../exercises/plant.js";
@@ -14,14 +15,17 @@ export type MarkPlace = {
   span: Words | { cells: string[] } | null;
 };
 
+/** Where a problem is. The checker's findings have only their `places` (M5.8). */
+type AtPlaces = Pick<Plant, "places" | "accept" | "changes">;
+
 /** The mark counts as having found this problem: where it is, or where its exercise says that
  * a mark is as good (`accept`). */
-export function isAtPlace(mark: MarkPlace, plant: Plant, work: ExerciseWork): boolean {
+export function isAtPlace(mark: MarkPlace, plant: AtPlaces, work: ExerciseWork): boolean {
   const others = plant.accept.map((place) => ({ ...plant, places: [place], changes: [] }));
   return [plant, ...others].some((one) => isAt(mark, one, work));
 }
 
-function isAt(mark: MarkPlace, plant: Plant, work: ExerciseWork): boolean {
+function isAt(mark: MarkPlace, plant: AtPlaces, work: ExerciseWork): boolean {
   if (!mark.span) return saysMissing(mark.location, plant);
   if ("cells" in mark.span) {
     return work.type === "workpaper" && atCells(mark.span.cells, plant, work.content);
@@ -30,7 +34,7 @@ function isAt(mark: MarkPlace, plant: Plant, work: ExerciseWork): boolean {
 }
 
 /** For problems that are something missing. The end of an email is a part of its message. */
-function saysMissing(at: Location, { places }: Plant): boolean {
+function saysMissing(at: Location, { places }: AtPlaces): boolean {
   return places.some(({ location, span }) => {
     switch (location) {
       case "email.body":
@@ -57,7 +61,7 @@ const overlap = (a: Words, b: Words) => Math.max(a.start, b.start) < Math.min(a.
 
 type Email = Extract<ExerciseWork, { type: "email" }>["content"];
 /** The mark overlaps the words of the problem and doesn't reach into another paragraph. */
-function atWords(location: Location, span: Words, plant: Plant, { subject, body }: Email) {
+function atWords(location: Location, span: Words, plant: AtPlaces, { subject, body }: Email) {
   const field = location === "email.subject" ? "subject" : "body";
   const text = field === "subject" ? subject : body;
   const mark = trimmed(text, span);
@@ -89,7 +93,7 @@ function trimmed(text: string, { start, end }: Words): Words {
 
 type Sheet = Extract<ExerciseWork, { type: "workpaper" }>["content"];
 /** One of the marked cells belongs to the problem, and none is in a row that doesn't. */
-function atCells(cells: string[], plant: Plant, sheet: Sheet): boolean {
+function atCells(cells: string[], plant: AtPlaces, sheet: Sheet): boolean {
   const own = [
     ...plant.places.flatMap(({ span }) => (span && "cells" in span ? span.cells : [])),
     ...plant.changes.flatMap((change) => (change.in === "cell" ? [change.cell] : [])),
