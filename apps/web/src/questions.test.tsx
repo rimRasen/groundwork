@@ -213,7 +213,9 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager");
     await press(ANSWER);
-    expect(dialog().getByText(/^You can't change an answer/)).toBeVisible();
+    expect(dialog().getByText(/^You can't change an answer/)).toHaveTextContent(
+      "You can't change an answer afterwards. Lena Fischer can ask again.",
+    );
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
     await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
     expect(await screen.findByText(/^Answered\. Lena Fischer can read it/)).toHaveFocus();

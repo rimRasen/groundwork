@@ -88,7 +88,7 @@ function Reply({ question, name, onDone }: ReplyProps) {
             onChange={(event) => setText(event.target.value)}
             error={wrong("text") ? t("questions.tooLong") : undefined}
           />
-          <p className="text-sm">{t("questions.reply.once")}</p>
+          <p className="text-sm">{t("questions.reply.once", { name })}</p>
         </>
       )}
     </FormDialog>
