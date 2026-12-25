@@ -111,6 +111,9 @@ const SAME_AS_THE_BOX = [
   ...["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"],
 ] as const;
 
+/** Above and below the one line of a box, in pixels: a mark's number is higher than the line. */
+const ROOM = 8;
+
 type LayerProps = {
   text: string;
   spots: Spot[];
@@ -138,10 +141,11 @@ function MarkingLayer({ text, spots, box, isLine }: LayerProps) {
       // Without borders and the scroll bar, which can come and go with the text. A one-line box
       // has no scroll bar, and Chrome counts its padding as a part of its border.
       const border = Number.parseFloat(style.borderLeftWidth ?? "") || 0;
-      under.style.top = `${over.offsetTop + over.clientTop}px`;
+      const room = isLine ? ROOM : 0;
+      under.style.top = `${over.offsetTop + over.clientTop - room}px`;
       under.style.left = `${over.offsetLeft + (isLine ? border : over.clientLeft)}px`;
       under.style.width = `${isLine ? over.offsetWidth - 2 * border : over.clientWidth}px`;
-      under.style.height = `${over.clientHeight}px`;
+      under.style.height = `${over.clientHeight + 2 * room}px`;
       scroll();
     };
     layOut();

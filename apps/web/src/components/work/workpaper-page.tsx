@@ -114,6 +114,14 @@ export function WorkpaperPage({
         onDeleted: look.clear,
       }}
       actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
+      below={
+        <MissedProblems
+          workItemId={item.id}
+          work={{ type: "workpaper", content }}
+          check={check}
+          isChecked={!isOld}
+        />
+      }
     >
       {replaced && (
         <p ref={notice} tabIndex={-1} className="text-sm outline-none">
@@ -131,12 +139,6 @@ export function WorkpaperPage({
         )}
       </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
-      <MissedProblems
-        workItemId={item.id}
-        work={{ type: "workpaper", content }}
-        check={check}
-        isChecked={!isOld}
-      />
       {item.submittedAt && (
         <Sharing workItemId={item.id} work={{ type: "workpaper", title, content, note: "" }} />
       )}

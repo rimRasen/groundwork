@@ -593,7 +593,8 @@
     "newVersion": {
       "open": "Upload a new version",
       "about": "The new file replaces what you see here.",
-      "done": "This is the new version."
+      "done": "This is the new version.",
+      "anyway": "Replace it anyway"
     },
     "file": {
       "label": "File (.xlsx, up to 2 MB)",
@@ -647,6 +648,21 @@
       "marked_other": "There are {{count}} things to look at again.",
       "unsure_one": "{{count}} of them has a question mark: Groundwork isn't sure about it.",
       "unsure_other": "{{count}} of them have a question mark: Groundwork isn't sure about them.",
+      "then": {
+        "submitted": {
+          "nothing": "Nothing was marked when you submitted it.",
+          "marked_one": "{{count}} place was still marked when you submitted it.",
+          "marked_other": "{{count}} places were still marked when you submitted it."
+        },
+        "closed": {
+          "nothing": "Nothing was marked when it was closed.",
+          "marked_one": "{{count}} place was still marked when it was closed.",
+          "marked_other": "{{count}} places were still marked when it was closed."
+        },
+        "unsure_one": "{{count}} of them had a question mark: Groundwork wasn't sure about it.",
+        "unsure_other": "{{count}} of them had a question mark: Groundwork wasn't sure about them.",
+        "places": "Places that were still marked"
+      },
       "gone_one": "{{count}} marked place has changed since the check.",
       "gone_other": "{{count}} marked places have changed since the check.",
       "places": {
@@ -970,6 +986,7 @@
   "exercises": {
     "about": "Emails and workpapers as an AI would write them. Some have problems planted in them, and some are fine. Read one as if it were about to go out, mark what looks wrong, and decide what to do with it.",
     "label": "Exercise · written by AI",
+    "name": "{{kind}} {{number}}: {{title}}",
     "private": "Only you can see what you do here, not even your manager. It doesn't count for your skills or in any report, and is kept until your account is deleted.",
     "loading": "Loading the exercises…",
     "judgment": {
@@ -1530,6 +1547,7 @@
     "home": "Go to your home page"
   },
   "errors": {
+    "other_reference": "The file says {{uploaded}}, but this work is {{now}}. If you go on, {{uploaded}} takes the place of {{now}} here. Is it another workpaper? Then cancel, and upload it under “My work”.",
     "wrong_credentials": "That email or password isn't right.",
     "too_many_tries": "Too many tries. Wait a minute, then try again.",
     "sign_out_failed": "You are still signed in, because signing out didn't work. Try again.",

@@ -688,6 +688,45 @@ describe("a workpaper", () => {
   });
 });
 
+describe("a new version with another reference", () => {
+  const references = { now: "C-2", uploaded: "E-1" };
+  const PUT = "PUT /work-items/paper/workpaper";
+  const upload = async () => {
+    items = [paper()];
+    instead[PUT] = refuse(409, "other_reference", { references });
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "e1.xlsx"));
+    await user.click(await button("Upload"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/says E-1, but this work is C-2/);
+  };
+
+  it("replaces the old one only after the junior said so", async () => {
+    await upload();
+    expect(lastForm).toBeUndefined();
+    instead = {};
+    await user.click(await button("Replace it anyway"));
+    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    expect(lastForm?.get("evenIfOtherReference")).toBe("true");
+  });
+
+  it("asks again about another file, and changes nothing when cancelled", async () => {
+    await upload();
+    await user.upload(await screen.findByLabelText(/^File/), new File(["y"], "c2.xlsx"));
+    expect(screen.queryByRole("button", { name: "Replace it anyway" })).toBeNull();
+    instead = {};
+    await user.click(await button("Upload"));
+    await waitFor(() => expect(lastForm).toBeDefined());
+    expect(lastForm?.has("evenIfOtherReference")).toBe(false);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await user.click(await button("Upload a new version"));
+    expect(await button("Upload")).toBeDisabled();
+    await user.click(await button("Cancel"));
+    expect(requests.filter((one) => one === PUT)).toHaveLength(2);
+  });
+});
+
 describe("checking and submitting", () => {
   /** The text that is read out when a check changes. */
   const result = () =>
@@ -712,6 +751,17 @@ describe("checking and submitting", () => {
     expect(result()).toHaveTextContent("Your email has been checked. There are 3 things");
     expect(result()).toHaveTextContent("1 of them has a question mark");
     expect(screen.getByText("Checked")).toBeVisible();
+  });
+
+  it("shows the result before it asks whether something was missed", async () => {
+    items = [item({ state: "checked" }), paper({ state: "checked" })];
+    checked = checkOf([finding()]);
+    for (const path of ["/work/mail", "/work/paper"]) {
+      const { unmount } = open(path);
+      const title = await screen.findByRole("heading", { name: "Did Groundwork miss something?" });
+      expect(result()?.compareDocumentPosition(title)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      unmount();
+    }
   });
 
   it("says that there is nothing only when the whole check worked", async () => {
@@ -823,8 +873,27 @@ describe("checking and submitting", () => {
     expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
-    expect(result()).toHaveTextContent("There is 1 thing");
+    // It can't be changed any more, so nothing asks the junior to look again.
+    expect(result()).toHaveTextContent("1 place was still marked when you submitted it.");
+    expect(screen.queryByText(/to look at again/)).toBeNull();
     expect(result()).toHaveFocus();
+  });
+
+  it.each([
+    ["submitted", "2 places were still marked when you submitted it."],
+    ["closed", "2 places were still marked when it was closed."],
+  ] as const)("says in the past tense what was marked once it is %s", async (state, text) => {
+    items = [item({ state })];
+    checked = checkOf([finding(), finding({ kind: "question", location: "email.subject" })]);
+    const { unmount } = open("/work/mail");
+    await waitFor(() => expect(result()).toHaveTextContent(text));
+    expect(result()).toHaveTextContent("1 of them had a question mark");
+    expect(result()).not.toHaveTextContent(/look at again|isn't sure/);
+    expect(screen.getByRole("list", { name: "Places that were still marked" })).toBeVisible();
+    unmount();
+    checked = checkOf([]);
+    open("/work/mail");
+    await waitFor(() => expect(result()).toHaveTextContent("Nothing was marked"));
   });
 
   it("says before submitting how many places are still marked", async () => {

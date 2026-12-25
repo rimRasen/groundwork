@@ -9,9 +9,11 @@ import { errorText } from "@/error-text";
 import { type PlaceItem, PlaceList } from "./place-list";
 import type { Check } from "./use-check";
 import { WhereTextGoes } from "./where-text-goes";
+import { type ItemState, isLocked } from "./work-items";
 
 type Props = {
   kind: "email" | "workpaper";
+  state: ItemState;
   check: Check;
   /** How many findings are to be looked at again. */
   found: number;
@@ -21,7 +23,7 @@ type Props = {
   actions?: ReactNode;
 };
 
-export function CheckPanel({ kind, check, found, places, actions }: Props) {
+export function CheckPanel({ kind, state, check, found, places, actions }: Props) {
   const { t } = useTranslation();
   const whereId = useId();
   const result = useRef<HTMLParagraphElement>(null);
@@ -38,6 +40,8 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
     }
   };
   const unsure = places.filter((place) => place.unsure).length;
+  /** Once nothing can be changed any more, the marks are something that was. */
+  const then = isLocked(state) && (`work.check.then.${state}` as const);
 
   const news = () => {
     if (isChecking) return [t("work.check.checking")];
@@ -47,9 +51,13 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
     const isOld = check.isDraft && view.status !== "running";
     return [
       t(`work.check.${isOld ? "old" : view.status}.${kind}`),
-      found === 0 && view.status === "done" && !isOld && !getsLess && t("work.check.nothing"),
-      count > 0 && t("work.check.marked", { count }),
-      unsure > 0 && t("work.check.unsure", { count: unsure }),
+      found === 0 &&
+        view.status === "done" &&
+        !isOld &&
+        !getsLess &&
+        t(then ? `${then}.nothing` : "work.check.nothing"),
+      count > 0 && t(then ? `${then}.marked` : "work.check.marked", { count }),
+      unsure > 0 && t(then ? "work.check.then.unsure" : "work.check.unsure", { count: unsure }),
       count < found && kind === "email" && t("work.check.gone", { count: found - count }),
       getsLess && t("work.check.lessHelp"),
     ];
@@ -60,7 +68,10 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
       <p ref={result} tabIndex={-1} aria-live="polite" className="outline-none empty:hidden">
         {news().filter(Boolean).join(" ")}
       </p>
-      <PlaceList places={places} />
+      <PlaceList
+        places={places}
+        label={t(then ? "work.check.then.places" : "work.check.places.label")}
+      />
       {error && !isChecking && (
         <p role="alert" className="text-destructive">
           {errorText(t, error)}

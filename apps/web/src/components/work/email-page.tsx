@@ -197,6 +197,14 @@ export function EmailPage({ item, content, personId }: Props) {
           </span>
         )
       }
+      below={
+        <MissedProblems
+          workItemId={id}
+          work={{ type: "email", content: now.saved.content }}
+          check={check}
+          isChecked={now.state !== "draft"}
+        />
+      }
     >
       <p role="status" className="text-sm empty:hidden">
         {now.restored && t("work.save.restored")}
@@ -223,12 +231,6 @@ export function EmailPage({ item, content, personId }: Props) {
           onChange={autosave.change}
         />
       )}
-      <MissedProblems
-        workItemId={id}
-        work={{ type: "email", content: now.saved.content }}
-        check={check}
-        isChecked={now.state !== "draft"}
-      />
       {locked && item.submittedAt && (
         <Sharing
           workItemId={id}
