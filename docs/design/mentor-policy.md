@@ -56,7 +56,7 @@ Not a leak: naming the place, the reader, a possible effect, or the section. "Wh
 ## When the mentor speaks
 - **Only on "Check my work" and on submit.** Never while typing.
 - **One conversation per rule**, even if the problem is in several places. All places are highlighted together. Bad: three conversations about three abbreviations.
-- **At most three open conversations at once**, the most severe first, then in the order of the text. The others wait, and the junior sees how many. Bad: eleven red marks on a first email.
+- **At most three open conversations at once**, the most severe first, then what the junior didn't spot themselves before the first check (M5.8), then in the order of the text. The others wait, and the junior sees how many. Bad: eleven red marks on a first email.
 - **Highlights show for all findings** from the start. Only the conversations are limited.
 - **After a change**, the next check decides. Fixed: "That works now." and the conversation closes. Not fixed: the same level again, once, and then the junior can take the next step.
 

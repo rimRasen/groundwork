@@ -58,19 +58,33 @@ export const isSamePlace = (a: Place, b: Place) => {
   return cellsOf(a).length > 0 && cellsOf(a).join() === cellsOf(b).join();
 };
 
+/** The words at a place in an email, or null. */
+export function quoteOf(place: Place, work: AnyWork): string | null {
+  const words = wordsOf(place);
+  if (!words || work.type !== "email") return null;
+  const { subject, body } = work.content;
+  return (isInSubject(place) ? subject : body).slice(words.start, words.end);
+}
+
 /** Says where it is, never what is wrong there. */
 export function nameOf(t: TFunction, place: Place, work: AnyWork): string {
-  const words = wordsOf(place);
-  if (words && work.type === "email") {
-    const { subject, body } = work.content;
-    const text = isInSubject(place) ? subject : body;
-    return t("marking.names.words", { words: text.slice(words.start, words.end) });
-  }
+  const words = quoteOf(place, work);
+  if (words !== null) return t("marking.names.words", { words });
   const cells = cellsOf(place);
   if (cells.length > 0) {
     return t("marking.names.cell", { count: cells.length, cells: listOf(cells) });
   }
   return partName(t, place.location);
+}
+
+/** The name of a place in a text that may have changed since: `quote` has its words. */
+export function nameOfMark(t: TFunction, place: Place & { quote: string | null }): string {
+  if (wordsOf(place)) return t("marking.names.words", { words: place.quote ?? "" });
+  const cells = cellsOf(place);
+  if (cells.length > 0) {
+    return t("marking.names.cell", { count: cells.length, cells: listOf(cells) });
+  }
+  return t("marking.names.missing", { part: partName(t, place.location) });
 }
 
 export function partName(t: TFunction, location: string): string {

@@ -13,10 +13,9 @@ Part of [api.md](../api.md).
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
 | `PUT /work-items/:id` | built | `{ content, updatedAt, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision, updatedAt }` | 409 `not_an_email`, `changed_elsewhere` |
 | `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
-| `POST /work-items/:id/submit` | built | | `CheckView` | see below |
-| `POST /work-items/:id/check` | built | | `CheckView` | |
+| `POST /work-items/:id/submit` | built | `{ selfReview? }` | `CheckView` | see below |
+| `POST /work-items/:id/check` | built | `{ selfReview? }` | `CheckView` | with `selfReview`: 409 `already_checked`, `changed_elsewhere` |
 | `GET /work-items/:id/check` | built | | `CheckView` of the newest check | 404 `not_checked_yet` |
-| `PUT /work-items/:id/self-review` | M5.8 | `{ looksClean, marks: [{ location, span }] }` | `{ saved: true }` | 409 `already_checked` |
 | `GET`, `POST /work-items/:id/missed-problems` | built | [missed-problems.md](missed-problems.md) | | |
 
 - **Any `:id`:** 404 `work_item_not_found`. **Any change:** 409 `already_submitted`, and from M3.8 409 `work_item_closed`.
@@ -25,7 +24,11 @@ Part of [api.md](../api.md).
 - **`state`:** `draft`, `checked` (the current text has been checked), `submitted`, `closed`. Editing a checked item makes it `draft` again. Only the nightly job closes items (M3.8).
 - **`revision`** goes up with the first save after a check.
 - **`updatedAt` is the version.** Saving an email sends the `updatedAt` it is based on, as `GET` or the last `PUT` answered it. If a newer one is stored, the answer is 409 `changed_elsewhere` and nothing changes. The item is locked while this is decided, so only one of two saves in the same moment wins. It has milliseconds and goes up by at least one with every save. A new workpaper file replaces the sheet without this question.
-- Self-review can be skipped: then nothing is sent and nothing is recorded.
+- **`selfReview`** is what the junior marked before the first check (M5.8): `{ updatedAt, looksClean, marks: [{ location, span }] }`. It can be skipped: then nothing is sent and nothing is recorded.
+  - It comes with the first check, or with submitting if that is the first check, and is stored in the same transaction. A request of its own could be about a text that changes before the check.
+  - `updatedAt` is the version that was marked. If a newer one is stored: 409 `changed_elsewhere`, and nothing is checked.
+  - Either `looksClean` is true and `marks` is empty, or the other way round. A place that isn't in the work: 422. `span: null` means that something is missing there.
+  - After the first check: 409 `already_checked`, except for the same marks sent twice, which answer the check there is.
 
 **Who can see it:** the junior only. Never their manager. An admin sees one revision, and only when the junior disputes a finding on it, or when the junior or a manager they share it with reports a missed problem in it.
 
@@ -68,12 +71,17 @@ One shape for everything the workspace needs. Every action on a conversation ans
   startedAt, finishedAt,
   findings: [{ id, threadId, kind, location, span, quote }],
   threads: [Thread],                 // open first, then waiting, then the rest
-  selfReview: { spotted, total, marks: [{ location, span, spotted }] } | null,   // M5.8, once done
+  selfReview: {                      // only in the first check, and only if the junior looked first
+    looksClean,
+    marks: [{ location, span, quote, threadIds }],   // [] = the check flagged nothing there
+    result: { spotted, total, missed: [threadId] }
+  } | null,
   hidden: 0                          // M6.7: problems it holds back because help is fading
 }
 ```
 
-- **Until their slices:** `selfReview` is `null` and `hidden` is `0`.
+- **Until its slice:** `hidden` is `0`.
+- **`selfReview.result` and `threadIds`** are `null` until `status` is `done`: "1 of 2" could still become "1 of 3". One rule is one problem, like its conversation, and marking any of its places is enough. Questions count too. The result is calculated when it is read and doesn't change with what happens in the conversations.
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.

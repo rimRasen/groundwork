@@ -62,7 +62,7 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
             variant="outline"
             className="w-fit aria-disabled:opacity-50"
             aria-disabled={isChecking}
-            onClick={check.check}
+            onClick={() => check.check()}
           >
             {t("work.check.again")}
           </Button>
@@ -74,7 +74,7 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
             <Button
               className="aria-disabled:opacity-50"
               aria-disabled={isChecking}
-              onClick={check.check}
+              onClick={() => check.check()}
             >
               {t("work.check.check")}
             </Button>

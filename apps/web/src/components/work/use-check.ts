@@ -9,6 +9,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { ApiError, answer, api } from "@/api";
+import type { Place } from "../marking/places";
 import { type ItemState, isLocked } from "./work-items";
 
 const item = api["work-items"][":id"];
@@ -56,11 +57,16 @@ const NOT_AS_SHOWN = [
   "not_a_question",
 ];
 
+/** The stored work: its version, and what the junior has marked in it so far (M5.8). */
+export type Prepared = { updatedAt: string; marks: Place[] };
+/** Before the first check: compare nothing, or say that it looks clean. */
+export type Instead = "skip" | "clean";
+
 type Options = {
   item: { id: string; state: ItemState; revision: number };
   /** Saves what isn't saved, and makes sure that the stored work is the one on the page.
    * Throws if that didn't work: then nothing is checked. */
-  prepare: () => Promise<void>;
+  prepare: () => Promise<Prepared>;
   /** The answer is here, and will be on the page in a moment. */
   onAnswer?: (checkId: string) => void;
   /** After the answer: the work has another state now. */
@@ -76,6 +82,7 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
   const neverChecked = work.state === "draft" && work.revision === 1;
   const known = queryClient.getQueryData(queryKey) !== undefined;
   const newest = useQuery({ ...checkQuery(id), enabled: known || !neverChecked });
+  const isFirst = neverChecked && !newest.data;
 
   async function readNow() {
     await queryClient.cancelQueries({ queryKey });
@@ -104,17 +111,28 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     return view;
   }
 
-  async function send(action: "check" | "submit") {
-    await prepare();
+  /** The first check takes along what the junior marked, whichever button starts it. */
+  async function send(action: "check" | "submit", instead?: Instead) {
+    const { updatedAt, marks } = await prepare();
+    const looksClean = instead === "clean";
+    const hasLooked = isFirst && instead !== "skip" && (looksClean || marks.length > 0);
+    const selfReview = { updatedAt, looksClean, marks: looksClean ? [] : marks };
     // An answer that is on its way is about an older check.
     await queryClient.cancelQueries({ queryKey });
     return take(
-      () => answer(item[action].$post({ param: { id } })),
+      () =>
+        answer(
+          item[action].$post({
+            param: { id },
+            // The API checks the places. They are wider here, for any piece of work.
+            json: hasLooked ? { selfReview: selfReview as never } : {},
+          }),
+        ),
       (view) => onAnswer?.(view.checkId),
     );
   }
   const press = useMutation({
-    mutationFn: () => send("check"),
+    mutationFn: (instead?: Instead) => send("check", instead),
     // Also after an error: it may have been submitted in another tab.
     onSettled: () => onChecked().catch(() => {}),
   });
@@ -131,8 +149,8 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     },
     /** Asks for the check again. */
     readAgain: () => void newest.refetch(),
-    check: () => {
-      if (!press.isPending) press.mutate();
+    check: (instead?: Instead) => {
+      if (!press.isPending) press.mutate(instead);
     },
     submit: () => send("submit"),
     /** Something the junior does in a conversation. Throws if it didn't work. */
@@ -147,6 +165,8 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     isReading: newest.isLoading,
     /** After the dialog closed. */
     onSubmitted: () => onChecked().catch(() => {}),
+    /** Nobody has checked this work yet, so the junior can look at it first (M5.8). */
+    isFirst,
     isLocked: isLocked(work.state),
     /** Not checked since the last change. */
     isDraft: work.state === "draft",

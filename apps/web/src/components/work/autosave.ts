@@ -113,6 +113,8 @@ export function createAutosave({ opened, load, save, copyKey, storage = thisTab 
     draft,
     /** The text the API holds, as far as we know. */
     saved,
+    /** Its version. */
+    updatedAt: version,
     state,
     status,
     /** What went wrong last. It stays until a save works, so also while it tries again. */

@@ -92,6 +92,12 @@ function find({ pieces }: Trace, from: number, to: number): Span | undefined {
   return piece && [piece.at + from - piece.from, piece.at + to - piece.from];
 }
 
+/** Where words of one text are in the next one. Undefined if anything in them changed. */
+export function wordsAfter(was: string, now: string, span: { start: number; end: number }) {
+  const found = find(followText(start(was), now), span.start, span.end);
+  return found && { start: found[0], end: found[1] };
+}
+
 const CLOSING =
   /^(?:(?:with )?(?:kind|best|warm) (?:regards|wishes)|regards|(?:many )?thanks|thank you|yours \w+|sincerely|cheers)\b[^\n.!?]{0,15}$/gim;
 /** From the closing words on, or else the last paragraph. */
@@ -218,7 +224,7 @@ export function fromKept(kept: string, content: EmailContent): Traces | undefine
 }
 
 /** Short, and practically never the same for two texts. */
-function fingerprint(...texts: string[]): string {
+export function fingerprint(...texts: string[]): string {
   const text = JSON.stringify(texts);
   let hash = 0;
   for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) | 0;

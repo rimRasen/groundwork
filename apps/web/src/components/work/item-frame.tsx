@@ -14,6 +14,7 @@ import { MentorPanel, type Work } from "./mentor-panel";
 import type { PlaceItem } from "./place-list";
 import type { Check } from "./use-check";
 import type { Conversations } from "./use-conversations";
+import type { LookFirst } from "./use-look-first";
 import { engagementsQuery, type ItemState, isLocked } from "./work-items";
 
 type Props = {
@@ -29,7 +30,13 @@ type Props = {
   /** Beside the state, always in sight. */
   status?: ReactNode;
   /** Without it, the work can't be checked or submitted, and there is no mentor. */
-  coaching?: { check: Check; conversations: Conversations; places: PlaceItem[]; work: Work };
+  coaching?: {
+    check: Check;
+    conversations: Conversations;
+    look: LookFirst;
+    places: PlaceItem[];
+    work: Work;
+  };
   /** Left of the buttons. */
   actions?: ReactNode;
   children: ReactNode;
