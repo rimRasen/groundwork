@@ -569,6 +569,16 @@
       "submitted": "Submitted",
       "closed": "Closed"
     },
+    "find": {
+      "search": "Search",
+      "anyState": "All states",
+      "anyEngagement": "All engagements",
+      "shown": "{{shown}} of {{count}} shown.",
+      "count_one": "{{count}} piece of work.",
+      "count_other": "{{count}} pieces of work.",
+      "nothing": "Nothing here matches.",
+      "all": "Show everything"
+    },
     "untitled": {
       "email": "No subject yet",
       "workpaper": "No title yet",
