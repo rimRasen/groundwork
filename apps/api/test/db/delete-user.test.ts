@@ -59,7 +59,8 @@ describe("deleting a user", () => {
   it("keeps a password reset without the name when the admin goes, not when the person does", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);
-      const resets = () => tx.select().from(s.passwordResets);
+      const resets = () =>
+        tx.select().from(s.passwordResets).where(eq(s.passwordResets.organizationId, f.org.id));
       const [before] = await resets();
       expect(before?.adminId).toBe(f.people.admin);
       await tx.delete(s.users).where(eq(s.users.id, f.people.admin));
