@@ -94,9 +94,7 @@ function randomFrom(seed: number) {
   };
 }
 /** As in data/exercises: 8 drafts with nothing wrong, 19 with 28 problems between them. */
-const PLANTED = [
-  1, 0, 2, 0, 1, 2, 1, 0, 1, 0, 1, 3, 1, 0, 2, 3, 0, 2, 1, 2, 1, 1, 1, 1, 1, 0, 0,
-];
+const PLANTED = [1, 0, 2, 0, 1, 2, 1, 0, 1, 0, 1, 3, 1, 0, 2, 3, 0, 2, 1, 2, 1, 1, 1, 1, 1, 0, 0];
 /** Places in a draft that are fine and could be marked. */
 const FINE_PLACES = 12;
 
