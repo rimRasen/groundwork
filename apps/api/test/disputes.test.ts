@@ -286,6 +286,36 @@ async function others(problems: boolean[]) {
 
 // -------------------------------------------------------------------------------------------------
 
+describe("what waits for the junior", () => {
+  const waiting = async (who: Who) =>
+    (await ok<{ waiting: unknown[] }>(await firm.call(who, "GET", "/me/waiting"))).waiting;
+
+  it.each([uphold, reject])("is an answer to their dispute, not which one", async (decideIt) => {
+    const { id, disputeId } = await disputed();
+    expect(await waiting("junior")).toEqual([]);
+    await decideIt(disputeId);
+    const line = { kind: "dispute_answered", count: 1, workItemId: id };
+    expect(await waiting("junior")).toEqual([line]);
+    // A manager never hears of it.
+    expect(await waiting("manager")).toEqual([]);
+    // Working on it again means that they were there.
+    await revise(id, email("Something else."));
+    expect(await waiting("junior")).toEqual([]);
+  });
+
+  it("goes away after a week, for submitted work too", async () => {
+    const { id, disputeId } = await disputed();
+    await run(id, "submit");
+    await reject(disputeId);
+    expect(await waiting("junior")).toHaveLength(1);
+    await db
+      .update(s.disputes)
+      .set({ decidedAt: sql`now() - interval '7 days 1 minute'` })
+      .where(eq(s.disputes.id, disputeId));
+    expect(await waiting("junior")).toEqual([]);
+  });
+});
+
 describe("the queue", () => {
   it("shows the rule, every place, the text and the reason, and nothing about whose it is", async () => {
     const { id, threadId, disputeId } = await disputed(TWO_PLACES, "Both are in the letter.");
@@ -427,7 +457,9 @@ describe("upholding", () => {
   it("closes the conversation for good, also when a later check finds it again", async () => {
     const { id, threadId, disputeId } = await disputed();
     await uphold(disputeId);
-    const closed = threadIn(await newest(id), threadId);
+    /** The places follow the newest check that found it. Nothing else may change. */
+    const talkIn = (view: View) => ({ ...threadIn(view, threadId), places: undefined });
+    const closed = talkIn(await newest(id));
     expect(closed).toMatchObject({
       state: "closed",
       outcome: "disputed_upheld",
@@ -437,8 +469,8 @@ describe("upholding", () => {
     expect(await stored(disputeId)).toMatchObject({
       ...{ status: "upheld", decidedBy: firm.ids.admin, decidedAt: expect.any(Date) },
     });
-    expect(threadIn(await revise(id, email(`${INTERNAL} And more.`)), threadId)).toEqual(closed);
-    expect(threadIn(await run(id, "submit"), threadId)).toEqual(closed);
+    expect(talkIn(await revise(id, email(`${INTERNAL} And more.`)))).toEqual(closed);
+    expect(talkIn(await run(id, "submit"))).toEqual(closed);
     expect(await events(id)).toEqual([
       ...["first_draft correct corrected", "coaching disputed_upheld counted"],
     ]);

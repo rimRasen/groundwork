@@ -1162,6 +1162,19 @@
       "skills": "These skills will be here:"
     }
   },
+  "waiting": {
+    "title": "Waiting for you",
+    "question_one": "{{name}} asked about a number",
+    "question_other": "{{count}} questions about numbers, the oldest from {{name}}",
+    "report_ready_one": "The report about {{name}} can be made final",
+    "report_ready_other": "{{count}} reports can be made final",
+    "report_shared_one": "A report about you is ready for your comments",
+    "report_shared_other": "{{count}} reports about you are ready for your comments",
+    "question_answered_one": "Your question about a number has an answer",
+    "question_answered_other": "{{count}} of your questions about numbers have an answer",
+    "dispute_answered_one": "An admin answered you about something you disagreed with",
+    "dispute_answered_other": "An admin answered you about {{count}} things you disagreed with"
+  },
   "team": {
     "loading": "Loading your team…",
     "none": "No junior is assigned to you. Your firm's admin can change that.",

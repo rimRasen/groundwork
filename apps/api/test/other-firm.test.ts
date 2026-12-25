@@ -312,6 +312,7 @@ const own = (): Record<string, Omit<Call, "status">[]> => {
     "GET /me/less-help": by("/me/less-help", "junior"),
     "GET /me/manager-view": by("/me/manager-view", "junior"),
     "GET /me/views": by("/me/views", "junior"),
+    "GET /me/waiting": by("/me/waiting", "junior", "manager"),
     "GET /me/shared-examples": by("/me/shared-examples", "junior"),
     "GET /team/juniors": by("/team/juniors", "manager"),
     "GET /team/overview": by("/team/overview", "manager"),

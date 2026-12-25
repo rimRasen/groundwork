@@ -33,6 +33,7 @@ import {
   shareReport,
 } from "./reports.js";
 import { myViews, WhichViews } from "./view-log.js";
+import { whatWaits } from "./waiting.js";
 
 export function progressRoutes(db: Database, auth: Auth) {
   const junior = signedIn(auth, "junior");
@@ -45,6 +46,9 @@ export function progressRoutes(db: Database, auth: Auth) {
     )
     .get("/me/views", junior, query(WhichViews), async (c) =>
       c.json(await myViews(db, c.var.person, c.req.valid("query"))),
+    )
+    .get("/me/waiting", signedIn(auth, "junior", "manager"), async (c) =>
+      c.json(await whatWaits(db, c.var.person)),
     )
     .post("/me/number-questions", junior, body(NewQuestion), async (c) =>
       c.json(await askAboutNumber(db, c.var.person, c.req.valid("json")), 201),

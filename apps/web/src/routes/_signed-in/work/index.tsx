@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { WaitingForYou } from "@/components/waiting";
 import { NewEmail } from "@/components/work/new-email";
 import { NewWorkpaper } from "@/components/work/upload-workpaper";
 import { workItemsQuery } from "@/components/work/work-items";
@@ -42,6 +43,7 @@ function WorkPage() {
           <NewWorkpaper onDone={open} />
         </div>
       </div>
+      <WaitingForYou />
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!items && !error && <p>{t("work.loading")}</p>}
       {items?.length === 0 && <p>{t("work.empty")}</p>}
