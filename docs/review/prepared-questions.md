@@ -1,6 +1,6 @@
 # Prepared questions: the review (M5.1, D-023)
 
-**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The 34 approved questions are in `data/firm/playbook.yaml`. **The questions of the three rules added later (WP-EVID-01, WP-EVID-02, WP-CONC-04; D-030) are in the playbook too, but nobody has reviewed them yet.** COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
+**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The 34 approved questions are in `data/firm/playbook.yaml`. **The questions of the three rules added later (WP-EVID-01, WP-EVID-02, WP-CONC-04; D-030) are drafted below and wait for a review. Until then they are not in the playbook, and the mentor skips level 1 for these rules.** COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
 
 ## How to review
 1. Read only the question, not the rule. Ask: **could someone fix the work from this question alone?** If yes, it leaks: reject or rewrite it.

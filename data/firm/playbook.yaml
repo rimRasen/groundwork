@@ -638,6 +638,7 @@ rules:
   # ── Evidence behind the conclusion (D-030) ────────────────────────────
   # Not measured yet: there are no labelled examples, so nobody knows how often the model is
   # right about these three, and they must stay unscored (D-019).
+  # Their questions wait for a person's review: docs/review/prepared-questions.md (D-023).
 
   - id: WP-EVID-01
     title: Tested items can be found again
@@ -671,8 +672,6 @@ rules:
     examples:
       good: "All 9 invoices above €5,000 out of 212 in the December ledger (numbers in the source column) agree to signed delivery notes."
       bad: Agreed a sample of invoices to signed delivery notes.
-    questions:
-      - Could a colleague repeat exactly this test tomorrow?
 
   - id: WP-EVID-02
     title: Client reports are tested before use
@@ -711,8 +710,6 @@ rules:
       bad: >-
         Source: Ageing report 31.12.26. Conclusion: We recalculated the provision from the
         client's ageing report. Based on the work performed, it is accurately calculated.
-    questions:
-      - What does everything on this line depend on?
 
   - id: WP-CONC-04
     title: Conclusion goes no further than the work
@@ -749,5 +746,3 @@ rules:
       bad: >-
         (Four customers with €116,400 were asked) Based on the work performed, trade
         receivables of €148,000 exist.
-    questions:
-      - If somebody asked you to show what this sentence rests on, what would you show them?
