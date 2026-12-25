@@ -15,7 +15,7 @@ const nameOf = (date: Date) =>
 const NOTE = "I asked for the letters without sounding impatient.";
 let emailId = "";
 
-// Both tests change what one junior shares.
+// The tests change what one junior shares and asks.
 test.describe.configure({ mode: "serial" });
 
 async function submitEmail() {
@@ -86,6 +86,42 @@ test("the junior shares an email, and both see the same page", async ({ page, br
     await one.getByLabel("Month", { exact: true }).selectOption(before);
   expect(await sharedPart(theirs, before)).toBe(await sharedPart(page, before));
   await expect(skill.getByText(/^10 of 20 checks/).first()).toBeVisible();
+  await theirs.close();
+});
+
+test("the junior sees who opened the page, and a manager answers their question", async ({
+  page,
+  browser,
+}) => {
+  await signInAs(page, firm, "manager");
+  await page.goto(`/team/${firm.ids.junior}`);
+  await expect(page.getByText("junior can see that you opened this page")).toBeVisible();
+
+  const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  await signInAs(theirs, firm, "junior");
+  await theirs.goto("/manager-view");
+  const day = new Date().toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
+  const seen = theirs.getByRole("region", { name: "Who opened this page" });
+  await expect(seen.getByRole("listitem")).toHaveText([`manager, on ${day}`]);
+
+  await theirs.getByRole("button", { name: "Question a number" }).click();
+  await theirs.getByLabel("Skill").selectOption("Disclaimers and assurance");
+  await theirs.getByLabel("Your question").fill("Which three checks were these?");
+  await theirs.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(theirs.getByText(/^Asked\./)).toBeFocused();
+
+  await page.reload();
+  await page.getByRole("button", { name: /^Answer the question about Disclaimers/ }).click();
+  await page.getByRole("dialog").getByLabel("Your answer").fill("Let us look at them on Monday.");
+  await page.getByRole("button", { name: "Send the answer" }).click();
+  await expect(page.getByText(/^Answered\./)).toBeFocused();
+  await expect(page.getByRole("button", { name: /^Answer the question/ })).toHaveCount(0);
+
+  await theirs.reload();
+  const last = nameOf(monthsAgo(1));
+  await expect(theirs.getByText("Let us look at them on Monday.")).toBeVisible();
+  const part = (one: Page) => one.getByRole("region", { name: `junior, ${last}` }).textContent();
+  expect(await part(theirs)).toBe(await part(page));
   await theirs.close();
 });
 

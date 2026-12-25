@@ -16,11 +16,14 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 |---|---|---|---|---|
 | `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
+| `missed_problems` | read; report on own work | report on shared work, never read | read, decide | no |
+| `checker_examples` | no | no | read, add | no |
 | `disputes` | read, write | no | read, decide | no |
 | `shared_examples` | read, write | no; the function below | no | no |
 | `skill_snapshots` | read | read | no | no |
 | `readiness_reports` | read, once it leaves `draft`; comment until it is final | read, add a draft, share, finalize | no | no |
-| `view_log` | read | add; read own entries | no | no |
+| `view_log` | read, for a draft report once it is shared | add | no | no |
+| `number_questions` | read, ask | read, answer once | no | no |
 | `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
 
@@ -30,14 +33,17 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **Two functions give managers what they can't read themselves** (M7.1). Both look the caller up like the policies do:
   - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
   - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors. Readiness reports turn it into a yes or no per skill (D-029).
-- **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
+- **Admins see less than the plan first said.** They need the work only to decide a dispute or a report of a missed problem, so that is all they get.
 - **Two functions are for admins** (M8.3), and answer anyone else with nothing, like the two behind the policies (`app_finding_disputed`, `app_revision_disputed`):
   - `app_disputed_work(dispute)`: the revision and every place of the disputed rule in it. The policy on `findings` stays at the one disputed.
   - `app_rule_health()`: counts per rule. How often a rule applied and found something only from 5 juniors on.
+- **Three more are about missed problems** (M8.4): `app_may_report_missed(check, junior)` is the rule for who may report, `app_shared_check(example)` finds the check of shared work for a manager without showing it, and `app_missed_work(report)` gives an admin the text of one report. `app_rule_health()` counts them.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
 - **A report's steps are checked by a trigger** (`readiness_report_steps`, M7.4), because a policy can't compare a row with what it was. Each step may change only its own columns, and `shared_at` and `finalized_at` are set by the database. A final report can't be changed by anyone, the owner of the tables included; only the name of a deleted manager is emptied. Nobody can delete a report: it goes with the junior's account.
-- **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists. `junior_comment` is not used: comments are per section, in `comments`.
-- **`view_log` can only be added to.** It has no update or delete policy. Rows go only when the junior's account does.
+- **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists, and the ids of the questions that were asked about its months. `junior_comment` is not used: comments are per section, in `comments`.
+- **`view_log` can only be added to** (M7.7). It has no update or delete policy, and the app's role has no right to either (migration `who_looked`), whoever is signed in. The time is the database's own. Rows go only when the junior's account does. Every opening is a row; the API groups them by day when showing. Only the junior reads it, not even the manager who is in it.
+- **`number_questions`** (M7.7): a junior's question about a skill in one or more whole months, and one answer. The app's role can write the three answer columns only, once: nobody can reword or delete a question. It doesn't refer to a report, because it counts for every report that covers one of its months. One unanswered question per skill and months.
+- **An unanswered question holds a report back.** The trigger `readiness_report_steps` refuses "final" while a question about one of the report's months has no answer. It takes the lock on the junior first (`app_lock_junior`); asking takes the same one (`app_lock_me`, the caller's own row only).
 
 ## How the tables connect
 ```
@@ -48,10 +54,11 @@ skills ─┐
 rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
-     ├─ self_reviews                       └─ findings ─ disputes
-     ├─ shared_examples
+     ├─ self_reviews                       ├─ findings ─ disputes
+     ├─ shared_examples                    └─ missed_problems        checker_examples
      └─ mentor_threads ─ mentor_messages
-evidence_events ─► skill_snapshots ─► readiness_reports        view_log
+evidence_events ─► skill_snapshots ─► readiness_reports ─ view_log
+skills ─ number_questions
 ```
 
 - **Revisions:** saving changes the newest revision until a check runs on it. Then it is frozen, and the next save starts a new one. Submitting is a check too, and locks the item.
@@ -64,10 +71,11 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
 - **Shared examples:** `shared_examples` holds the choice and the note, once per work item. The work stays in its last revision, which submitting has locked, so there is no second copy.
+- **Missed problems:** `missed_problems` holds the place, the note and the decision. The marked words are read from the revision, so there is no second copy. `checker_examples` holds the made-up examples that the checker failed: the work with its context (`work`), the problem it should have found (`expected`) and the rule version that failed. That is one row per example in the checker's own format, so an export is a plain select. It has no link to the report or the junior, and stays when either is deleted.
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
 
 ## Deleting
-- **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.
+- **A person:** everything that is theirs goes with their `users` row. Where they only acted on something (decided a dispute, wrote a report, answered a question, edited a rule, viewed a page), the row stays and the name is emptied. A test finds every such column in the database itself, so a new table can't be forgotten.
   - An admin does this with `DELETE /admin/users/:id`, for people in their own organization. Their sessions go too, so they are signed out at once.
   - Admins can't delete themselves, so an organization always keeps one.
 - **Work text:** `WORK_TEXT_COLUMNS` in `schema.ts` lists every column that can hold words from someone's work. The retention job clears those. A test fails when a new text column is in neither that list nor `NOT_WORK_TEXT`, or when the job doesn't clear a listed one.
@@ -80,9 +88,9 @@ Runs every night at 03:00 UTC (`apps/api/src/work/retention.ts`). If the API was
 
 So an abandoned item keeps its text for about 180 days after the last activity: 90 until it is closed, then 90 more.
 
-- **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
+- **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, missed problems without their note, evidence events, the made-up examples.
 - **Shared examples are deleted** in step 2, note included. Sharing isn't activity, so it doesn't keep the text any longer.
-- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
+- **Neither disputes nor reports of missed problems stop the clock**, and a report isn't activity. If an admin hasn't decided one by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
 - **Not covered:** database backups, and anything written to the API's log.
 
 The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.
@@ -112,4 +120,4 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
 
 ## Not here yet
-- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Questions about a number: M7.7. Reviewers: M16 (D-021).
+- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Reviewers: M16 (D-021).

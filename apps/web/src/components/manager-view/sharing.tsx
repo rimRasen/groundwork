@@ -96,6 +96,7 @@ function Share({ workItemId, work, onDone }: ShareProps) {
             <p>{t("work.share.shown")}</p>
             <SharedWork example={{ ...work, note }} />
             <p>{t("work.share.notShown")}</p>
+            <p>{t("work.share.reports")}</p>
             <p>{t("work.share.ends")}</p>
           </div>
         </>

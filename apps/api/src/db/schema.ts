@@ -6,7 +6,7 @@
  * 0001 (`app_role()`, `app_manages()`, ...), which read the user and organization the API
  * sets for each request. The database, not the API, decides which rows a person can see.
  */
-import type { Rule } from "@groundwork/core";
+import type { Location, Problem, Rule, Work } from "@groundwork/core";
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
@@ -42,6 +42,17 @@ export const threadState = pgEnum("thread_state", ["open", "waiting", "disputed"
 export const messageAuthor = pgEnum("message_author", ["mentor", "junior"]);
 export const messageSource = pgEnum("message_source", ["template", "generated", "typed"]);
 export const disputeStatus = pgEnum("dispute_status", ["open", "upheld", "rejected"]);
+/** What an admin decided about a problem the checker missed (M8.4). All but the first two
+ * accept the report. */
+export const missedStatus = pgEnum("missed_status", [
+  "open",
+  "rejected",
+  /** A fictional example that the current checker fails was stored. */
+  "example_added",
+  /** The checker finds such a problem by now, so there is nothing to store. */
+  "found_now",
+  "rule_needed",
+]);
 export const evidenceKind = pgEnum("evidence_kind", ["first_draft", "coaching", "practice"]);
 export const evidenceResult = pgEnum("evidence_result", ["correct", "error"]);
 export const evidenceStatus = pgEnum("evidence_status", ["counted", "corrected", "not_scored"]);
@@ -583,6 +594,90 @@ export const disputes = pgTable(
   () => [juniorOnly(), write("admins_decide", isAdmin)],
 );
 
+// --- What the checker missed (M8.4) --------------------------------------------------------
+
+/**
+ * A report by someone who may see the work. It holds the place and never the marked words, so
+ * the note is its only text. No policy lets a manager read it, their own reports included:
+ * what became of one would say something about the junior. It is no evidence and changes none.
+ */
+export const missedProblems = pgTable(
+  "missed_problems",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    /** Whose work it is. */
+    juniorId: juniorId(),
+    /** That junior or their manager. */
+    reportedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** The check that missed it, and so the text and the rules of that moment. */
+    checkId: uuid()
+      .notNull()
+      .references(() => checks.id, { onDelete: "cascade" }),
+    /** Empty when the reporter didn't know the rule. */
+    ruleId: uuid().references(() => rules.id),
+    /** Empty when something is missing from the work as a whole. */
+    location: text().$type<Location>(),
+    span: jsonb().$type<{ start: number; end: number } | { cells: string[] }>(),
+    note: text(),
+    status: missedStatus().notNull().default("open"),
+    /** The rule it belongs to, as the admin decided. */
+    decidedRuleId: uuid().references(() => rules.id),
+    /** Its version in that check: the one that missed something. Empty if there was none yet. */
+    ruleVersionId: uuid().references(() => ruleVersions.id),
+    /** What a new rule should ask, in the admin's own words. */
+    neededRule: text(),
+    decidedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    decidedAt: at(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.checkId),
+    index().on(t.organizationId, t.status, t.createdAt),
+    check("missed_decided", sql`(status = 'open') = (decided_at is null)`),
+    check(
+      "missed_has_rule",
+      sql`(status in ('example_added', 'found_now')) = (decided_rule_id is not null)`,
+    ),
+    check("missed_needs_rule", sql`(status = 'rule_needed') = (needed_rule is not null)`),
+    read("junior_reads", isOwner),
+    read("admins_read", isAdmin),
+    pgPolicy("readers_report", {
+      for: "insert",
+      withCheck: sql`${inOrganization} and reported_by = app_user_id() and status = 'open'
+        and rule_version_id is null and decided_by is null
+        and app_may_report_missed(check_id, junior_id)`,
+    }),
+    write("system_decides", system),
+  ],
+);
+
+/**
+ * Fictional examples that the checker failed when they were added, written by an admin. Whole
+ * and self-contained, so they can be exported to `data/labelled/`. Nothing leads back to the
+ * report or to anyone's work.
+ */
+export const checkerExamples = pgTable(
+  "checker_examples",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    /** The rule it breaks, in the version that didn't find it. */
+    ruleVersionId: uuid()
+      .notNull()
+      .references(() => ruleVersions.id),
+    /** The work and what the checker knows about it, exactly as a check gets them. */
+    work: jsonb().$type<Work>().notNull(),
+    /** The finding the checker should make. */
+    expected: jsonb().$type<Problem>().notNull(),
+    /** False when the checker thought that the rule doesn't apply to it. */
+    ruleApplied: boolean().notNull(),
+    createdBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.ruleVersionId), read("admins_read", isAdmin), write("system_adds", system)],
+);
+
 // --- Evidence and skills (docs/design/skill-model.md) -------------------------------------
 
 export const evidenceEvents = pgTable(
@@ -734,7 +829,11 @@ export const readinessReports = pgTable(
   ],
 );
 
-/** Who looked at a junior's data (M7.7). No update or delete policy: rows can't be changed. */
+/**
+ * Who opened a junior's page or a report about them (M7.7). Only the junior reads it. Rows
+ * can't be changed or deleted: there is no policy for it, and migration `who_looked` takes
+ * the right away from the app's role.
+ */
 export const viewLog = pgTable(
   "view_log",
   {
@@ -746,15 +845,75 @@ export const viewLog = pgTable(
     reportId: uuid().references(() => readinessReports.id, { onDelete: "cascade" }),
     viewedAt: createdAt(),
   },
+  // Both ask `readiness_reports` as the person themselves: a junior learns that a draft was
+  // opened once they can read it, and a manager can only log a report they can read.
   (t) => [
     index().on(t.juniorId, t.viewedAt),
     read(
-      "junior_and_viewer_read",
-      sql`${isOwner} or (${inOrganization} and viewer_id = app_user_id())`,
+      "junior_reads",
+      sql`${isOwner} and (report_id is null
+        or exists (select 1 from readiness_reports r where r.id = report_id))`,
     ),
     pgPolicy("viewer_adds", {
       for: "insert",
-      withCheck: sql`${inOrganization} and viewer_id = app_user_id() and app_manages(junior_id)`,
+      withCheck: sql`${inOrganization} and viewer_id = app_user_id() and app_manages(junior_id)
+        and viewed_at = now() and (viewed = 'report') = (report_id is not null)
+        and (report_id is null or exists (select 1 from readiness_reports r
+          where r.id = report_id and r.junior_id = view_log.junior_id))`,
+    }),
+  ],
+);
+
+/**
+ * A junior's question about a skill's number in some months, and a manager's answer (M7.7).
+ * No report that covers one of these months becomes final before the answer (trigger
+ * `readiness_report_steps`). The app's role can write the answer, once, and nothing else.
+ */
+export const numberQuestions = pgTable(
+  "number_questions",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    skillId: uuid()
+      .notNull()
+      .references(() => skills.id),
+    /** Whole months, like a report's: one of the manager's page, or all of a report. */
+    periodStart: date().notNull(),
+    periodEnd: date().notNull(),
+    text: text().notNull(),
+    createdAt: createdAt(),
+    answer: text(),
+    answeredBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    answeredAt: at(),
+  },
+  (t) => [
+    index().on(t.juniorId),
+    /** Pressing twice asks once. */
+    uniqueIndex("one_open_question")
+      .on(t.juniorId, t.skillId, t.periodStart, t.periodEnd)
+      .where(sql`answered_at is null`),
+    check("question_has_months", sql`period_start <= period_end`),
+    check("question_has_text", sql`btrim(text) <> ''`),
+    check(
+      "answer_is_whole",
+      sql`(answer is null) = (answered_at is null) and (answer is null or btrim(answer) <> '')
+        and (answered_by is null or answer is not null)`,
+    ),
+    read(
+      "junior_and_manager_read",
+      sql`${isOwner} or (${inOrganization} and app_manages(junior_id))`,
+    ),
+    pgPolicy("junior_asks", {
+      for: "insert",
+      withCheck: sql`${isOwner} and app_role() = 'junior' and created_at = now()
+        and answer is null and answered_by is null and answered_at is null`,
+    }),
+    pgPolicy("managers_answer_once", {
+      for: "update",
+      using: sql`${inOrganization} and app_manages(junior_id) and answered_at is null`,
+      withCheck: sql`${inOrganization} and app_manages(junior_id) and answer is not null
+        and answered_by = app_user_id() and answered_at = now()`,
     }),
   ],
 );
@@ -772,6 +931,7 @@ export const WORK_TEXT_COLUMNS: { table: PgTable; name: string }[] = [
   { table: mentorMessages, name: "body" },
   { table: disputes, name: "reason" },
   { table: sharedExamples, name: "note" },
+  { table: missedProblems, name: "note" },
 ];
 
 export const NOT_WORK_TEXT = [
@@ -813,7 +973,15 @@ export const NOT_WORK_TEXT = [
   "rule_versions.content",
   "findings.location",
   "findings.span",
+  "missed_problems.location",
+  "missed_problems.span",
+  "missed_problems.needed_rule",
+  // Fictional: text that repeats the work it is about is refused.
+  "checker_examples.work",
+  "checker_examples.expected",
   "readiness_reports.content",
   "readiness_reports.junior_comment",
   "readiness_reports.comments",
+  "number_questions.text",
+  "number_questions.answer",
 ];

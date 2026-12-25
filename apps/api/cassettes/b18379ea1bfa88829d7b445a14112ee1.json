@@ -1,6 +1,6 @@
 {
   "key": "b18379ea1bfa88829d7b445a14112ee1",
-  "recordedAt": "2026-12-25T10:03:34.858Z",
+  "recordedAt": "2026-12-25T10:15:05.886Z",
   "answeredBy": {
     "provider": "google.generative-ai",
     "modelId": "gemini-3.5-flash-lite"
@@ -24,10 +24,10 @@
     "content": [
       {
         "type": "text",
-        "text": "{\n  \"reasoning\": \"The email asks the client to provide specific documents and covers them all under a single clearly stated deadline.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
+        "text": "{\n  \"reasoning\": \"The email asks the client for specific documents and covers them all under a single clearly stated date.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
         "providerMetadata": {
           "google": {
-            "thoughtSignature": "EqQBCqEBAVjVB3u5XRCgTwY+CH8mJDCt+a0OFL8h5qM/xOKTny1y8MFwFgvv6hagyP+9UWqUXxWAPOr+/GN1flv49JrdgMuzock+t3B8yLiYH8ENRBcmwxutvScpNC9EdiMlCICtCrVTQyg/yfRmt5S4Fm17SRgIemOhU3hwNkYCxoFmz6/R6sOIyUqThKTbwULxm2xjHNqY+M5QYzfMbtuaWLoA3ek="
+            "thoughtSignature": "EqQBCqEBAVjVB3uPj585IYCtu3sC9TsJB6jcRlfNQwjlB+v0xdmPbmIgsNXqHJQPstbMqZywnLpUh8gCb2jCRvyBTtqrliH0Gr96sE9Ym4XTMIpEiIxC0dlnyd2bUdoEgL+2b2lHfxtHK1pYhOS/2Qc+Auo2iHqFiGe7QdIHzzsRDaE1g2edLk4mnkFCNTC3X7o3TuL7lhbheNGptuEVr6z6ISlp8TM="
           }
         }
       }
@@ -43,14 +43,14 @@
         "cacheRead": 0
       },
       "outputTokens": {
-        "total": 60,
-        "text": 60,
+        "total": 59,
+        "text": 59,
         "reasoning": 0
       },
       "raw": {
         "promptTokenCount": 717,
-        "candidatesTokenCount": 60,
-        "totalTokenCount": 777,
+        "candidatesTokenCount": 59,
+        "totalTokenCount": 776,
         "serviceTier": "standard",
         "promptTokensDetails": [
           {
@@ -69,8 +69,8 @@
         "safetyRatings": null,
         "usageMetadata": {
           "promptTokenCount": 717,
-          "candidatesTokenCount": 60,
-          "totalTokenCount": 777,
+          "candidatesTokenCount": 59,
+          "totalTokenCount": 776,
           "serviceTier": "standard",
           "promptTokensDetails": [
             {
@@ -84,14 +84,14 @@
       }
     },
     "response": {
-      "id": "eD8ua46rJY77xs0PwZvdkA0",
+      "id": "IkIua9biLZnqkdUP-a38mAE",
       "headers": {
         "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
         "content-encoding": "gzip",
         "content-type": "application/json; charset=UTF-8",
-        "date": "Fri, 25 Dec 2026 10:03:37 GMT",
+        "date": "Fri, 25 Dec 2026 10:15:08 GMT",
         "server": "scaffolding on HTTPServer2",
-        "server-timing": "gfet4t7; dur=636",
+        "server-timing": "gfet4t7; dur=9537",
         "transfer-encoding": "chunked",
         "vary": "Origin, X-Origin, Referer",
         "x-content-type-options": "nosniff",
@@ -105,8 +105,8 @@
             "content": {
               "parts": [
                 {
-                  "text": "{\n  \"reasoning\": \"The email asks the client to provide specific documents and covers them all under a single clearly stated deadline.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
-                  "thoughtSignature": "EqQBCqEBAVjVB3u5XRCgTwY+CH8mJDCt+a0OFL8h5qM/xOKTny1y8MFwFgvv6hagyP+9UWqUXxWAPOr+/GN1flv49JrdgMuzock+t3B8yLiYH8ENRBcmwxutvScpNC9EdiMlCICtCrVTQyg/yfRmt5S4Fm17SRgIemOhU3hwNkYCxoFmz6/R6sOIyUqThKTbwULxm2xjHNqY+M5QYzfMbtuaWLoA3ek="
+                  "text": "{\n  \"reasoning\": \"The email asks the client for specific documents and covers them all under a single clearly stated date.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
+                  "thoughtSignature": "EqQBCqEBAVjVB3uPj585IYCtu3sC9TsJB6jcRlfNQwjlB+v0xdmPbmIgsNXqHJQPstbMqZywnLpUh8gCb2jCRvyBTtqrliH0Gr96sE9Ym4XTMIpEiIxC0dlnyd2bUdoEgL+2b2lHfxtHK1pYhOS/2Qc+Auo2iHqFiGe7QdIHzzsRDaE1g2edLk4mnkFCNTC3X7o3TuL7lhbheNGptuEVr6z6ISlp8TM="
                 }
               ],
               "role": "model"
@@ -117,8 +117,8 @@
         ],
         "usageMetadata": {
           "promptTokenCount": 717,
-          "candidatesTokenCount": 60,
-          "totalTokenCount": 777,
+          "candidatesTokenCount": 59,
+          "totalTokenCount": 776,
           "promptTokensDetails": [
             {
               "modality": "TEXT",
@@ -128,7 +128,7 @@
           "serviceTier": "standard"
         },
         "modelVersion": "gemini-3.5-flash-lite",
-        "responseId": "eD8ua46rJY77xs0PwZvdkA0"
+        "responseId": "IkIua9biLZnqkdUP-a38mAE"
       }
     },
     "request": {

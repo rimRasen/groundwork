@@ -23,10 +23,12 @@ import { z } from "zod";
 import type { Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
-import { readinessReports, users } from "../db/schema.js";
+import { numberQuestions, readinessReports, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { MonthText, monthsIn, readSnapshots, skillsHardForMany, skillsIn } from "./manager-view.js";
 import type { Estimate } from "./progress.js";
+import { about, type Question, readQuestions } from "./questions.js";
+import { logView } from "./view-log.js";
 
 export const ReportPeriod = z.object({ from: MonthText, to: MonthText });
 export type ReportPeriod = z.infer<typeof ReportPeriod>;
@@ -137,6 +139,10 @@ async function findReport(tx: Transaction, id: string) {
   return found;
 }
 
+/** For what belongs to a report: the report, if this person can read it. */
+export const requireReport = async (tx: Transaction, id: string) =>
+  (await findReport(tx, id)).report;
+
 const periodOf = (report: { periodStart: string; periodEnd: string }): ReportPeriod => ({
   from: monthOf(report.periodStart),
   to: monthOf(report.periodEnd),
@@ -157,7 +163,24 @@ export function listReports(db: Database, person: Person, juniorId?: string) {
   });
 }
 
-/** The same answer for the junior and their managers, made by the same function (D-013). */
+/**
+ * Questions about a month of the report. Final has those it was made final with, by their
+ * ids: a later question about the same month doesn't change it. A question and its answer
+ * can't be changed themselves.
+ */
+function questionsOn(tx: Transaction, report: typeof readinessReports.$inferSelect) {
+  if (report.state !== "final") return readQuestions(tx, report.juniorId, about(periodOf(report)));
+  // One from before M7.7 doesn't have the field.
+  const { questions = [] } = report.content as { questions?: string[] };
+  return questions.length === 0
+    ? []
+    : readQuestions(tx, report.juniorId, inArray(numberQuestions.id, questions));
+}
+
+/**
+ * The same answer for the junior and their managers, made by the same function (D-013). That
+ * a manager opened it is logged for the junior.
+ */
 export function readReport(db: Database, person: Person, id: string, now = new Date()) {
   return asPerson(db, person, async (tx) => {
     const { report, junior, manager } = await findReport(tx, id);
@@ -167,6 +190,7 @@ export function readReport(db: Database, person: Person, id: string, now = new D
         ? frozenContent(report.content)
         : await contentOf(tx, person, junior.id, period, now);
     const comments = report.comments as ReportComments["comments"];
+    const questions: Question[] = await questionsOn(tx, report);
     // Final without a comment only means that time passed, so the report says so itself.
     const notes: Note[] = [
       ...NOTES,
@@ -174,11 +198,10 @@ export function readReport(db: Database, person: Person, id: string, now = new D
         ? (["junior_has_not_commented"] as const)
         : []),
     ];
+    if (person.role === "manager") await logView(tx, person, junior.id, report.id);
     return {
       ...{ id: report.id, junior, manager, ...period, state: report.state },
-      ...{ notes, skills, strengths, needsSupport, comments },
-      /** Questions about a number come with M7.7. */
-      questions: [],
+      ...{ notes, skills, strengths, needsSupport, comments, questions },
       createdAt: report.createdAt,
       sharedAt: report.sharedAt,
       finalizedAt: report.finalizedAt,
@@ -289,7 +312,8 @@ export function commentOnReport(
 /**
  * Freezes the numbers. The junior is locked before they are read, so a dispute about these
  * months is either decided already, and in them, or finds a final report and leaves the
- * months alone (D-024).
+ * months alone (D-024). In the same way a question is either seen here, and has to be
+ * answered first, or finds a final report. The database checks for it as well.
  */
 export function finalizeReport(db: Database, person: Person, id: string, now = new Date()) {
   return asPerson(db, person, async (tx) => {
@@ -298,7 +322,15 @@ export function finalizeReport(db: Database, person: Person, id: string, now = n
     // Read again: it may have become final while this waited.
     const { report } = await findReport(tx, id);
     if (report.state === "final") throw new AppError("report_final", 409);
-    const content = await contentOf(tx, person, junior.id, periodOf(report), now);
+    const period = periodOf(report);
+    const questions = await readQuestions(tx, junior.id, about(period));
+    if (questions.some((one) => one.answer === null)) {
+      throw new AppError("unanswered_question", 409);
+    }
+    const content = {
+      ...(await contentOf(tx, person, junior.id, period, now)),
+      questions: questions.map((one) => one.id),
+    };
     // The junior may take a comment back at this moment, so the condition is in the update.
     const [final] = await tx
       .update(readinessReports)

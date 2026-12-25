@@ -15,6 +15,7 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as SignedInIndexRouteImport } from './routes/_signed-in/index'
 import { Route as SignedInDisputesRouteImport } from './routes/_signed-in/disputes'
 import { Route as SignedInManagerViewRouteImport } from './routes/_signed-in/manager-view'
+import { Route as SignedInMissedRouteImport } from './routes/_signed-in/missed'
 import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
 import { Route as SignedInPlaybookIndexRouteImport } from './routes/_signed-in/playbook/index'
@@ -54,6 +55,11 @@ const SignedInDisputesRoute = SignedInDisputesRouteImport.update({
 const SignedInManagerViewRoute = SignedInManagerViewRouteImport.update({
   id: '/manager-view',
   path: '/manager-view',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInMissedRoute = SignedInMissedRouteImport.update({
+  id: '/missed',
+  path: '/missed',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInPeopleRoute = SignedInPeopleRouteImport.update({
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/status': typeof StatusRoute
   '/disputes': typeof SignedInDisputesRoute
   '/manager-view': typeof SignedInManagerViewRoute
+  '/missed': typeof SignedInMissedRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/status': typeof StatusRoute
   '/disputes': typeof SignedInDisputesRoute
   '/manager-view': typeof SignedInManagerViewRoute
+  '/missed': typeof SignedInMissedRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
   '/': typeof SignedInIndexRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/status': typeof StatusRoute
   '/_signed-in/disputes': typeof SignedInDisputesRoute
   '/_signed-in/manager-view': typeof SignedInManagerViewRoute
+  '/_signed-in/missed': typeof SignedInMissedRoute
   '/_signed-in/people': typeof SignedInPeopleRoute
   '/_signed-in/progress': typeof SignedInProgressRoute
   '/_signed-in/': typeof SignedInIndexRoute
@@ -176,6 +185,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/disputes'
     | '/manager-view'
+    | '/missed'
     | '/people'
     | '/progress'
     | '/playbook/$id'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/disputes'
     | '/manager-view'
+    | '/missed'
     | '/people'
     | '/progress'
     | '/'
@@ -212,6 +223,7 @@ export interface FileRouteTypes {
     | '/status'
     | '/_signed-in/disputes'
     | '/_signed-in/manager-view'
+    | '/_signed-in/missed'
     | '/_signed-in/people'
     | '/_signed-in/progress'
     | '/_signed-in/'
@@ -274,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/manager-view'
       fullPath: '/manager-view'
       preLoaderRoute: typeof SignedInManagerViewRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/missed': {
+      id: '/_signed-in/missed'
+      path: '/missed'
+      fullPath: '/missed'
+      preLoaderRoute: typeof SignedInMissedRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signed-in/people': {
@@ -359,6 +378,7 @@ declare module '@tanstack/react-router' {
 interface SignedInRouteChildren {
   SignedInDisputesRoute: typeof SignedInDisputesRoute
   SignedInManagerViewRoute: typeof SignedInManagerViewRoute
+  SignedInMissedRoute: typeof SignedInMissedRoute
   SignedInPeopleRoute: typeof SignedInPeopleRoute
   SignedInProgressRoute: typeof SignedInProgressRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
@@ -376,6 +396,7 @@ interface SignedInRouteChildren {
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInDisputesRoute: SignedInDisputesRoute,
   SignedInManagerViewRoute: SignedInManagerViewRoute,
+  SignedInMissedRoute: SignedInMissedRoute,
   SignedInPeopleRoute: SignedInPeopleRoute,
   SignedInProgressRoute: SignedInProgressRoute,
   SignedInIndexRoute: SignedInIndexRoute,

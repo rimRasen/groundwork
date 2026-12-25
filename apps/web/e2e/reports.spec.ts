@@ -61,8 +61,26 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.getByRole("button", { name: "Save my comments" }).click();
   await expect(theirs.getByText(/^Saved\. Your managers can read/)).toBeFocused();
 
+  // A question holds the report back until it is answered.
+  await theirs.getByRole("button", { name: "Question a number" }).click();
+  await theirs.getByLabel("Your question").fill("Why 13?");
+  await theirs.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(theirs.getByText(/^Asked\./)).toBeFocused();
   await page.reload();
-  await expect(page.getByRole("figure")).toContainText("Two of these clients were new to me.");
+  await expect(page.getByText(/^junior questions a number in these months/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Answer the question about/ }).click();
+  await dialog.getByLabel("Your answer").fill("Ten of them were in one month.");
+  await dialog.getByRole("button", { name: "Send the answer" }).click();
+  await expect(page.getByText(/^Answered\./)).toBeFocused();
+  await theirs.reload();
+  const seen = theirs.getByRole("region", { name: "Who opened this report" });
+  await expect(seen.getByRole("listitem")).toHaveText([/^manager, on /]);
+
+  await page.reload();
+  await expect(page.getByRole("figure").first()).toContainText(
+    "Two of these clients were new to me.",
+  );
   expect(await bothRead(page)).toBe(await bothRead(theirs));
   await page.getByRole("button", { name: "Make final" }).click();
   await dialog.getByRole("button", { name: "Make final" }).click();
@@ -77,7 +95,10 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.emulateMedia({ media: "print" });
   await theirs.setViewportSize({ width: 680, height: 1000 });
   await expect(theirs.getByText(/^Printed from Groundwork/)).toBeVisible();
-  await expect(theirs.getByRole("figure")).toContainText("I have asked for a second example.");
+  await expect(theirs.getByText("Ten of them were in one month.")).toBeVisible();
+  await expect(theirs.getByRole("figure").first()).toContainText(
+    "I have asked for a second example.",
+  );
   await expect(theirs.getByRole("navigation")).toBeHidden();
   await expect(theirs.getByRole("button")).toHaveCount(0);
   await expect(theirs.getByRole("link")).toHaveCount(0);

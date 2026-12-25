@@ -73,7 +73,14 @@ type Who = "manager" | "junior";
 let role: Who;
 let view: ManagerView;
 /** The junior's own list, as `GET /me/shared-examples` gives it. */
-let mine: { id: string; workItemId: string; type: string; title: string; note: string }[];
+let mine: {
+  id: string;
+  workItemId: string;
+  type: string;
+  title: string;
+  note: string;
+  reports?: number;
+}[];
 let item: Record<string, unknown>;
 let instead: Record<string, () => Response | Promise<Response>>;
 let requests: { method: string; path: string; body?: unknown }[];
@@ -113,9 +120,14 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return Response.json({ id: "e1" }, { status: 201 });
   }
   if (path === "/me/shared-examples") {
-    const examples = mine.map((one) => ({ ...one, sharedAt: "2026-12-04T10:00:00.000Z" }));
+    const examples = mine.map((one) => ({
+      reports: 0,
+      ...one,
+      sharedAt: "2026-12-04T10:00:00.000Z",
+    }));
     return Response.json({ examples });
   }
+  if (path === "/me/views") return Response.json({ views: [], next: null });
   if (path.startsWith("/me/shared-examples/") && method === "DELETE") {
     mine = mine.filter(({ id }) => !path.endsWith(id));
     return Response.json({ deleted: true });

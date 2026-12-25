@@ -18,6 +18,8 @@ type Counted = {
   disputes: number;
   waiting: number;
   upheld: number;
+  /** Pieces of work in which it missed something, as far as reported and accepted (M8.4). */
+  missed: number | null;
 };
 
 export function ruleHealth(db: Database, admin: Person, now = new Date()) {
@@ -46,7 +48,13 @@ export function ruleHealth(db: Database, admin: Person, now = new Date()) {
           };
         })
         // What needs a look comes first.
-        .sort((a, b) => b.upheld - a.upheld || b.disputes - a.disputes || (a.id < b.id ? -1 : 1)),
+        .sort(
+          (a, b) =>
+            b.upheld - a.upheld ||
+            b.disputes - a.disputes ||
+            (b.missed ?? 0) - (a.missed ?? 0) ||
+            (a.id < b.id ? -1 : 1),
+        ),
     };
   });
 }
