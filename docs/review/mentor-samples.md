@@ -23,7 +23,7 @@ Marked: “Please send them.”
 
 <details><summary>Shown below it: 2.2 Requests, Client Communication Standard</summary>
 
-When an email asks the client for something, it says exactly what is needed and by what date. "Could you send the bank statements?" is not enough; "Could you send the December 2026 statements for both current accounts by Friday 15 January?" is. Every request has its own date, and a date is a particular day: "when you have a moment" is not one.
+When an email asks the client for something, it says exactly what is needed and by what date. "Could you send the bank statements?" is not enough; "Could you send the December 2026 statements for both current accounts by Friday 15 January?" is. One date can cover a whole list; a separate request needs a date too. A date is a particular day: "when you have a moment" is not one.
 
 </details>
 

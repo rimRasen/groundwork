@@ -1,29 +1,21 @@
 id: XE06
 type: email
-note: "A status update with the wrong year in its subject and a changed notice."
+note: "A document request with the wrong year in its subject and a changed notice."
 engagement: TWB-FY26
 from: OH
 clean:
   to: { type: client, client: TWB, name: Ben Clarke }
-  subject: "[TWB-FY26] Audit status and three open documents"
+  subject: "[TWB-FY26] Three open documents for payroll and borrowings"
   body: |
     Dear Ben,
 
-    Could you send us three more documents by Friday 29 January 2027? We need them to finish the work on payroll and borrowings. They are listed below, followed by a short summary of where the audit stands.
+    Could you send us the three documents below by Friday 29 January 2027? We need them to finish the work on payroll and borrowings.
 
-    Documents needed by 29 January
     1. The signed bank loan agreement dated June 2026
     2. The payroll summary for December 2026
     3. The insurance schedule for the delivery vans for 2026
 
-    Where the audit stands
-    - Cash: the bank has replied to our confirmation letter, and we are testing the reconciliations.
-    - Inventory: we attended the count on 31 December 2026, and our pricing tests are in progress.
-    - Trade payables: we have selected 25 supplier statements to compare with your ledger.
-
-    Our senior auditor will review the work in these three areas during the first week of February.
-
-    We will send you the next update on Friday 5 February 2027.
+    Scanned copies are fine. We don't need the originals.
 
     Kind regards,
 
@@ -42,7 +34,7 @@ plants:
         find: "[TWB-FY26]"
         put: "[TWB-FY27]"
     places:
-      - { location: email.subject, words: "[TWB-FY27] Audit status and three open documents" }
+      - { location: email.subject, words: "[TWB-FY27] Three open documents for payroll and borrowings" }
     consequence: >-
       The email would be filed under an engagement that doesn't exist yet. Anyone searching the 2026 audit
       for the document request would not find it.
