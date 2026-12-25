@@ -26,7 +26,8 @@
     "disputes": "Disputes",
     "who": "{{name}} · {{role}}",
     "signOut": "Sign out",
-    "missed": "Missed problems"
+    "missed": "Missed problems",
+    "password": "Change password"
   },
   "login": {
     "title": "Sign in",
@@ -36,18 +37,37 @@
     "ended": "Your session has ended. Sign in to go on.",
     "noAccount": "No account? Your firm's admin adds you."
   },
+  "password": {
+    "first": {
+      "title": "Choose your own password",
+      "why": "The admin who gave you your password knows it. Choose your own now, so that only you can open your account."
+    },
+    "title": "Change your password",
+    "about": "This signs you out everywhere else.",
+    "current": "Current password",
+    "new": "New password, at least 12 characters",
+    "repeat": "New password again",
+    "submit": "Save password",
+    "done": "Your password was changed. You are signed out everywhere else.",
+    "wrong": {
+      "current": "This isn't your current password.",
+      "new": "Use 12 to 128 characters.",
+      "same": "Choose a password that differs from the current one.",
+      "repeat": "The two new passwords aren't the same."
+    }
+  },
   "people": {
     "loading": "Loading people…",
     "name": "Name",
     "email": "Email",
     "role": "Role",
-    "actions": "Delete",
+    "actions": "Actions",
     "you": "You",
     "privacy": "You see names and who manages whom, never anyone's skills or work.",
     "add": {
       "open": "Add a person",
       "title": "Add a person",
-      "about": "They sign in with this email and first password. Pass the password on to them yourself.",
+      "about": "They sign in with this email and first password, and then choose their own. Pass the first password on to them yourself.",
       "name": "Name",
       "email": "Email",
       "role": "Role",
@@ -81,6 +101,16 @@
       "title": "Assign {{name}}",
       "about": "The manager sees {{name}}'s finished months from then on. Removing a manager ends that at once.",
       "assigned": "{{manager}} now manages {{junior}}."
+    },
+    "reset": {
+      "open": "Set a new first password",
+      "openFor": "Set a new first password for {{name}}",
+      "title": "Set a new first password for {{name}}?",
+      "about": "Do this when {{name}} forgot their password. The old one stops working, and {{name}} is signed out everywhere. After signing in with the new one, they must choose their own.",
+      "password": "New first password, at least 12 characters",
+      "submit": "Set password",
+      "done": "{{name}} has a new first password. Pass it on to them yourself.",
+      "wrong": "Use 12 to 128 characters."
     }
   },
   "playbook": {
@@ -1505,7 +1535,10 @@
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again.",
     "already_checked": "This was checked in the meantime, so your marks weren't compared. You see the result now.",
-    "problems_held_back": "Groundwork found problems that it hasn't shown you, because you get less help in some skills. Nothing was submitted. Look at them first, or submit anyway: then you see them, but can't change the work any more."
+    "problems_held_back": "Groundwork found problems that it hasn't shown you, because you get less help in some skills. Nothing was submitted. Look at them first, or submit anyway: then you see them, but can't change the work any more.",
+    "password_change_required": "Choose your own password first.",
+    "cannot_reset_yourself": "Change your own password with “Change password” at the top.",
+    "person_not_found": "This person was deleted. Reload the page to see who is there now."
   },
   "health": {
     "title": "System status",

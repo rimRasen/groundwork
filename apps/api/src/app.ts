@@ -13,7 +13,15 @@ import { disputeRoutes } from "./disputes/routes.js";
 import { draftReviewRoutes } from "./draft-reviews/routes.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
 import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
-import { answerHeaders, body, fromOurPages, maxSize, type SignedIn, signedIn } from "./http.js";
+import {
+  answerHeaders,
+  body,
+  fromOurPages,
+  maxSize,
+  type SignedIn,
+  signedIn,
+  signedInAtAll,
+} from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
 import { missedRoutes } from "./missed/routes.js";
 import {
@@ -22,8 +30,11 @@ import {
   assignJunior,
   deletePerson,
   endAssignment,
+  FirstPassword,
   listPeople,
+  NewPassword,
   NewPerson,
+  setFirstPassword,
 } from "./people/people.js";
 import { playbookRoutes } from "./playbook/routes.js";
 import { workRoutes } from "./work/routes.js";
@@ -58,7 +69,7 @@ export function createApp(deps: AppDeps) {
       }
       return c.json({ status: "degraded" as const, database: "unreachable" as const }, 503);
     })
-    // Nothing else of the sign-in library: people don't change their own account.
+    // Nothing else of the sign-in library: people change only their password, see below.
     .post("/auth/sign-in/email", async (c) => {
       const res = await auth.handler(c.req.raw);
       if (!res.ok) return res;
@@ -69,7 +80,17 @@ export function createApp(deps: AppDeps) {
       return c.json({});
     })
     .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
-    .get("/me", signedIn(auth), (c) => c.json(c.var.person))
+    .get("/me", signedInAtAll(auth), (c) => c.json(c.var.person))
+    .post("/me/password", signedInAtAll(auth), body(NewPassword), async (c) => {
+      const passwords = c.req.valid("json");
+      if (passwords.newPassword === passwords.currentPassword) {
+        throw new AppError("same_password", 422);
+      }
+      for (const cookie of await auth.changePassword(c.req.raw.headers, passwords)) {
+        c.header("Set-Cookie", cookie, { append: true });
+      }
+      return c.json({ changed: true as const });
+    })
     .get("/admin/users", admin, async (c) => c.json({ users: await listPeople(db, c.var.person) }))
     .post("/admin/users", admin, body(NewPerson), async (c) =>
       c.json(await addPerson(db, c.var.person, c.req.valid("json")), 201),
@@ -77,6 +98,10 @@ export function createApp(deps: AppDeps) {
     .delete("/admin/users/:id", admin, async (c) => {
       await deletePerson(db, c.var.person, c.req.param("id"));
       return c.json({ deleted: true as const });
+    })
+    .put("/admin/users/:id/password", admin, body(FirstPassword), async (c) => {
+      await setFirstPassword(db, c.var.person, c.req.param("id"), c.req.valid("json").password);
+      return c.json({ reset: true as const });
     })
     .post("/admin/assignments", admin, body(Assignment), async (c) => {
       await assignJunior(db, c.var.person, c.req.valid("json"));

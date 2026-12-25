@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { errorText } from "@/error-text";
 import { mayLeave } from "@/leaving";
-import { loginSearch, NAVIGATION, personQuery, signOut } from "@/session";
+import { firstPasswordSearch, loginSearch, NAVIGATION, personQuery, signOut } from "@/session";
 
 export const Route = createFileRoute("/_signed-in")({
   beforeLoad: async ({ context: { queryClient }, location }) => {
@@ -13,6 +13,9 @@ export const Route = createFileRoute("/_signed-in")({
     const person = await queryClient.fetchQuery(personQuery);
     if (!person) {
       throw redirect({ to: "/login", search: loginSearch(location.href, Boolean(before)) });
+    }
+    if (person.mustChoosePassword) {
+      throw redirect({ to: "/first-password", search: firstPasswordSearch(location.href) });
     }
     return { person };
   },
@@ -59,6 +62,12 @@ function SignedInLayout() {
             <span className="text-muted-foreground">
               {t("nav.who", { name: person.user.name, role: t(`roles.${person.role}`) })}
             </span>
+            <Link
+              to="/password"
+              className="inline-block py-1 underline-offset-4 hover:underline aria-[current=page]:font-semibold"
+            >
+              {t("nav.password")}
+            </Link>
             <Button
               variant="outline"
               size="sm"
