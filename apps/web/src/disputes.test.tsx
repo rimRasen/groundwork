@@ -124,6 +124,17 @@ describe("the dispute queue", () => {
     expect(one.queryByText(/has been changed since/)).toBeNull();
   });
 
+  it("shows HTML in someone's text as text", async () => {
+    const html = '<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>';
+    const content = { ...dispute().content, body: `${BODY}${html}` } as never;
+    queues.open = [dispute({ reason: html, content })];
+    open("/disputes");
+    const one = await card();
+    expect(one.getAllByText(html, { exact: false })).toHaveLength(2);
+    expect(document.querySelectorAll("article img, article script")).toHaveLength(0);
+    expect(window).not.toHaveProperty("hacked");
+  });
+
   it("says when the rule is another one by now, and when nobody gave a reason", async () => {
     const changed = { id: rule.id, version: 1, newestVersion: 2, rule };
     queues.open = [dispute({ rule: changed, reason: null })];
