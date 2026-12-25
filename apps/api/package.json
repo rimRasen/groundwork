@@ -21,6 +21,7 @@
     "test:labels": "vitest run src/labelled",
     "test:exercises": "vitest run exercises",
     "seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts",
+    "demo": "node --env-file-if-exists=../../.env --import tsx demo/demo.ts",
     "job": "tsx --env-file-if-exists=../../.env scripts/job.ts"
   },
   "dependencies": {
