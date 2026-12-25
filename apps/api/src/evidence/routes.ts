@@ -7,11 +7,13 @@ import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { body, query, type SignedIn, signedIn } from "../http.js";
+import { Answer, answerQuestion, askAboutNumber, NewQuestion } from "./asking.js";
 import { myLasting } from "./lasting.js";
 import {
   ChosenMonth,
   juniorForManager,
   listMyJuniors,
+  monthsForReport,
   myManagerView,
   teamOverview,
 } from "./manager-view.js";
@@ -26,6 +28,7 @@ import {
   readReport,
   shareReport,
 } from "./reports.js";
+import { myViews, WhichViews } from "./view-log.js";
 
 export function progressRoutes(db: Database, auth: Auth) {
   const junior = signedIn(auth, "junior");
@@ -34,6 +37,12 @@ export function progressRoutes(db: Database, auth: Auth) {
     .get("/me/lasting", junior, async (c) => c.json(await myLasting(db, c.var.person)))
     .get("/me/manager-view", junior, query(ChosenMonth), async (c) =>
       c.json(await myManagerView(db, c.var.person, c.req.valid("query").month)),
+    )
+    .get("/me/views", junior, query(WhichViews), async (c) =>
+      c.json(await myViews(db, c.var.person, c.req.valid("query"))),
+    )
+    .post("/me/number-questions", junior, body(NewQuestion), async (c) =>
+      c.json(await askAboutNumber(db, c.var.person, c.req.valid("json")), 201),
     );
 }
 
@@ -51,8 +60,14 @@ export function teamRoutes(db: Database, auth: Auth) {
       const { month } = c.req.valid("query");
       return c.json(await juniorForManager(db, c.var.person, c.req.param("id"), month));
     })
+    .get("/team/juniors/:id/months", manager, async (c) =>
+      c.json(await monthsForReport(db, c.var.person, c.req.param("id"))),
+    )
     .post("/team/juniors/:id/reports", manager, body(ReportPeriod), async (c) =>
       c.json(await createReport(db, c.var.person, c.req.param("id"), c.req.valid("json")), 201),
+    )
+    .put("/number-questions/:id/answer", manager, body(Answer), async (c) =>
+      c.json(await answerQuestion(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     );
 }
 

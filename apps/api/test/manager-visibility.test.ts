@@ -80,8 +80,14 @@ const ManagerView = z.strictObject({
       content: z.unknown(),
     }),
   ),
-  questions: z.tuple([]),
+  questions: z.array(
+    z.strictObject({
+      ...{ id: z.uuid(), skill: Skill.shape.skill, from: MonthText, to: MonthText },
+      ...{ text: z.string(), answer: z.strictObject({ text: z.string(), by: Name }).nullable() },
+    }),
+  ),
 });
+const Months = z.strictObject({ months: z.array(MonthText), hasChecks: z.boolean() });
 const Hard = z.strictObject({
   month: MonthText,
   rules: z.array(
@@ -191,6 +197,18 @@ beforeAll(async () => {
   await runSnapshots(firm.main.db, new Date());
   emailId = await coachedAndSubmitted();
   exampleId = (await json<{ id: string }>(await share(emailId), 201)).id;
+  // One with an answer and one without, so that every answer is compared with both.
+  const ask = async (month: Month) =>
+    json<{ id: string }>(
+      await firm.call("junior", "POST", "/me/number-questions", {
+        ...{ skill: "comm.confidentiality", month, text: "Which checks were these?" },
+      }),
+      201,
+    );
+  const { id } = await ask(LAST);
+  const reply = { text: "Let us look at them together." };
+  await json(await firm.call("manager", "PUT", `/number-questions/${id}/answer`, reply));
+  await ask(BEFORE);
 });
 afterAll(() => firm.tearDown());
 
@@ -215,6 +233,7 @@ describe("every answer to a manager", () => {
     overview: [Overview, "/team/overview"] as const,
     earlier: [Overview, `/team/overview?month=${BEFORE}`] as const,
     junior: [ManagerView, viewPath()] as const,
+    months: [Months, `${viewPath()}/months`] as const,
     hard: [Hard, "/playbook/hard-for-everyone"] as const,
   });
 
@@ -226,6 +245,7 @@ describe("every answer to a manager", () => {
     const view = await viewOf("manager");
     expect(view.skills.length).toBeGreaterThan(5);
     expect(view.sharedExamples).toHaveLength(1);
+    expect(view.questions.map((one) => one.answer?.by.name)).toEqual(["manager", undefined]);
     expect(view.skills.find((one) => one.trend.before)).toBeDefined();
   });
 
@@ -234,7 +254,8 @@ describe("every answer to a manager", () => {
     // A new report answers only its id; reports have their own list of fields
     // (readiness-reports.test.ts).
     expect([...routes].sort()).toEqual([
-      ...["/team/juniors", "/team/juniors/:id", "/team/juniors/:id/reports", "/team/overview"],
+      ...["/team/juniors", "/team/juniors/:id", "/team/juniors/:id/months"],
+      ...["/team/juniors/:id/reports", "/team/overview"],
     ]);
   });
 
