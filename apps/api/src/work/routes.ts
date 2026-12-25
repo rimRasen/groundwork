@@ -9,6 +9,7 @@ import { readCheck, readNewestCheck } from "../checker/check-view.js";
 import { beginCheck, JUDGING_LIMIT_MS } from "../checker/checker.js";
 import type { Database } from "../db/client.js";
 import { body, form, maxSize, type SignedIn, signedIn } from "../http.js";
+import { showEverything } from "../mentor/conversations.js";
 import { SelfReview } from "../self-review/self-review.js";
 import { MAX_FILE_BYTES, readWorkpaper } from "./excel.js";
 import {
@@ -24,6 +25,7 @@ import {
   listWorkItems,
   readWorkItem,
   replaceWorkpaper,
+  type StartOptions,
   saveEmail,
   startCheck,
 } from "./work-items.js";
@@ -43,6 +45,8 @@ const EmailChange = z.object({
 
 /** What the junior marked before the first check. Left out when they skipped it. */
 const ToCheck = z.object({ selfReview: SelfReview.optional() });
+/** `evenIfHeldBack`: the junior was told that there are problems they haven't seen (M6.7). */
+const ToSubmit = ToCheck.extend({ evenIfHeldBack: z.boolean().optional() });
 
 const file = z.file();
 const NewWorkpaper = z.object({
@@ -62,9 +66,9 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
     person: Person,
     id: string,
     trigger: "check" | "submit",
-    selfReview?: SelfReview,
+    options: StartOptions,
   ) => {
-    const { checkId, started } = await startCheck(db, person, id, trigger, selfReview);
+    const { checkId, started } = await startCheck(db, person, id, trigger, options);
     const judgeRest = started ? await beginCheck(db, ai, person, checkId) : undefined;
     if (judgeRest) {
       background.run(`check ${checkId}`, (stopping) =>
@@ -99,15 +103,16 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
       c.json(await saveEmail(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
     .post("/work-items/:id/check", junior, body(ToCheck), async (c) =>
-      c.json(await check(c.var.person, c.req.param("id"), "check", c.req.valid("json").selfReview)),
+      c.json(await check(c.var.person, c.req.param("id"), "check", c.req.valid("json"))),
+    )
+    .post("/work-items/:id/show-everything", junior, async (c) =>
+      c.json(await showEverything(db, c.var.person, c.req.param("id"))),
     )
     .get("/work-items/:id/check", junior, async (c) =>
       c.json(await readNewestCheck(db, c.var.person, c.req.param("id"))),
     )
-    .post("/work-items/:id/submit", junior, body(ToCheck), async (c) =>
-      c.json(
-        await check(c.var.person, c.req.param("id"), "submit", c.req.valid("json").selfReview),
-      ),
+    .post("/work-items/:id/submit", junior, body(ToSubmit), async (c) =>
+      c.json(await check(c.var.person, c.req.param("id"), "submit", c.req.valid("json"))),
     )
     .get("/me/shared-examples", junior, async (c) =>
       c.json({ examples: await listSharedExamples(db, c.var.person) }),

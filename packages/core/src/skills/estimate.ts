@@ -105,7 +105,7 @@ export function compare(before: Counts, now: Counts, z = Z_CHANGE): TrendLabel {
 
 export type DayCounts = Counts & { day: Day };
 
-function countIn(days: readonly DayCounts[], { from, to }: Days): Counts {
+export function countIn(days: readonly DayCounts[], { from, to }: Days): Counts {
   const total = { opportunities: 0, problems: 0 };
   for (const { day, opportunities, problems } of days) {
     if (day < from || day > to) continue;

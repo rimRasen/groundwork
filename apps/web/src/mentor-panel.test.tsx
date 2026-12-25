@@ -56,6 +56,7 @@ const viewOf = (threads: Thread[], part: Partial<CheckView> = {}): CheckView => 
   findings: [finding("Thx", "one"), finding("Hurry up", "two", { kind: "question" })],
   threads,
   selfReview: null,
+  lessHelp: [],
   hidden: 0,
   ...part,
 });

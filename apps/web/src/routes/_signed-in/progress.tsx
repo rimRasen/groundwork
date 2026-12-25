@@ -5,6 +5,7 @@ import { LoadError } from "@/components/load-error";
 import { Note } from "@/components/note";
 import { PageTitle } from "@/components/page-title";
 import { Area, SkillNames } from "@/components/progress/area";
+import { HowMuchHelp } from "@/components/progress/how-much-help";
 import { LastingRules } from "@/components/progress/lasting-rules";
 import { byArea, hasEvidence, progressQuery } from "@/components/progress/progress";
 import { explainCoaching, type Progress } from "@/components/progress/sentences";
@@ -63,6 +64,7 @@ function Numbers({ progress: { skills, coaching } }: { progress: Progress }) {
           <SkillNames title={t("progress.none.skills")} skills={skills} />
         </Note>
       )}
+      {some && <HowMuchHelp />}
       <Note title={t("progress.how.title")}>
         <p>{t("progress.how.firstDraft")}</p>
         {some && <p>{t("progress.how.scored")}</p>}

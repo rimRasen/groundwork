@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Conversation } from "./conversation";
 import { outcomeOf, type Thread } from "./conversations";
+import { LessHelp } from "./less-help";
 import { LookFirstStep } from "./look-first-step";
 import { LookResult } from "./look-result";
 import type { Check, Finding } from "./use-check";
@@ -62,7 +63,12 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
   const count = (state: string) => threads.filter((thread) => thread.state === state).length;
   const [open, waiting] = [count("open"), count("waiting")];
   const firstWaiting = threads.find((thread) => thread.state === "waiting")?.id;
-  const isNothing = view?.status === "done" && !check.isDraft && view.findings.length === 0;
+  const lessHelp = view?.lessHelp ?? [];
+  const isNothing =
+    view?.status === "done" &&
+    !check.isDraft &&
+    view.findings.length === 0 &&
+    lessHelp.length === 0;
 
   return (
     <aside
@@ -99,11 +105,14 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
         <LookResult
           review={view.selfReview}
           hasFailed={view.status === "failed"}
+          isPart={lessHelp.some(({ step }) => step === 3)}
           nameOf={nameOf}
           onChoose={conversations.choose}
         />
       )}
+      <LessHelp check={check} />
       {threads.length === 0 &&
+        lessHelp.length === 0 &&
         view?.status !== "running" &&
         view?.status !== "failed" &&
         (isNothing ? (

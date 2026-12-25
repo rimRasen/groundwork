@@ -38,7 +38,7 @@ export const isScored = inArray(evidenceEvents.status, ["counted", "corrected"])
 const firstDrafts = and(eq(evidenceEvents.kind, "first_draft"), isScored);
 
 /** The junior's first drafts per skill and day, and the month of the first one of all. */
-async function readFirstDrafts(tx: Transaction, juniorId: string) {
+export async function readFirstDrafts(tx: Transaction, juniorId: string) {
   const days = await tx
     .select({ skill: evidenceEvents.skillId, day, ...counts })
     .from(evidenceEvents)

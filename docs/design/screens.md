@@ -14,9 +14,9 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
-| [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...` |
+| [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8, M6.7 | the check endpoints, `POST /work-items/:id/show-everything`, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...` |
 | Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /me/judgment`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
-| [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
+| [Progress](screens/junior-progress.html) | junior | M6.4, M6.7 | `GET /me/progress`, `GET /me/less-help`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
@@ -72,6 +72,17 @@ Only before the first check, in the mentor panel. Never a dialog, and "Check my 
 
 - While the junior writes on, a mark moves along with its words and goes once they change; the panel says so. A new version of a workpaper has no marks. Marks survive a reload in the same tab.
 - A mark counts as in "Reviewing an AI draft" below. One difference: the check doesn't know which words were changed, so where a required text was reworded, only "something is missing" finds it.
+
+## Less help (M6.7)
+
+At the top of the mentor panel after a check, only in work with less help. The rules: [fading.md](fading.md).
+
+1. **What is held back, in general.** Less help and why; how many more problems there are, where that may be known; that nothing shown doesn't mean all is fine; that the most serious problems are always marked. "Where, and why" names the skills with their numbers.
+2. **"Show me everything"** shows it at once and stays for this work. Beside it: nobody sees it, and it changes no number.
+3. **Submit** stops while a problem is held back: "Show me everything first" or "Submit anyway".
+
+- The page never says "Nothing found" here.
+- "My progress" says how much help new work gives, and why.
 
 ## One email, from first draft to fixed
 

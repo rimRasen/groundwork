@@ -14,6 +14,7 @@ import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import { createTestFirm, type Who } from "./firm.js";
+import { makeReliable } from "./reliable.js";
 
 const firm = createTestFirm("manager-privacy");
 const { db } = firm.owner;
@@ -26,6 +27,7 @@ type View = {
   threads: { id: string; state: string; outcome: string | null; dispute: string | null }[];
   findings: { id: string; threadId: string }[];
   selfReview: object | null;
+  lessHelp: { step: number }[];
 };
 
 const viewIn = async (res: Response) => {
@@ -151,6 +153,7 @@ const calls = (): Record<string, Call[]> => {
     "GET /me": one("/me", 200),
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
+    "GET /me/less-help": one("/me/less-help", 403),
     "GET /me/judgment": one("/me/judgment", 403),
     "GET /me/manager-view": one("/me/manager-view", 403),
     "GET /me/views": one("/me/views", 403),
@@ -218,6 +221,7 @@ const calls = (): Record<string, Call[]> => {
     "PUT /work-items/:id": one(item, 403, {}),
     "POST /work-items/:id/check": one(`${item}/check`, 403),
     "GET /work-items/:id/check": one(`${item}/check`, 403),
+    "POST /work-items/:id/show-everything": one(`${item}/show-everything`, 403),
     "POST /work-items/:id/submit": one(`${item}/submit`, 403),
     "PUT /threads/:id/level": thread("level", { level: 1 }),
     "POST /threads/:id/messages": thread("messages", { text: "Hm?" }),
@@ -276,8 +280,9 @@ async function everyRow(who: "junior" | "manager" | "admin") {
   });
 }
 const COACHING = [
-  ...["work_items", "work_item_revisions", "self_reviews", "checks", "opportunities"],
+  ...["work_items", "work_item_revisions", "self_reviews", "less_help", "checks"],
   ...[
+    "opportunities",
     "findings",
     "mentor_threads",
     "mentor_messages",
@@ -426,6 +431,35 @@ describe("what a manager can learn", () => {
     expect(await queue.text()).not.toMatch(/selfReview|looksClean|spotted/);
     const { manager } = await seen();
     expect(manager).toEqual(before.manager);
+  });
+
+  it("is the same when the junior gets less help, and when they ask for everything", async () => {
+    await makeReliable(firm, { "comm.structure": 2, "comm.tone": 3 });
+    const seen = async () => ({
+      manager: [await everyAnswer("manager"), await everyRow("manager")],
+      admin: await everyRow("admin"),
+    });
+    const before = await seen();
+    const { id, view } = await checkedEmail();
+    expect(view.lessHelp.map(({ step }) => step)).toEqual([2, 3]);
+    expect((await everyRow("junior")).less_help).toHaveLength(2);
+    expect(await seen()).toEqual(before);
+    const refused = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+    expect(refused.status).toBe(409);
+    expect(await seen()).toEqual(before);
+
+    // A dispute shows an admin the work, but not that some of it was held back.
+    await asJunior("POST", `/threads/${view.threads[0]?.id}/dispute`, { reason: REASON });
+    expect((await everyRow("admin")).less_help).toEqual([]);
+    const queue = await firm.call("admin", "GET", "/admin/disputes");
+    expect(await queue.text()).not.toMatch(/lessHelp|heldBack|hidden|"step"/);
+    const disputed = await seen();
+    expect(disputed.manager).toEqual(before.manager);
+
+    const all = await asJunior("POST", `/work-items/${id}/show-everything`);
+    expect(all.findings.length).toBeGreaterThan(view.findings.length);
+    expect((await everyRow("junior")).less_help).toEqual([]);
+    expect(await seen()).toEqual(disputed);
   });
 
   it("is the same after the junior reported a missed problem, and an admin decided", async () => {

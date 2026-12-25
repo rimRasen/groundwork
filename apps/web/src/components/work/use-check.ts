@@ -112,7 +112,7 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
   }
 
   /** The first check takes along what the junior marked, whichever button starts it. */
-  async function send(action: "check" | "submit", instead?: Instead) {
+  async function send(action: "check" | "submit", instead?: Instead, evenIfHeldBack = false) {
     const { updatedAt, marks } = await prepare();
     const looksClean = instead === "clean";
     const hasLooked = isFirst && instead !== "skip" && (looksClean || marks.length > 0);
@@ -125,7 +125,10 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
           item[action].$post({
             param: { id },
             // The API checks the places. They are wider here, for any piece of work.
-            json: hasLooked ? { selfReview: selfReview as never } : {},
+            json: {
+              ...(hasLooked && { selfReview: selfReview as never }),
+              ...(evenIfHeldBack && { evenIfHeldBack }),
+            },
           }),
         ),
       (view) => onAnswer?.(view.checkId),
@@ -135,6 +138,18 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     mutationFn: (instead?: Instead) => send("check", instead),
     // Also after an error: it may have been submitted in another tab.
     onSettled: () => onChecked().catch(() => {}),
+  });
+
+  /** Something the junior does with what the check found. Throws if it didn't work. */
+  const act = (request: () => Promise<CheckView>) =>
+    take(request).catch(async (error) => {
+      if (error instanceof ApiError && NOT_AS_SHOWN.includes(error.code)) {
+        await readNow().catch(() => {});
+      }
+      throw error;
+    });
+  const everything = useMutation({
+    mutationFn: () => act(() => answer(item["show-everything"].$post({ param: { id } }))),
   });
 
   return {
@@ -152,22 +167,26 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     check: (instead?: Instead) => {
       if (!press.isPending) press.mutate(instead);
     },
-    submit: () =>
-      send("submit").catch(async (error) => {
+    /** `evenIfHeldBack`: they know that there are problems they haven't seen (M6.7). */
+    submit: (evenIfHeldBack: boolean) =>
+      send("submit", undefined, evenIfHeldBack).catch(async (error) => {
         // Another tab was faster. Once the page knows, the next try takes no marks along.
         if (error instanceof ApiError && error.code === "already_checked") {
           await onChecked().catch(() => {});
         }
         throw error;
       }),
-    /** Something the junior does in a conversation. Throws if it didn't work. */
-    act: (request: () => Promise<CheckView>) =>
-      take(request).catch(async (error) => {
-        if (error instanceof ApiError && NOT_AS_SHOWN.includes(error.code)) {
-          await readNow().catch(() => {});
-        }
-        throw error;
-      }),
+    act,
+    /** Ends the lesser help in this piece of work (M6.7). */
+    showEverything: () => {
+      if (!everything.isPending) everything.mutate();
+    },
+    everything: {
+      isPending: everything.isPending,
+      error: everything.error,
+      /** It worked, and the check on the page is still the one it was pressed for. */
+      isShown: everything.isSuccess && everything.data.checkId === newest.data?.checkId,
+    },
     /** Whether the page doesn't know yet if there is a check. */
     isReading: newest.isLoading,
     /** After the dialog closed. */

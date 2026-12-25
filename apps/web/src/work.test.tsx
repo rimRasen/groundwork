@@ -84,6 +84,7 @@ const checkOf = (findings: Finding[], part: Partial<CheckView> = {}): CheckView 
   findings,
   threads: [],
   selfReview: null,
+  lessHelp: [],
   hidden: 0,
   ...part,
 });
