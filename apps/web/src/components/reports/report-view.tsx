@@ -66,8 +66,11 @@ export function ReportView({ report, firm }: Props) {
           </>
         ),
       )}
-      {part("strengths", <Named section="strengths" statements={strengths} />)}
-      {part("needs_support", <Named section="needs_support" statements={needsSupport} />)}
+      {part("strengths", <Named section="strengths" statements={strengths} report={report} />)}
+      {part(
+        "needs_support",
+        <Named section="needs_support" statements={needsSupport} report={report} />,
+      )}
       <Questions questions={report.questions} name={name} isFinal={report.state === "final"} />
       <Note title={t("reports.how.title")}>
         <p>{t("reports.how.scored")}</p>
@@ -108,20 +111,49 @@ function Head({ report, firm, period }: Props & { period: string }) {
   );
 }
 
+type Numbers = Pick<Statement, "opportunities" | "problems" | "range" | "label">;
+type SkillProps = Numbers & {
+  skill: Statement["skill"];
+  hardForMany: boolean;
+  /** Where one label isn't enough: the numbers of each period, with its months (D-033). */
+  periods?: ({ title: string } & Numbers)[] | undefined;
+  children: ReactNode;
+};
+
 /** A skill with its evidence. What many juniors find hard is said wherever the skill is. */
-function Skill(props: Omit<Statement, "reason" | "change"> & { children: ReactNode }) {
+function Skill({ skill, hardForMany, periods, children, ...whole }: SkillProps) {
   const { t } = useTranslation();
-  const { skill, label, opportunities, hardForMany, children } = props;
+  const name = <h3 className="font-semibold">{skill.name}</h3>;
   return (
     <li className="grid gap-1 py-3 break-inside-avoid">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{skill.name}</h3>
-        {opportunities > 0 && <Badge variant="outline">{t(`progress.label.${label}`)}</Badge>}
-      </div>
-      <p>{sayNumbers(t, props)}</p>
+      {periods ? (
+        <>
+          {name}
+          {periods.map(({ title, ...numbers }) => (
+            <Evidence key={title} title={<p className="font-medium">{title}</p>} {...numbers} />
+          ))}
+        </>
+      ) : (
+        <Evidence title={name} {...whole} />
+      )}
       {children}
       {hardForMany && <p>{t("reports.hardForMany")}</p>}
     </li>
+  );
+}
+
+/** One label with the numbers it stands for. */
+function Evidence({ title, ...numbers }: { title: ReactNode } & Numbers) {
+  const { t } = useTranslation();
+  const { opportunities, label } = numbers;
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {title}
+        {opportunities > 0 && <Badge variant="outline">{t(`progress.label.${label}`)}</Badge>}
+      </div>
+      <p>{sayNumbers(t, numbers)}</p>
+    </>
   );
 }
 
@@ -148,21 +180,42 @@ function Trend({
   );
 }
 
-type NamedProps = { section: Exclude<Section, "skills">; statements: Statement[] };
+type NamedProps = {
+  section: Exclude<Section, "skills">;
+  statements: Statement[];
+  report: Report;
+};
 
-function Named({ section, statements }: NamedProps) {
+/**
+ * Where a change is the reason, the later months decided, so they come first and the whole
+ * period after them. Each says which months it is about, because their labels can differ.
+ */
+function Named({ section, statements, report }: NamedProps) {
   const { t } = useTranslation();
+  const periodsOf = ({ change, reason, ...whole }: Statement) => {
+    if (reason !== "change") return undefined;
+    const later = change?.now;
+    return [
+      ...(later
+        ? [{ title: t("reports.laterMonths", { period: monthsText(t, later) }), ...later }]
+        : []),
+      { title: t("reports.wholePeriod", { period: monthsText(t, report) }), ...whole },
+    ];
+  };
   if (statements.length === 0) return <p>{t(`reports.${section}.none`)}</p>;
   return (
     <>
       <p>{t(`reports.${section}.about`)}</p>
       <ul className="grid divide-y border-y">
-        {statements.map(({ reason, change, ...evidence }) => (
-          <Skill key={evidence.skill.id} {...evidence}>
-            <p>{t(`reports.why.${section}.${reason}`)}</p>
-            {change && <p>{sayChange(t, change)}</p>}
-          </Skill>
-        ))}
+        {statements.map((statement) => {
+          const { reason, change, ...evidence } = statement;
+          return (
+            <Skill key={evidence.skill.id} {...evidence} periods={periodsOf(statement)}>
+              <p>{t(`reports.why.${section}.${reason}`)}</p>
+              {change && <p>{sayChange(t, { reason, change })}</p>}
+            </Skill>
+          );
+        })}
       </ul>
     </>
   );

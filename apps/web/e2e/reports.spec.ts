@@ -4,12 +4,17 @@
  * of its own.
  */
 import { expect, type Page, test } from "@playwright/test";
+import { skillSnapshots, skills } from "../../api/src/db/schema.js";
 import { runSnapshots } from "../../api/src/evidence/snapshots.js";
+import { playbook } from "../../api/src/labelled/work.js";
+import { loadPlaybook } from "../../api/src/playbook/playbook.js";
 import { createTestFirm } from "../../api/test/firm.js";
 import migrateTestDatabase from "../../api/test/global-setup.js";
-import { signInAs, writeEvidence } from "./firm-with-evidence.js";
+import { monthsAgo, signInAs, writeEvidence } from "./firm-with-evidence.js";
 
 const firm = createTestFirm("reports-e2e");
+/** With frozen months of its own, in which two skills changed (D-033). */
+const changed = createTestFirm("reports-change-e2e");
 // One firm: a second worker would set it up again while the first one uses it.
 test.describe.configure({ mode: "serial" });
 const COMMENT = "Two of these clients were new to me.\nI have asked for a second example.";
@@ -19,8 +24,13 @@ test.beforeAll(async () => {
   await firm.setUp();
   await writeEvidence(firm);
   await runSnapshots(firm.main.db, new Date());
+  await changed.setUp();
+  await freezeChanges();
 });
-test.afterAll(() => firm.tearDown());
+test.afterAll(async () => {
+  await firm.tearDown();
+  await changed.tearDown();
+});
 
 /** What both read, without the ids that React makes up. */
 async function bothRead(page: Page) {
@@ -155,5 +165,77 @@ test("a draft that is deleted leaves a line that both read", async ({ page, brow
   await expect(theirs.getByText(line)).toHaveText((await page.getByText(line).textContent()) ?? "");
   await theirs.setViewportSize({ width: 360, height: 800 });
   expect(await tooWide(theirs)).toBeLessThanOrEqual(0);
+  await theirs.close();
+});
+
+/** The two examples of D-033: [problems, checks] of each of the last four months. */
+async function freezeChanges() {
+  const { db } = changed.owner;
+  const { organizationId } = changed;
+  await loadPlaybook(db, organizationId, playbook);
+  const [fell, rose] = (await db.select().from(skills)).filter(
+    (one) => one.organizationId === organizationId,
+  );
+  const rows = (skill: typeof fell, all: [number, number][]) =>
+    all.map(([problems, opportunities], i) => ({
+      ...{ organizationId, juniorId: changed.ids.junior, skillId: skill?.id ?? "" },
+      month: `${monthsAgo(all.length - i)
+        .toISOString()
+        .slice(0, 7)}-01`,
+      ...{ problems, opportunities, trend: "no_clear_change" as const },
+    }));
+  await db.insert(skillSnapshots).values([
+    ...rows(fell, [
+      [9, 20],
+      [9, 20],
+      [3, 20],
+      [3, 20],
+    ]),
+    ...rows(rose, [
+      [1, 30],
+      [1, 30],
+      [4, 10],
+      [4, 10],
+    ]),
+  ]);
+}
+
+test("a skill that changed is read with its later months first, by both and on paper", async ({
+  page,
+  browser,
+}) => {
+  await signInAs(page, changed, "manager");
+  await page.goto("/reports");
+  await page.getByRole("button", { name: "Make a report" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Make the draft" }).click();
+  await page.getByRole("button", { name: "Share with junior" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Share with junior" }).click();
+  await expect(page.getByText(/^Shared\. junior can read/)).toBeFocused();
+  const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  await signInAs(theirs, changed, "junior");
+  await theirs.goto(page.url());
+  await expect(theirs.getByRole("article", { name: /^junior, / })).toBeVisible();
+  expect(await bothRead(theirs)).toBe(await bothRead(page));
+
+  const expected = {
+    Strengths: ["Strong or Developing", "6 of 40", "Developing or Needs work", "24 of 80"],
+    "Needs support": ["Developing or Needs work", "8 of 20", "Strong or Developing", "10 of 80"],
+  };
+  for (const [name, [later, laterCounts, whole, wholeCounts]] of Object.entries(expected)) {
+    const text = new RegExp(
+      `Later months: .*${later}${laterCounts} checks .*Whole period: .*${whole}${wholeCounts} checks`,
+    );
+    for (const media of ["screen", "print"] as const) {
+      for (const width of [1280, 680, 360]) {
+        await theirs.emulateMedia({ media });
+        await theirs.setViewportSize({ width, height: 900 });
+        const item = theirs.getByRole("region", { name }).getByRole("listitem");
+        await expect(item).toHaveText(text);
+        await expect(item.getByText(/^Later months: /)).toBeVisible();
+        await expect(item.getByText(/^Whole period: /)).toBeVisible();
+        expect(await tooWide(theirs)).toBeLessThanOrEqual(0);
+      }
+    }
+  }
   await theirs.close();
 });

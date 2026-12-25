@@ -13,12 +13,12 @@
  */
 import {
   monthOf,
-  type Period,
   type Readiness,
   rangeOf,
   rateOf,
   readinessOf,
   tellablePeriods,
+  tellChange,
   tellNumbers,
   wholeMonths,
 } from "@groundwork/core";
@@ -84,7 +84,8 @@ type Content = {
  * checks, and without the totals that would give one away (`tellablePeriods`). Final reports
  * hold all counts, so this is done on every reading and never stored. Which months are small
  * depends on all months of the junior, so that no two reports give one away together; for the
- * months of this report, the counts in it decide.
+ * months of this report, the counts in it decide. The label of a change's later months is
+ * calculated here too, so final reports from before D-033 have it as well.
  */
 function toldContent(content: Content, rows: Snapshot[], { from, to }: ReportPeriod) {
   const tellable = new Map(
@@ -97,17 +98,10 @@ function toldContent(content: Content, rows: Snapshot[], { from, to }: ReportPer
   const isTellable = (skill: Statement["skill"], period: ReportPeriod) =>
     tellable.get(skill.id)?.(period) ?? false;
   const statements = (all: Statement[]) =>
-    all.map(({ change, ...one }) => {
-      const half = (period: Period) => (isTellable(one.skill, period) ? period : null);
-      return {
-        ...tellNumbers(one, isTellable(one.skill, { from, to })),
-        change: change && {
-          label: change.label,
-          before: half(change.before),
-          now: half(change.now),
-        },
-      };
-    });
+    all.map(({ change, ...one }) => ({
+      ...tellNumbers(one, isTellable(one.skill, { from, to })),
+      change: change && tellChange(change, (period) => isTellable(one.skill, period)),
+    }));
   return {
     skills: content.skills.map((one) => ({
       ...toldEstimate(one, { from, to }, (period) => isTellable(one.skill, period)),
