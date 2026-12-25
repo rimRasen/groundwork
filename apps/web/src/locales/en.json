@@ -591,6 +591,7 @@
     },
     "file": {
       "label": "File (.xlsx, up to 2 MB)",
+      "template": "Download the empty workpaper template",
       "fix": "This file doesn't follow the workpaper template. Fix these places in your spreadsheet, save it, and choose it again:",
       "issues": {
         "sheet_missing": "There should be a sheet named “{{expected}}”.",

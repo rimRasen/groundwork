@@ -42,6 +42,22 @@ describe("readWorkpaper", () => {
     }).toEqual(item.sheet);
   });
 
+  it("reads the empty template people can download, which holds nobody's work", async () => {
+    const file = new URL("../../../web/public/workpaper-template.xlsx", import.meta.url);
+    const noAmounts = { per_client: null, per_audit: null, tick: "" };
+    expect(await readWorkpaper(readFileSync(file))).toEqual({
+      header: { client: "", period_end: "", reference: "", title: "", objective: "" },
+      signoff: { preparer: { initials: "", date: "" }, reviewer: { initials: "", date: "" } },
+      // The formula of the first line. Without a line, a sheet isn't the template.
+      lines: [{ row: 10, description: "", source: "", ...noAmounts, difference: 0 }],
+      totals: { row: 16, ...noAmounts, difference: null },
+      trial_balance: { row: 17, reference: "", amount: null, tick: "" },
+      unreconciled: { row: 18, amount: null },
+      legend: [],
+      conclusion: { row: 26, text: "" },
+    });
+  });
+
   it("uses a formula's result, also when it is zero", async () => {
     const bytes = await saved((sheet) => {
       sheet.getCell("C13").value = { formula: "SUM(C10:C12)", result: 185500 };

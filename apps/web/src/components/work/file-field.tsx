@@ -74,6 +74,14 @@ export function FileField({ error, onChoose }: Props) {
         }}
         {...(wrong ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {})}
       />
+      {/* A file of the web app, not of the firm: it has labels only (build-template.ts). */}
+      <a
+        href="/workpaper-template.xlsx"
+        download
+        className="justify-self-start text-sm underline underline-offset-4"
+      >
+        {t("work.file.template")}
+      </a>
       {wrong && (
         <div id={`${id}-error`} role="alert" className="text-sm text-destructive">
           {wrong.issues.length === 0 ? (

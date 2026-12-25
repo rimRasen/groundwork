@@ -492,6 +492,22 @@ describe("a workpaper", () => {
     expect(lastForm?.get("file")).toMatchObject({ name: "wp.xlsx" });
   });
 
+  it("offers the empty template where a file is asked for", async () => {
+    const offered = async () => {
+      const link = await screen.findByRole("link", { name: /empty workpaper template/ });
+      expect(link).toHaveAttribute("href", "/workpaper-template.xlsx");
+      expect(link).toHaveAttribute("download");
+    };
+    const { unmount } = open("/work");
+    await user.click(await button("Upload a workpaper"));
+    await offered();
+    unmount();
+    items = [paper()];
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    await offered();
+  });
+
   it("names every cell that doesn't fit the template", async () => {
     open("/work");
     await user.click(await button("Upload a workpaper"));
