@@ -29,6 +29,7 @@ const JUNIOR_ONLY: PgTable[] = [
   s.evidenceEvents,
   s.disputes,
   s.sharedExamples,
+  s.missedProblems,
 ];
 const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports, s.numberQuestions];
 
@@ -85,10 +86,12 @@ describe("a junior's own work", () => {
     }),
   );
 
-  it("is invisible to an admin, except what a dispute asks them to look at", () =>
+  it("is invisible to an admin, except reports and what a dispute asks them to look at", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);
-      expectAll(await visible(tx, f, f.people.admin, JUNIOR_ONLY), false);
+      expectAll(await visible(tx, f, f.people.admin, [s.missedProblems]), true);
+      const hidden = JUNIOR_ONLY.filter((table) => table !== s.missedProblems);
+      expectAll(await visible(tx, f, f.people.admin, hidden), false);
       await dispute(tx, f);
       const disputed: PgTable[] = [s.disputes, s.findings, s.workItemRevisions];
       expectAll(await visible(tx, f, f.people.admin, disputed), true);
@@ -97,7 +100,7 @@ describe("a junior's own work", () => {
           tx,
           f,
           f.people.admin,
-          JUNIOR_ONLY.filter((t) => !disputed.includes(t)),
+          hidden.filter((t) => !disputed.includes(t)),
         ),
         false,
       );
@@ -149,6 +152,91 @@ describe("the functions about disputes", () => {
         expect(own).toEqual(NOTHING);
       }),
   );
+});
+
+describe("a report of a missed problem", () => {
+  type Who = keyof Seeded["people"];
+  /** What the database says when this person reports something about the seeded check. */
+  const report = (tx: Tx, f: Seeded, who: Who, over: object = {}) =>
+    refused(tx, { userId: f.people[who], organizationId: f.org.id }, (inner) =>
+      inner.insert(s.missedProblems).values({
+        ...{ organizationId: f.org.id, juniorId: f.people.junior, checkId: f.check.id },
+        ...{ reportedBy: f.people[who], note: "x", ...over },
+      }),
+    );
+  const NO = /row-level security/;
+  const done = (tx: Tx) => tx.update(s.checks).set({ status: "done" });
+  const submitted = (tx: Tx) => tx.update(s.workItems).set({ submittedAt: new Date() });
+
+  it("can be added by the junior once the check is done, and as themselves only", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expect(await report(tx, f, "junior")).toMatch(NO);
+      await done(tx);
+      expect(await report(tx, f, "junior")).toBe(undefined);
+      expect(await report(tx, f, "junior", { reportedBy: f.people.manager })).toMatch(NO);
+      const decided = { status: "rejected", decidedAt: new Date() };
+      expect(await report(tx, f, "junior", decided)).toMatch(NO);
+      await tx.update(s.workItemRevisions).set({ content: null });
+      expect(await report(tx, f, "junior")).toMatch(NO);
+    }));
+
+  it("can be added by their manager for shared, submitted work only", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await done(tx);
+      expect(await report(tx, f, "manager")).toMatch(NO);
+      await submitted(tx);
+      expect(await report(tx, f, "manager")).toBe(undefined);
+      await tx.delete(s.sharedExamples);
+      expect(await report(tx, f, "manager")).toMatch(NO);
+    }));
+
+  it.each(["otherJunior", "otherManager", "admin", "outsider"] as const)(
+    "can't be added by the %s, not even in their own name",
+    (who) =>
+      inRollback(async (tx) => {
+        const f = await seed(tx);
+        await done(tx);
+        await submitted(tx);
+        expect(await report(tx, f, who)).toMatch(NO);
+        expect(await report(tx, f, who, { juniorId: f.people[who] })).toMatch(NO);
+      }),
+  );
+
+  it("can be changed or deleted by nobody, and says nothing to the manager who wrote it", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      for (const who of ["junior", "manager", "admin"] as const) {
+        await as(tx, { userId: f.people[who], organizationId: f.org.id }, async () => {
+          expect(await tx.select().from(s.missedProblems)).toHaveLength(who === "manager" ? 0 : 1);
+          expect(await tx.update(s.missedProblems).set({ note: "x" }).returning()).toEqual([]);
+          expect(await tx.delete(s.missedProblems).returning()).toEqual([]);
+          expect(await tx.select().from(s.checkerExamples)).toHaveLength(who === "admin" ? 1 : 0);
+          expect(await tx.delete(s.checkerExamples).returning()).toEqual([]);
+        });
+      }
+    }));
+
+  it("opens the work to an admin of the firm, and the check to the manager it is shared with", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await done(tx);
+      const [example] = await tx.select().from(s.sharedExamples);
+      const ask = (who: Who, organizationId = f.org.id) =>
+        as(tx, { userId: f.people[who], organizationId }, async () => {
+          const [row] = await tx.execute<{ work: number; shared: number }>(sql`select
+            (select count(*)::int from app_missed_work(${f.missed.id})) as work,
+            (select count(*)::int from app_shared_check(${example?.id})) as shared`);
+          return row;
+        });
+      expect(await ask("admin")).toEqual({ work: 1, shared: 0 });
+      expect(await ask("manager")).toEqual({ work: 0, shared: 1 });
+      for (const who of ["junior", "otherJunior", "otherManager", "outsider"] as const) {
+        expect(await ask(who), who).toEqual({ work: 0, shared: 0 });
+      }
+      expect(await ask("outsider", f.otherOrg.id)).toEqual({ work: 0, shared: 0 });
+    }));
 });
 
 describe("a conversation with the mentor", () => {
@@ -237,6 +325,7 @@ describe("organizations", () => {
   const everything = [
     ...[...JUNIOR_ONLY, ...SHARED_WITH_MANAGER],
     ...[s.rules, s.clients, s.members, s.playbookDocuments, s.playbookSections],
+    s.checkerExamples,
   ];
 
   it("hides every row from another organization, whichever organization id is claimed", () =>

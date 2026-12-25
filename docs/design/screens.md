@@ -21,6 +21,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
 | Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
+| Missed problems (not drawn) | admin; the junior and a manager report from the work's page and the junior's page | M8.4 | [missed-problems.md](api/missed-problems.md) |
 | Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
 | [People](screens/people.html) | admin | M3.2 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `POST` and `DELETE /admin/assignments` |
 

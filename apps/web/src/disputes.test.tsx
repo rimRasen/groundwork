@@ -46,7 +46,7 @@ const dispute = (part: Partial<Dispute> = {}) =>
   }) as Dispute;
 const healthy = (part: Partial<Health["rules"][number]> = {}): Health["rules"][number] => ({
   ...{ id: rule.id, enabled: true, version: 3, scored: true, title: rule.title },
-  ...{ opportunities: 40, findings: 20, disputes: 6, waiting: 2, upheld: 4 },
+  ...{ opportunities: 40, findings: 20, disputes: 6, waiting: 2, upheld: 4, missed: 3 },
   ...{ falseAlarms: { rate: 0.2, range: { low: 0.092, high: 0.38 } }, hardForEveryone: true },
   ...part,
 });
@@ -202,7 +202,7 @@ describe("rule health", () => {
     const one = await row();
     expect(one.getAllByRole("cell").map((cell) => cell.textContent)).toEqual([
       ...["40", "20", "62 to decide", "4"],
-      ...["4 of 20 (20%), likely between 9% and 38%", "On"],
+      ...["4 of 20 (20%), likely between 9% and 38%", "3", "On"],
     ]);
     expect(one.getByText("Hard for everyone in November 2026")).toBeVisible();
     expect(screen.getByText(/the real share can be higher/)).toBeInTheDocument();

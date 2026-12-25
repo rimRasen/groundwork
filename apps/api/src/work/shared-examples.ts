@@ -54,6 +54,11 @@ export function listSharedExamples(db: Database, junior: Person) {
         type: workItems.type,
         title: titleOf,
         note: sharedExamples.note,
+        /** Problems a manager reported that the check had missed (M8.4). */
+        reports: sql<number>`(select count(*)::int from missed_problems p
+          join checks c on c.id = p.check_id
+          join work_item_revisions r on r.id = c.revision_id
+          where r.work_item_id = ${workItems.id} and p.reported_by is distinct from p.junior_id)`,
         sharedAt: sharedExamples.createdAt,
       })
       .from(sharedExamples)

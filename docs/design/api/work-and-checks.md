@@ -17,7 +17,7 @@ Part of [api.md](../api.md).
 | `POST /work-items/:id/check` | built | | `CheckView` | |
 | `GET /work-items/:id/check` | built | | `CheckView` of the newest check | 404 `not_checked_yet` |
 | `PUT /work-items/:id/self-review` | M5.8 | `{ looksClean, marks: [{ location, span }] }` | `{ saved: true }` | 409 `already_checked` |
-| `POST /work-items/:id/missed-problems` | M8.4, outline | `{ location, rule?, note }` | 201 `{ id }` | |
+| `GET`, `POST /work-items/:id/missed-problems` | built | [missed-problems.md](missed-problems.md) | | |
 
 - **Any `:id`:** 404 `work_item_not_found`. **Any change:** 409 `already_submitted`, and from M3.8 409 `work_item_closed`.
 - **Upload errors:** 413 `file_too_large`, 422 `not_an_xlsx_file`, 422 `not_the_template` with `issues: [{ cell?, problem, expected? }]`; `problem` is `sheet_missing`, `label_expected`, `number_expected`, `section_missing`, `no_lines` or `text_too_long`.
@@ -27,7 +27,7 @@ Part of [api.md](../api.md).
 - **`updatedAt` is the version.** Saving an email sends the `updatedAt` it is based on, as `GET` or the last `PUT` answered it. If a newer one is stored, the answer is 409 `changed_elsewhere` and nothing changes. The item is locked while this is decided, so only one of two saves in the same moment wins. It has milliseconds and goes up by at least one with every save. A new workpaper file replaces the sheet without this question.
 - Self-review can be skipped: then nothing is sent and nothing is recorded.
 
-**Who can see it:** the junior only. Never their manager. An admin sees one revision, and only when the junior disputes a finding on it.
+**Who can see it:** the junior only. Never their manager. An admin sees one revision, and only when the junior disputes a finding on it, or when the junior or a manager they share it with reports a missed problem in it.
 
 ## Checking
 

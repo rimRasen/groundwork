@@ -24,7 +24,8 @@
     "playbook": "Playbook",
     "disputes": "Disputes",
     "who": "{{name}} · {{role}}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "missed": "Missed problems"
   },
   "login": {
     "title": "Sign in",
@@ -144,9 +145,11 @@
         "title": "How to read this table",
         "counts": "Each piece of work counts once per rule, however often it was checked. Counting starts again when an edit changes what the rule checks. A new title, severity, source or guiding question keeps the counts.",
         "falseAlarms": "A false alarm is known only when a junior disputed it and an admin agreed. Others may have gone unnoticed, so the real share can be higher. A rate is shown from 5 pieces of work with a problem, with the range it is likely in.",
-        "heldBack": "When fewer than 5 juniors had a rule checked, how often it found something would say too much about one person. So that isn't shown. Disputes are, because you see each of them anyway.",
-        "off": "A rule that is off isn't checked in new work, and nothing is counted for it. Its history stays. Open conversations about it close at the next check of a changed text, without counting for or against anyone."
-      }
+        "heldBack": "When fewer than 5 juniors had a rule checked, how often it found or missed something would say too much about one person. So that isn't shown. Disputes are, because you see each of them anyway.",
+        "off": "A rule that is off isn't checked in new work, and nothing is counted for it. Its history stays. Open conversations about it close at the next check of a changed text, without counting for or against anyone.",
+        "missed": "“Missed” counts pieces of work in which someone found a problem that the rule had not, and an admin agreed. Few people look for these, so the real number is higher, and there is no rate. It counts for the version that checked the work. It never changes a junior's numbers."
+      },
+      "missed": "Missed"
     },
     "details": "The rule in detail",
     "appliesWhen": "Applies when",
@@ -372,6 +375,139 @@
       "done": "Decided: the rule “{{title}}” applies there. The junior can go on."
     }
   },
+  "missed": {
+    "about": "Problems that Groundwork didn't find and a person did. If you accept one, you write a made-up example of it. Such examples show what the checker still has to learn. Nothing here changes a junior's numbers.",
+    "who": "Groundwork doesn't tell you whose work it is or who reported it. The work is shown as it was checked, and the note as it was written, so a signature, initials, a name or the way it is written can still give it away. Judge the checker, not the person.",
+    "which": "Which reports",
+    "loading": "Loading the reports…",
+    "none": {
+      "open": "Nothing to decide at the moment.",
+      "decided": "Nothing has been decided yet.",
+      "expired": "None. Every report was decided in time, or still can be."
+    },
+    "expiredAbout": "The text of these was deleted 90 days after the work was closed, before anyone had decided. Nobody can judge them any more, and they aren't counted.",
+    "states": {
+      "rejected": "Nothing was missed",
+      "example_added": "Example added",
+      "found_now": "Found by now",
+      "rule_needed": "New rule needed",
+      "expired": "Never decided"
+    },
+    "quote": "“{{text}}”",
+    "rule": "Which rule does it break?",
+    "chooseRule": "Choose a rule",
+    "repeated": "These words repeat the work:",
+    "card": {
+      "noRule": "No rule named",
+      "on": "Reported on {{day}}",
+      "readRule": "Read the rule as it is now",
+      "decidedRule": "Decided as: {{title}}",
+      "neededRule": "The new rule should ask: “{{text}}”",
+      "note": "The report says:",
+      "place": "The place is marked below.",
+      "missing": "The report says that something is missing, so no place is marked."
+    },
+    "report": {
+      "open": "Report a missed problem",
+      "title": "What did Groundwork miss?",
+      "where": "Where is it?",
+      "places": {
+        "body": "In the text",
+        "subject": "In the subject",
+        "cells": "In the sheet",
+        "missing": "Something is missing"
+      },
+      "words": "Select the words",
+      "wordsAbout": "Select them with the mouse or a finger, or with Shift and the arrow keys.",
+      "marked": "Selected: “{{words}}”",
+      "nothing": "Nothing is selected yet.",
+      "wrongPlace": "This place isn't in the text that was checked. Reload the page and select it again.",
+      "cells": "Cells, such as B10, D12",
+      "wrongCells": "One of these cells isn't in the sheet.",
+      "rule": "Which rule does it break?",
+      "noRule": "I don't know, or there is none",
+      "note": "What is wrong?",
+      "noteAbout": "One or two sentences. Leave out names. The note is deleted together with the text of the work.",
+      "submit": "Send to an admin",
+      "done": "Sent. An admin will look at it."
+    },
+    "mine": {
+      "title": "Did Groundwork miss something?",
+      "about": "Tell an admin about a problem that the check didn't find. It helps to improve the check, and changes nothing in your numbers.",
+      "who": "An admin reads your note and this text, to improve the check. Groundwork doesn't tell them who you are, but a name in the text does. Your manager doesn't see it.",
+      "notYet": "You can do this when this text has been checked completely.",
+      "byMe": "You, on {{day}}",
+      "byManager": "{{name}}, your manager then, on {{day}}",
+      "byFormer": "A former manager, on {{day}}",
+      "place": "Place: {{place}}",
+      "rule": "Rule: {{title}}",
+      "textGone": "The note was deleted together with the text of this work.",
+      "states": {
+        "open": "With an admin",
+        "accepted": "Accepted: the check missed it",
+        "rejected": "Not a missed problem",
+        "expired": "Never decided"
+      }
+    },
+    "shared": {
+      "title": "Did Groundwork miss something?",
+      "about": "In work that {{name}} shares, you can report a problem that you think the check should have found. It is about the check, not about {{name}}: it changes no number.",
+      "open": "Report a missed problem in “{{title}}”",
+      "who": "An admin reads it, to improve the check. {{name}} sees it too, word for word and with your name. You won't hear what was decided, because that can say something about what the check found."
+    },
+    "example": {
+      "open": "Add an example",
+      "openFor": "Add an example: {{title}}",
+      "title": "Write a made-up example",
+      "about": "The checker is tried on it at once. If it misses the problem there too, the example is stored and the report is accepted. You can't change this later.",
+      "fictional": "Write something new that has the same problem. Change all names, amounts and clients, and don't copy sentences from the work. The example stays after the work is deleted. Groundwork refuses six words in a row, amounts from 1,000 on and the names it knows, but it can't notice everything.",
+      "client": "Client (made up; leave empty for an email to a colleague)",
+      "recipient": "Recipient (made up)",
+      "sender": "Sender (made up)",
+      "subject": "Subject",
+      "body": "Text",
+      "bodyAbout": "The whole email, with the greeting and the signature.",
+      "quote": "Which words break the rule?",
+      "quoteAbout": "Exactly as in the text above. Leave this empty if something is missing.",
+      "quoteWrong": "These words aren't in the text or the subject.",
+      "attachments": "Attachments",
+      "signed": "The audit report is already signed in this example",
+      "sheet": "Fill in the firm's workpaper template with made-up figures, and choose the file here.",
+      "cells": "Which cells break the rule? Leave this empty if something is missing",
+      "references": "Workpapers that exist in this example, such as A-1, C-2",
+      "initials": "Initials of the made-up staff, such as TR, MS",
+      "submit": "Try the checker and add it",
+      "done": "Added. The checker misses the problem in this example, so it now shows what has to get better.",
+      "doneNotApplied": "Added. The checker didn't use the rule on this example at all, and that is noted with it."
+    },
+    "foundNow": {
+      "open": "Found by now",
+      "openFor": "Found by now: {{title}}",
+      "title": "The checker finds this by now?",
+      "about": "The check missed it then, but finds such problems now. No example is stored, and it counts as missed for the version of the rule that checked this work. You can't change this later.",
+      "submit": "Yes, it finds it now",
+      "done": "Decided: it was missed then, and is found now."
+    },
+    "ruleNeeded": {
+      "open": "A new rule is needed",
+      "openFor": "A new rule is needed: {{title}}",
+      "title": "Which rule is missing?",
+      "about": "No rule asks for this yet. Your words are kept for whoever writes the rule. You can't change this later.",
+      "text": "What should the new rule ask?",
+      "hint": "In your own words, without names, amounts or sentences from the work. Up to 500 characters.",
+      "wrong": "Write something, in up to 500 characters.",
+      "submit": "Note that a rule is needed",
+      "done": "Noted: a new rule is needed. You find it under “Decided”."
+    },
+    "rejected": {
+      "open": "Nothing was missed",
+      "openFor": "Nothing was missed: {{title}}",
+      "title": "Nothing was missed here?",
+      "about": "This isn't a problem, or the check did find it. The junior reads that it wasn't a missed problem. You can't change this later.",
+      "submit": "Yes, nothing was missed",
+      "done": "Decided: nothing was missed there."
+    }
+  },
   "work": {
     "write": "Write an email",
     "upload": "Upload a workpaper",
@@ -519,7 +655,8 @@
       "stopNamed": "Stop sharing “{{title}}”",
       "stopAsk": "Stop sharing “{{title}}”?",
       "stopAbout": "Your manager can't open it any more, and your note is deleted. Your work itself stays. Your manager may already have read it.",
-      "stopped": "No longer shared. Only you can see this work now."
+      "stopped": "No longer shared. Only you can see this work now.",
+      "reports": "Your manager can report a problem in it that Groundwork missed. An admin reads the report to improve the check. You see it here, word for word, and it changes nothing in your numbers."
     },
     "mentor": {
       "title": "Mentor",
@@ -791,8 +928,10 @@
     "team": "Your manager also has a page about the whole team. It shows your labels, numbers, trends and months from this page next to those of the other juniors, and nothing more about you.",
     "sharing": {
       "title": "What you share",
-      "about": "Your manager can read this work until you stop sharing it or its text is deleted.",
-      "none": "You don't share any work. You can share something you submitted: open it under “My work”."
+      "about": "Your manager can read this work until you stop sharing it or its text is deleted. They can also report a problem that Groundwork missed in it. You see each report, word for word, on the page of the work.",
+      "none": "You don't share any work. You can share something you submitted: open it under “My work”.",
+      "reports_one": "{{count}} report about a missed problem",
+      "reports_other": "{{count}} reports about missed problems"
     },
     "name": "{{name}}, {{month}}",
     "month": "Month",
@@ -1090,6 +1229,14 @@
     "already_decided": "Another admin has decided about this in the meantime, and that counts. You find it under “Decided”.",
     "dispute_expired": "The text of this work has been deleted in the meantime, so nobody can decide about it any more.",
     "dispute_not_found": "This dispute isn't here any more. Reload the page.",
+    "missed_problem_not_found": "This report isn't here any more. Reload the page.",
+    "missed_problem_expired": "The text of this work has been deleted in the meantime, so nobody can decide about it any more.",
+    "not_checked_yet": "This text hasn't been checked completely yet, so nothing can have been missed. Wait for the check, then try again.",
+    "example_not_found": "This work isn't shared with you any more.",
+    "copied_from_work": "Nothing was stored, because this repeats the work it is about. Change the words listed above.",
+    "checker_finds_it": "Nothing was stored, because the checker finds the problem in this example already. Change the example so that it comes closer to what was missed. If the checker has become better since, close this and choose “Found by now”.",
+    "checker_unavailable": "Nothing was stored, because the checker didn't answer, so nobody knows whether it fails this example. Try again in a moment.",
+    "example_not_checkable": "Nothing was stored, because the checker can't tell whether this rule applies to the example. If it is about cross-references, name the workpapers that exist.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."
   },

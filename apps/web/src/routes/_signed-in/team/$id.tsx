@@ -5,6 +5,7 @@ import { ApiError } from "@/api";
 import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
 import { juniorQuery, juniorsQuery, monthSearch } from "@/components/manager-view/queries";
+import { ReportShared } from "@/components/missed/report-shared";
 import { PageTitle } from "@/components/page-title";
 import { AnswerQuestions } from "@/components/questions/answer";
 import { onlyFor } from "@/session";
@@ -21,7 +22,7 @@ function JuniorPage() {
   const { id } = Route.useParams();
   const { month } = Route.useSearch();
   const query = juniorQuery(id, month);
-  const { error } = useQuery(query);
+  const { data: view, error } = useQuery(query);
   const { data: juniors } = useQuery(juniorsQuery);
   const isGone = error instanceof ApiError && error.code === "junior_not_found";
   // From the list, so the heading stays while another month is read.
@@ -59,6 +60,7 @@ function JuniorPage() {
           )}
         </MonthOf>
       )}
+      {view && !isGone && <ReportShared name={view.junior.name} examples={view.sharedExamples} />}
     </div>
   );
 }

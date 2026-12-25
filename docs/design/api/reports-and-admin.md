@@ -80,7 +80,7 @@ draft → shared → commented → final. Nothing goes back to a draft.
 | `GET /admin/disputes` | built | `?status=open` (default), `decided` or `expired`; `?limit=` up to 100; `?after=` an id | `{ items: [Dispute], next }` | |
 | `PUT /admin/disputes/:id` | built | `{ decision: "upheld" or "rejected" }` | `{ id, status }` | 404 `dispute_not_found`; 409 `already_decided`, `dispute_expired` |
 | `GET /admin/rules/health` | built | | `{ month, rules: [RuleHealth] }` | |
-| `GET /admin/missed-problems`, `PUT /admin/missed-problems/:id` | M8.4 | | **paged.** Reports of problems the checker missed, and the decision | |
+| `GET /admin/missed-problems`, `PUT /admin/missed-problems/:id` | built | | reports of problems the checker missed, and the decision: [missed-problems.md](missed-problems.md) | |
 | `POST /admin/playbook/imports`, `GET /admin/playbook/imports/:id` | M8.1 | | upload a document; the proposed rules with their passage | |
 | `PUT /admin/playbook/proposals/:id` | M8.2 | | edit, approve or reject a proposal | |
 | `POST /admin/playbook/rules/test` | M8.2 | | run a rule on its own good and bad example | |
@@ -98,6 +98,7 @@ RuleHealth = {
   id, enabled, version, scored, title,
   opportunities, findings,                      // both null below 5 juniors
   disputes, waiting, upheld,
+  missed,                                       // null below 5 juniors
   falseAlarms: { rate, range } | null, hardForEveryone
 }
 ```
@@ -119,4 +120,5 @@ Once, for good. Everything happens in one transaction. Of two admins at the same
 - **Which versions:** those that check the same as the newest. An edit of the title, severity, source or guiding questions keeps the counts, any other starts again.
 - **Fewer than 5 juniors:** `opportunities`, `findings` and the rate are null. They would be close to one person's error rate. Disputes are always there: an admin sees each one anyway.
 - **`falseAlarms`** is upheld disputes out of findings, from 5 findings on, with the range it is likely in. It is what is *known*: a false alarm nobody disputed isn't in it.
+- **`missed`:** [missed-problems.md](missed-problems.md#rule-health).
 - `hardForEveryone` is about `month`, the last finished one, as in `GET /playbook/hard-for-everyone`.
