@@ -1,0 +1,16 @@
+# 3 · Junior: a workpaper
+
+Sign in as `omar@quillmont.example`. The files are in `data/labelled/workpapers/`. About 5 minutes.
+
+| | Do | Expected |
+|---|---|---|
+| 1 | "Upload a workpaper", choose any file that isn't a real `.xlsx` | A sentence at the field that says what to do. The dialog stays open |
+| 2 | Choose `W10.xlsx` for TWB-FY26, "Upload" | The sheet, read-only, with the hint to change it in your spreadsheet |
+| 3 | "Check my work" | Cells B11, B12 and F12 marked and numbered, three conversations |
+| 4 | Choose cell F12, with the mouse or with the arrow keys and Enter | Its conversation is open |
+| 5 | "Another hint" twice in the first one | A question, then section 3.3 of the standard. Not the answer |
+| 6 | "Upload a new version", choose `W05.xlsx` (the corrected sheet) | "This is the new version." No marks. Each conversation says that it was in the version before |
+| 7 | "Check my work" | Three times "Fixed", "0 open" |
+| 8 | "Submit" | Locked, and no button for a new version any more |
+
+**Run on 25 December 2026:** passes. In step 6 every conversation said "You changed this place", also with another file in which that wasn't true; fixed. Step 4 was run with the mouse; `look-first.spec.ts` marks cells with the keyboard. Open: there is nowhere to get the template (known issue 3), and another reference replaces the sheet without a word (13).

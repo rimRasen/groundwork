@@ -139,7 +139,7 @@ test("a draft that is deleted leaves a line that both read", async ({ page, brow
   await page.goto("/reports");
   await page.getByRole("button", { name: "Make a report" }).click();
   const dialog = page.getByRole("dialog");
-  // Other months than in the test above: there can be only one report for the same ones.
+  // Other months than in the test above, whose report is still there.
   const from = dialog.getByLabel("From");
   await from.selectOption(await dialog.getByLabel("To").inputValue());
   await dialog.getByRole("button", { name: "Make the draft" }).click();

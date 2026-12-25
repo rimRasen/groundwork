@@ -1,0 +1,28 @@
+# 2 · Junior: an email
+
+Sign in as `lena@quillmont.example`. About 10 minutes.
+
+**The text** (three problems; with saved answers the AI part of its check doesn't work): engagement TWB-FY26, name Ben Clarke, subject `Bank statements`, message:
+
+> Dear Ben,
+>
+> Thx for your help. Northgate Logistics sent theirs last week.
+>
+> Could you send the December 2026 statements for the savings account by Friday 15 January?
+>
+> *(signature and confidentiality notice as in `data/labelled/emails/E26.yaml`)*
+
+| | Do | Expected |
+|---|---|---|
+| 1 | "Write an email", choose the engagement, fill it in | "Saved" by itself. A reload keeps everything |
+| 2 | "Mark places", choose the sentence about Northgate, "Check with my mark" | Marks in the text with numbers, "3 open" in the mentor panel, never what is wrong. What you spotted is compared only after a complete check |
+| 3 | Choose a mark. At phone width: then "Go to conversation 3" at the top | Its conversation is open and in sight |
+| 4 | Change "Thx" to "Thank you" | The mark goes away. "You changed this place. Check again to see if it works now." |
+| 5 | "Submit" | The dialog says how many places are still marked, and that you can't change it afterwards. "Cancel" |
+| 6 | Correct the rest, "Check my work" | "Fixed" at each conversation, "0 open" |
+| 7 | "Submit" twice | "Submitted … It can't be changed any more." Help can still be read |
+| 8 | "Share as an example" | It shows what the manager will see before anything is shared |
+
+For a complete check, copy the whole of `data/labelled/emails/E19.yaml` (with the empty last line): step 2 then says "You spotted 1 of 2.", and one place is marked "Not sure".
+
+**Run on 25 December 2026:** passes. Steps 3 and 5 failed at first (nothing led to the conversation on a phone, the dialog was silent) and were fixed. Open: known issues 5, 8, 9, 11, 12.

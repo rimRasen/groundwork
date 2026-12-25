@@ -38,6 +38,10 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 - **Always there**, below a dotted line: "Short on time: show me the fix" and "I think this is wrong". Also on waiting conversations.
 - **The next step says what it is.** "Another hint" for levels 1 and 2, "Show me a worked example" for level 3, so nobody sees the answer by accident.
 - **The first time a rule comes up** (D-030), two equal buttons take the place of "Another hint": "Think it through" and "Show me an example", under one sentence that says that no manager or admin sees the choice.
+- **After the worked example** the panel says that the work still has to be changed and checked again, as long as the place is as it was.
+- **After a new version of a workpaper** nobody knows which cells are different, so a conversation says that it was in the version before, not that the junior changed that place.
+- **On a phone** choosing a mark doesn't move the page, because somebody may be typing. "Go to conversation 2" in the bar that stays in sight leads there.
+- **Before submitting,** the dialog says how many places are still marked. It doesn't hold anything back.
 - **Replies written by AI say so.** Everything else is prepared text.
 
 | State | What the junior sees |
@@ -137,6 +141,7 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - **One report for both.** The junior and their managers read the same component. The steps, the comment boxes and the print button stand outside of it.
 - **Order:** state, what must be known before the numbers, all skills, strengths, needs support, how to read it, what it can't tell. A comment stands at the part it is about.
 - **No chart and no folded text**, so paper has everything. The months are one link away.
+- **What only the junior can do** (ask about a number, comment, "I'm done") is below the report, and a line above it says so and leads there. "What my manager sees" has such a link for asking about a number too.
 - **Before each step** a dialog says what happens, who reads what, and that there is no way back. Groundwork sends no message, and the dialog says that too.
 - **When it can become final** (D-030): the manager sees whether the junior is done, and otherwise from when it is possible. The junior sees the same moment: "Your comments are saved. The report stays open until you press "I'm done", or until …". The button is quiet, says that pressing it is up to them, and is off while comments aren't saved. After the 7 days it isn't offered any more. Nothing says that somebody waits.
 - **A question without an answer** says when it was asked and until when it holds the report back; on a final report, that it wasn't answered.
