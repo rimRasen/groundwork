@@ -19,6 +19,7 @@ import { ExerciseLabel } from "./exercise-label";
 import {
   type Decision,
   type Exercise,
+  nameOfExercise,
   type Review,
   type ReviewStep,
   titleOf,
@@ -37,7 +38,7 @@ export function ReviewPage({ exercise }: { exercise: Exercise }) {
   const step = useReviewStep(id);
   const start = () =>
     step.mutate(() => answer(api.exercises[":id"].reviews.$post({ param: { id } })));
-  const title = titleOf(exercise);
+  const title = nameOfExercise(t, { id, type: exercise.work.type, title: titleOf(exercise) });
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
@@ -57,7 +58,7 @@ export function ReviewPage({ exercise }: { exercise: Exercise }) {
         <Open key={review.id} exercise={exercise} review={review} step={step} />
       )}
       <p className="text-sm text-muted-foreground">
-        {t(`work.kinds.${exercise.work.type}`)} · {engagement}
+        {t("work.engagement")}: {engagement}
       </p>
     </div>
   );

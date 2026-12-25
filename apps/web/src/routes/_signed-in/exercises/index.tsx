@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ExerciseLabel } from "@/components/exercises/exercise-label";
-import { exercisesQuery } from "@/components/exercises/exercises";
+import { exercisesQuery, nameOfExercise } from "@/components/exercises/exercises";
 import { JudgmentNote } from "@/components/exercises/judgment-note";
 import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
@@ -40,7 +40,6 @@ function ExercisesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>{t("exercises.draft")}</TableHead>
-              <TableHead>{t("work.kind")}</TableHead>
               <TableHead>{t("work.state")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -53,10 +52,9 @@ function ExercisesPage() {
                     params={{ id }}
                     className="underline underline-offset-4"
                   >
-                    {title}
+                    {nameOfExercise(t, { id, type, title })}
                   </Link>
                 </TableHead>
-                <TableCell>{t(`work.kinds.${type}`)}</TableCell>
                 <TableCell>
                   <Badge variant="outline">{t(`exercises.states.${state}`)}</Badge>
                 </TableCell>

@@ -2,7 +2,7 @@
  * and every kind of result (M15.2). The real API takes part in e2e/exercises.spec.ts. */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Exercise, Problem, Review } from "./components/exercises/exercises";
@@ -86,7 +86,11 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (path === "/me/judgment") return Response.json(judgment);
   if (path === "/exercises") {
     const draft = { id: "X1", type: "email", title: "The list", engagement: "TWB-FY26" };
-    return Response.json({ drafts: [{ ...draft, state: "finished", finishedAt: null }] });
+    const rest = { state: "finished", finishedAt: null };
+    const sheets = ["XW07", "XW10"].map((id) => ({
+      ...{ id, type: "workpaper", title: "Payables", engagement: "TWB-FY26", ...rest },
+    }));
+    return Response.json({ drafts: [{ ...draft, ...rest }, ...sheets] });
   }
   if (path === "/exercises/X1") return Response.json(exercise);
   if (method !== "GET") {
@@ -316,9 +320,22 @@ describe("the list", () => {
     expect(screen.getByText(/^Only you can see what you do here/)).toBeVisible();
   });
 
+  it("tells drafts with the same title apart, by a number that says nothing else", async () => {
+    await visit("/exercises");
+    const links = (await screen.findAllByRole("rowheader")).map(
+      (row) => within(row).getByRole("link").textContent,
+    );
+    expect(links).toEqual(["Email 1: The list", "Workpaper 7: Payables", "Workpaper 10: Payables"]);
+    cleanup();
+    // The same number on its own page, so that it can be found again.
+    await open(null);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Email 1: The list");
+    expect(document.title).toBe("Email 1: The list · Groundwork");
+  });
+
   it("has no numbers before that", async () => {
     await visit("/exercises");
-    expect(await screen.findByRole("link", { name: "The list" })).toBeVisible();
+    expect(await screen.findByRole("link", { name: "Email 1: The list" })).toBeVisible();
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
   });
 });

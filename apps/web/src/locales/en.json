@@ -986,6 +986,7 @@
   "exercises": {
     "about": "Emails and workpapers as an AI would write them. Some have problems planted in them, and some are fine. Read one as if it were about to go out, mark what looks wrong, and decide what to do with it.",
     "label": "Exercise · written by AI",
+    "name": "{{kind}} {{number}}: {{title}}",
     "private": "Only you can see what you do here, not even your manager. It doesn't count for your skills or in any report, and is kept until your account is deleted.",
     "loading": "Loading the exercises…",
     "judgment": {
