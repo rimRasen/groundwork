@@ -37,7 +37,7 @@ A review of our own app, run in December 2026. Groundwork runs on one computer w
 | Guessing passwords | 3 tries per 10 seconds and address when `APP_ENV=prod`, for signing in and for the current password when changing it. Before, never | `people.test.ts`, `own-password.test.ts` | fixed; off for local use |
 | An admin knows the first password | Until the person chose their own, every route is refused, also a new one (D-031) | `own-password.test.ts` calls every route | fixed |
 | An admin sets a new first password | Own firm only, never their own. It ends all sessions, and the person must choose again | `own-password.test.ts` | known limit: the admin can sign in with it once, choose a password and read what is private. The person notices, because theirs no longer works. Nothing records it. The same goes for a new account until its owner first signs in |
-| Password hashes in the log | The sign-in library printed failed queries with their values. Now the API logs them, without | `own-password.test.ts` | fixed (D-031) |
+| Password hashes in the log | The sign-in library printed failed queries with their values. Now the API logs them, without | `own-password.test.ts` | fixed (D-031). Known limit: when the database fails while a session is read, the library still logs that query with the session's token |
 | The demo password | Seeding refuses `APP_ENV=prod` | `seed-refuses-production.test.ts` | pass |
 | Who can reach the app | API and database answer this computer only, except the API in production. Before, the whole network could, with passwords from this repository | `src/config.test.ts`; the port in `docker-compose.yml` has no test | fixed |
 
