@@ -64,7 +64,12 @@ async function pretendApi(input: RequestInfo | URL): Promise<Response> {
   const about = { month: chosen ?? team.month };
   if (page === "/me") {
     const user = { id: "me", name: "Maya", email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role: "manager" });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "manager",
+      textGoesTo: [],
+    });
   }
   if (page === "/team/overview") return Response.json({ ...team, ...about });
   if (page === "/playbook/hard-for-everyone") return Response.json({ ...about, rules: hard });

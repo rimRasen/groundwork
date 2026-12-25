@@ -48,7 +48,12 @@ const isTold = (one: { opportunities: number; problems: number | null }) =>
   (one.problems === null) === one.opportunities < 5;
 const Skill = z.strictObject({
   skill: z.strictObject({ id: z.string(), area: z.string(), name: z.string() }),
-  ...{ opportunities: Count, problems: Count.nullable(), rate: z.number().nullable(), range: Range },
+  ...{
+    opportunities: Count,
+    problems: Count.nullable(),
+    rate: z.number().nullable(),
+    range: Range,
+  },
   label: z.enum([
     ...(["strong", "strong_or_developing", "developing", "developing_or_needs_work"] as const),
     ...(["needs_work", "early_signal", "not_enough_evidence"] as const),

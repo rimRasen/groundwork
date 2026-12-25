@@ -52,7 +52,12 @@ async function pretendApi(input: RequestInfo | URL): Promise<Response> {
   const path = String(input).replace(/^\/api/, "");
   if (path === "/me") {
     const user = { id: "lena", name: "Lena", email: "lena@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/me/progress") return respond();
   if (path === "/me/lasting") return Response.json({ lasting });

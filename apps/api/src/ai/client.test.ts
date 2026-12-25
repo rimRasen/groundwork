@@ -6,10 +6,12 @@ import {
   AiUnavailableError,
   type CallRecord,
   createAiClient,
+  createAiClientFromSettings,
   type GenerateRequest,
 } from "./client.js";
 import type { ConfiguredProvider } from "./providers.js";
 import { CassetteMissingError, type LlmMode } from "./record-replay.js";
+import { loadAiSettings } from "./settings.js";
 import { answer, apiError } from "./test-helpers.js";
 
 const Verdict = z.object({ violated: z.boolean(), quote: z.string() });
@@ -211,6 +213,29 @@ describe("createAiClient: retries", () => {
     const model = flaky(apiError(400));
     await expect(retrying([provider("gemini", model)]).generate(request)).rejects.toThrow();
     expect(model.doGenerateCalls).toHaveLength(1);
+  });
+});
+
+describe("createAiClient: who gets the text", () => {
+  const GEMINI = { GEMINI_API_KEY: "test-key", GEMINI_MODEL: "gemini-test" };
+  const OLLAMA = { OLLAMA_MODEL: "qwen-test" };
+  it.each([
+    ["Google, with Gemini live", { LLM_MODE: "live", ...GEMINI }, ["Google"]],
+    ["nobody, while answers are replayed", { LLM_MODE: "replay", ...GEMINI }, []],
+    ["nobody by default", GEMINI, []],
+    ["nobody without a key: Gemini is never called", { LLM_MODE: "live" }, []],
+    [
+      "nobody with a model of our own",
+      { LLM_MODE: "live", LLM_PROVIDERS: "ollama", ...OLLAMA },
+      [],
+    ],
+    [
+      "Google, also when it is only asked second",
+      { LLM_MODE: "live", LLM_PROVIDERS: "ollama,gemini", ...OLLAMA, ...GEMINI },
+      ["Google"],
+    ],
+  ])("%s", (_name, env, companies) => {
+    expect(createAiClientFromSettings(loadAiSettings(env)).textGoesTo).toEqual(companies);
   });
 });
 

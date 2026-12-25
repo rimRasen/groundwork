@@ -69,7 +69,10 @@ export function createApp(deps: AppDeps) {
       return c.json({});
     })
     .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
-    .get("/me", signedIn(auth), (c) => c.json(c.var.person))
+    // With who gets the text of work (docs/responsible-use.md), so that every page can say it.
+    .get("/me", signedIn(auth), (c) =>
+      c.json({ ...c.var.person, textGoesTo: [...(ai.textGoesTo ?? [])] }),
+    )
     .get("/admin/users", admin, async (c) => c.json({ users: await listPeople(db, c.var.person) }))
     .post("/admin/users", admin, body(NewPerson), async (c) =>
       c.json(await addPerson(db, c.var.person, c.req.valid("json")), 201),

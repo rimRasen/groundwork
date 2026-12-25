@@ -112,9 +112,7 @@ export function toldEstimate(
   return {
     ...tellNumbers(estimate, isTellable(period)),
     trend: { label: trend.label, now: periodOf(trend.now), before: periodOf(trend.before) },
-    months: months.map((one) =>
-      tellNumbers(one, isTellable({ from: one.month, to: one.month })),
-    ),
+    months: months.map((one) => tellNumbers(one, isTellable({ from: one.month, to: one.month }))),
   };
 }
 export type ToldEstimate = ReturnType<typeof toldEstimate>;

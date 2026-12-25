@@ -93,7 +93,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (other) return other();
   if (path === "/me") {
     const user = { id: "me", name: role, email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Quillmont & Ashe" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Quillmont & Ashe" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/team/juniors") {
     return Response.json({ juniors: [view.junior, { id: "tom", name: "Tom Hale" }] });
@@ -283,7 +288,11 @@ describe("a report", () => {
 
   it("says why a number is left out, and still what it means", async () => {
     const hidden = { opportunities: 83, problems: null, rate: null, range: null } as const;
-    const change = { label: "improving", before: null, now: BY_CHANGE.change?.now ?? null } as const;
+    const change = {
+      label: "improving",
+      before: null,
+      now: BY_CHANGE.change?.now ?? null,
+    } as const;
     report = {
       ...report,
       skills: [estimate(TICKS, { ...hidden, label: "developing" })],

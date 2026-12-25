@@ -31,10 +31,7 @@ export function tellablePeriods(months: readonly Amount[]) {
   }
   return ({ from, to }: { from: Month; to: Month }): boolean => {
     const isIn = (month: Month) => month >= from && month <= to;
-    const total = months.reduce(
-      (sum, one) => sum + (isIn(one.month) ? one.opportunities : 0),
-      0,
-    );
+    const total = months.reduce((sum, one) => sum + (isIn(one.month) ? one.opportunities : 0), 0);
     return (
       total >= MIN_OPPORTUNITIES &&
       !open.some(isIn) &&

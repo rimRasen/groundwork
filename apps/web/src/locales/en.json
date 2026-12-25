@@ -43,7 +43,7 @@
     "role": "Role",
     "actions": "Delete",
     "you": "You",
-    "privacy": "You see names and who manages whom, never anyone's skills or work.",
+    "privacy": "You see names, email addresses and who manages whom, but nobody's skills. You read a piece of work only when it is under “Disputes” or “Missed problems”, and Groundwork doesn't say there whose it is.",
     "add": {
       "open": "Add a person",
       "title": "Add a person",
@@ -455,7 +455,7 @@
       "title": "Did Groundwork miss something?",
       "about": "In work that {{name}} shares, you can report a problem that you think the check should have found. It is about the check, not about {{name}}: it changes no number.",
       "open": "Report a missed problem in “{{title}}”",
-      "who": "An admin reads it, to improve the check. {{name}} sees it too, word for word and with your name. You won't hear what was decided, because that can say something about what the check found."
+      "who": "An admin reads it together with this work, to improve the check. {{name}} sees it too, word for word and with your name. You won't hear what was decided, because that can say something about what the check found."
     },
     "example": {
       "open": "Add an example",
@@ -520,7 +520,7 @@
     "engagement": "Engagement",
     "state": "State",
     "changed": "Last changed",
-    "privacy": "Only you can see this list and what is in it, except submitted work that you choose to share. The text is deleted 90 days after an item is closed.",
+    "privacy": "In Groundwork, only you can see this list and what is in it, with two exceptions. Your manager can read submitted work that you share. An admin reads a text when you dispute something in it, or when you or your manager report a problem that Groundwork missed. Work closes by itself after 90 days without any activity, and its text is deleted 90 days later.",
     "kinds": {
       "email": "Email",
       "workpaper": "Workpaper"
@@ -630,6 +630,10 @@
         "unsure": "? Not sure"
       }
     },
+    "sentTo": {
+      "check": "When you check or submit this, an AI service of {{company}} reads the whole text, with the names and amounts in it.",
+      "mentor": "What you write here goes to an AI service of {{company}}, with the words in your work that it is about."
+    },
     "submit": {
       "title": {
         "email": "Submit this email?",
@@ -642,7 +646,7 @@
     },
     "share": {
       "title": "Sharing",
-      "private": "Only you can see this work. If you are happy with it, you can show it to your manager.",
+      "private": "Your manager can't see this work. If you are happy with it, you can show it to them.",
       "open": "Share as an example",
       "ask": "Share this with your manager?",
       "about": "Whoever is your manager can read it for as long as you share it. You don't have to share anything.",
@@ -652,7 +656,7 @@
       "preview": "What your manager will see",
       "shown": "The text exactly as you submitted it, and your note. Problems that are still in it can be seen too, but Groundwork doesn't point them out.",
       "notShown": "Not shown: earlier versions, what the check found, your conversations with the mentor, whether another AI tool helped you, or the day you submitted it.",
-      "ends": "It ends when you stop sharing, or when the text of this work is deleted, 90 days after it is closed. Your note is deleted with it. Sharing doesn't keep the text any longer.",
+      "ends": "It ends when you stop sharing, or when the text of this work is deleted, about 180 days after the last activity. Your note is deleted with it. Sharing doesn't keep the text any longer.",
       "submit": "Share with my manager",
       "done": "Shared. Your manager can read it now.",
       "shared": "Your manager can read this work and your note, until you stop sharing or its text is deleted.",
@@ -661,8 +665,8 @@
       "stopNamed": "Stop sharing “{{title}}”",
       "stopAsk": "Stop sharing “{{title}}”?",
       "stopAbout": "Your manager can't open it any more, and your note is deleted. Your work itself stays. Your manager may already have read it.",
-      "stopped": "No longer shared. Only you can see this work now.",
-      "reports": "Your manager can report a problem in it that Groundwork missed. An admin reads the report to improve the check. You see it here, word for word, and it changes nothing in your numbers."
+      "stopped": "No longer shared. Your manager can't open this work any more.",
+      "reports": "Your manager can report a problem in it that Groundwork missed. An admin then reads the report and this whole text, to improve the check. They aren't told who you are, but a signature in the text can show it. You see the report here, word for word, and it changes nothing in your numbers."
     },
     "mentor": {
       "title": "Mentor",
@@ -1150,7 +1154,7 @@
     "team": "Your manager also has a page about the whole team. It shows your labels, numbers, trends and months from this page next to those of the other juniors, and nothing more about you.",
     "sharing": {
       "title": "What you share",
-      "about": "Your manager can read this work until you stop sharing it or its text is deleted. They can also report a problem that Groundwork missed in it. You see each report, word for word, on the page of the work.",
+      "about": "Your manager can read this work until you stop sharing it or its text is deleted. They can also report a problem that Groundwork missed in it. An admin then reads the report and the whole text, without being told whose it is. You see each report, word for word, on the page of the work.",
       "none": "You don't share any work. You can share something you submitted: open it under “My work”.",
       "reports_one": "{{count}} report about a missed problem",
       "reports_other": "{{count}} reports about missed problems"
