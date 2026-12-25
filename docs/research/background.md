@@ -14,6 +14,8 @@ The details are in these parts. The short version below is enough for most work.
 | [EU AI Act](background/7-eu-ai-act.md) | 7. EU AI Act |
 | [Every claim checked](background/claims.md) | Every claim in PROJECT_REPORT section 2 · Not verified |
 
+Whether the playbook, the exercises, the coaching and the manager side match professional practice is in a document of its own: [practice.md](practice.md).
+
 ## The short version
 
 1. The closest study supports "do not hand over the answer", but only as **protection**. The hint-giving tutor avoided the harm. It did not make students better than students with no AI.
