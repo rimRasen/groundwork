@@ -942,4 +942,22 @@ describe("marks", () => {
     expect(await screen.findByText("This version hasn't been checked yet.")).toBeVisible();
     expect(cells()).toEqual([]);
   });
+
+  it("of an earlier version of a sheet: nobody knows yet whether that cell was changed", async () => {
+    items = [paper({ state: "draft", revision: 2 })];
+    const said = { id: "said", author: "mentor", level: 0, source: "template" } as const;
+    checked = checkOf([finding({ location: "wp.lines", span: { cells: ["B10"] } })], {
+      threads: [
+        {
+          ...{ id: "thread", state: "open", kind: "problem", level: 0, nextLevel: 1 },
+          ...{ exampleFirst: false, pending: false, outcome: null, dispute: null },
+          ...{ section: null, rule: null },
+          messages: [{ ...said, text: "Take another look.", createdAt: NOW.toISOString() }],
+        },
+      ],
+    });
+    open("/work/paper");
+    expect(await screen.findByText(/^This was in the version before\./)).toBeVisible();
+    expect(screen.queryByText(/You changed this place/)).toBeNull();
+  });
 });

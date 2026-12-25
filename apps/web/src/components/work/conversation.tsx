@@ -29,6 +29,8 @@ type Props = {
   isFound: boolean;
   /** It was found, and then the junior changed that place. */
   isChanged: boolean;
+  /** Not only that place: the whole work was replaced. */
+  isReplaced?: boolean | undefined;
   check: Check;
   /** Folds or unfolds it. */
   onToggle: () => void;
@@ -160,7 +162,9 @@ export function Conversation(props: Props) {
           )}
         </>
       )}
-      {isChanged && (isOpen || isUnfolded) && <p>{t("work.mentor.changed")}</p>}
+      {isChanged && (isOpen || isUnfolded) && (
+        <p>{t(props.isReplaced ? "work.mentor.replaced" : "work.mentor.changed")}</p>
+      )}
       {isUnfolded && tag === "shown" && !isChanged && !check.isLocked && (
         <p>{t("work.mentor.yourTurn")}</p>
       )}

@@ -20,6 +20,8 @@ export type Work = {
   goTo: (findingId: string) => void;
   /** Only brings it into sight. */
   show: (findingId: string) => void;
+  /** The whole work was replaced since the check, so nobody knows which places are different. */
+  isReplaced?: boolean;
 };
 
 /** The junior still has to change the text, or has to check whether the change works. */
@@ -143,6 +145,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
                 isUnfolded={id === unfolded}
                 isFound={isFound(id)}
                 isChanged={isFound(id) && !mark && needsChange(thread)}
+                isReplaced={work.isReplaced}
                 check={check}
                 onToggle={() => {
                   conversations.choose(id === unfolded ? null : id);

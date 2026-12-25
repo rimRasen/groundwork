@@ -106,6 +106,7 @@ export function WorkpaperPage({
             return nameOf([...new Set(cells)]);
           },
           marked: marks,
+          isReplaced: isOld,
           goTo: (id) => cellOf(id)?.focus(),
           show: (id) => cellOf(id)?.scrollIntoView?.({ block: "nearest", inline: "nearest" }),
         },

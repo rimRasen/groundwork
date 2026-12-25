@@ -683,6 +683,7 @@
       "morePlaces_other": "{{place}} and {{count}} more places",
       "goTo": "Go to this place",
       "changed": "You changed this place. Check again to see if it works now.",
+      "replaced": "This was in the version before. Check the new one to see if it works now.",
       "yourTurn": "Now change your work, then check it again.",
       "again": "Looking at this again…",
       "waits": "This one opens when one above is done.",
