@@ -36,7 +36,7 @@ A rate needs at least 5 answers. It always has its counts and its 90% likely ran
 - **A fall from before to after isn't proof either.** Juniors also learn from practice, colleagues and time. The simulated fast learner falls from 42% to 15% after six weeks although coaching changes nothing for them. Showing cause would need a trial that closes some problems differently by chance.
 - **After 2 and 6 weeks, the first coaching is rarely the only one.** In the simulation below, 9 in 10 problems were coached again before their 6-week check. So differences between outcomes, clear at the next opportunity, are nearly gone by then. "Not coached again in between" shows a single coaching's effect, but looks too good with real people: whoever failed early is missing from it.
 - **The range is about these juniors' work, not about juniors in general.** It assumes that the checks are independent. Many checks from one person aren't independent evidence about people: 200 checks of 2 juniors say a lot about those 2 and little about a third. That is why every row says how many juniors it rests on.
-- **Many rows, some misses.** About 1 range in 10 doesn't contain the truth. With 26 rules and 3 follow-ups, several rows look special by chance.
+- **Many rows, some misses.** About 1 range in 10 doesn't contain the truth. With 29 rules and 3 follow-ups, several rows look special by chance.
 - **An earlier draft can be handed in late.** Only the time of the first check is known. A draft written before the coaching but checked after it counts as a follow-up.
 
 ## Does the calculation find the truth?

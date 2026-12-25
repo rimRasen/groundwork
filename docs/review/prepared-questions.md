@@ -1,6 +1,6 @@
 # Prepared questions: the review (M5.1, D-023)
 
-**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The 34 approved questions are in `data/firm/playbook.yaml`. COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
+**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The 34 approved questions are in `data/firm/playbook.yaml`. **The questions of the three rules added later (WP-EVID-01, WP-EVID-02, WP-CONC-04; D-030) are in the playbook too, but nobody has reviewed them yet.** COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
 
 ## How to review
 1. Read only the question, not the rule. Ask: **could someone fix the work from this question alone?** If yes, it leaks: reject or rewrite it.
@@ -64,6 +64,9 @@ One or two per rule, each one sentence that ends with a question mark, at most 1
 | WP-CONC-02 Conclusion answers the objective | says whether the objective was met | What could a partner decide after reading only this part? | doesn't mention the objective, the amount or the wording | yes |
 | WP-CONC-03 Exceptions are explained | every difference explained in the conclusion | Which questions would a reviewer still have after reading this part? | doesn't say that something in the table is left out | yes |
 | | | What would a reader who skips the table believe about this balance? | names the table, not the exception; **borderline** | yes |
+| WP-EVID-01 Tested items can be found again | which items were tested, how chosen, out of how many | Could a colleague repeat exactly this test tomorrow? | doesn't mention items or a selection | *waiting* |
+| WP-EVID-02 Client reports are tested before use | whether a client's report was tested before relying on it | What does everything on this line depend on? | doesn't mention the report or a test | *waiting* |
+| WP-CONC-04 Conclusion goes no further than the work | amount and assertion covered by the recorded work | If somebody asked you to show what this sentence rests on, what would you show them? | doesn't say that something isn't covered | *waiting* |
 
 ## Where a question can't do much
 - **COMM-CONF-01 and COMM-DIS-01 need fixed wording.** No question can lead to the exact words; at best it leads to the idea. The section has the words. For COMM-CONF-01 every clearer question I tried ("What would a stranger do if this reached them by mistake?") practically quoted the notice. Leaving it without a question is reasonable.

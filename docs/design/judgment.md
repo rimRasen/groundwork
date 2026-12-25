@@ -7,7 +7,7 @@ Three numbers for a junior about their reviews of AI drafts with known problems 
 ## What counts
 
 - **The first finished review of each draft.** After it the junior knows the answer. Later reviews of the same draft change nothing, also when its text was edited in between.
-- **All of them, however old.** There are 20 drafts and each counts once, so a window of 90 days would mostly throw data away. The price: the numbers move slowly and don't show a trend.
+- **All of them, however old.** There are 27 drafts and each counts once, so a window of 90 days would mostly throw data away. The price: the numbers move slowly and don't show a trend.
 - **Ranges and limits are the skill model's** (`skill-model.md`): a 90% Wilson range, and no rate below 5. Below that the page gives the count only. "Clearly more" means what it means for a trend: 10 points or more, and 95% certain.
 
 ## The three numbers
@@ -24,7 +24,7 @@ Three numbers for a junior about their reviews of AI drafts with known problems 
 |---|---|---|
 | marks | 100%, if it is their only mark | the fewer marks someone makes, the worse one looks; no marks, no number |
 | places that were fine | under 1% | depends on how long a draft is and what a "place" is, and flagging a lot still looks small |
-| drafts with nothing wrong | 0% or 17% | clean, but there are only 6 such drafts, so a rate would need nearly all of them |
+| drafts with nothing wrong | 0% or 13% | clean, but there are only 8 such drafts, so a rate would need nearly all of them |
 | **drafts, all of them** | **10%** | nine needless marks in one draft count like one |
 
 A draft is one observation, as a workpaper is for a line-by-line rule. It answers a question that matters at work: how often would I send something back without need? Drafts with nothing wrong are in it like the others, and there every mark is a false alarm.
@@ -46,13 +46,13 @@ The first two are tested with whole reviews of the real drafts (`apps/api/test/j
 
 ### Being sure
 
-One sentence, with "Very sure" on one side and "Fairly sure" and "Not sure" on the other. A chart of certainty against results would need far more marks than 20 drafts give.
+One sentence, with "Very sure" on one side and "Fairly sure" and "Not sure" on the other. A chart of certainty against results would need far more marks than 27 drafts give.
 
 ## Can do it, but not spot it?
 
 The junior's own first drafts and the planted problems are compared **for the same rules**. A rule takes part when the junior follows it in their own work: 5 or more scored checks in the last 90 days, with a problem in at most 10% (the band "Strong"). The number is the share caught of the problems planted against those rules, from 5 problems on.
 
-It is added up over the rules because no rule is planted more than twice in the 20 drafts: with 5 needed on both sides, a comparison rule by rule could never appear. The page says how many rules, not which. A missed problem doesn't tell which rule it is about before the last hint.
+It is added up over the rules because no rule is planted more than three times in the 27 drafts: with 5 needed on both sides, a comparison rule by rule could never appear. The page says how many rules, not which. A missed problem doesn't tell which rule it is about before the last hint.
 
 It reads evidence that is there already and writes none.
 
