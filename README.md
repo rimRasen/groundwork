@@ -25,7 +25,7 @@ pnpm install
 docker compose up -d db && pnpm demo     # the first time about 2 minutes, then seconds
 ```
 
-Then open http://localhost:5173 and sign in. The password is the same for everybody: `DEMO_PASSWORD` in [`apps/api/scripts/seed.ts`](apps/api/scripts/seed.ts). All people are invented.
+Then open http://localhost:5173 and sign in. The terminal shows the password, which is the same for everybody. All people are invented.
 
 | Sign in as | Who |
 |---|---|

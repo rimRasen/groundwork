@@ -3,6 +3,7 @@
  * already there is changed or replaced: a second run, or a database somebody works in, only
  * gets what is missing. What it does with the database is passed in (database.ts).
  */
+import { DEMO_PASSWORD } from "../scripts/demo-password.js";
 import { DemoError } from "./settings.js";
 
 /** `unfinished`: a run was interrupted while it wrote the history. */
@@ -168,7 +169,7 @@ export function readyMessage({ apiPort, webPort, live, hasSampleEmail }: Ready):
     "  priya@quillmont.example      the admin, with the playbook",
     "  steady@simulated.example     a simulated junior with 6 months of progress",
     "  manager@simulated.example    the manager of five simulated juniors",
-    "The password is the same for all of them: DEMO_PASSWORD in apps/api/scripts/seed.ts",
+    `The password is the same for all of them: ${DEMO_PASSWORD}`,
     "",
     ...start,
     "",

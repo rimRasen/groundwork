@@ -1,5 +1,6 @@
 /** The order of the steps, what is skipped, and what the person reads. */
 import { describe, expect, it } from "vitest";
+import { DEMO_PASSWORD } from "../scripts/demo-password.js";
 import { type Probe, prepare, readyMessage, type Steps } from "./prepare.js";
 
 const PLAN = { apiPort: 8000, webPort: 5173, rebuildHistory: false };
@@ -134,7 +135,7 @@ describe("what the person reads at the end", () => {
     for (const who of ["lena@", "maya@", "priya@", "steady@", "manager@"]) {
       expect(text).toContain(who);
     }
-    expect(text).toContain("DEMO_PASSWORD in apps/api/scripts/seed.ts");
+    expect(text).toContain(`all of them: ${DEMO_PASSWORD}`);
   });
 
   it("names the prepared email only when it is there", () => {
