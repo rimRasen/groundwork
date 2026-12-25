@@ -18,7 +18,7 @@ function fake(changes: Partial<Steps> = {}, probes: Probe[] = []) {
     migrate: step("migrate"),
     hasFirm: async () => false,
     seedFirm: step("firm"),
-    sampleEmail: async () => "none",
+    sampleEmail: async () => "used",
     addSampleEmail: step("email"),
     history: async () => "missing",
     seedHistory: step("history"),
@@ -49,8 +49,14 @@ describe("preparing the demo", () => {
     expect(text()).toContain("--rebuild-history");
   });
 
-  it("adds nothing to work that somebody already did", async () => {
-    const { steps, done, text } = fake({ ...complete, sampleEmail: async () => "other" });
+  it("adds the prepared email again once somebody used it", async () => {
+    const { steps, done } = fake({ ...complete, sampleEmail: async () => "used" });
+    expect(await prepare(steps, PLAN)).toEqual({ hasSampleEmail: true });
+    expect(done).toEqual(["migrate", "email"]);
+  });
+
+  it("goes on without the prepared email when its junior was deleted", async () => {
+    const { steps, done, text } = fake({ ...complete, sampleEmail: async () => "no_junior" });
     expect(await prepare(steps, PLAN)).toEqual({ hasSampleEmail: false });
     expect(done).toEqual(["migrate"]);
     expect(text()).toContain("Prepared email: skipped");

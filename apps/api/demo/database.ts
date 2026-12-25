@@ -10,6 +10,7 @@ import {
   skillSnapshots,
   users,
   workItemRevisions,
+  workItems,
 } from "../src/db/schema.js";
 import { loadLabelledEmails } from "../src/labelled/format.js";
 import { createEmail } from "../src/work/work-items.js";
@@ -96,18 +97,18 @@ const juniorOf = async (owner: Database, email: string) => {
   return found && { ...found, role: "junior" as const };
 };
 
-/** `ready` only while the newest version still has the text that the saved answers are for. */
+/** Whether a draft still has, in its newest version, the text that the saved answers are for. */
 export async function sampleEmailState(owner: Database, email = JUNIOR): Promise<SampleEmail> {
   const junior = await juniorOf(owner, email);
-  if (!junior) return "other";
+  if (!junior) return "no_junior";
   const newest = await owner
     .selectDistinctOn([workItemRevisions.workItemId], { content: workItemRevisions.content })
     .from(workItemRevisions)
-    .where(eq(workItemRevisions.juniorId, junior.user.id))
+    .innerJoin(workItems, eq(workItems.id, workItemRevisions.workItemId))
+    .where(and(eq(workItems.juniorId, junior.user.id), eq(workItems.status, "draft")))
     .orderBy(workItemRevisions.workItemId, sql`${workItemRevisions.number} desc`);
-  if (newest.length === 0) return "none";
   const { content } = sampleEmail();
-  return newest.some((one) => isDeepStrictEqual(one.content, content)) ? "ready" : "other";
+  return newest.some((one) => isDeepStrictEqual(one.content, content)) ? "ready" : "used";
 }
 
 /** As the junior and through the service, like in the app. */

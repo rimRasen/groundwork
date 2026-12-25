@@ -7,8 +7,8 @@ import { DemoError } from "./settings.js";
 
 /** `unfinished`: a run was interrupted while it wrote the history. */
 export type HistoryState = "missing" | "unfinished" | "complete";
-/** `other`: she has work of her own, so nothing is added to it. */
-export type SampleEmail = "ready" | "none" | "other";
+/** `ready`: a draft with exactly that text. `used`: none, or it was changed or submitted. */
+export type SampleEmail = "ready" | "used" | "no_junior";
 /** Why the database can't be used. `waiting` can pass by itself. */
 export type Probe = "ready" | "waiting" | "refused" | "no_database";
 
@@ -49,16 +49,16 @@ export async function prepare(steps: Steps, plan: Plan): Promise<{ hasSampleEmai
     await steps.seedFirm();
   }
 
-  let email = await steps.sampleEmail();
-  if (email === "none") {
-    say("Prepared email: adding it to Lena's work.");
+  // A new draft beside what Lena has. Somebody who was shown the demo before used up the last.
+  const email = await steps.sampleEmail();
+  if (email === "used") {
+    say("Prepared email: adding it to Lena's work as a new draft.");
     await steps.addSampleEmail();
-    email = "ready";
   } else {
     say(
       email === "ready"
         ? "Prepared email: already there."
-        : "Prepared email: skipped, because Lena already has other work (or no account).",
+        : "Prepared email: skipped, because Lena has no account here.",
     );
   }
 
@@ -70,7 +70,7 @@ export async function prepare(steps: Steps, plan: Plan): Promise<{ hasSampleEmai
     say("Simulated firm: writing months of work for five juniors. This takes 1 to 2 minutes.");
     await steps.seedHistory();
   }
-  return { hasSampleEmail: email === "ready" };
+  return { hasSampleEmail: email !== "no_junior" };
 }
 
 async function refuseTakenPorts({ isPortTaken }: Steps, { apiPort, webPort }: Plan) {
@@ -153,9 +153,10 @@ export function readyMessage({ apiPort, webPort, live, hasSampleEmail }: Ready):
   const ai = live
     ? ["AI: live. What you write is sent to the model that your .env names."]
     : [
-        "AI: saved answers, no API key needed. They fit the prepared email as it is. For text you",
+        `AI: saved answers, no API key needed.${hasSampleEmail ? " They fit the prepared email as it is." : ""} For text you`,
         "write or change, Groundwork still checks the rules that need no AI, and says that part of",
-        "the check didn't work. Checking again won't complete it here.",
+        "the check didn't work. Checking again won't complete it here. The mentor gives its hints,",
+        "but can't answer what you type. Each time, “No saved LLM answer” appears below: expected.",
       ];
   return [
     "",
@@ -166,7 +167,7 @@ export function readyMessage({ apiPort, webPort, live, hasSampleEmail }: Ready):
     "  maya@quillmont.example       her manager",
     "  priya@quillmont.example      the admin, with the playbook",
     "  steady@simulated.example     a simulated junior with 6 months of progress",
-    "  manager@simulated.example    the manager of five simulated juniors, with reports",
+    "  manager@simulated.example    the manager of five simulated juniors",
     "The password is the same for all of them: DEMO_PASSWORD in apps/api/scripts/seed.ts",
     "",
     ...start,

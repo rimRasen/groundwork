@@ -73,8 +73,8 @@ it("sees whether a simulated history was finished", async () => {
 });
 
 it("prepares one email whose check is complete without a model", async () => {
-  expect(await sampleEmailState(db, "nobody@demo-test.test")).toBe("other");
-  expect(await sampleEmailState(db, JUNIOR)).toBe("none");
+  expect(await sampleEmailState(db, "nobody@demo-test.test")).toBe("no_junior");
+  expect(await sampleEmailState(db, JUNIOR)).toBe("used");
   const { id } = await addSampleEmail(db, firm.main.db, JUNIOR);
   expect(await sampleEmailState(db, JUNIOR)).toBe("ready");
 
@@ -95,11 +95,23 @@ it("prepares one email whose check is complete without a model", async () => {
   expect(found.map(({ rule }) => rule)).toEqual(["COMM-STR-05", "COMM-TONE-01"]);
 });
 
-it("leaves the junior's own work alone", async () => {
+it("counts a changed or submitted email as used, and adds a new one beside it", async () => {
   const { content } = sampleEmail();
   await db
     .update(s.workItemRevisions)
     .set({ content: { ...content, body: "Dear Hannah," } })
     .where(sql`${s.workItemRevisions.juniorId} = ${firm.ids.junior}`);
-  expect(await sampleEmailState(db, JUNIOR)).toBe("other");
+  expect(await sampleEmailState(db, JUNIOR)).toBe("used");
+  await addSampleEmail(db, firm.main.db, JUNIOR);
+  expect(await sampleEmailState(db, JUNIOR)).toBe("ready");
+  await db
+    .update(s.workItems)
+    .set({ status: "submitted", submittedAt: sql`now()` })
+    .where(eq(s.workItems.juniorId, firm.ids.junior));
+  expect(await sampleEmailState(db, JUNIOR)).toBe("used");
+  const texts = await db
+    .select({ content: s.workItemRevisions.content })
+    .from(s.workItemRevisions)
+    .where(eq(s.workItemRevisions.juniorId, firm.ids.junior));
+  expect(texts).toContainEqual({ content: { ...content, body: "Dear Hannah," } });
 });

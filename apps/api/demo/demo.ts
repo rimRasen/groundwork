@@ -5,6 +5,7 @@
  * Needs no .env and no API key. Safe to run again: what is there stays (prepare.ts).
  */
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -54,6 +55,9 @@ const isDockerRunning = () =>
 
 async function main() {
   const { values } = options();
+  // Not with Node's own option, which reports a missing file: here that is the normal case.
+  const envFile = folder("../../../.env");
+  if (existsSync(envFile)) process.loadEnvFile(envFile);
   const settings = demoSettings(process.env);
   const { ownerUrl, appUrl, apiPort, webPort, live } = settings;
   const env = settings.env as NodeJS.ProcessEnv;
