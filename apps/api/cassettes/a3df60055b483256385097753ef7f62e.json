@@ -1,6 +1,6 @@
 {
   "key": "a3df60055b483256385097753ef7f62e",
-  "recordedAt": "2026-12-25T10:03:39.982Z",
+  "recordedAt": "2026-12-25T10:15:10.547Z",
   "answeredBy": {
     "provider": "google.generative-ai",
     "modelId": "gemini-3.5-flash-lite"
@@ -24,10 +24,10 @@
     "content": [
       {
         "type": "text",
-        "text": "{\n  \"reasoning\": \"The first two sentences after the greeting clearly state the main request to send three more documents, satisfying the rule.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
+        "text": "{\n  \"reasoning\": \"The first two sentences after the greeting clearly state the main request to send three documents by a specific date.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
         "providerMetadata": {
           "google": {
-            "thoughtSignature": "EqQBCqEBAVjVB3v90nYdldLVocxLRs6FZH1kfzpJehZI6J7n8GdzZtzuP42fRvWF1y1ZhFa3ekgYy0ppINM/rLJ3TLOK26Ro1nKTcsBpjUkGN8oBVP9rqr5+1BG17L5Q7DVPuiX6bggjdVyNkwYFfm0oLGNbdGOHt0SI6LOMxpONdVIrNN7Rkzi65mZKaDvz7fHyyXVRyulBIARYcBS2DDQCX3m+K6w="
+            "thoughtSignature": "EqQBCqEBAVjVB3vWiFlIS3vEd6jMNASSh7vLrr6urc9fMrqUssQ6dQZ4g8p+w3pMY704NzMEEp5RHvvhMSiNybQq0JjTH6K3W1YY4Yc3PDZHCllB/d30Igwf2Ds+rYyUi8k0YRVuZlUDpLKx9uUsEATd4J5/LdrhWDhyElD16kER/Lkan73FLt9G2ML/5Al+3+DoQfROXxnPLqgQe9soF4l06R8QgLU="
           }
         }
       }
@@ -43,14 +43,14 @@
         "cacheRead": 0
       },
       "outputTokens": {
-        "total": 62,
-        "text": 62,
+        "total": 61,
+        "text": 61,
         "reasoning": 0
       },
       "raw": {
         "promptTokenCount": 777,
-        "candidatesTokenCount": 62,
-        "totalTokenCount": 839,
+        "candidatesTokenCount": 61,
+        "totalTokenCount": 838,
         "serviceTier": "standard",
         "promptTokensDetails": [
           {
@@ -69,8 +69,8 @@
         "safetyRatings": null,
         "usageMetadata": {
           "promptTokenCount": 777,
-          "candidatesTokenCount": 62,
-          "totalTokenCount": 839,
+          "candidatesTokenCount": 61,
+          "totalTokenCount": 838,
           "serviceTier": "standard",
           "promptTokensDetails": [
             {
@@ -84,14 +84,14 @@
       }
     },
     "response": {
-      "id": "fT8ua8SfHNWFkdUP9rqf6Ag",
+      "id": "MEIua8jsF-jU7M8Pio-UwQk",
       "headers": {
         "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
         "content-encoding": "gzip",
         "content-type": "application/json; charset=UTF-8",
-        "date": "Fri, 25 Dec 2026 10:03:42 GMT",
+        "date": "Fri, 25 Dec 2026 10:15:12 GMT",
         "server": "scaffolding on HTTPServer2",
-        "server-timing": "gfet4t7; dur=903",
+        "server-timing": "gfet4t7; dur=560",
         "transfer-encoding": "chunked",
         "vary": "Origin, X-Origin, Referer",
         "x-content-type-options": "nosniff",
@@ -105,8 +105,8 @@
             "content": {
               "parts": [
                 {
-                  "text": "{\n  \"reasoning\": \"The first two sentences after the greeting clearly state the main request to send three more documents, satisfying the rule.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
-                  "thoughtSignature": "EqQBCqEBAVjVB3v90nYdldLVocxLRs6FZH1kfzpJehZI6J7n8GdzZtzuP42fRvWF1y1ZhFa3ekgYy0ppINM/rLJ3TLOK26Ro1nKTcsBpjUkGN8oBVP9rqr5+1BG17L5Q7DVPuiX6bggjdVyNkwYFfm0oLGNbdGOHt0SI6LOMxpONdVIrNN7Rkzi65mZKaDvz7fHyyXVRyulBIARYcBS2DDQCX3m+K6w="
+                  "text": "{\n  \"reasoning\": \"The first two sentences after the greeting clearly state the main request to send three documents by a specific date.\",\n  \"applies\": true,\n  \"violated\": false,\n  \"quote\": \"\",\n  \"confidence\": \"high\"\n}",
+                  "thoughtSignature": "EqQBCqEBAVjVB3vWiFlIS3vEd6jMNASSh7vLrr6urc9fMrqUssQ6dQZ4g8p+w3pMY704NzMEEp5RHvvhMSiNybQq0JjTH6K3W1YY4Yc3PDZHCllB/d30Igwf2Ds+rYyUi8k0YRVuZlUDpLKx9uUsEATd4J5/LdrhWDhyElD16kER/Lkan73FLt9G2ML/5Al+3+DoQfROXxnPLqgQe9soF4l06R8QgLU="
                 }
               ],
               "role": "model"
@@ -117,8 +117,8 @@
         ],
         "usageMetadata": {
           "promptTokenCount": 777,
-          "candidatesTokenCount": 62,
-          "totalTokenCount": 839,
+          "candidatesTokenCount": 61,
+          "totalTokenCount": 838,
           "promptTokensDetails": [
             {
               "modality": "TEXT",
@@ -128,7 +128,7 @@
           "serviceTier": "standard"
         },
         "modelVersion": "gemini-3.5-flash-lite",
-        "responseId": "fT8ua8SfHNWFkdUP9rqf6Ag"
+        "responseId": "MEIua8jsF-jU7M8Pio-UwQk"
       }
     },
     "request": {

@@ -1,6 +1,6 @@
 {
   "key": "73e87f9ac093dc38d2bb7224c71b271a",
-  "recordedAt": "2026-12-25T10:05:10.886Z",
+  "recordedAt": "2026-12-25T10:17:46.468Z",
   "answeredBy": {
     "provider": "google.generative-ai",
     "modelId": "gemini-3.5-flash-lite"
@@ -24,10 +24,10 @@
     "content": [
       {
         "type": "text",
-        "text": "{\n  \"reasoning\": \"The email asks the client to provide documents but fails to specify a due date, using 'at your earliest convenience' instead.\",\n  \"applies\": true,\n  \"violated\": true,\n  \"quote\": \"Could you send us the documents listed below at your earliest convenience?\",\n  \"confidence\": \"high\"\n}",
+        "text": "{\n  \"reasoning\": \"The email asks the client to provide specific documents but fails to provide a date by which they are needed, using 'at your earliest convenience' instead.\",\n  \"applies\": true,\n  \"violated\": true,\n  \"quote\": \"Could you send us the documents listed below at your earliest convenience?\",\n  \"confidence\": \"high\"\n}",
         "providerMetadata": {
           "google": {
-            "thoughtSignature": "EqQBCqEBAVjVB3vrjhBHrVyFpF0pkbwzDJBUu9vgZEO42RHuUw6BjJ+AVZUPJd7zpkQNPQ43HegGkOb6tnyXyQFCbvGQymp24QTAKkpTaVh3ATBKtuh/T4R+1Sl4lGN0DJ4yAwKjZw3GMgFsE0XBP17MauSiff3BQ6xT+jEAARsNvbis2rwCP7/AuTQB+WYVbyF1880M/jSwlEn1gqEmfiME7uqge3o="
+            "thoughtSignature": "EqQBCqEBAVjVB3vHV/qtbwAFMnd8PVXe+B3P1uofIaDFcIkIhkNvRK8lu0CrSzkd70NC2DyWP/GAmEsW4DSyBsutpj+QcnG2Z1yHOD/B85F4B8ETxI6mGvttfHAC/Rj2DvXe6tmmF9Ig+gUGeui1BmrU2EzTQCN7rLLlPQIwxCm9/VssxzX3hR1s5CfwZQCuhVHJCLY7W2odSxpard7iyUPgUZSHun8="
           }
         }
       }
@@ -43,14 +43,14 @@
         "cacheRead": 0
       },
       "outputTokens": {
-        "total": 78,
-        "text": 78,
+        "total": 83,
+        "text": 83,
         "reasoning": 0
       },
       "raw": {
         "promptTokenCount": 662,
-        "candidatesTokenCount": 78,
-        "totalTokenCount": 740,
+        "candidatesTokenCount": 83,
+        "totalTokenCount": 745,
         "serviceTier": "standard",
         "promptTokensDetails": [
           {
@@ -69,8 +69,8 @@
         "safetyRatings": null,
         "usageMetadata": {
           "promptTokenCount": 662,
-          "candidatesTokenCount": 78,
-          "totalTokenCount": 740,
+          "candidatesTokenCount": 83,
+          "totalTokenCount": 745,
           "serviceTier": "standard",
           "promptTokensDetails": [
             {
@@ -84,14 +84,14 @@
       }
     },
     "response": {
-      "id": "2D8ua7DKHoHPvdIPqsiuEA",
+      "id": "y0Iua5XDL_2GxN8PorOtsQU",
       "headers": {
         "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
         "content-encoding": "gzip",
         "content-type": "application/json; charset=UTF-8",
-        "date": "Fri, 25 Dec 2026 10:05:13 GMT",
+        "date": "Fri, 25 Dec 2026 10:17:48 GMT",
         "server": "scaffolding on HTTPServer2",
-        "server-timing": "gfet4t7; dur=795",
+        "server-timing": "gfet4t7; dur=1047",
         "transfer-encoding": "chunked",
         "vary": "Origin, X-Origin, Referer",
         "x-content-type-options": "nosniff",
@@ -105,8 +105,8 @@
             "content": {
               "parts": [
                 {
-                  "text": "{\n  \"reasoning\": \"The email asks the client to provide documents but fails to specify a due date, using 'at your earliest convenience' instead.\",\n  \"applies\": true,\n  \"violated\": true,\n  \"quote\": \"Could you send us the documents listed below at your earliest convenience?\",\n  \"confidence\": \"high\"\n}",
-                  "thoughtSignature": "EqQBCqEBAVjVB3vrjhBHrVyFpF0pkbwzDJBUu9vgZEO42RHuUw6BjJ+AVZUPJd7zpkQNPQ43HegGkOb6tnyXyQFCbvGQymp24QTAKkpTaVh3ATBKtuh/T4R+1Sl4lGN0DJ4yAwKjZw3GMgFsE0XBP17MauSiff3BQ6xT+jEAARsNvbis2rwCP7/AuTQB+WYVbyF1880M/jSwlEn1gqEmfiME7uqge3o="
+                  "text": "{\n  \"reasoning\": \"The email asks the client to provide specific documents but fails to provide a date by which they are needed, using 'at your earliest convenience' instead.\",\n  \"applies\": true,\n  \"violated\": true,\n  \"quote\": \"Could you send us the documents listed below at your earliest convenience?\",\n  \"confidence\": \"high\"\n}",
+                  "thoughtSignature": "EqQBCqEBAVjVB3vHV/qtbwAFMnd8PVXe+B3P1uofIaDFcIkIhkNvRK8lu0CrSzkd70NC2DyWP/GAmEsW4DSyBsutpj+QcnG2Z1yHOD/B85F4B8ETxI6mGvttfHAC/Rj2DvXe6tmmF9Ig+gUGeui1BmrU2EzTQCN7rLLlPQIwxCm9/VssxzX3hR1s5CfwZQCuhVHJCLY7W2odSxpard7iyUPgUZSHun8="
                 }
               ],
               "role": "model"
@@ -117,8 +117,8 @@
         ],
         "usageMetadata": {
           "promptTokenCount": 662,
-          "candidatesTokenCount": 78,
-          "totalTokenCount": 740,
+          "candidatesTokenCount": 83,
+          "totalTokenCount": 745,
           "promptTokensDetails": [
             {
               "modality": "TEXT",
@@ -128,7 +128,7 @@
           "serviceTier": "standard"
         },
         "modelVersion": "gemini-3.5-flash-lite",
-        "responseId": "2D8ua7DKHoHPvdIPqsiuEA"
+        "responseId": "y0Iua5XDL_2GxN8PorOtsQU"
       }
     },
     "request": {
