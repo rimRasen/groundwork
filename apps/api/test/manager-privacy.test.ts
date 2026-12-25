@@ -151,6 +151,7 @@ const calls = (): Record<string, Call[]> => {
     "GET /me": one("/me", 200),
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
+    "GET /me/judgment": one("/me/judgment", 403),
     "GET /me/manager-view": one("/me/manager-view", 403),
     "GET /me/views": one("/me/views", 403),
     "POST /me/number-questions": one("/me/number-questions", 403, {}),

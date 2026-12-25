@@ -1,4 +1,4 @@
-# Reviewing AI drafts (M15.2)
+# Reviewing AI drafts (M15.2, M15.3)
 
 Part of [api.md](../api.md). For juniors only, and only about their own reviews. Someone else's review is a 404. Nothing here writes evidence.
 
@@ -12,6 +12,7 @@ Part of [api.md](../api.md). For juniors only, and only about their own reviews.
 | `DELETE /draft-reviews/:id/marks/:markId` | built | | `Review` | the same |
 | `POST /draft-reviews/:id/finish` | built | `{ decision }`: `send`, `fix` or `reject` | `Review` with its result | 409 `review_finished`, `draft_changed` |
 | `PUT /draft-reviews/:id/problems/:problemId/level` | built | `{ level }`, the `nextLevel` | `Review` with the next hint | 404 `problem_not_found` (also for a found one), 409 `level_not_next` |
+| `GET /me/judgment` | built | | `Judgment`: the numbers about the first finished review of each draft | |
 
 All under `/draft-reviews/:id` answer 404 `review_not_found` for a review that isn't there.
 
@@ -37,6 +38,20 @@ Review = {
 }
 ```
 
+```
+Judgment = {
+  drafts,                                                 // first finished reviews
+  found: Share,                                           // of the planted problems
+  falseAlarms: Share,                                     // drafts with a mark where none was planted
+  tellsApart: true | false | null,                        // found clearly higher than falseAlarms
+  certainty: { sure: Share, lessSure: Share,              // marks at a planted problem
+               sureIsRight: "more_often" | "less_often" | "no_clear_difference" | null },
+  spotting: null | { rules } & Share                      // problems with rules they follow themselves
+}
+Share = { count, of, rate, range: { low, high } }         // rate and range null below 5
+```
+
+- **`/me/judgment`** is live and stored nowhere. How each number is made: [judgment.md](../judgment.md). `spotting` says how many rules, never which.
 - **Nothing before finishing** tells whether, where or how many problems were planted. An open review of a fine draft looks the same as one of a bad draft (test on the raw answers).
 - **After finishing** a missed problem has its place at once, its question at level 1, its section at level 2, and `solution` only at level 3. A found one has its `solution` at once.
 - **A draft is offered** only if the firm's playbook has every rule of its problems, switched on. A draft hidden for that reason isn't in the list.

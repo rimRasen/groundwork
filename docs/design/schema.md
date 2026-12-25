@@ -80,7 +80,7 @@ draft_reviews ─┬─ draft_review_marks          (practice: connected to noth
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
 
 ### Reviews of AI drafts (M15.2)
-Their own tables (D-027), so practice can't slip into a skill number or a manager's query. The drafts themselves stay in files (`data/exercises/`).
+Their own tables (D-027), so practice can't slip into a skill number or a manager's query. The drafts themselves stay in files (`data/exercises/`). The junior's numbers about them (M15.3, `judgment.md`) are calculated on every visit and stored nowhere.
 
 - **`draft_reviews`**: one try at one draft: `exercise_id`, `type`, `attempt`, `draft_version` (a hash of the draft's text), `started_at`, `decision`, `finished_at`. One open review per junior and draft.
 - **`draft_review_marks`**: a place (`location` and `span`; no span means "something is missing here"), its `quote`, the `reason` and the `certainty`. `caught` lists the rules of the problems it found: empty when no problem was planted there, `null` until the review is finished.

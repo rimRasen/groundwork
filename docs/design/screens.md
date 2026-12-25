@@ -15,7 +15,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
 | [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...` |
-| Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
+| Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /me/judgment`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
 | [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
@@ -154,6 +154,8 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 3. **Decide:** send, fix or reject. After that the marks are final.
 4. **Result,** on the same page: what was missed, found, and marked where no problem was planted, and what the decision would have led to. With a found problem comes the junior's own reason, the draft with and without the problem, and what would have happened if nobody had noticed. A missed problem is coached: place, question, section, then the same explanation.
 5. **Again,** if they like: without marks, as a new attempt.
+
+**The numbers** (M15.3, [judgment.md](judgment.md)) are above the list of exercises, from the first finished review on: problems found, drafts marked without need, what the two say together, and whether being very sure meant being right. They are here and not on "My progress": that page is about the junior's own work, and says what of it reaches a manager.
 
 **When a mark has found a problem** (`apps/api/src/draft-reviews/match.ts`; code, no model):
 
