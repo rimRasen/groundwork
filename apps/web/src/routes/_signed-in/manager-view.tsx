@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { JumpTo } from "@/components/jump-to";
 import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
 import { MyShared } from "@/components/manager-view/my-shared";
@@ -20,6 +22,7 @@ export const Route = createFileRoute("/_signed-in/manager-view")({
 function ManagerViewPage() {
   const { t } = useTranslation();
   const { month } = Route.useSearch();
+  const asking = useRef<HTMLDivElement>(null);
   return (
     <div className="grid gap-6">
       <div className="grid gap-1">
@@ -32,12 +35,17 @@ function ManagerViewPage() {
       <MonthOf query={myManagerViewQuery(month)} month={month} loading={t("managerView.loading")}>
         {(shown) => (
           <>
+            {shown.view.skills.length > 0 && (
+              <JumpTo target={() => asking.current}>{t("questions.ask.jump")}</JumpTo>
+            )}
             <ManagerView {...shown} />
-            <AskAboutNumber
-              skills={shown.view.skills}
-              months={monthAndYear(shown.view.month)}
-              about={{ month: shown.view.month }}
-            />
+            <div ref={asking}>
+              <AskAboutNumber
+                skills={shown.view.skills}
+                months={monthAndYear(shown.view.month)}
+                about={{ month: shown.view.month }}
+              />
+            </div>
           </>
         )}
       </MonthOf>

@@ -682,6 +682,7 @@
       "morePlaces_one": "{{place}} and {{count}} more place",
       "morePlaces_other": "{{place}} and {{count}} more places",
       "goTo": "Go to this place",
+      "toConversation": "Go to conversation {{number}}",
       "changed": "You changed this place. Check again to see if it works now.",
       "replaced": "This was in the version before. Check the new one to see if it works now.",
       "yourTurn": "Now change your work, then check it again.",
@@ -1205,6 +1206,10 @@
     }
   },
   "reports": {
+    "yourPart": {
+      "about": "You can ask about a number, add comments, and say when you are done. All of that is below the report.",
+      "go": "Go to your part"
+    },
     "deleted": {
       "title": "Deleted drafts",
       "about": "A manager deleted these drafts before anyone shared them. The junior and their managers read the same line here, and nothing else is left of a draft.",
@@ -1408,6 +1413,7 @@
       "text": "Your question",
       "textAbout": "Say what you see differently or want explained. Leave out clients and other people.",
       "stays": "You can't change or delete a question afterwards. A report about these months that becomes final has the question in it, and the answer if there is one.",
+      "jump": "Ask about a number",
       "submit": "Ask",
       "done": "Asked. Your managers can read your question now.",
       "tooLate": "The report became final in the meantime, so your question wasn't asked. You can still ask about a month under “What my manager sees”. Your question was: “{{text}}”"
