@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
+import { myLessHelp } from "../fading/less-help.js";
 import { body, query, type SignedIn, signedIn } from "../http.js";
 import { Answer, answerQuestion, askAboutNumber, NewQuestion } from "./asking.js";
 import { myLasting } from "./lasting.js";
@@ -35,6 +36,7 @@ export function progressRoutes(db: Database, auth: Auth) {
   return new Hono<SignedIn>()
     .get("/me/progress", junior, async (c) => c.json(await myProgress(db, c.var.person)))
     .get("/me/lasting", junior, async (c) => c.json(await myLasting(db, c.var.person)))
+    .get("/me/less-help", junior, async (c) => c.json(await myLessHelp(db, c.var.person)))
     .get("/me/manager-view", junior, query(ChosenMonth), async (c) =>
       c.json(await myManagerView(db, c.var.person, c.req.valid("query").month)),
     )

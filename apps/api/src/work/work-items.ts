@@ -9,11 +9,13 @@ import type { EmailContent, WorkpaperContent } from "@groundwork/core";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Person } from "../auth/auth.js";
-import { statusNow } from "../checker/check-view.js";
+import { newestCheck, statusNow } from "../checker/check-view.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { checks, clients, engagements, workItemRevisions, workItems } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { decideHelp, giveAllHelp } from "../fading/less-help.js";
+import { loadThreads } from "../mentor/threads.js";
 import { type SelfReview, storeSelfReview } from "../self-review/self-review.js";
 
 type WorkItem = typeof workItems.$inferSelect;
@@ -212,14 +214,22 @@ export async function saveContent(
  * again, also when the item is submitted. The item stays locked while this is decided, so
  * a double click gives one check.
  *
- * What the junior marked themselves can come with the first check only (M5.8).
+ * What the junior marked themselves can come with the first check only (M5.8). That check also
+ * decides in which skills this work gives less help (M6.7).
+ *
+ * Nobody submits without knowing that a problem was held back: that is refused, unless
+ * `evenIfHeldBack` says that the junior knows. Nothing is held back in a submitted item.
  */
+export type StartOptions = {
+  selfReview?: SelfReview | undefined;
+  evenIfHeldBack?: boolean | undefined;
+};
 export function startCheck(
   db: Database,
   junior: Person,
   id: string,
   trigger: "check" | "submit",
-  selfReview?: SelfReview,
+  { selfReview, evenIfHeldBack = false }: StartOptions = {},
 ): Promise<{ checkId: string; revision: number; started: boolean }> {
   return asPerson(db, junior, async (tx) => {
     const item = trigger === "submit" ? await lockDraft(tx, id) : await lockItem(tx, id);
@@ -230,6 +240,12 @@ export function startCheck(
       .where(and(eq(workItemRevisions.workItemId, id), eq(workItemRevisions.isFirstDraft, true)));
     if (selfReview) {
       await storeSelfReview(tx, item, { ...current, isFirst: !earlier }, selfReview);
+    }
+    if (trigger === "submit") {
+      if (earlier && !evenIfHeldBack && (await holdsBack(tx, id))) {
+        throw new AppError("problems_held_back", 409);
+      }
+      await giveAllHelp(tx, id);
     }
     if (trigger === "check") {
       // Locked too: an older run may be storing its results right now.
@@ -256,6 +272,7 @@ export function startCheck(
         .update(workItemRevisions)
         .set({ isFirstDraft: true })
         .where(eq(workItemRevisions.id, current.id));
+      if (trigger === "check") await decideHelp(tx, item);
     }
     const [check] = await tx
       .insert(checks)
@@ -277,6 +294,12 @@ export function startCheck(
     }
     return { checkId: check.id, revision: current.number, started: true };
   });
+}
+
+/** Whether there is a problem that no check has seen fixed, and that the junior wasn't shown. */
+async function holdsBack(tx: Transaction, id: string): Promise<boolean> {
+  const threads = await loadThreads(tx, await newestCheck(tx, id));
+  return threads.some(({ state, heldBack }) => state === "waiting" && heldBack !== null);
 }
 
 /** Not `now()`, the start of the transaction: one that waited for the lock would seem older

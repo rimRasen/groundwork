@@ -9,6 +9,7 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { checks, findings, ruleVersions, workItemRevisions, workItems } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { readLessHelp } from "../fading/less-help.js";
 import { loadThreads, threadViews } from "../mentor/threads.js";
 import { selfReviewIn } from "../self-review/self-review.js";
 import { byPlace } from "./by-place.js";
@@ -77,20 +78,36 @@ async function viewOf(tx: Transaction, which: SQL) {
     .from(findings)
     .innerJoin(ruleVersions, eq(ruleVersions.id, findings.ruleVersionId))
     .where(eq(findings.checkId, check.checkId));
-  const threads = await loadThreads(tx, check);
+  const all = await loadThreads(tx, check);
+  // What is held back is left out here, not hidden by the page.
+  const threads = all.filter((thread) => !thread.heldBack);
+  const heldBack = new Map(
+    all.flatMap(({ ruleId, heldBack }) => (heldBack ? [[ruleId, heldBack] as const] : [])),
+  );
   const threadOf = new Map(threads.map((thread) => [thread.ruleId, thread.id]));
+  const lessHelp = await readLessHelp(tx, check.workItemId);
+  const isCounted = lessHelp.some(({ step }) => step === 2);
   const { workItemId: _, ...shown } = check;
   return {
     ...shown,
-    findings: found.sort(byPlace).map(({ ruleId, id, ...finding }) => ({
-      id,
-      /** Null only for a check from before conversations existed. */
-      threadId: threadOf.get(ruleId) ?? null,
-      ...finding,
-    })),
+    findings: found
+      .filter(({ ruleId }) => !heldBack.has(ruleId))
+      .sort(byPlace)
+      .map(({ ruleId, id, ...finding }) => ({
+        id,
+        /** Null only for a check from before conversations existed. */
+        threadId: threadOf.get(ruleId) ?? null,
+        ...finding,
+      })),
     threads: threadViews(threads),
-    selfReview: await selfReviewIn(tx, check, threadOf),
-    // Until its slice: fading help, M6.7.
-    hidden: 0,
+    selfReview: await selfReviewIn(tx, check, threadOf, heldBack),
+    /** The skills with less help in this work. They are the same whatever a check finds. */
+    lessHelp,
+    /** How many problems are held back in the skills where the junior gets their number. Null
+     * while the check runs: "1" could still become "2". About the others nothing is said. */
+    hidden:
+      isCounted && check.status === "running"
+        ? null
+        : all.filter((thread) => thread.heldBack === 2 && thread.found).length,
   };
 }
