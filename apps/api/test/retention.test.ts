@@ -114,6 +114,18 @@ describe("an item closed more than 90 days ago", () => {
       expect(disputed).toMatchObject({ findingId: f.finding.id, status: "open", reason: null });
     }));
 
+  it("is no longer a shared example, while others stay", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const examples = () => tx.select().from(s.sharedExamples);
+      await setItem(tx, f, closed(daysAgo(90)));
+      await run(tx);
+      expect(await examples()).toHaveLength(1);
+      await setItem(tx, f, closed(daysAgo(91)));
+      await run(tx);
+      expect(await examples()).toEqual([]);
+    }));
+
   it("shows an admin the disputed finding without its words", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);

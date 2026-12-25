@@ -100,6 +100,8 @@ async function clearText(tx: Transaction, now: Date): Promise<number> {
       (select t.id from mentor_threads t where t.work_item_id in ${expired})`);
   await tx.execute(sql`update disputes set reason = null
     where reason is not null and finding_id in ${expiredFindings}`);
+  // Without the text there is nothing left to show, so the junior's choice goes with it.
+  await tx.execute(sql`delete from shared_examples where work_item_id in ${expired}`);
 
   const cleared = await tx
     .update(workItems)

@@ -16,8 +16,13 @@ import { readStandard } from "../mentor/section.js";
 const contentOf = (rule: Rule): Rule => ({ ...rule, enabled: true });
 
 /** The parts that decide what counts as a mistake. Changing one means measuring again. */
-const whatIsChecked = ({ title: _t, severity: _s, source: _o, questions: _q, ...rest }: Rule) =>
-  rest;
+export const whatIsChecked = ({
+  title: _t,
+  severity: _s,
+  source: _o,
+  questions: _q,
+  ...rest
+}: Rule) => rest;
 
 /** The newest version of every rule, or of one. */
 export async function latestVersions(tx: Transaction, organizationId: string, key?: string) {
@@ -275,8 +280,22 @@ export async function editRule(
   }
 }
 
-export function switchRule(db: Database, admin: Person, key: string, enabled: boolean) {
+/**
+ * `from` is the version the admin was looking at. Someone who switches a rule off because of
+ * its false alarms must not hit a version that has just been repaired.
+ */
+export function switchRule(
+  db: Database,
+  admin: Person,
+  key: string,
+  enabled: boolean,
+  from?: number,
+) {
   return asPerson(db, admin, async (tx) => {
+    if (from !== undefined) {
+      const [latest] = await latestVersions(tx, admin.organization.id, key);
+      if (latest && latest.version !== from) throw new AppError("rule_changed", 409);
+    }
     const changed = await tx
       .update(rules)
       .set({ enabled })

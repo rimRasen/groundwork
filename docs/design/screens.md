@@ -11,18 +11,20 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | Screen | For | Built in | Uses |
 |---|---|---|---|
 | [Login](screens/login.html) | everyone | M3.2 | `POST /auth/sign-in/email`, `GET /me`; sign out: `POST /auth/sign-out` |
-| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper`, `POST` and `DELETE /me/shared-examples` |
-| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit` |
-| [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6 | the same, with `PUT /work-items/:id/workpaper` |
+| [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
+| [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
+| [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
 | [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...`, `PUT /work-items/:id/self-review` |
 | [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
-| [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET /me/views`, `POST /me/number-questions` |
+| [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
+| Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
+| Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
 | [People](screens/people.html) | admin | M3.2 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `POST` and `DELETE /admin/assignments` |
 
-Not drawn: practice exercises (M6.5), importing rules (M8.1, M8.2) and dispute review (M8.3). Their endpoints are still outlines.
+Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their endpoints are still outlines.
 
 ## The mentor panel
 
@@ -78,15 +80,42 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 
 | Manager screen | Shows | The junior sees the same |
 |---|---|---|
-| Team: one junior's column | label, "3 of 20" and trend per skill, for a finished month | What my manager sees: the same numbers from the same data |
+| Team: one junior's column | label, "3 of 20", trend and the last six months per skill, for a finished month | What my manager sees: the same numbers from the same data |
 | Team: the month in short | a summary of the team that names nobody | not shown; it says nothing about one person |
 | Team: hard for everyone | rules most juniors struggle with, without names | not shown, for the same reason. The endpoint is open to juniors |
-| Junior detail | the numbers per month, trends, shared examples, questions and answers | What my manager sees: the same page. The manager also has a box for a new report, the junior "Question this number" and "opened by" |
+| Junior detail | the numbers per month, trends, shared examples, questions and answers | What my manager sees: the same page. The manager also has a link to the reports about this junior, the junior "Question this number" and "opened by" |
 | Readiness report | numbers, strengths, needs support, comments | the same report once shared. As a draft only the manager sees it, but its numbers are already on the junior's page |
 
 **On no manager screen:** a single mistake, an alert or notification, who is working now, the current month, a draft, a conversation, hints needed, "short on time", disputes.
 
 **Only for the junior:** live numbers of the last 90 days, "You fixed 6 of 8 problems yourself", practice, the mark "Another AI tool helped me".
+
+## The team page (M7.2)
+
+- **Order:** the rules that are hard for everyone, what the table can't tell, then the table. Juniors stand in the order of their names, and nothing sorts or adds up.
+- **Four kinds of cell**, different in words and shape: numbers (a box), "3 checks, too few for a rate" (a dashed box), "No checks" (no box), "Not recorded" (hatched).
+- **Six small months** in each cell, on a scale from 0% to 100%, with likely ranges. Slow progress shows there while the trend still says "No clear change yet". An empty month doesn't say why; the junior's page does.
+- **On a phone** the table shows one junior at a time, chosen from a list. On a wider screen a large team scrolls sideways and the skills stay in view.
+- **Hard for everyone** can be empty for two reasons, nothing hard or fewer than 5 juniors with enough checks. The answer doesn't say which, so the page names both.
+- **Without numbers** there is no table: the page says why, once, and lists the juniors.
+
+## Sharing an example (M7.3)
+
+- **The button is on the page of the submitted work**, below the text, not in the list "My work": the junior decides with the text in front of them.
+- **Before sharing**, the dialog shows the example as the manager will get it, drawn by the same component, with the note as it is typed. It names what isn't shown, says that problems still in the text can be seen, and says when it ends.
+- **To stop:** in the same place, or under "What my manager sees". That deletes the note.
+- **The manager reads it** without marks, findings or a date of sharing or submitting.
+
+## The readiness report (M7.6)
+
+- **One report for both.** The junior and their managers read the same component. The steps, the comment boxes and the print button stand outside of it.
+- **Order:** state, what must be known before the numbers, all skills, strengths, needs support, how to read it, what it can't tell. A comment stands at the part it is about.
+- **No chart and no folded text**, so paper has everything. The months are one link away.
+- **Before each step** a dialog says what happens, who reads what, and that there is no way back. Groundwork sends no message, and the dialog says that too.
+- **Without a comment** the manager sees from when the report can become final, and why. The junior sees the same moment, and that a saved comment makes it possible at once.
+- **Two tabs:** a refused step says why and shows the newest report. Nothing becomes final that the manager hasn't seen, and an older tab doesn't replace newer comments without asking. Text that came too late can still be copied.
+- **On paper:** no navigation, "Draft" or "Not final" in a box, and the state and the moment the numbers were read on every sheet (browsers that can't do that show them on the first one).
+- **Making a draft** is on the page "Reports". It says that a draft can't be deleted, and when there already is a report for these months.
 
 ## How numbers are shown
 
@@ -94,6 +123,9 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - Below 5 checks: "Not enough evidence yet" and "3 of 5 needed". No rate, no chart, never 0%.
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
 - Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
+- In a finished month below 5 checks: "3 checks, too few for a rate", because "so far" would be wrong. A trend that rests on three months is still named.
+- "No checks" and "Not recorded" are different: the second is a month from before the junior started, or one whose numbers aren't there yet.
+- A trend whose two periods are missing keeps its name, and a sentence says why there is no earlier rate.
 - With no evidence in any skill, the page says once why, instead of an empty card per skill.
 - The team table has a row per skill, not per area: the skill model has no number for an area.
 - No colours for good and bad, and no ranking of juniors.

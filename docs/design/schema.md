@@ -17,8 +17,9 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
 | `disputes` | read, write | no | read, decide | no |
+| `shared_examples` | read, write | no; the function below | no | no |
 | `skill_snapshots` | read | read | no | no |
-| `readiness_reports` | read, once it leaves `draft` | read, write | no | no |
+| `readiness_reports` | read, once it leaves `draft`; comment until it is final | read, add a draft, share, finalize | no | no |
 | `view_log` | read | add; read own entries | no | no |
 | `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
@@ -26,8 +27,16 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **Another organization** sees nothing in any table.
 - **Managers can't read `evidence_events`**, because each row is a single mistake. They read month totals in `skill_snapshots`.
 - **`skill_snapshots` holds nothing about coaching.** Hints needed and "short on time" are for the junior, who gets them from their own events.
+- **Two functions give managers what they can't read themselves** (M7.1). Both look the caller up like the policies do:
+  - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
+  - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors. Readiness reports turn it into a yes or no per skill (D-029).
 - **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
+- **Two functions are for admins** (M8.3), and answer anyone else with nothing, like the two behind the policies (`app_finding_disputed`, `app_revision_disputed`):
+  - `app_disputed_work(dispute)`: the revision and every place of the disputed rule in it. The policy on `findings` stays at the one disputed.
+  - `app_rule_health()`: counts per rule. How often a rule applied and found something only from 5 juniors on.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
+- **A report's steps are checked by a trigger** (`readiness_report_steps`, M7.4), because a policy can't compare a row with what it was. Each step may change only its own columns, and `shared_at` and `finalized_at` are set by the database. A final report can't be changed by anyone, the owner of the tables included; only the name of a deleted manager is emptied. Nobody can delete a report: it goes with the junior's account.
+- **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists. `junior_comment` is not used: comments are per section, in `comments`.
 - **`view_log` can only be added to.** It has no update or delete policy. Rows go only when the junior's account does.
 
 ## How the tables connect
@@ -40,6 +49,7 @@ rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
      ├─ self_reviews                       └─ findings ─ disputes
+     ├─ shared_examples
      └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 ```
@@ -53,6 +63,7 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
+- **Shared examples:** `shared_examples` holds the choice and the note, once per work item. The work stays in its last revision, which submitting has locked, so there is no second copy.
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
 
 ## Deleting
@@ -70,7 +81,8 @@ Runs every night at 03:00 UTC (`apps/api/src/work/retention.ts`). If the API was
 So an abandoned item keeps its text for about 180 days after the last activity: 90 until it is closed, then 90 more.
 
 - **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
-- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone.
+- **Shared examples are deleted** in step 2, note included. Sharing isn't activity, so it doesn't keep the text any longer.
+- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
 - **Not covered:** database backups, and anything written to the API's log.
 
 The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.
@@ -81,8 +93,17 @@ Runs on the 1st of each month at 04:00 UTC (`apps/api/src/evidence/snapshots.ts`
 - **One row per junior and skill for each finished month**, with zeros when there was no evidence. So "nothing happened" and "not written yet" look different, and evidence that arrives later can't add a row.
 - **A written month is frozen**: once a junior has any row for it, no later run adds or changes one, whatever happens to evidence, rules or skills.
 - **It catches up** on every missing month, back to the month the junior joined, or to their first evidence if that is older (simulated history). Evidence is kept as long as the account, so there is no other limit.
-- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where it compares with that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
-- **Reading reports:** no policy lets a job read `readiness_reports`. For that one query it also sets `app.user_id` to the junior, who can read their own final reports.
+- **An upheld dispute (D-024)** calculates that month's row for the skill again, in the same transaction. In later months only the trend is named again, and only where one of its comparisons includes that month. Months that a final report uses stay as they were; if that is the disputed month itself, nothing changes.
+- **Reading reports:** a policy lets jobs read final reports, and no others.
+- **One at a time:** the job, an upheld dispute and making a report final all lock the junior's row in `members` first. A dispute decided at the same moment is either in the final report and in the month, or in neither. A manager can't lock that row, so `app_lock_junior(junior)` does it, for the junior's managers only.
+
+### Simulated history (M6.6)
+`pnpm seed history` creates an organization of its own, "Simulated firm (not real people)" (slug `simulated-history`, accounts at `simulated.example`), and lets juniors work there through the same services as in the app (`apps/api/simulation`).
+
+- **The time:** the services ask PostgreSQL for it. The simulation's connections find a `now()` and `clock_timestamp()` in the schema `simulated_clock` first, which add an offset. That schema exists only while the script runs, and no other connection looks there. For this, inserts name `now()` for `created_at` themselves instead of using the column's default.
+- **Its rules are scored**, written directly, because its checker is a script that makes no mistakes. This says nothing about the real checker, and the demo firm's rules stay unscored (D-019).
+- **Running it again** deletes the simulated firm and creates the same history, up to the last finished month. `--remove` only deletes. Both refuse when somebody without a simulated account is a member.
+- At the end the month-end numbers are compared with what the juniors were told to do; any difference is an error.
 
 ### The job queue
 pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and upgrades them as the owner, plans the jobs, and gives the app role only what running jobs needs (`apps/api/src/jobs/setup.ts`). They hold no personal data: jobs carry no data, and a failed job stores no details.
@@ -91,4 +112,4 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
 
 ## Not here yet
-- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Shared examples: M7.2. Questions about a number: M7.7. Reviewers: M16 (D-021).
+- Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Questions about a number: M7.7. Reviewers: M16 (D-021).

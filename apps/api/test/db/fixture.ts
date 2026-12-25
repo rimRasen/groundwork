@@ -179,6 +179,9 @@ export async function seed(tx: Tx) {
       .values({ ...mine, revisionId: revision.id, trigger: "check" })
       .returning(),
   );
+  await tx
+    .insert(s.sharedExamples)
+    .values({ ...mine, workItemId: workItem.id, note: "secret note" });
   const about = { ...mine, checkId: check.id, ruleVersionId: version.id };
   await tx.insert(s.opportunities).values(about);
   const finding = one(

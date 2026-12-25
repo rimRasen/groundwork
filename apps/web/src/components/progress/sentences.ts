@@ -7,16 +7,17 @@
 import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 import type { api } from "../../api";
-import { monthName } from "../../dates";
+import { monthName, utcDay } from "../../dates";
 
 export type Progress = InferResponseType<typeof api.me.progress.$get>;
 export type Estimate = Progress["skills"][number];
+export type LastingRule = InferResponseType<typeof api.me.lasting.$get>["lasting"][number];
 export type Month = Estimate["months"][number];
 type Period = NonNullable<Estimate["trend"]["before"]>;
 
 const percent = (fraction: number) => Math.round(fraction * 100);
 /** From the counts: 29 of 200 is 14.5%, but 0.145 * 100 is a little less. */
-const rateOf = ({ problems, opportunities }: { problems: number; opportunities: number }) =>
+export const rateOf = ({ problems, opportunities }: { problems: number; opportunities: number }) =>
   Math.round((problems * 100) / opportunities);
 
 /** "October", or "June to August". A period is at most half a year back, so without a year. */
@@ -38,8 +39,45 @@ export function sayNumbers(
   });
 }
 
-function trendSentence(t: TFunction, { label, before, now }: Estimate["trend"]) {
-  if ((label === "improving" || label === "slipping") && before && now) {
+/** How often a rule is known to have been wrong, for admins (M8.3). `findings` is null when it
+ * is held back, because it would be about too few people. */
+export function sayFalseAlarms(
+  t: TFunction,
+  rule: {
+    findings: number | null;
+    upheld: number;
+    falseAlarms: { range: { low: number; high: number } } | null;
+  },
+) {
+  const { findings, upheld, falseAlarms } = rule;
+  if (findings === null) return t("playbook.health.rate.heldBack");
+  if (!falseAlarms) return t("playbook.health.rate.tooFew", { count: findings, upheld });
+  const { low, high } = falseAlarms.range;
+  return t("playbook.health.rate.known", {
+    ...{ upheld, findings, rate: rateOf({ problems: upheld, opportunities: findings }) },
+    ...{ low: percent(low), high: percent(high) },
+  });
+}
+
+/**
+ * The same for one month of a list. `recorded` has the months whose numbers were frozen: a
+ * month outside it isn't a month without checks. The live page has no such list.
+ */
+export const sayMonth = (t: TFunction, month: Month, recorded?: readonly string[]) =>
+  recorded && !recorded.includes(month.month)
+    ? t("progress.short.notRecorded")
+    : sayNumbers(t, month);
+
+/** Whether a trend was named without the two periods it compares (`manager-view.ts`). */
+export const isWithoutPeriods = ({ label, before, now }: Estimate["trend"]) =>
+  (label === "improving" || label === "slipping") && !(before && now);
+
+export function trendSentence(t: TFunction, trend: Estimate["trend"]) {
+  const { label, before } = trend;
+  if (isWithoutPeriods(trend)) {
+    return t("progress.trend.recorded", { label: t(`progress.trendLabel.${label}`) });
+  }
+  if ((label === "improving" || label === "slipping") && before) {
     return t(`progress.trend.${label}`, { rate: rateOf(before), period: monthsOf(t, before) });
   }
   return t(label === "not_enough_evidence" ? "progress.trend.unknown" : "progress.trend.unclear");
@@ -69,6 +107,30 @@ export function explainEstimate(t: TFunction, estimate: Estimate) {
   };
 }
 
+/**
+ * What a skill's numbers say about a month that is over. Its few checks aren't "so far", and
+ * its trend can rest on three months, so it may be known although the month has no rate.
+ */
+export function explainFinishedMonth(t: TFunction, estimate: Estimate) {
+  if (estimate.range) return explainEstimate(t, estimate);
+  const { label, trend } = estimate;
+  return {
+    label: t(`progress.label.${label}`),
+    sentences: [
+      sayNumbers(t, estimate),
+      ...(trend.label === "not_enough_evidence" ? [] : [trendSentence(t, trend)]),
+    ],
+  };
+}
+
 /** For the junior only. Null while there is nothing to say. */
 export const explainCoaching = (t: TFunction, { fixedYourself, closed }: Progress["coaching"]) =>
   closed === 0 ? null : t("progress.coaching", { fixed: fixedYourself, count: closed });
+
+/** The evidence that a rule stuck: the counts before and since, and no rate. */
+export const explainLasting = (t: TFunction, { since, latest, before, after }: LastingRule) => [
+  t("progress.lasting.before", { problems: before.problems, count: before.opportunities }),
+  t("progress.lasting.after", {
+    ...{ since: utcDay(since), latest: utcDay(latest), count: after.opportunities },
+  }),
+];

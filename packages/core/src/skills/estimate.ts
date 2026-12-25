@@ -7,7 +7,7 @@ import { addMonths, type Day, type Days, type Month, wholeMonths } from "./perio
 
 /** Below this many opportunities there is no rate, range, band or trend. */
 export const MIN_OPPORTUNITIES = 5;
-/** With fewer in either month, longer periods are compared. */
+/** With fewer in either month, only longer periods are compared, if there are any. */
 const ENOUGH_FOR_MONTHS = 20;
 /** How many months the longer comparison covers, and how many are listed. */
 const MONTHS = 6;
@@ -15,6 +15,8 @@ const MONTHS = 6;
 const Z_RATE = 1.645;
 /** A trend has to be more certain: 95%, or an unchanged junior gets one too often (D-018). */
 const Z_CHANGE = 1.96;
+/** With two comparisons chance gets two tries, so each has to be 97.5% certain (D-028). */
+export const Z_CHANGE_OF_TWO = 2.2414;
 
 /** How often rules applied to first drafts, and how often those had a problem. */
 export type Counts = { opportunities: number; problems: number };
@@ -75,12 +77,12 @@ export function labelOf(counts: Counts): SkillLabel {
   return "developing";
 }
 
-/** The 95% range of the change of a rate: Newcombe's method. */
-export function changeRange(before: Counts, now: Counts): Range {
+/** The range of the change of a rate, 95% unless `z` says otherwise: Newcombe's method. */
+export function changeRange(before: Counts, now: Counts, z = Z_CHANGE): Range {
   const b = before.problems / before.opportunities;
   const a = now.problems / now.opportunities;
-  const ofB = wilson(before, Z_CHANGE);
-  const ofA = wilson(now, Z_CHANGE);
+  const ofB = wilson(before, z);
+  const ofA = wilson(now, z);
   return {
     low: a - b - Math.hypot(a - ofA.low, ofB.high - b),
     high: a - b + Math.hypot(ofA.high - a, b - ofB.low),
@@ -88,7 +90,7 @@ export function changeRange(before: Counts, now: Counts): Range {
 }
 
 /** Whether a rate really changed: by 10 points or more, and by more than chance explains. */
-export function compare(before: Counts, now: Counts): TrendLabel {
+export function compare(before: Counts, now: Counts, z = Z_CHANGE): TrendLabel {
   if (Math.min(before.opportunities, now.opportunities) < MIN_OPPORTUNITIES) {
     return "not_enough_evidence";
   }
@@ -96,7 +98,7 @@ export function compare(before: Counts, now: Counts): TrendLabel {
   const change = now.problems * before.opportunities - before.problems * now.opportunities;
   const whole = before.opportunities * now.opportunities;
   if (Math.abs(change) * 10 < whole) return "no_clear_change";
-  const range = changeRange(before, now);
+  const range = changeRange(before, now, z);
   if (range.high < 0) return "improving";
   return range.low > 0 ? "slipping" : "no_clear_change";
 }
@@ -113,30 +115,59 @@ function countIn(days: readonly DayCounts[], { from, to }: Days): Counts {
   return total;
 }
 
+type Dated = Counts & { from: Month; to: Month };
+type Comparison = { before: Dated; now: Dated };
+
 /**
- * Compares a month with the one before, or, when either is thin, three months with the three
- * before. That needs six months of history: `since` is the month of the junior's first
- * evidence for any skill. The choice looks at amounts only, never at problems.
+ * What a trend looks at (D-018, D-028): the month against the one before, the three months up
+ * to it against the three before, or both. Three months need six months of history: `since`
+ * is the month of the junior's first evidence for any skill. With those, thin months aren't
+ * compared at all. The choice looks at amounts only, never at problems. The longest is first.
  */
-function trendOf(days: readonly DayCounts[], month: Month, since: Month | null): Trend {
-  const period = (from: Month, to: Month) => ({
+function comparisonsOf(
+  days: readonly DayCounts[],
+  month: Month,
+  since: Month | null,
+): [Comparison, Comparison?] {
+  const back = (by: number) => addMonths(month, -by);
+  const period = (from: Month, to: Month): Dated => ({
     from,
     to,
     ...countIn(days, wholeMonths(from, to)),
   });
-  const back = (by: number) => addMonths(month, -by);
-  let now = period(month, month);
-  let before = period(back(1), back(1));
-  const isThin = Math.min(now.opportunities, before.opportunities) < ENOUGH_FOR_MONTHS;
-  if (isThin && since !== null && since <= back(MONTHS - 1)) {
-    now = period(back(2), month);
-    before = period(back(5), back(3));
-  }
-  const withRate = (one: typeof now): Period | null => {
-    const rate = rateOf(one);
-    return rate === null ? null : { ...one, rate };
-  };
-  return { label: compare(before, now), now: withRate(now), before: withRate(before) };
+  const fewest = ({ before, now }: Comparison) => Math.min(before.opportunities, now.opportunities);
+  const months = { before: period(back(1), back(1)), now: period(month, month) };
+  if (since === null || since > back(MONTHS - 1)) return [months];
+  const quarters = { before: period(back(5), back(3)), now: period(back(2), month) };
+  if (fewest(months) < ENOUGH_FOR_MONTHS) return [quarters];
+  return fewest(quarters) < MIN_OPPORTUNITIES ? [months] : [quarters, months];
+}
+
+/** The first month that the trend of `month` depends on. */
+export const trendStart = (days: readonly DayCounts[], month: Month, since: Month | null): Month =>
+  comparisonsOf(days, month, since)[0].before.from;
+
+/**
+ * The trend, with the periods that gave it its name: the longer ones when both comparisons
+ * did, or neither. When the two contradict each other, nothing is clear.
+ */
+function trendOf(days: readonly DayCounts[], month: Month, since: Month | null): Trend {
+  const [first, second] = comparisonsOf(days, month, since);
+  const named = (label: TrendLabel, { before, now }: Comparison): Trend => ({
+    label,
+    now: withRate(now),
+    before: withRate(before),
+  });
+  if (!second) return named(compare(first.before, first.now), first);
+  const long = compare(first.before, first.now, Z_CHANGE_OF_TWO);
+  const short = compare(second.before, second.now, Z_CHANGE_OF_TWO);
+  if (short === "no_clear_change" || short === long) return named(long, first);
+  return long === "no_clear_change" ? named(short, second) : named("no_clear_change", first);
+}
+
+function withRate(period: Dated): Period | null {
+  const rate = rateOf(period);
+  return rate === null ? null : { ...period, rate };
 }
 
 /**

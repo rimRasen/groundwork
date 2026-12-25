@@ -1,5 +1,7 @@
 # Checker evaluation (M4.7)
 
+The other report here, `pnpm eval:coaching`, is about whether coached problems come back: `docs/eval/coaching.md`.
+
 `pnpm eval:checker` runs the checker on the labelled items, compares it with the labels and writes `eval/results/checker-<part>.md`. The numbers and targets are defined in `docs/eval/targets.md`.
 
 | Option | What it does |

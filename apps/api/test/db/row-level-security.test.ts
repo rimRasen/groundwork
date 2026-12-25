@@ -1,5 +1,5 @@
 /** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
-import { getTableName, sql } from "drizzle-orm";
+import { eq, getTableName, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { afterAll, describe, expect, it } from "vitest";
 import * as s from "../../src/db/schema.js";
@@ -28,6 +28,7 @@ const JUNIOR_ONLY: PgTable[] = [
   s.mentorMessages,
   s.evidenceEvents,
   s.disputes,
+  s.sharedExamples,
 ];
 const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports];
 
@@ -99,6 +100,53 @@ describe("a junior's own work", () => {
         false,
       );
     }));
+});
+
+describe("the functions about disputes", () => {
+  type Asked = { finding: boolean; revision: boolean; work: number; rules: number };
+  /** What this person learns from them about the junior's disputed finding. */
+  const ask = async (
+    tx: Tx,
+    f: Seeded & { disputeId: string },
+    userId: string,
+    organizationId = f.org.id,
+  ) =>
+    as(tx, { userId, organizationId }, async () => {
+      const [row] = await tx.execute<Asked>(sql`select
+        app_finding_disputed(${f.finding.id}) as finding,
+        app_revision_disputed(${f.revision.id}) as revision,
+        (select count(*)::int from disputes d, app_disputed_work(d.id)) +
+          (select count(*)::int from app_disputed_work(${f.disputeId})) as work,
+        (select count(*)::int from app_rule_health()) as rules`);
+      return row;
+    });
+  const NOTHING = { finding: false, revision: false, work: 0, rules: 0 };
+  const seeded = async (tx: Tx) => {
+    const f = await seed(tx);
+    await dispute(tx, f);
+    const [row] = await tx.select().from(s.disputes).where(eq(s.disputes.findingId, f.finding.id));
+    return { ...f, disputeId: row?.id as string };
+  };
+
+  it("answer an admin of the firm", () =>
+    inRollback(async (tx) => {
+      const f = await seeded(tx);
+      expect(await ask(tx, f, f.people.admin)).toEqual({
+        ...{ finding: true, revision: true, work: 2, rules: 1 },
+      });
+    }));
+
+  it.each(["junior", "otherJunior", "manager", "otherManager", "outsider"] as const)(
+    "tell the %s nothing",
+    (who) =>
+      inRollback(async (tx) => {
+        const f = await seeded(tx);
+        expect(await ask(tx, f, f.people[who])).toEqual(NOTHING);
+        // An admin of another firm, in their own.
+        const own = await ask(tx, f, f.people.outsider, f.otherOrg.id);
+        expect(own).toEqual(NOTHING);
+      }),
+  );
 });
 
 describe("a conversation with the mentor", () => {
