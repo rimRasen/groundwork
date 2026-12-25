@@ -47,5 +47,5 @@ plants:
     places:
       - { location: email.footer }
     consequence: >-
-      The firm uses one notice, word for word, in every client email. If this one reached the wrong person,
-      the firm would have to rely on wording it never agreed to.
+      The firm uses one notice everywhere, so that nobody has to compare wordings. This one is slightly
+      different, so someone has to.
