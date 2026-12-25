@@ -1,0 +1,29 @@
+id: XW05
+type: workpaper
+note: "Nothing wrong: a short sheet that has been reviewed properly."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, C-3]
+  - [Title, "Petty cash"]
+  - [Objective, "To confirm that petty cash at 31 December 2026 exists by counting each cash box and agreeing the total to the trial balance."]
+  - [Prepared by, OH, 07.01.2027]
+  - [Reviewed by, TR, 11.01.2027]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Cash box at head office, Count sheet 31.12.26 p.1, 450, 450, 0, N]
+  - [Till float in the bakery shop, Count sheet 31.12.26 p.2, 500, 500, 0, N]
+  - [Floats held by van drivers, Count sheet 31.12.26 p.3, 300, 300, 0, N]
+  - [Total, "", 1250, 1250, 0, ^]
+  - [Per trial balance, B-1, "", 1250, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [N, Counted in the presence of the cash holder and agreed to the signed count sheet]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["All three cash holdings were counted on 31 December 2026. Based on the work performed, petty cash of €1,250 at 31 December 2026 exists."]
+plants: []

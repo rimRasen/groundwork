@@ -1,0 +1,32 @@
+id: XW02
+type: workpaper
+note: "Nothing wrong: there is an exception, but it is shown and explained."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, D-2]
+  - [Title, "Receivables ageing"]
+  - [Objective, "To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing each age group to the sales ledger and testing the invoice dates of a sample."]
+  - [Prepared by, CM, 11.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Not yet due, Sales ledger report p.1, 81400, 81400, 0, ✓]
+  - [1 to 30 days overdue, Sales ledger report p.2, 38900, 38900, 0, ✓]
+  - [31 to 60 days overdue, Sales ledger report p.3, 17250, 16550, 700, X]
+  - [61 to 90 days overdue, Sales ledger report p.3, 6800, 6800, 0, ✓]
+  - [More than 90 days overdue, Sales ledger report p.4, 3650, 3650, 0, ✓]
+  - [Total, "", 148000, 147300, 700, ^]
+  - [Per trial balance, B-1, "", 148000, "", T]
+  - [Unreconciled difference, "", "", 700]
+  - []
+  - [Tick mark legend]
+  - [✓, Agreed to the sales ledger and recalculated the age of five invoices from their dates]
+  - [X, Exception noted (see conclusion)]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["One exception of €700 in the group 31 to 60 days overdue: a credit note issued on 29 December 2026 was recorded by the client in January 2027. We inspected the credit note. The amount is below the clearly trivial threshold in A-2, so no adjustment is proposed, and it is the whole unreconciled difference of €700. Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded, apart from this €700 difference."]
+plants: []

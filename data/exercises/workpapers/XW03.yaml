@@ -1,0 +1,49 @@
+id: XW03
+type: workpaper
+note: "A total that doesn't add up, and a figure from nowhere."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, F-2]
+  - [Title, "Search for unrecorded liabilities"]
+  - [Objective, "To confirm that accruals and goods received not invoiced at 31 December 2026 are complete by comparing supplier invoices and payments of January 2027 with the amounts accrued."]
+  - [Prepared by, SW, 13.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Gas for the ovens in December, Supplier invoice of 11.01.27, 5800, 5800, 0, ✓]
+  - [Flour delivery of 30 December, Goods received note 4471, 4350, 4350, 0, ✓]
+  - [Repairs to delivery vans, Supplier invoice of 06.01.27, 3150, 3150, 0, ✓]
+  - [Audit fee, A-1, 7000, 7000, 0, ✓]
+  - [Cleaning and waste collection, Supplier statement 31.12.26, 2800, 2800, 0, ✓]
+  - [Total, "", 23100, 23100, 0, ^]
+  - [Per trial balance, B-1, "", 23100, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [✓, Agreed the amount to the source document and the delivery or service date to December 2026]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["We compared all supplier invoices and payments above €1,000 from 1 to 12 January 2027 with the amounts accrued and found no others that belong to 2026. Based on the work performed, accruals and goods received not invoiced of €23,100 at 31 December 2026 are complete."]
+plants:
+  - rule: WP-ACC-01
+    subtlety: obvious
+    changes:
+      - { cell: C15, from: 23100, to: 32100 }
+    places:
+      - { location: wp.totals, cells: [C15] }
+    consequence: >-
+      The client's accruals would appear €9,000 higher than they are. Anyone taking the total from this
+      sheet would carry the error into the accounts or propose an adjustment that isn't needed.
+  - rule: WP-REF-03
+    subtlety: obvious
+    changes:
+      - { cell: B12, from: Supplier invoice of 06.01.27, to: "" }
+    places:
+      - { location: wp.lines, cells: [B12] }
+    consequence: >-
+      Nobody could repeat the test of the van repairs. If the client asked where €3,150 comes from,
+      the firm would have no answer in its file.

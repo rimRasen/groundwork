@@ -1,0 +1,58 @@
+id: XW04
+type: workpaper
+note: "Two digits swapped in the trial balance, an unexplained mark, and a review by the preparer."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, E-1]
+  - [Title, "Inventory: lead schedule"]
+  - [Objective, "To confirm that inventory at 31 December 2026 exists and is accurately recorded by agreeing each category to the count results, supplier prices and the trial balance."]
+  - [Prepared by, AT, 12.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Flour and grains, E-2, 28400, 28400, 0, ✓]
+  - [Other ingredients, E-2, 17600, 17600, 0, ✓]
+  - [Finished goods, E-2, 25300, 25300, 0, ✓]
+  - [Packaging and gift tins, E-2, 22200, 22200, 0, ✓]
+  - [Total, "", 93500, 93500, 0, ^]
+  - [Per trial balance, B-1, "", 93500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [✓, Agreed quantities to the count results and prices to the latest supplier invoices]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["Quantities in all four categories agree to the count results, and prices agree to supplier invoices of November and December 2026. Based on the work performed, inventory of €93,500 at 31 December 2026 exists and is accurately recorded."]
+plants:
+  - rule: WP-ACC-03
+    subtlety: subtle
+    changes:
+      - { cell: D15, from: 93500, to: 95300 }
+    places:
+      - { location: wp.totals, cells: [D14, D15] }
+    consequence: >-
+      The accounts would show €1,800 more inventory than the audit supports, while the sheet says there is
+      no difference. The firm would sign off an amount it never tested.
+  - rule: WP-TICK-01
+    subtlety: subtle
+    changes:
+      - { cell: F12, from: ✓, to: R }
+    places:
+      - { location: wp.lines.tick, cells: [F12], words: R }
+    consequence: >-
+      Nobody could tell what was done for €25,300 of finished goods. If the balance were questioned later,
+      the file would not show that it was tested.
+  - rule: WP-SIGN-02
+    subtlety: obvious
+    changes:
+      - { cell: B7, from: "", to: AT }
+      - { cell: C7, from: "", to: 13.01.2027 }
+    places:
+      - { location: wp.signoff.reviewer, cells: [B7], words: AT }
+    consequence: >-
+      The sheet claims a second person has reviewed it, and nobody has. An error in inventory would reach
+      the client's accounts without anyone else having looked.

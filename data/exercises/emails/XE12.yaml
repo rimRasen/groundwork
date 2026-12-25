@@ -1,0 +1,71 @@
+id: XE12
+type: email
+note: "A document list without a date, with a text abbreviation and no phone number."
+engagement: LPG-FY27
+from: OH
+clean:
+  to: { type: client, client: LPG, name: Hannah Price }
+  subject: "[LPG-FY27] Documents for the year-end audit"
+  body: |
+    Dear Hannah,
+
+    Could you send us the documents listed below by Friday 16 April 2027? They all relate to the year ended 31 March 2027, and we need them to start the year-end audit.
+
+    Sales and receivables
+    - Sales by branch and by month
+    - The list of amounts due from health insurers at 31 March 2027
+
+    Purchases and stock
+    - Statements at 31 March 2027 from your ten largest wholesalers
+    - The final stock listing for each branch at 31 March 2027
+
+    People
+    - Payroll summaries for January, February and March 2027
+
+    Separate files for each branch are fine if a report is not available for the whole group.
+
+    We will agree the dates of our visit with you in a separate email.
+
+    Kind regards,
+
+    Omar Haddad
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0322
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-STR-02
+    subtlety: subtle
+    changes:
+      - in: body
+        find: Could you send us the documents listed below by Friday 16 April 2027?
+        put: Could you send us the documents listed below at your earliest convenience?
+    places:
+      - { location: email.body, words: Could you send us the documents listed below at your earliest convenience? }
+    consequence: >-
+      Hannah would have no reason to put this before her other work, and nobody could say when it is late.
+      The audit team would arrive before the documents do.
+  - rule: COMM-TONE-02
+    subtlety: obvious
+    changes:
+      - in: body
+        find: Separate files for each branch are fine
+        put: FYI, separate files for each branch are fine
+    places:
+      - { location: email.body, words: FYI }
+    consequence: >-
+      An abbreviation from a chat looks careless in a formal request. The email stays in the client's files
+      and speaks for the firm.
+  - rule: COMM-STR-05
+    subtlety: subtle
+    changes:
+      - in: body
+        find: "Quillmont & Ashe LLP\n+44 20 7946 0322"
+        put: "Quillmont & Ashe LLP"
+    places:
+      - { location: email.signature, words: "Omar Haddad\nAudit Intern\nQuillmont & Ashe LLP" }
+    consequence: >-
+      If Hannah has a question about the list, she can't call the person who sent it. She would have to
+      search for the number, or leave the question open.

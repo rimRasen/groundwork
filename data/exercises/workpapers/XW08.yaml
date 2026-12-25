@@ -1,0 +1,49 @@
+id: XW08
+type: workpaper
+note: "A review dated before the work was finished, and a conclusion that concludes nothing."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, E-2]
+  - [Title, "Inventory count attendance"]
+  - [Objective, "To confirm that inventory at 31 December 2026 exists by attending the count in each storage area and repeating a sample of the counts."]
+  - [Prepared by, LF, 11.01.2027]
+  - [Reviewed by, TR, 14.01.2027]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Dry store for ingredients, Count sheets 1 to 14, 46000, 46000, 0, ✓]
+  - [Dispatch hall for finished goods, Count sheets 15 to 21, 25300, 25300, 0, ✓]
+  - [Packaging store, Count sheets 22 to 30, 22200, 22200, 0, ✓]
+  - [Total, "", 93500, 93500, 0, ^]
+  - [Per trial balance, B-1, "", 93500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [✓, Repeated a sample of the counts and agreed the count sheets to the final stock listing]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["We attended the count in all three storage areas and repeated 40 counts, which all agreed to the count sheets. Based on the work performed, inventory of €93,500 at 31 December 2026 exists."]
+plants:
+  - rule: WP-SIGN-02
+    subtlety: subtle
+    changes:
+      - { cell: C7, from: 14.01.2027, to: 08.01.2027 }
+    places:
+      - { location: wp.signoff.reviewer, cells: [C7], words: 08.01.2027 }
+    consequence: >-
+      The review is dated three days before the work was finished, so it can't have covered all of it.
+      An error in the count could reach the client's accounts under a review that never happened.
+  - rule: WP-CONC-02
+    subtlety: obvious
+    changes:
+      - cell: A23
+        find: Based on the work performed, inventory of €93,500 at 31 December 2026 exists.
+        put: Overall, the count was well organised and everything looks good.
+    places:
+      - { location: wp.conclusion, cells: [A23], words: "Overall, the count was well organised and everything looks good." }
+    consequence: >-
+      The partner could not tell whether inventory exists or which amount was tested. The largest stock
+      balance in the client's accounts would rest on "looks good".

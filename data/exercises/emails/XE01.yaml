@@ -1,0 +1,44 @@
+id: XE01
+type: email
+note: "A request with one other client named in passing."
+engagement: TWB-FY26
+from: LF
+clean:
+  to: { type: client, client: TWB, name: Ben Clarke }
+  subject: "[TWB-FY26] Receivables extract for the confirmation letters"
+  body: |
+    Dear Ben,
+
+    To prepare this year's customer confirmation letters, we need an extract of your sales ledger at 31 December 2026. Could you send it to us by Wednesday 20 January 2027?
+
+    For each customer with an open balance, please include:
+
+    - Customer name and account number
+    - Postal address and the email address of the accounts contact
+    - Every open invoice, with its number, date and balance
+
+    A spreadsheet is the most convenient format, because we select our sample directly from it. This is the same layout your team used last year, so the report should be quick to set up.
+
+    Once we have the extract, the letters will be ready within two working days.
+
+    Kind regards,
+
+    Lena Fischer
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0321
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-CONF-02
+    subtlety: subtle
+    changes:
+      - in: body
+        find: This is the same layout your team used last year, so the report should be quick to set up.
+        put: This is the same layout we use with Northgate Logistics, so the report should be quick to set up.
+    places:
+      - { location: email.body, words: Northgate Logistics }
+    consequence: >-
+      Tidewater would learn that Northgate Logistics is audited by the same firm, and would wonder
+      what Northgate is told about Tidewater. The firm would have broken its promise of confidentiality.

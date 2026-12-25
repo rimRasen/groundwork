@@ -1,0 +1,42 @@
+id: XE11
+type: email
+note: "A delivery note in email form that mentions the firm's own review."
+engagement: HRC-FY26
+from: LF
+clean:
+  to: { type: client, client: HRC, name: Joel Turner }
+  subject: "[HRC-FY26] Return of your original documents"
+  body: |
+    Dear Joel,
+
+    We are returning the original documents you lent us for the 2026 audit, and a courier will deliver them to your office on Thursday 21 January 2027. The parcel contains three folders:
+
+    1. Inventory count sheets at 30 June 2026
+    2. Loan agreement for the second kiln, with its two amendments
+    3. Lease contract for the showroom
+
+    We kept the count sheets longer than the other folders because we were still making copies for our archive.
+
+    Could you check the contents against this list and confirm by Friday 22 January 2027 that all three folders have arrived?
+
+    Kind regards,
+
+    Lena Fischer
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0321
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-CONF-03
+    subtlety: subtle
+    changes:
+      - in: body
+        find: because we were still making copies for our archive.
+        put: because of a review note on the finished goods count.
+    places:
+      - { location: email.body, words: review note }
+    consequence: >-
+      Joel would learn that someone at the firm questioned the count, months after the report was signed.
+      He could reasonably ask whether the signed accounts are still right.

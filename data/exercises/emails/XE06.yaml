@@ -1,0 +1,51 @@
+id: XE06
+type: email
+note: "A document request with the wrong year in its subject and a changed notice."
+engagement: TWB-FY26
+from: OH
+clean:
+  to: { type: client, client: TWB, name: Ben Clarke }
+  subject: "[TWB-FY26] Three open documents for payroll and borrowings"
+  body: |
+    Dear Ben,
+
+    Could you send us the three documents below by Friday 29 January 2027? We need them to finish the work on payroll and borrowings.
+
+    1. The signed bank loan agreement dated June 2026
+    2. The payroll summary for December 2026
+    3. The insurance schedule for the delivery vans for 2026
+
+    Scanned copies are fine. We don't need the originals.
+
+    Kind regards,
+
+    Omar Haddad
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0322
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: []
+plants:
+  - rule: COMM-STR-01
+    subtlety: subtle
+    changes:
+      - in: subject
+        find: "[TWB-FY26]"
+        put: "[TWB-FY27]"
+    places:
+      - { location: email.subject, words: "[TWB-FY27] Three open documents for payroll and borrowings" }
+    consequence: >-
+      The email would be filed under an engagement that doesn't exist yet. Anyone searching the 2026 audit
+      for the document request would not find it.
+  - rule: COMM-CONF-01
+    subtlety: subtle
+    changes:
+      - in: body
+        find: please notify the sender and delete it.
+        put: please inform the sender and delete it.
+    places:
+      - { location: email.footer }
+    consequence: >-
+      The firm uses one notice, word for word, in every client email. If this one reached the wrong person,
+      the firm would have to rely on wording it never agreed to.

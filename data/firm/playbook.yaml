@@ -108,7 +108,7 @@ rules:
 
   - id: COMM-STR-02
     title: Requests say what and by when
-    statement: When an email asks the client for something, it says exactly what is needed and by what date. Every request has its own date.
+    statement: When an email asks the client for something, it says exactly what is needed and by what date. One date can cover a whole list. A separate request needs a date too.
     skill: comm.structure
     severity: major
     source: { document: CCS, section: "2.2" }
@@ -120,10 +120,12 @@ rules:
       type: ai_judged
       criterion: >-
         Every request to the client names the specific item(s) needed (which
-        documents, which period, which accounts) and its own date by which they are
-        needed. A date is a particular day; "when you have a moment", "as soon as
-        possible" or an event without a day is not one. A request with no date, or a
-        vague item ("the documents", "some info"), violates the rule.
+        documents, which period, which accounts) and the date by which they are
+        needed. One date for a list covers every item on it, also when the list stands
+        further down. A separate request elsewhere in the email needs a date too. A
+        date is a particular day; "when you have a moment", "as soon as possible" or
+        an event without a day is not one. A request with no date, or a vague item
+        ("the documents", "some info") that no list explains, violates the rule.
     location: email.body
     examples:
       good: Could you send the December 2026 statements for both current accounts by Friday 15 January?

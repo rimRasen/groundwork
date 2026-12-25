@@ -1,0 +1,44 @@
+id: XW01
+type: workpaper
+note: "The total still adds up although two amounts are wrong."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, C-2]
+  - [Title, "Bank reconciliations"]
+  - [Objective, "To confirm that the cash at bank balance at 31 December 2026 exists and is complete by agreeing each part of the bank reconciliations to bank statements and later payments."]
+  - [Prepared by, LF, 08.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Current account 1: balance per bank", Bank stmt 31.12.26 p.1, 126900, 126900, 0, B]
+  - ["Current account 1: payments not yet cleared", Bank stmt January 2027 p.1, -9350, -9350, 0, ✓]
+  - ["Current account 1: deposits not yet credited", Bank stmt January 2027 p.1, 2850, 2850, 0, ✓]
+  - ["Current account 2: balance per bank", Bank stmt 31.12.26 p.2, 66200, 66200, 0, B]
+  - ["Current account 2: payments not yet cleared", Bank stmt January 2027 p.3, -3450, -3450, 0, ✓]
+  - ["Current account 2: deposits not yet credited", Bank stmt January 2027 p.3, 1100, 1100, 0, ✓]
+  - [Total, "", 184250, 184250, 0, ^]
+  - [Per trial balance, B-1, "", 184250, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [B, Agreed to the bank statement at 31 December 2026 without exception]
+  - [✓, Traced to the bank statement for January 2027 and agreed the amount and date]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["We agreed both statement balances to the bank statements and traced all items not yet cleared to January 2027. Based on the work performed, the cash at bank balance of €184,250 at 31 December 2026 exists and is complete."]
+plants:
+  - rule: WP-ACC-02
+    subtlety: subtle
+    changes:
+      - { cell: C11, from: -9350, to: -8450 }
+      - { cell: C14, from: -3450, to: -4350 }
+    places:
+      - { location: wp.lines, cells: [E11] }
+      - { location: wp.lines, cells: [E14] }
+    consequence: >-
+      Two differences of €900 cancel out in the total and are shown as zero. The reconciliations sent back
+      to the client would hide that payments were recorded in the wrong bank account.

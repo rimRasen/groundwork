@@ -1,6 +1,6 @@
 # Client Communication Standard (CCS)
 
-Quillmont & Ashe LLP (fictional) · Version 3.1 · Owner: Priya Nair, Quality and Learning
+Quillmont & Ashe LLP (fictional) · Version 3.2 · Owner: Priya Nair, Quality and Learning
 
 This standard applies to every email audit staff send to a client. Internal emails between staff are not covered, except where section 4.3 says otherwise.
 
@@ -18,7 +18,7 @@ The subject line starts with the engagement code in square brackets, followed by
 The engagement code lets the client and the firm file and find the email. A subject without it is often missed or misfiled.
 
 ### 2.2 Requests
-When an email asks the client for something, it says exactly what is needed and by what date. "Could you send the bank statements?" is not enough; "Could you send the December 2026 statements for both current accounts by Friday 15 January?" is. Every request has its own date, and a date is a particular day: "when you have a moment" is not one.
+When an email asks the client for something, it says exactly what is needed and by what date. "Could you send the bank statements?" is not enough; "Could you send the December 2026 statements for both current accounts by Friday 15 January?" is. One date can cover a whole list; a separate request needs a date too. A date is a particular day: "when you have a moment" is not one.
 
 ### 2.3 One topic, main point first
 Each email covers one topic. The main point or request appears in the first two sentences after the greeting. Background follows; it does not come first. One short courtesy line before the main point, such as a thank-you, is fine.
@@ -73,6 +73,7 @@ No emojis, no text abbreviations ("asap", "thx", "pls", "btw", "fyi", "u"), no r
 
 | Version | Change |
 |---|---|
+| 3.2 | One date can cover a whole list of requested items (2.2) |
 | 3.1 | Every request has its own date (2.2); one courtesy line allowed (2.3) |
 | 3.0 | Draft-figure disclaimer made mandatory word for word (3.1) |
 | 2.1 | Added 4.3 internal material |

@@ -1,0 +1,58 @@
+id: XW06
+type: workpaper
+note: "The conclusion skips over an exception that the table shows, and the initials are nobody's."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, D-3]
+  - [Title, "Receivables confirmations"]
+  - [Objective, "To confirm that trade receivables at 31 December 2026 exist by obtaining direct confirmation of selected balances from customers."]
+  - [Prepared by, CM, 14.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - [Seaview Hotels, Confirmation reply 1, 41700, 41700, 0, ✓]
+  - [Corner Café Group, Confirmation reply 2, 29300, 29300, 0, ✓]
+  - [Old Mill Markets, Confirmation reply 3, 26500, 25900, 600, X]
+  - [Festival Catering, Confirmation reply 4, 18900, 18900, 0, ✓]
+  - [Balances not selected, D-2, 31600, 31600, 0, L]
+  - [Total, "", 148000, 147400, 600, ^]
+  - [Per trial balance, B-1, "", 148000, "", T]
+  - [Unreconciled difference, "", "", 600]
+  - []
+  - [Tick mark legend]
+  - [✓, Agreed to the reply received directly from the customer without exception]
+  - [X, Exception noted (see conclusion)]
+  - [L, Agreed to the receivables ageing (D-2)]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["All four customers replied directly to us. The reply from Old Mill Markets is €600 lower than the ledger, which is the whole unreconciled difference: the customer's payment of 30 December 2026 reached the bank on 4 January 2027. We agreed the payment to the January bank statement, and no adjustment is proposed. Based on the work performed, trade receivables of €148,000 at 31 December 2026 exist, apart from this €600 timing difference."]
+plants:
+  - rule: WP-CONC-03
+    subtlety: subtle
+    changes:
+      - cell: A27
+        find: " The reply from Old Mill Markets is €600 lower than the ledger, which is the whole unreconciled difference: the customer's payment of 30 December 2026 reached the bank on 4 January 2027. We agreed the payment to the January bank statement, and no adjustment is proposed."
+        put: ""
+      - cell: A27
+        find: ", apart from this €600 timing difference."
+        put: "."
+    places:
+      - location: wp.conclusion
+        cells: [A27]
+        words: "Based on the work performed, trade receivables of €148,000 at 31 December 2026 exist."
+    consequence: >-
+      A customer says it owes €600 less than the client claims, and the conclusion doesn't mention it.
+      If the €600 were a disputed invoice, the client would show money in its accounts that it never receives.
+  - rule: WP-SIGN-01
+    subtlety: subtle
+    changes:
+      - { cell: B6, from: CM, to: CN }
+    places:
+      - { location: wp.signoff.preparer, cells: [B6], words: CN }
+    consequence: >-
+      Nobody at the firm has these initials, so nobody can be asked about the work. An inspector would find
+      a sheet that no known person takes responsibility for.

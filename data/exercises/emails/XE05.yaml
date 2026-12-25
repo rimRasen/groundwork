@@ -1,0 +1,42 @@
+id: XE05
+type: email
+note: "A planning email whose attachment is missing."
+engagement: LPG-FY27
+from: SW
+clean:
+  to: { type: client, client: LPG, name: Hannah Price }
+  subject: "[LPG-FY27] Stock counts on 31 March 2027"
+  body: |
+    Dear Hannah,
+
+    We plan to attend the stock counts at four of your pharmacies on Wednesday 31 March 2027. The attached plan shows the branches we have selected and the time our staff will arrive at each one.
+
+    To prepare, could you send us the following by Friday 12 March 2027?
+
+    - The written count instructions given to branch staff for 31 March 2027
+    - The name and phone number of the person in charge at each of the four branches
+    - The time at which deliveries will pause at each branch on that day
+
+    We sent you a first outline of the visits on 22 February, and the choice of branches has not changed since then.
+
+    On the day, our staff will observe the count, repeat a sample of it themselves and note the numbers of the last deliveries. They will not need access to patient records.
+
+    Kind regards,
+
+    Sam Whitfield
+    Audit Intern
+    Quillmont & Ashe LLP
+    +44 20 7946 0324
+
+    CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
+  attachments: [Branch count plan LPG-FY27.pdf]
+plants:
+  - rule: COMM-STR-04
+    subtlety: obvious
+    changes:
+      - detach: Branch count plan LPG-FY27.pdf
+    places:
+      - { location: email.attachments, words: attached }
+    consequence: >-
+      Hannah would not know which four branches to prepare, and would have to write back for the plan.
+      If nobody noticed in time, our staff could arrive at a branch that isn't expecting them.
