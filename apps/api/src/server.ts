@@ -5,7 +5,7 @@ import { loadServerAiSettings } from "./ai/settings.js";
 import { createApp } from "./app.js";
 import { createAuth, createAuthDatabase } from "./auth/auth.js";
 import { createBackground } from "./background.js";
-import { loadConfig } from "./config.js";
+import { listensOn, loadConfig } from "./config.js";
 import { createDatabase, isDatabaseReachable } from "./db/client.js";
 import { runSnapshots } from "./evidence/snapshots.js";
 import { startJobs } from "./jobs/jobs.js";
