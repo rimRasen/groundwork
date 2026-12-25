@@ -97,7 +97,7 @@ describe("explainEstimate", () => {
     "doesn't call a trend unclear when only its periods are missing: %s",
     (label, name) => {
       expect(trend(label, null)).toBe(
-        `${name}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name.`,
+        `${name}: this is how it was recorded with this month's numbers. There is no earlier rate to name, because a month behind it has fewer than 5 checks, or because the monthly counts shown here don't lead to it exactly.`,
       );
     },
   );
@@ -141,6 +141,12 @@ describe("sayNumbers", () => {
     [{ opportunities: 4, problems: 4, range: null }, "4 checks, too few for a rate"],
     [{ opportunities: 1, problems: 0, range: null }, "1 check, too few for a rate"],
     [{ opportunities: 0, problems: 0, range: null }, "No checks"],
+    // As managers get them: without what would say how one check went.
+    [{ opportunities: 1, problems: null, range: null }, "1 check, too few for a rate"],
+    [
+      { opportunities: 43, problems: null, range: null },
+      "43 checks. How many found a problem isn't shown, because that would say how a month with fewer than 5 checks went",
+    ],
   ])("%o", (numbers, text) => expect(sayNumbers(i18n.t, numbers)).toBe(text));
 });
 

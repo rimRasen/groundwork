@@ -63,7 +63,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const path = url.pathname;
   if (path === "/me") {
     const user = { id: "ada", name: "Ada", email: "ada@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role: "admin" });
+    return json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "admin",
+      textGoesTo: [],
+    });
   }
   if (path === "/playbook") return json({ documents: [], skills: [], rules: [] });
   if (path === "/admin/rules/health") return json({ month: "2026-11", rules });

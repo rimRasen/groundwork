@@ -43,9 +43,17 @@ const Period = z
     ...{ opportunities: Count, problems: Count, rate: z.number() },
   })
   .nullable();
+/** Below 5 checks a number of problems is close to a single mistake, so it isn't sent. */
+const isTold = (one: { opportunities: number; problems: number | null }) =>
+  (one.problems === null) === one.opportunities < 5;
 const Skill = z.strictObject({
   skill: z.strictObject({ id: z.string(), area: z.string(), name: z.string() }),
-  ...{ opportunities: Count, problems: Count, rate: z.number().nullable(), range: Range },
+  ...{
+    opportunities: Count,
+    problems: Count.nullable(),
+    rate: z.number().nullable(),
+    range: Range,
+  },
   label: z.enum([
     ...(["strong", "strong_or_developing", "developing", "developing_or_needs_work"] as const),
     ...(["needs_work", "early_signal", "not_enough_evidence"] as const),
@@ -55,19 +63,22 @@ const Skill = z.strictObject({
     ...{ now: Period, before: Period },
   }),
   months: z.array(
-    z.strictObject({
-      ...{ month: MonthText, opportunities: Count, problems: Count },
-      ...{ rate: z.number().nullable(), range: Range },
-    }),
+    z
+      .strictObject({
+        ...{ month: MonthText, opportunities: Count, problems: Count.nullable() },
+        ...{ rate: z.number().nullable(), range: Range },
+      })
+      .refine(isTold),
   ),
 });
 const Team = z.strictObject({ juniors: z.array(Name) });
 const Overview = z.strictObject({
   ...{ month: MonthText, months: z.array(MonthText), summary: z.null() },
-  juniors: z.array(Name.extend({ skills: z.array(Skill) })),
+  juniors: z.array(Name.extend({ skills: z.array(Skill.refine(isTold)) })),
 });
 const ManagerView = z.strictObject({
-  ...{ junior: Name, month: MonthText, months: z.array(MonthText), skills: z.array(Skill) },
+  ...{ junior: Name, month: MonthText, months: z.array(MonthText) },
+  skills: z.array(Skill.refine(isTold)),
   sharedExamples: z.array(
     z.strictObject({
       ...{
@@ -98,7 +109,7 @@ const Hard = z.strictObject({
 // --- The firm ------------------------------------------------------------------------------
 
 type Ids = { skillId: string; ruleId: string; ruleVersionId: string };
-const rule = {} as Record<"COMM-CONF-03" | "COMM-DIS-01", Ids>;
+const rule = {} as Record<"COMM-CONF-03" | "COMM-DIS-01" | "COMM-TONE-01", Ids>;
 let foreignJunior = "";
 /** The junior's submitted email, after a check, short on time, a dispute and a change. */
 let emailId = "";
@@ -192,6 +203,8 @@ beforeAll(async () => {
 
   await add(BEFORE, 20, 10);
   await add(LAST, 20, 3);
+  await add(BEFORE, 3, 2, rule["COMM-TONE-01"]);
+  await add(LAST, 1, 1, rule["COMM-TONE-01"]);
   await add(LAST, 9, 9, { kind: "practice" });
   await add(LAST, 9, 9, { status: "not_scored" });
   await runSnapshots(firm.main.db, new Date());
@@ -308,6 +321,34 @@ describe("a month", () => {
       },
     });
     expect(skill?.months.map((one) => one.opportunities)).toEqual([0, 0, 0, 0, 20, 20]);
+  });
+
+  it("says how many checks there were, but not how many had a problem, below 5", async () => {
+    const hidden = { problems: null, rate: null, range: null };
+    for (const [month, checks] of [
+      [LAST, [3, 1]],
+      [BEFORE, [0, 3]],
+    ] as const) {
+      const answer = await firm.call("manager", "GET", `/team/overview?month=${month}`);
+      const team = await json<z.infer<typeof Overview>>(answer);
+      const { skills } = await viewOf("manager", month);
+      for (const all of [skills, team.juniors.find((one) => one.name === "junior")?.skills]) {
+        const skill = all?.find((one) => one.skill.id === "comm.tone");
+        expect(skill).toMatchObject({ opportunities: checks[1], ...hidden });
+        expect(skill?.months.slice(-2)).toMatchObject(
+          checks.map((opportunities) => ({ opportunities, ...hidden })),
+        );
+      }
+    }
+    // The junior's own page keeps them.
+    const own = await json<{ skills: { skill: { id: string }; months: object[] }[] }>(
+      await firm.call("junior", "GET", "/me/progress"),
+    );
+    const mine = own.skills.find((one) => one.skill.id === "comm.tone");
+    expect(mine?.months.slice(-2)).toMatchObject([
+      { opportunities: 3, problems: 2 },
+      { opportunities: 1, problems: 1 },
+    ]);
   });
 
   it("can be an earlier one, which knows nothing of later ones", async () => {

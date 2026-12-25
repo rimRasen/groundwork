@@ -62,7 +62,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const body = init?.body ? JSON.parse(String(init.body)) : {};
   if (path === "/me") {
     const user = { id: "ada", name: "Ada", email: "ada@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return json({ user, organization: { id: "firm", name: "Firm" }, role, textGoesTo: [] });
   }
   if (path === "/auth/sign-out") return json({ success: true });
   if (path === "/playbook") {

@@ -1,6 +1,6 @@
 # Claims and their proof
 
-Part of [responsible-use.md](../responsible-use.md). Each claim was compared with this code in December 2026 by reading it; the tests were read, not run, for this page. Paths start at `apps/api/`, tests without a folder are in `test/`.
+Part of [responsible-use.md](../responsible-use.md). Each claim was compared with this code in December 2026 by reading it. For most, the tests were read and not run for this page; those about small counts and about naming the provider were run too. Paths start at `apps/api/`, tests without a folder are in `test/`.
 
 ## Who sees what
 
@@ -10,7 +10,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | An admin reads disputed text and reported text, without the name | `src/disputes/disputes.ts`, `app_missed_work` in `drizzle/0011_missed_problems.sql`; `disputes.test.ts`, `missed-problems.test.ts` |
 | A manager's report about shared work opens its text to an admin | `app_may_report_missed` and `app_missed_work` in the same migration |
 | Managers get finished months, and the junior gets the same answer | `managerView` in `src/evidence/manager-view.ts`; `manager-visibility.test.ts` |
-| Counts below 5 checks are sent, but not shown | `estimate` in `packages/core/src/skills/estimate.ts` returns them; `explainEstimate` in `apps/web/src/components/progress/sentences.ts` and `skill-cell.tsx` leave them out |
+| Below 5 checks no number of problems is sent, nor a total that gives it away, also in old final reports | `packages/core/src/skills/small-counts.ts` with its test, `toldEstimate` in `src/evidence/manager-view.ts`, `toldContent` in `src/evidence/reports.ts`; `manager-visibility.test.ts`, `readiness-reports.test.ts` |
 | Sharing shows the submitted version, and ends at once | `app_shared_examples` in `drizzle/0007_manager_visibility.sql`; `manager-visibility.test.ts` |
 | Ending an assignment ends access | `endAssignment` in `src/people/people.ts`; `manager-visibility.test.ts` |
 | A draft report is hidden from the junior, a deleted one leaves a line | `readinessReports` in `src/db/schema.ts`, `drizzle/0014_report_rules.sql`; `readiness-reports.test.ts` |
@@ -27,6 +27,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | The mentor sends marked words and at most ten earlier messages | `replyPrompt` in `src/mentor/prompt.ts`, `opinionPrompt` in `src/mentor/guard.ts` |
 | Buttons use fixed sentences | `showLevel`, `showFix` in `src/mentor/conversations.ts` |
 | Nothing is sent unless the mode is `live`; the API refuses `record` | `src/ai/settings.ts`, `src/ai/record-replay.ts`; `src/ai/settings.test.ts`, `src/ai/client.test.ts` |
+| The junior is told who gets the text, and only when it is sent | `COMPANIES` in `src/ai/providers.ts`, `GET /me` in `src/app.ts`, `apps/web/src/components/work/where-text-goes.tsx`; `src/ai/client.test.ts`, `people.test.ts`, `apps/web/src/mentor-panel.test.tsx` |
 | Gemini is the default; a local model only if named | `src/ai/settings.ts`, `src/ai/providers.ts` |
 
 ## Who decides

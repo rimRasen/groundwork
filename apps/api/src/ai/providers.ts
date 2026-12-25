@@ -8,6 +8,8 @@ import { createOllama } from "ollama-ai-provider-v2";
 import type { AiSettings, ProviderName } from "./settings.js";
 
 export type ConfiguredProvider = { name: ProviderName; model: Exclude<LanguageModel, string> };
+/** Who runs each provider, as people know them. Null: whoever runs Groundwork does. */
+export const COMPANIES: Record<ProviderName, string | null> = { gemini: "Google", ollama: null };
 export type SkippedProvider = { name: ProviderName; reason: string };
 
 /** The provider wants the API path; people configure the server address. */

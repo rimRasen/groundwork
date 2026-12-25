@@ -122,7 +122,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (!signedIn) return refuse(401, "not_signed_in")();
   if (path === "/me") {
     const user = { id: "jo", name: "Jo", email: "jo@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role: "junior" });
+    return json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "junior",
+      textGoesTo: [],
+    });
   }
   if (path === "/engagements") {
     return json({

@@ -12,6 +12,7 @@ A review of our own app, run in December 2026. Groundwork runs on one computer w
 | A colleague in the same role | Same | Same file, as another junior and another manager | pass |
 | Another firm, in the database | A policy on every table | `db/row-level-security.test.ts`: read, change and delete on every table of the schema, whichever firm is claimed | pass |
 | Manager and admin see only what they should | Policies, `manager-view.ts` | `manager-visibility.test.ts` (every field), `manager-privacy.test.ts` (every route and row, before and after coaching, disputes, exercises, self-review, reports of missed problems) | pass |
+| A manager can't read or calculate a single mistake from small counts | Problems are left out below 5 checks, and so are totals that would give them away | `packages/core/src/skills/small-counts.test.ts` tries every sum and difference; `manager-visibility.test.ts`, `readiness-reports.test.ts` | fixed after M10.2. Known limit: a label, or a month before and after an upheld dispute, can hint at it |
 | Functions that see more than the caller | Each looks the caller up; fixed `search_path` | `db/row-level-security.test.ts` | pass |
 | Email addresses are unique across firms | One account per address | – | known limit: an admin adding a person learns that the address exists somewhere |
 
@@ -88,4 +89,4 @@ The three advisories: `unzipper` (writes files outside a folder; only ExcelJS's 
 3. Headers for the web pages: a content security policy, no frames, https only.
 4. A way to change one's password; none exists.
 5. Limits per person for uploads and model calls, and a check for slow patterns in rules.
-6. An agreement with the model's provider: it reads people's work.
+6. An agreement with the model's provider: it reads people's work. The app tells juniors so, by the provider's name.
