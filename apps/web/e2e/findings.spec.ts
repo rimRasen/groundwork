@@ -23,7 +23,7 @@ async function check(page: Page, id: string) {
   if (email?.to.type !== "client") throw new Error(`no client email ${id}`);
   await page.goto("/work");
   await page.getByRole("button", { name: "Write an email" }).click();
-  const engagement = page.getByLabel("Engagement");
+  const engagement = page.getByRole("dialog").getByLabel("Engagement");
   const option = engagement.locator("option", { hasText: email.engagement });
   await engagement.selectOption(await option.textContent());
   await page.getByRole("button", { name: "Start writing" }).click();

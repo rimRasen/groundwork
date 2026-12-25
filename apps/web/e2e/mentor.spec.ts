@@ -21,8 +21,14 @@ async function writeEmail(page: Page) {
   await page.getByLabel("Password").fill("groundwork-demo");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Write an email" }).click();
-  const option = page.getByLabel("Engagement").locator("option", { hasText: email.engagement });
-  await page.getByLabel("Engagement").selectOption(await option.textContent());
+  const option = page
+    .getByRole("dialog")
+    .getByLabel("Engagement")
+    .locator("option", { hasText: email.engagement });
+  await page
+    .getByRole("dialog")
+    .getByLabel("Engagement")
+    .selectOption(await option.textContent());
   await page.getByRole("button", { name: "Start writing" }).click();
   await page.getByLabel("Name", { exact: true }).fill(email.to.name);
   await page.getByLabel("Subject").fill(email.subject);
