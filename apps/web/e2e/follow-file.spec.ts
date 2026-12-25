@@ -51,7 +51,10 @@ async function uploadAndFollow(page: Page, path: string, choose = () => drop(pag
   await page.getByLabel("Password").fill("groundwork-demo");
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.getByRole("button", { name: "Upload a workpaper" }).click();
-  await page.getByLabel("Engagement").selectOption("TWB-FY26 · Tidewater Bakeries Ltd");
+  await page
+    .getByRole("dialog")
+    .getByLabel("Engagement")
+    .selectOption("TWB-FY26 · Tidewater Bakeries Ltd");
   await page.getByLabel(/^Follow this file/).check();
   await choose();
   await page.getByRole("button", { name: "Upload", exact: true }).click();
