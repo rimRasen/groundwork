@@ -17,6 +17,27 @@ First setting: a fictional audit and accounting firm, with client emails and wor
 - [Milestones](docs/MILESTONES.md): the plan, as milestones and slices
 - [Glossary](docs/GLOSSARY.md). Decisions are kept in a private log outside the repo; docs refer to them by id (D-011, T-015).
 
+## Try the demo
+Needs Node 22+, pnpm (`npm install -g pnpm`) and Docker, running. No API key and no `.env`.
+
+```bash
+pnpm install
+docker compose up -d db && pnpm demo     # the first time about 2 minutes, then seconds
+```
+
+Then open http://localhost:5173 and sign in. The terminal shows the password, which is the same for everybody. All people are invented.
+
+| Sign in as | Who |
+|---|---|
+| `lena@quillmont.example` | A junior. Start here: open the email "[LPG-FY27] Sales ledger" and press "Check my work", then try Exercises |
+| `maya@quillmont.example` · `priya@quillmont.example` | Her manager · the admin, with the playbook |
+| `steady@simulated.example` | A simulated junior with six months of progress |
+| `manager@simulated.example` | The manager of five simulated juniors |
+
+Without an API key, AI answers are replayed from saved ones. They fit the prepared email as it is. For text you write yourself, Groundwork still checks the rules that need no AI, and says that part of the check didn't work.
+
+Ctrl+C ends the API and the web app. Running it again changes nothing that is there; only a used-up prepared email is added again, as a new draft. `pnpm demo --rebuild-history` writes the simulated firm again.
+
 ## Getting started
 Needs Node 22+ and pnpm (`corepack enable pnpm`, or `npm install -g pnpm`).
 
