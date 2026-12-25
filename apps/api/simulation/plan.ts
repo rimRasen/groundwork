@@ -20,6 +20,12 @@ const SEED = "groundwork-1";
 const EMAILS = [13, 17] as const;
 const WORKPAPERS = [8, 12] as const;
 
+/**
+ * Rules added after the first run (D-030). They are drawn from numbers of their own, so that
+ * everything the juniors did before stays as it was.
+ */
+const ADDED_LATER = ["WP-EVID-01", "WP-EVID-02", "WP-CONC-04"];
+
 /** How the junior deals with a problem once the mentor has flagged it. */
 export type Ending = "flag" | "question" | "pointer" | "reveal" | "shortOnTime" | "leave";
 
@@ -59,17 +65,20 @@ function planItem(
   key: string,
 ): ItemPlan {
   const random = randomFor(key);
+  const later = randomFor(`${key}/later`);
   const opportunities: Opportunity[] = [];
   /** Draws whether the first draft breaks the rule. Each draw is independent of the others. */
-  const draw = (rule: Rule) => {
+  const draw = (rule: Rule, from = random) => {
     const rate = trueRate(profile, rule, month);
-    const isBroken = random() < rate;
+    const isBroken = from() < rate;
     opportunities.push({ rule: rule.id, skill: rule.skill, rate, broken: isBroken });
     return isBroken;
   };
   const rules = playbook.rules.filter((rule) => rule.applies_to === type);
   const drawAll = (without: Record<string, boolean>) => {
-    for (const rule of rules) if (!without[rule.id]) draw(rule);
+    for (const rule of rules) {
+      if (!without[rule.id] && !ADDED_LATER.includes(rule.id)) draw(rule);
+    }
   };
 
   let work: ItemPlan["work"];
@@ -111,11 +120,18 @@ function planItem(
       "WP-CONC-03": work.difference === null,
       "WP-REF-04": !work.refers,
     });
+    // The simulated sheets say in the conclusion what was selected and which list was used.
+    if (!isMissing) {
+      for (const rule of rules) if (ADDED_LATER.includes(rule.id)) draw(rule, later);
+    }
   }
   const endings = new Map(
     opportunities
       .filter((one) => one.broken)
-      .map(({ rule }) => [rule, endingOf(profile, random())] as const),
+      .map(({ rule }) => {
+        const chance = (ADDED_LATER.includes(rule) ? later : random)();
+        return [rule, endingOf(profile, chance)] as const;
+      }),
   );
   return { key, month, work, opportunities, endings };
 }

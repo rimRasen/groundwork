@@ -51,8 +51,14 @@ export const WRONG = {
   legend: "Checked",
   conclusion: "Everything here looks fine, no issues.",
   exception: "There was a small difference.",
+  selection: "We agreed a few of the entries in detail.",
+  clientList: "We used the client's list as we received it.",
+  tooFar: "What we did not look at is right as well.",
 } as const;
 export const ASKS = "Could you send";
+/** In the right and in the wrong part: the sheet tested a selection, or used a client's list. */
+export const SELECTS = "of the entries in detail.";
+export const USES_LIST = "the client's list";
 const VAGUE_OBJECTIVE = "testing.";
 
 const euros = (amount: number) => `€${amount.toLocaleString("en-GB")}`;
@@ -189,6 +195,11 @@ export function writeWorkpaper(
     ...(difference !== 0 ? [["X", "Differs from the source, see the conclusion"]] : []),
   ] as [string, string][];
   const conclusion = [
+    "The client's list has 120 entries.",
+    wrong("WP-EVID-01") ? WRONG.selection : `We agreed every tenth ${SELECTS}`,
+    wrong("WP-EVID-02")
+      ? WRONG.clientList
+      : `We agreed ${USES_LIST} to its ledger and to the documents before we used it.`,
     difference !== 0 &&
       (wrong("WP-CONC-03")
         ? WRONG.exception
@@ -196,6 +207,7 @@ export function writeWorkpaper(
     wrong("WP-CONC-02")
       ? WRONG.conclusion
       : `Based on the work performed, the ${topic.area} balance of ${euros(total)} at 31 March 2026 exists and is complete.`,
+    wrong("WP-CONC-04") && WRONG.tooFar,
   ];
   const name = `${topic.area[0]?.toUpperCase()}${topic.area.slice(1)}`;
   const today = shortDay(written);

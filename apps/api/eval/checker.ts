@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { createAiClientFromSettings } from "../src/ai/client.js";
 import { loadAiSettings } from "../src/ai/settings.js";
 import { reasonOf } from "../src/errors.js";
-import { playbook } from "../src/labelled/work.js";
+import { playbook, unlabelledRules } from "../src/labelled/work.js";
 import { evaluate, loadItems } from "./run.js";
 
 const cassettes = fileURLToPath(new URL("cassettes", import.meta.url));
@@ -31,11 +31,17 @@ async function main(): Promise<boolean> {
   if (!Number.isInteger(runs) || runs < 1) throw new Error("--runs is a whole number from 1");
   const settings = loadAiSettings();
 
-  const { ok, report } = await evaluate(
+  const unlabelled = unlabelledRules(playbook.rules);
+  const notMeasured =
+    unlabelled.length > 0 &&
+    `Not measured, because no item is labelled for them: ${unlabelled.map(({ id }) => id).join(", ")}.`;
+  if (notMeasured) console.log(notMeasured);
+
+  const { ok, report: measured } = await evaluate(
     { part, runs, rules, dryRun: values["dry-run"], mode: settings.LLM_MODE },
     {
       items: await loadItems(),
-      rules: playbook.rules,
+      rules: playbook.rules.filter((rule) => !unlabelled.includes(rule)),
       clientFor: (run, mode, onCall) =>
         createAiClientFromSettings(
           { ...settings, LLM_MODE: mode, LLM_CASSETTE_DIR: join(cassettes, part, `run-${run}`) },
@@ -45,6 +51,7 @@ async function main(): Promise<boolean> {
       log: console.log,
     },
   );
+  const report = measured && notMeasured ? `${measured.trimEnd()}\n\n${notMeasured}\n` : measured;
   if (report && rules.length > 0) {
     // Some rules only: this must not replace the report about all of them.
     console.log(report);

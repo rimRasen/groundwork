@@ -5,7 +5,7 @@
  */
 import { type Rule, ruleApplies, type Work } from "@groundwork/core";
 import { loadLabelledEmails, loadLabelledWorkpapers } from "../src/labelled/format.js";
-import { emailWork, playbook, workpaperWork } from "../src/labelled/work.js";
+import { emailWork, playbook, unlabelledRules, workpaperWork } from "../src/labelled/work.js";
 
 export type JudgedCase = { name: string; work: Work; rules: Rule[] };
 
@@ -23,8 +23,14 @@ export async function judgedCases(): Promise<JudgedCase[]> {
     if (!found) throw new Error(`no workpaper ${id}`);
     return workpaperWork(found);
   };
+  // What the labels don't know, a labelled item can't confirm: such rules are replayed on the
+  // drafts of data/exercises (exercises.test.ts) until they have labels.
+  const unlabelled = unlabelledRules(playbook.rules);
   const judgedRules = (work: Work) =>
-    playbook.rules.filter((rule) => rule.check.type === "ai_judged" && ruleApplies(rule, work));
+    playbook.rules.filter(
+      (rule) =>
+        rule.check.type === "ai_judged" && !unlabelled.includes(rule) && ruleApplies(rule, work),
+    );
 
   const works: [string, Work][] = [
     ["E01", email("E01")],
