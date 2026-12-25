@@ -52,6 +52,7 @@ const viewOf = (selfReview: Review | null, part: Partial<CheckView> = {}): Check
   findings: [finding(null, "whole"), finding("another client", "client"), finding("C-2", "ref")],
   threads: [thread("ref"), thread("whole"), thread("client")],
   selfReview,
+  lessHelp: [],
   hidden: 0,
   ...part,
 });
