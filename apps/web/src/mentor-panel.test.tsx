@@ -323,6 +323,12 @@ describe("hints", () => {
     expect(await inside("one").findByText(`The rule: ${RULE.title}`)).toBeVisible();
     expect(bodies.at(-1)).toEqual({ level: 3 });
     expect(unfolded()).toEqual(["one"]);
+    // The example ends the help, not the work.
+    expect(conversation("one")).toHaveTextContent("Now change your work, then check it again.");
+    fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
+    await wait(2_000);
+    expect(conversation("one")).not.toHaveTextContent("Now change your work");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
   });
 
   it("say so when the problem at that place was changed, until the next check", async () => {
@@ -540,4 +546,13 @@ it("keeps the help readable after submitting", async () => {
   expect(unfolded()).toEqual(["one"]);
   expect(inside("one").getByRole("button", { name: "Another hint" })).toBeVisible();
   expect(inside("one").queryByLabelText("Your reply")).toBeNull();
+});
+
+it("asks for no change after the example once the work is submitted", async () => {
+  state = "submitted";
+  const closed = thread("one", { state: "closed", outcome: "revealed", level: 3, rule: RULE });
+  await open(viewOf([closed], { trigger: "submit", findings: [finding("Thx", "one")] }));
+  await user.click(inside("one").getByRole("button", { name: /Thx/ }));
+  expect(conversation("one")).toHaveTextContent(`The rule: ${RULE.title}`);
+  expect(conversation("one")).not.toHaveTextContent("Now change your work");
 });

@@ -161,6 +161,9 @@ export function Conversation(props: Props) {
         </>
       )}
       {isChanged && (isOpen || isUnfolded) && <p>{t("work.mentor.changed")}</p>}
+      {isUnfolded && tag === "shown" && !isChanged && !check.isLocked && (
+        <p>{t("work.mentor.yourTurn")}</p>
+      )}
       {isReadAgain && <p className="text-muted-foreground">{t("work.mentor.again")}</p>}
 
       {isUnfolded && isOpen && (
