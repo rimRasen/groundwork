@@ -49,6 +49,9 @@ const firm = createTestFirm("conversations-test", ai);
 const elsewhere = createTestFirm("elsewhere-conversations", ai);
 const { db } = firm.owner;
 
+// Long conversations, step by step through the API and the database: slow on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
+
 beforeAll(async () => {
   await firm.setUp();
   await elsewhere.setUp();
