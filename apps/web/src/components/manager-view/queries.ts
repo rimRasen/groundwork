@@ -38,6 +38,15 @@ export const juniorQuery = (id: string, month?: string) =>
     queryKey: ["team", "junior", id, month],
     queryFn: (): Promise<ManagerView> =>
       answer(api.team.juniors[":id"].$get({ param: { id }, ...query(month) })),
+    // The junior sees each opening (M7.7). A computer that is back online isn't one.
+    refetchOnReconnect: false,
+  });
+
+/** For a new report: the months it can cover. It doesn't open the junior's page. */
+export const reportMonthsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["team", "report-months", id],
+    queryFn: () => answer(api.team.juniors[":id"].months.$get({ param: { id } })),
   });
 
 /** For the junior, about themselves: the same answer. */
