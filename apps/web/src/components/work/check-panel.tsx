@@ -96,6 +96,7 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
               trigger={<Button variant="outline">{t("work.check.submit")}</Button>}
               title={t(`work.submit.title.${kind}`)}
               description={[
+                places.length > 0 && t("work.submit.places", { count: places.length }),
                 t("work.submit.about"),
                 getsLess && !isHeldBack && t("work.submit.lessHelp"),
               ]

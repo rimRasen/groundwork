@@ -736,6 +736,21 @@ describe("checking and submitting", () => {
     expect(result()).toHaveFocus();
   });
 
+  it("says before submitting how many places are still marked", async () => {
+    items = [item({ state: "checked", content: emailWith({ body: "Thx, Ben" }) })];
+    checked = checkOf([finding({ span: { start: 0, end: 3 }, quote: "Thx" })]);
+    open("/work/mail");
+    await screen.findByText(/There is 1 thing/);
+    await press("Submit");
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText(/^1 place is still marked\./)).toBeVisible();
+    await user.click(dialog.getByRole("button", { name: "Cancel" }));
+    // Changed since: whether it works now isn't known, so the dialog doesn't count it.
+    await write("Something else");
+    await press("Submit");
+    expect(await screen.findByRole("dialog")).not.toHaveTextContent("still marked");
+  });
+
   it("completes a failed check, also after submitting", async () => {
     items = [item({ state: "submitted" })];
     checked = checkOf([], { status: "failed", trigger: "submit" });

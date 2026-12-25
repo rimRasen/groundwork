@@ -636,6 +636,8 @@
         "workpaper": "Submit this workpaper?"
       },
       "about": "It is checked one more time, and after that you can't change it any more.",
+      "places_one": "{{count}} place is still marked. You can look at it first, or submit anyway.",
+      "places_other": "{{count}} places are still marked. You can look at them first, or submit anyway.",
       "lessHelp": "You get less help in some skills. If Groundwork knows of a problem it hasn't shown you, it says so before anything is submitted.",
       "show": "Show me everything first",
       "anyway": "Submit anyway"
