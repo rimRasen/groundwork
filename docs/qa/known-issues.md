@@ -1,10 +1,9 @@
 # Known issues (M9.3)
 
-Found in the walkthrough of 25 December 2026 and not fixed, because each needs a decision or more than a small change. Ranked by how much it hurts the person using it.
+Found in the walkthrough of 25 December 2026 and not fixed, because each needs a decision or more than a small change. Ranked by how much it hurts the person using it. Number 1, that nobody could change their own password, was solved by D-031; the others keep their numbers.
 
 | # | Hurts | Who | Problem | Proposal |
 |---|---|---|---|---|
-| 1 | a lot | everyone | Nobody can change their password. The admin types the first one and so keeps knowing it: they could sign in as a junior and read drafts, conversations and live numbers, which the app promises only the junior sees. A forgotten password means a new account | A page to change your own password, asked for at the first sign-in; later a way for an admin to start a reset without learning the new one |
 | 2 | a lot | manager, junior | Nothing shows that something waits. A manager finds a junior's question only by opening that junior's page or report, although it can hold a report back for 10 working days. A junior finds a shared report or the answer to a dispute only by looking | One quiet line on the page people open first: "A question about a number waits for your answer", "A report was shared with you", "An admin has answered". It names no mistake, so it doesn't break the rule against alerts. Check that with the owner |
 | 3 | a lot | junior | "Upload a workpaper" asks for "the firm's workpaper template", and there is nowhere to get it | A link to an empty template in that dialog |
 | 4 | some | junior, manager | A report can list a skill under "Strengths" that is labelled "Developing or Needs work", because its rate clearly fell | Call the part "Strengths and clear progress", or split it in two |
@@ -20,5 +19,6 @@ Found in the walkthrough of 25 December 2026 and not fixed, because each needs a
 | 14 | a little | admin | On a phone, the tables "People" and "Rule health" scroll sideways, and their buttons are out of sight with nothing that says so | Cards instead of a table on a narrow screen |
 | 15 | a little | junior | The first button to go on is called "Another hint", although there was no hint yet | "Give me a hint" for the first one |
 | 16 | a little | junior | "My work" has no search or filter; a junior of the simulated firm has 98 to 150 rows | Filter by state and engagement |
+| 17 | a little | everyone | The first page after signing in asks for the "Current password". Somebody new may not see that this is the one their admin gave them | "The password from your admin", on that page only |
 
 Not a bug, but good to know: with saved AI answers most free texts end with "Part of the check didn't work". With a live key that shows only when the model really fails.

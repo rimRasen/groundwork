@@ -14,6 +14,7 @@ Sign in as `lena@quillmont.example`. About 10 minutes.
 
 | | Do | Expected |
 |---|---|---|
+| 0 | With a live AI service only: look above "Check my work" | "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it." With saved answers the line isn't there, because no text leaves the computer |
 | 1 | "Write an email", choose the engagement, fill it in | "Saved" by itself. A reload keeps everything |
 | 2 | "Mark places", choose the sentence about Northgate, "Check with my mark" | Marks in the text with numbers, "3 open" in the mentor panel, never what is wrong. What you spotted is compared only after a complete check |
 | 3 | Choose a mark. At phone width: then "Go to conversation 3" at the top | Its conversation is open and in sight |
@@ -21,8 +22,8 @@ Sign in as `lena@quillmont.example`. About 10 minutes.
 | 5 | "Submit" | The dialog says how many places are still marked, and that you can't change it afterwards. "Cancel" |
 | 6 | Correct the rest, "Check my work" | "Fixed" at each conversation, "0 open" |
 | 7 | "Submit" twice | "Submitted … It can't be changed any more." Help can still be read |
-| 8 | "Share as an example" | It shows what the manager will see before anything is shared |
+| 8 | "Share as an example" | It shows what the manager will see before anything is shared, and says that an admin reads the text if the manager reports a missed problem |
 
 For a complete check, copy the whole of `data/labelled/emails/E19.yaml` (with the empty last line): step 2 then says "You spotted 1 of 2.", and one place is marked "Not sure".
 
-**Run on 25 December 2026:** passes. Steps 3 and 5 failed at first (nothing led to the conversation on a phone, the dialog was silent) and were fixed. Open: known issues 5, 8, 9, 11, 12.
+**Run on 25 December 2026:** passes. Steps 3 and 5 failed at first (nothing led to the conversation on a phone, the dialog was silent) and were fixed. Step 0 was looked at without a real AI service: the browser was told that one is set up, and nothing was sent. Open: known issues 5, 8, 9, 11, 12.

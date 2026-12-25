@@ -4,7 +4,7 @@ After Lena's dispute ([script 4](04-mentor-paths.md), step 7). About 5 minutes.
 
 | | Who | Do | Expected |
 |---|---|---|---|
-| 1 | Chloe | In an email that was checked completely (E19, script 2): "Report a missed problem", "Something is missing", a note, "Send to an admin" | Says who reads it. Then the report under "You, on …" with "With an admin" |
+| 1 | Chloe | In an email that was checked completely (E19, script 2): "Report a missed problem", "Something is missing", a note, "Send to an admin" | Says that an admin reads it together with the work. Then the report under "You, on …" with "With an admin" |
 | 2 | Priya (admin) | "Disputes" | The rule, the reason and the marked text. Not who asked, and a warning that a signature can show it |
 | 3 | Priya | "The junior is right", confirm | The dialog says what changes and that it is final. Then "Nothing to decide at the moment." |
 | 4 | Lena | Open the email | "You were right", and the mark is gone |

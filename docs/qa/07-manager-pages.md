@@ -11,7 +11,8 @@ About 5 minutes.
 | 5 | Phone width | One junior at a time, chosen from a list |
 | 6 | Open a junior | The same numbers as in the table, with charts |
 | 7 | As that junior: "What my manager sees" | The same page word for word, and "Who opened this page" with the manager and the day |
+| 8 | A month with fewer than 5 checks of a skill | "3 checks, too few for a rate", and no dot in the chart. Never how many found a problem, on neither page |
 
 Nowhere: a single mistake, a draft, a conversation, hints, "short on time", a dispute, the current month.
 
-**Run on 25 December 2026:** all as expected. The table comes after five paragraphs (known issue 7).
+**Run on 25 December 2026:** all as expected. The simulated firm has no month like in step 8, so one was made in the test database by changing a recorded number. The table comes after five paragraphs (known issue 7).
