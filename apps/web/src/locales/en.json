@@ -1401,6 +1401,10 @@
     },
     "change": "{{before}} of {{beforeChecks}} checks found a problem in {{beforeMonths}} ({{beforeRate}}%), and {{now}} of {{nowChecks}} in {{nowMonths}} ({{nowRate}}%).",
     "changeLeftOut": "The rates behind this aren't shown, because they would say how a month with fewer than 5 checks went.",
+    "earlierLeftOut": "The rate of the earlier months isn't shown, because it would say how a month with fewer than 5 checks went.",
+    "laterUnlabelled": "So the later months have no label here either.",
+    "laterMonths": "Later months: {{period}}",
+    "wholePeriod": "Whole period: {{period}}",
     "hardForMany": "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person.",
     "comment": "{{name}}'s comment on this part",
     "how": {

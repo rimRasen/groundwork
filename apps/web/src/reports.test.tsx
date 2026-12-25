@@ -50,7 +50,35 @@ const BY_CHANGE = statement({
   change: {
     label: "improving",
     before: period("2025-11", "2025-12", 16, 30),
-    now: period("2026-01", "2026-01", 2, 30),
+    now: {
+      ...period("2026-01", "2026-01", 2, 30),
+      ...{ range: { low: 0.0221, high: 0.188 }, label: "strong_or_developing" },
+    },
+  },
+});
+/** The two examples of D-033: the label of the whole period says the opposite of the list. */
+const ROSE = statement({
+  ...{ skill: REFERENCING, opportunities: 80, problems: 10, rate: 0.125 },
+  ...{ range: { low: 0.0771, high: 0.1967 }, label: "strong_or_developing", reason: "change" },
+  change: {
+    label: "slipping",
+    before: period("2025-11", "2025-12", 2, 60),
+    now: {
+      ...period("2026-01", "2026-01", 8, 20),
+      ...{ range: { low: 0.2427, high: 0.5806 }, label: "developing_or_needs_work" },
+    },
+  },
+});
+const CLEARLY_FELL = statement({
+  ...{ skill: TICKS, opportunities: 80, problems: 24, rate: 0.3 },
+  ...{ range: { low: 0.2239, high: 0.3897 }, label: "developing_or_needs_work", reason: "change" },
+  change: {
+    label: "improving",
+    before: period("2025-10", "2025-11", 18, 40),
+    now: {
+      ...period("2025-12", "2026-01", 6, 40),
+      ...{ range: { low: 0.0797, high: 0.2641 }, label: "strong_or_developing" },
+    },
   },
 });
 const SUPPORT = statement({
@@ -266,6 +294,68 @@ describe("a report", () => {
     expect(support).toHaveTextContent("because the whole likely range is above 30%");
   });
 
+  it.each(["manager", "junior"] as const)(
+    "shows the %s the later months first where the reason is a change",
+    async (who) => {
+      inState("shared", { from: "2025-10", strengths: [CLEARLY_FELL], needsSupport: [ROSE] });
+      open(who);
+      const strength = (await region("Strengths")).getByRole("listitem");
+      expect(strength.textContent).toBe(
+        "Tick marks" +
+          "Later months: December 2025 to January 2026" +
+          "Strong or Developing" +
+          "6 of 40 checks found a problem (15%), likely between 8% and 26%" +
+          "Whole period: October 2025 to January 2026" +
+          "Developing or Needs work" +
+          "24 of 80 checks found a problem (30%), likely between 22% and 39%" +
+          "Named here because the rate clearly fell from the earlier to the later months." +
+          "18 of 40 checks found a problem in October to November 2025 (45%), and 6 of 40 in December 2025 to January 2026 (15%).",
+      );
+      const support = (await region("Needs support")).getByRole("listitem");
+      expect(support.textContent).toBe(
+        "Referencing" +
+          "Later months: January 2026" +
+          "Developing or Needs work" +
+          "8 of 20 checks found a problem (40%), likely between 24% and 58%" +
+          "Whole period: October 2025 to January 2026" +
+          "Strong or Developing" +
+          "10 of 80 checks found a problem (13%), likely between 8% and 20%" +
+          "Named here because the rate clearly rose from the earlier to the later months." +
+          "2 of 60 checks found a problem in November to December 2025 (3%), and 8 of 20 in January 2026 (40%).",
+      );
+    },
+  );
+
+  it("leaves a statement about the whole period as it was, also with a change in it", async () => {
+    const change = { ...CLEARLY_FELL.change, label: "improving" } as Statement["change"];
+    report = { ...report, strengths: [BY_LEVEL], needsSupport: [{ ...SUPPORT, change }] };
+    open("manager");
+    await document_();
+    expect(screen.queryByText(/^(Later months|Whole period)/)).toBeNull();
+    const support = (await region("Needs support")).getByRole("listitem");
+    expect(support).toHaveTextContent(/^ReferencingNeeds work24 of 40 checks found a problem/);
+    expect(support).toHaveTextContent("18 of 40 checks found a problem in October to November");
+  });
+
+  it("says that the later months have no label when they can't have one", async () => {
+    const hidden = { opportunities: 63, problems: null, rate: null, range: null } as const;
+    const change = {
+      label: "improving",
+      before: BY_CHANGE.change?.before ?? null,
+      now: null,
+    } as const;
+    report = { ...report, strengths: [{ ...BY_CHANGE, ...hidden, change }], needsSupport: [] };
+    open("manager");
+    const strength = (await region("Strengths")).getByRole("listitem");
+    expect(strength).toHaveTextContent(
+      /^Tick marksWhole period: November 2025 to January 2026Developing63 checks\. How many/,
+    );
+    expect(strength).not.toHaveTextContent("Later months:");
+    expect(strength).toHaveTextContent(
+      "The rates behind this aren't shown, because they would say how a month with fewer than 5 checks went. So the later months have no label here either.",
+    );
+  });
+
   it("says wherever a skill is that many juniors find a rule in it hard, and else nothing", async () => {
     open("manager");
     const said = await screen.findAllByText(HARD);
@@ -307,7 +397,9 @@ describe("a report", () => {
     const strengths = await region("Strengths");
     expect(strengths.getByText(why)).toBeVisible();
     expect(strengths.getByText(/^Named here because the rate clearly fell/)).toBeVisible();
-    expect(strengths.getByText(/^The rates behind this aren't shown/)).toBeVisible();
+    // The later months are told, so only the earlier ones are missing (D-033).
+    expect(strengths.getByText(/^2 of 30 checks found a problem \(7%\)/)).toBeVisible();
+    expect(strengths.getByText(/^The rate of the earlier months isn't shown/)).toBeVisible();
     expect((await document_()).textContent).not.toMatch(/null|NaN|undefined/);
   });
 

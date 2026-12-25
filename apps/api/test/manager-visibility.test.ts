@@ -265,7 +265,9 @@ describe("every answer to a manager", () => {
   it("covers every route under /team", () => {
     const routes = new Set(firm.app.routes.map((r) => r.path).filter((p) => p.startsWith("/team")));
     // A new report answers only its id; reports have their own list of fields
-    // (readiness-reports.test.ts). One of a missed problem answers only that it was sent
+    // (readiness-reports.test.ts). The newest there is the label and likely range of the later
+    // months of a change (D-033): a manager may have them, because they follow from the number
+    // of problems beside them, and are left out together with it. One of a missed problem answers only that it was sent
     // (missed-problems.test.ts).
     expect([...routes].sort()).toEqual([
       ...["/team/juniors", "/team/juniors/:id", "/team/juniors/:id/months"],

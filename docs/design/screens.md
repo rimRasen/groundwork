@@ -177,6 +177,7 @@ While answers are live, a sentence names the company whose AI service reads the 
 
 - **One report for both.** The junior and their managers read the same component. The steps, the comment boxes and the print button stand outside of it.
 - **Order:** state, what must be known before the numbers, all skills, strengths, needs support, how to read it, what it can't tell. A comment stands at the part it is about.
+- **A skill named because of a change** shows the later months first, with their label and numbers, and then the whole period, each with its months: "Later months: September to October 2026", "Whole period: July to October 2026" (D-033). The two labels can say opposite things, and the later one is why the skill is there. Every other statement has one label, that of the whole period.
 - **No chart and no folded text**, so paper has everything. The months are one link away.
 - **What only the junior can do** (ask about a number, comment, "I'm done") is below the report, and a line above it says so and leads there. "What my manager sees" has such a link for asking about a number too.
 - **Before each step** a dialog says what happens, who reads what, and that there is no way back. Groundwork sends no message, and the dialog says that too.
@@ -184,7 +185,7 @@ While answers are live, a sentence names the company whose AI service reads the 
 - **A question without an answer** says when it was asked and until when it holds the report back; on a final report, that it wasn't answered.
 - **"These skills are about how work is written up. They say nothing about judgment, understanding the client, or working with others."** is on every report, on screen and on paper.
 - **Two tabs:** a refused step says why and shows the newest report. Nothing becomes final that the manager hasn't seen, and an older tab doesn't replace newer comments without asking. Text that came too late can still be copied.
-- **On paper:** no navigation, "Draft" or "Not final" in a box, and the state and the moment the numbers were read on every sheet (browsers that can't do that show them on the first one).
+- **On paper:** blocks instead of grids, because browsers print the parts of a grid over each other where a sheet ends; no navigation, "Draft" or "Not final" in a box, and the state and the moment the numbers were read on every sheet (browsers that can't do that show them on the first one).
 - **Making a draft** is on the page "Reports". It says what stays of a deleted draft, and when there already is a report for these months.
 - **Deleting a draft** is offered to the manager who wrote it, below "Share". What stays is a line under "Reports", which both read in the same words.
 
@@ -195,7 +196,7 @@ While answers are live, a sentence names the company whose AI service reads the 
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
 - Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
 - In a finished month below 5 checks: "3 checks, too few for a rate", because "so far" would be wrong. A trend that rests on three months is still named.
-- In a report, a skill with 5 checks or more can have no number of problems, because it would say how a small month went. The label stays and the sentence says why. The same goes for the two halves of a change.
+- In a report, a skill with 5 checks or more can have no number of problems, because it would say how a small month went. The label stays and the sentence says why. The same goes for the two halves of a change. Later months without their number have no label either, and a sentence says so.
 - "No checks" and "Not recorded" are different: the second is a month from before the junior started, or one whose numbers aren't there yet.
 - A trend whose two periods are missing keeps its name, and a sentence says why there is no earlier rate.
 - With no evidence in any skill, the page says once why, instead of an empty card per skill.
