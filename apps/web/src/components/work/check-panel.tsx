@@ -1,5 +1,5 @@
 /** What came out of the check, and the buttons to check and submit. Never what is wrong. */
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { FormDialog } from "@/components/form-dialog";
@@ -8,6 +8,7 @@ import { DialogClose } from "@/components/ui/dialog";
 import { errorText } from "@/error-text";
 import { type PlaceItem, PlaceList } from "./place-list";
 import type { Check } from "./use-check";
+import { WhereTextGoes } from "./where-text-goes";
 
 type Props = {
   kind: "email" | "workpaper";
@@ -22,6 +23,7 @@ type Props = {
 
 export function CheckPanel({ kind, check, found, places, actions }: Props) {
   const { t } = useTranslation();
+  const whereId = useId();
   const result = useRef<HTMLParagraphElement>(null);
   const { view, error, isChecking } = check;
   const getsLess = (view?.lessHelp.length ?? 0) > 0;
@@ -72,53 +74,61 @@ export function CheckPanel({ kind, check, found, places, actions }: Props) {
       {check.isLocked ? (
         // A check that failed can still be completed (docs/design/api/work-and-checks.md).
         (view?.status === "failed" || isChecking) && (
-          <Button
-            variant="outline"
-            className="w-fit aria-disabled:opacity-50"
-            aria-disabled={isChecking}
-            onClick={() => check.check()}
-          >
-            {t("work.check.again")}
-          </Button>
-        )
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          {actions}
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+          <>
+            <WhereTextGoes what="check" id={whereId} />
             <Button
-              className="aria-disabled:opacity-50"
+              variant="outline"
+              className="w-fit aria-disabled:opacity-50"
               aria-disabled={isChecking}
+              aria-describedby={whereId}
               onClick={() => check.check()}
             >
-              {t("work.check.check")}
+              {t("work.check.again")}
             </Button>
-            <FormDialog
-              trigger={<Button variant="outline">{t("work.check.submit")}</Button>}
-              title={t(`work.submit.title.${kind}`)}
-              description={[
-                t("work.submit.about"),
-                getsLess && !isHeldBack && t("work.submit.lessHelp"),
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              submit={t(isHeldBack ? "work.submit.anyway" : "work.check.submit")}
-              onOpen={() => setHeldBack(false)}
-              send={submit}
-              onDone={() => {
-                result.current?.focus();
-                void check.onSubmitted();
-              }}
-            >
-              {isHeldBack && (
-                <DialogClose asChild>
-                  <Button type="button" className="w-fit" onClick={check.showEverything}>
-                    {t("work.submit.show")}
-                  </Button>
-                </DialogClose>
-              )}
-            </FormDialog>
+          </>
+        )
+      ) : (
+        <>
+          <WhereTextGoes what="check" id={whereId} />
+          <div className="flex flex-wrap items-center gap-3">
+            {actions}
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
+              <Button
+                className="aria-disabled:opacity-50"
+                aria-disabled={isChecking}
+                aria-describedby={whereId}
+                onClick={() => check.check()}
+              >
+                {t("work.check.check")}
+              </Button>
+              <FormDialog
+                trigger={<Button variant="outline">{t("work.check.submit")}</Button>}
+                title={t(`work.submit.title.${kind}`)}
+                description={[
+                  t("work.submit.about"),
+                  getsLess && !isHeldBack && t("work.submit.lessHelp"),
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                submit={t(isHeldBack ? "work.submit.anyway" : "work.check.submit")}
+                onOpen={() => setHeldBack(false)}
+                send={submit}
+                onDone={() => {
+                  result.current?.focus();
+                  void check.onSubmitted();
+                }}
+              >
+                {isHeldBack && (
+                  <DialogClose asChild>
+                    <Button type="button" className="w-fit" onClick={check.showEverything}>
+                      {t("work.submit.show")}
+                    </Button>
+                  </DialogClose>
+                )}
+              </FormDialog>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </section>
   );

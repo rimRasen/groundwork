@@ -1,14 +1,14 @@
 # What Groundwork does with your work
 
-*Draft of a notice for juniors, part of [responsible-use.md](../responsible-use.md). It describes the app as it is in December 2026. The app doesn't show it yet. A real firm fills in the brackets and has it checked.*
+*Draft of a notice for juniors, part of [responsible-use.md](../responsible-use.md). It describes the app as it is in December 2026. The app doesn't show it as a whole; it does name the AI service beside the buttons that use it. A real firm fills in the brackets and has it checked.*
 
 **What it is for.** Groundwork checks your emails and workpapers against the firm's standards and helps you fix problems yourself. It also counts, per skill, how often a first draft had a problem.
 
 **An AI reads your work.** When you press "Check my work" or submit, the whole text goes to Google's Gemini service, with the names and amounts in it. What you type to the mentor goes there too. AI makes mistakes: if you think a finding is wrong, say so with "I think this is wrong". Asking never counts against you.
 
-**What your manager sees.** For each finished month: your skills, how many checks found a problem, and the trend, also next to other juniors. Work you choose to share. Reports about you. **Not** your drafts, single mistakes, conversations, hints, disputes, or that you were short on time. "What my manager sees" shows you their page about you.
+**What your manager sees.** For each finished month: your skills, how many checks found a problem (only from 5 checks on), and the trend, also next to other juniors. Work you choose to share. Reports about you. **Not** your drafts, single mistakes, conversations, hints, disputes, or that you were short on time. "What my manager sees" shows you their page about you.
 
-**What an admin sees.** The text, if you dispute a finding or if you or your manager report a missed problem. Not your name, but a signature can show it. An admin doesn't know the password you chose. They can replace it if you forget it; then yours stops working, and you choose a new one.
+**What an admin sees.** The text, if you dispute a finding or if you or your manager report a missed problem, which a manager can do in work you share. Not your name, but a signature can show it. An admin doesn't know the password you chose. They can replace it if you forget it; then yours stops working, and you choose a new one.
 
 **Reports.** Your manager can make a report for a decision about you, for example at the end of an internship. You read it before it is final, can comment, and can question a number. It has no score and no recommendation. **A person decides, not Groundwork**, and you can ask that person to explain.
 

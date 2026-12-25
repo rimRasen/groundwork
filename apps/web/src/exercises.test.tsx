@@ -278,6 +278,21 @@ describe("the result", () => {
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
   });
 
+  it("moves the focus to the new hint also when the page draws it late", async () => {
+    // A slow computer: the next frame comes before the new hint is on the page.
+    vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) => {
+      draw(0);
+      return 0;
+    });
+    const before = problem("p", NORTHGATE);
+    const messages = [...before.messages, { level: 1 as const, text: "Who else reads this?" }];
+    answers["PUT /draft-reviews/review/problems/p/level"] = () =>
+      Response.json(finished("send", [], [{ ...before, level: 1, nextLevel: 2, messages }]));
+    const user = await open(finished("send", [], [before]));
+    await user.click(screen.getByRole("button", { name: "Another hint" }));
+    await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
+  });
+
   it("says when fixing only the marked places would not have been enough", async () => {
     await open(finished("fix", [], [problem("p", NORTHGATE)]));
     expect(screen.getByText(/1 problem that you didn't mark would still/)).toBeInTheDocument();

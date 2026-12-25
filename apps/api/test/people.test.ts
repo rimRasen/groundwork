@@ -13,7 +13,7 @@ const owner = createDatabase(testDatabaseOwnerUrl, { maxConnections: 1 });
 const main = createDatabase(testDatabaseUrl, { maxConnections: 4 });
 const authDb = createAuthDatabase(testDatabaseUrl);
 const WEB = "http://localhost:5173";
-const appWith = ({ webOrigin = WEB, limitTries = false } = {}) =>
+const appWith = ({ webOrigin = WEB, limitTries = false, ai = fakeJudge().ai } = {}) =>
   createApp({
     checkDatabase: async () => true,
     db: main.db,
@@ -21,7 +21,7 @@ const appWith = ({ webOrigin = WEB, limitTries = false } = {}) =>
       ...{ db: authDb.db, secret: "test-secret-".repeat(4) },
       ...{ webOrigin, limitTries },
     }),
-    ai: fakeJudge().ai,
+    ai,
     webOrigin,
   });
 const app = appWith();
@@ -137,6 +137,14 @@ describe("signing in", () => {
     expect(await (await call(as("junior"), "GET", "/me")).json()).toMatchObject({
       user: { name: "Jo Junior" },
     });
+  });
+
+  it("says which companies get the text of work, and none when it stays here", async () => {
+    const me = async (to: typeof app) =>
+      (await to.request("/me", { headers: { cookie: as("junior") } })).json();
+    expect(await me(app)).toMatchObject({ textGoesTo: [] });
+    const live = appWith({ ai: { ...fakeJudge().ai, textGoesTo: ["Google"] } });
+    expect(await me(live)).toMatchObject({ role: "junior", textGoesTo: ["Google"] });
   });
 
   it("gives a cookie that scripts can't read and other sites don't send", async () => {

@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { lastFinishedMonth, parsePlaybookYaml } from "@groundwork/core";
 import { eq, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Person } from "../src/auth/auth.js";
 import { asPerson } from "../src/db/request.js";
 import * as s from "../src/db/schema.js";
@@ -305,6 +305,9 @@ const COACHING = [
   ],
   ...["draft_reviews", "draft_review_marks", "draft_review_problems"],
 ];
+
+/** Each test calls every route a manager has, several times. */
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("what a manager can learn", () => {
   it("is tested for every route the app has", () => {

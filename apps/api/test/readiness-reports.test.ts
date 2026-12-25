@@ -36,9 +36,10 @@ const Moment = z.iso.datetime().nullable();
 const Name = z.strictObject({ id: z.uuid(), name: z.string() });
 const Skill = z.strictObject({ id: z.string(), area: z.string(), name: z.string() });
 const counts = { opportunities: z.number().int(), problems: z.number().int() };
+const maybeCounts = { ...counts, problems: counts.problems.nullable() };
 const Range = z.strictObject({ low: z.number(), high: z.number() }).nullable();
 const Period = z.strictObject({ from: MonthText, to: MonthText, ...counts, rate: z.number() });
-const numbers = { ...counts, rate: z.number().nullable(), range: Range };
+const numbers = { ...maybeCounts, rate: z.number().nullable(), range: Range };
 const label = z.enum([
   ...(["strong", "strong_or_developing", "developing", "developing_or_needs_work"] as const),
   ...(["needs_work", "early_signal", "not_enough_evidence"] as const),
@@ -47,7 +48,10 @@ const Statement = z.strictObject({
   ...{ skill: Skill, ...numbers, label, reason: z.enum(["level", "change"]) },
   hardForMany: z.boolean(),
   change: z
-    .strictObject({ label: z.enum(["improving", "slipping"]), before: Period, now: Period })
+    .strictObject({
+      label: z.enum(["improving", "slipping"]),
+      ...{ before: Period.nullable(), now: Period.nullable() },
+    })
     .nullable(),
 });
 const Report = z.strictObject({
@@ -271,7 +275,7 @@ describe("a report", () => {
 
   it("says when there is too little evidence, and makes no statement of it", async () => {
     const { skills, strengths, needsSupport } = await read(await draft());
-    const thin = { rate: null, range: null, label: "not_enough_evidence" };
+    const thin = { problems: null, rate: null, range: null, label: "not_enough_evidence" };
     expect(skills[2]).toMatchObject({ skill: { id: "wp.sources" }, opportunities: 0, ...thin });
     expect(skills[3]).toMatchObject({ skill: { id: "wp.ticks" }, opportunities: 3, ...thin });
     const named = [...strengths, ...needsSupport].map((one) => one.skill.id);
@@ -283,7 +287,108 @@ describe("a report", () => {
     const { skills } = await read(await draft(period));
     expect(skills[1]).toMatchObject({ opportunities: 60, problems: 36 });
     expect(skills[1]?.months).toHaveLength(3);
-    expect(skills[3]).toMatchObject({ opportunities: 1, problems: 0 });
+    expect(skills[3]).toMatchObject({ opportunities: 1, problems: null });
+  });
+});
+
+// --- Numbers that rest on few checks --------------------------------------------------------
+
+describe("a month with fewer than 5 checks", () => {
+  const HIDDEN = { problems: null, rate: null, range: null };
+  /** Instead of the usual months of these skills. */
+  const refreeze = async (all: Record<string, [number, number][]>) => {
+    await db.delete(s.skillSnapshots).where(inFirm(s.skillSnapshots));
+    for (const [key, months] of Object.entries(all)) await freeze(firm.ids.junior, key, months);
+  };
+  const upTo = async (back: number, from = FROM) =>
+    (await read(await draft({ from, to: addMonths(TO, -back) }))).skills[0];
+
+  it("has no number of problems, and the total doesn't give it away", async () => {
+    await refreeze({
+      "comm.clarity": [
+        [4, 20],
+        [5, 20],
+        [2, 20],
+        [2, 3],
+        [1, 20],
+      ],
+    });
+    const whole = await upTo(0);
+    expect(whole?.months.map((one) => one.problems)).toEqual([4, 5, 2, null, 1]);
+    expect(whole).toMatchObject({ opportunities: 83, ...HIDDEN });
+    // What it means is still said, and a period without that month has its numbers.
+    expect(whole?.label).toBe("developing");
+    expect(await upTo(2)).toMatchObject({ opportunities: 60, problems: 11 });
+  });
+
+  it("counts in a total with others, which no other report cuts through", async () => {
+    await refreeze({ "comm.clarity": five([1, 3]) });
+    const totals = [];
+    for (const back of [4, 3, 2, 1, 0]) totals.push((await upTo(back))?.problems);
+    expect(totals).toEqual([null, 2, null, 4, null]);
+    expect((await upTo(1, addMonths(FROM, 1)))?.problems).toBeNull();
+    expect((await upTo(1, addMonths(FROM, 2)))?.problems).toBe(2);
+  });
+
+  it("leaves out the halves of a change, and keeps what they say", async () => {
+    await refreeze({
+      "comm.clarity": [
+        [10, 20],
+        [9, 20],
+        [1, 1],
+        [1, 20],
+        [1, 20],
+      ],
+    });
+    const { strengths } = await read(await draft());
+    expect(strengths).toMatchObject([
+      { ...HIDDEN, reason: "change", change: { label: "improving", before: null } },
+    ]);
+    // The other half is made of whole months, and says nothing about the first.
+    expect(strengths[0]?.change?.now).toMatchObject({ problems: 2, opportunities: 40 });
+  });
+
+  it("leaves out the periods of a trend, on the manager's page and in the report", async () => {
+    await refreeze({
+      "comm.clarity": [
+        [9, 20],
+        [9, 20],
+        [9, 20],
+        [1, 20],
+        [1, 20],
+        [1, 4],
+      ],
+    });
+    await db.update(s.skillSnapshots).set({ trend: "improving" }).where(inFirm(s.skillSnapshots));
+    type View = Pick<Report, "skills">;
+    const page = async (who: Who, path: string) => json<View>(await firm.call(who, "GET", path));
+    const views = [
+      await page("manager", `/team/juniors/${firm.ids.junior}`),
+      await page("junior", "/me/manager-view"),
+      await read(await draft()),
+    ];
+    for (const { skills } of views) {
+      expect(skills[0]?.trend).toMatchObject({
+        ...{ label: "improving", now: null, before: { problems: 27, opportunities: 60 } },
+      });
+    }
+  });
+
+  it("has none in a final report from before either, whose stored numbers stay", async () => {
+    await refreeze({ "comm.clarity": [...five([5, 20]).slice(1), [1, 1]] });
+    await db.delete(s.readinessReports).where(inFirm(s.readinessReports));
+    const id = await draft({ from: addMonths(TO, -3), to: TO });
+    await json(await share(id));
+    await json(await done(id));
+    await json(await finalize(id));
+    const row = await stored(id);
+    expect(row?.content).toMatchObject({ skills: [{ opportunities: 61, problems: 16 }] });
+    for (const who of ["manager", "junior"] as const) {
+      const { skills } = await read(id, who);
+      expect(skills[0]).toMatchObject({ opportunities: 61, ...HIDDEN });
+      expect(skills[0]?.months.map((one) => one.problems)).toEqual([5, 5, 5, null]);
+    }
+    expect(await stored(id)).toEqual(row);
   });
 });
 

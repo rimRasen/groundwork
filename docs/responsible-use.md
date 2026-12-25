@@ -11,7 +11,7 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 
 - No model writes anything for a manager. But one judges some rules, which count in the numbers once they are scored.
 - The manager side would, in my reading, be **high-risk AI** in the EU. The coaching alone probably not.
-- **It isn't ready for real people.** The biggest gaps: juniors aren't told that their text goes to an outside company, and nothing records what an admin opens.
+- **It isn't ready for real people.** The biggest gap: nothing records what an admin opens, or that they set a new first password for somebody.
 
 ## Who sees what
 
@@ -27,11 +27,11 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 Limits of this table:
 - Whoever runs the server and its database can read everything.
 - People choose their own password at the first sign-in (D-031), and an admin doesn't know it. But an admin can set a new first password and sign in with it as that person. The person notices, because their own password no longer works; Groundwork doesn't record it.
-- Managers see counts, never which mistake. With few checks a count is close to a single mistake: the pages show it from 5 checks, but the API sends smaller ones too.
+- Managers see counts, never which mistake. Below 5 checks they get only the number of checks, and no total from which the rest follows. A label or a corrected month can still hint at it.
 
 ## What the AI sees
 
-The provider is Google's Gemini API. Text leaves the server only with `LLM_MODE=live`, which isn't the default. Three things send it:
+The provider is Google's Gemini API. Text leaves the server only with `LLM_MODE=live`, which isn't the default. Then the app tells the junior beside the buttons and the reply box. Three things send it:
 
 | When | What is sent |
 |---|---|
@@ -109,7 +109,7 @@ Annex III point 4(b) lists AI meant "to monitor and evaluate the performance and
 |---|---|---|
 | 5 Principles | Text is cleared; managers get counts and shared work | A time limit for numbers and reports |
 | 6 Legal basis | – | The firm must choose one. Consent is weak between employer and employee (recital 43) |
-| 13 Information | Notice, explanations on the pages | Showing it before first use |
+| 13 Information | Explanations on the pages, also where the text goes | Showing the whole notice before first use |
 | 15 to 17, 20 Access, correction, deletion, portability | Own pages, disputes, deletion by an admin | An export; a way to ask |
 | 28, 44 onwards Provider | – | Agreement, transfers outside the EEA |
 | 35 Impact assessment | – | Very likely required |
@@ -118,7 +118,7 @@ Annex III point 4(b) lists AI meant "to monitor and evaluate the performance and
 ## What a firm would still have to do
 
 1. Use the paid service, sign the provider's data processing terms, and check transfers. Check that client contracts allow it.
-2. Tell juniors about the provider in the app, before their first check.
+2. Show juniors the whole notice before first use. The app names only the provider.
 3. Log what admins open, and when they set a new first password.
 4. Do an impact assessment, choose a legal basis, and involve employee representatives.
 5. Set limits for numbers, reports, sessions and logs. Build an export.

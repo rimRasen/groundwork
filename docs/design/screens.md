@@ -132,6 +132,10 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - **Hard for everyone** can be empty for two reasons, nothing hard or fewer than 5 juniors with enough checks. The answer doesn't say which, so the page names both.
 - **Without numbers** there is no table: the page says why, once, and lists the juniors.
 
+## Where the text goes
+
+While answers are live, a sentence names the company whose AI service reads the text: above "Check my work" and "Submit", and under the box for a reply to the mentor. Before the first check it also stands beside "I think it's clean", because that button checks too and on a wide screen the others are below the fold. It is quiet text in the page, so there is nothing to click away. It isn't there when nothing leaves the computer.
+
 ## Sharing an example (M7.3)
 
 - **The button is on the page of the submitted work**, below the text, not in the list "My work": the junior decides with the text in front of them.
@@ -160,6 +164,7 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
 - Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
 - In a finished month below 5 checks: "3 checks, too few for a rate", because "so far" would be wrong. A trend that rests on three months is still named.
+- In a report, a skill with 5 checks or more can have no number of problems, because it would say how a small month went. The label stays and the sentence says why. The same goes for the two halves of a change.
 - "No checks" and "Not recorded" are different: the second is a month from before the junior started, or one whose numbers aren't there yet.
 - A trend whose two periods are missing keeps its name, and a sentence says why there is no earlier rate.
 - With no evidence in any skill, the page says once why, instead of an empty card per skill.

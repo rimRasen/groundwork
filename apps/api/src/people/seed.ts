@@ -3,9 +3,8 @@
  * public on purpose, so it counts as their own (D-031) and they need not choose another.
  */
 import { verifyPassword } from "better-auth/crypto";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Database } from "../db/client.js";
-import type { Transaction } from "../db/request.js";
 import {
   accounts,
   managerAssignments,
@@ -34,11 +33,7 @@ export async function seedPeople(ownerDb: Database, seed: PeopleSeed): Promise<s
 
     const ids = new Map((await tx.select().from(users)).map((user) => [user.email, user.id]));
     for (const { manager: _, ...person } of seed.people) {
-      const known = ids.get(person.email);
-      if (known) {
-        await markAsOwn(tx, organization.id, known, seed.password);
-        continue;
-      }
+      if (ids.has(person.email)) continue;
       const added = { ...person, password: seed.password };
       const id = await insertPerson(tx, organization.id, added, { ownPassword: true });
       ids.set(person.email, id);
@@ -52,28 +47,47 @@ export async function seedPeople(ownerDb: Database, seed: PeopleSeed): Promise<s
         .values({ organizationId: organization.id, managerId, juniorId })
         .onConflictDoNothing();
     }
+    await acceptPublicPassword(tx, {
+      slug: seed.organization.slug,
+      emails: seed.people.map(({ email }) => email),
+      password: seed.password,
+    });
     return organization.id;
   });
 }
 
-/** For people from before D-031. Not if an admin has given them another password since. */
-async function markAsOwn(
-  tx: Transaction,
-  organizationId: string,
-  userId: string,
-  password: string,
-) {
-  const [account] = await tx
+/**
+ * For people from before D-031, whose password a script set: it counts as their own. Only
+ * these addresses in this firm, and not if an admin has given them another password since.
+ * Must run on the owner connection. Returns how many it was needed for.
+ */
+export async function acceptPublicPassword(
+  ownerDb: Pick<Database, "select" | "update">,
+  { slug, emails, password }: { slug: string; emails: readonly string[]; password: string },
+): Promise<number> {
+  if (emails.length === 0) return 0;
+  const waiting = await ownerDb
     .select({ id: accounts.id, hash: accounts.password })
     .from(accounts)
+    .innerJoin(users, eq(users.id, accounts.userId))
     .innerJoin(members, eq(members.userId, accounts.userId))
+    .innerJoin(organizations, eq(organizations.id, members.organizationId))
     .where(
       and(
-        eq(accounts.userId, userId),
-        eq(members.organizationId, organizationId),
+        eq(organizations.slug, slug),
+        inArray(users.email, [...emails]),
         isNull(accounts.ownPasswordAt),
       ),
     );
-  if (!account?.hash || !(await verifyPassword({ hash: account.hash, password }))) return;
-  await tx.update(accounts).set({ ownPasswordAt: sql`now()` }).where(eq(accounts.id, account.id));
+  let count = 0;
+  for (const { id, hash } of waiting) {
+    if (!hash || !(await verifyPassword({ hash, password }))) continue;
+    await ownerDb
+      .update(accounts)
+      .set({ ownPasswordAt: sql`now()` })
+      // Unless the password was changed in the meantime.
+      .where(and(eq(accounts.id, id), eq(accounts.password, hash)));
+    count++;
+  }
+  return count;
 }

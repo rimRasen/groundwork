@@ -80,7 +80,10 @@ export function createApp(deps: AppDeps) {
       return c.json({});
     })
     .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
-    .get("/me", signedInAtAll(auth), (c) => c.json(c.var.person))
+    // With who gets the text of work (docs/responsible-use.md), so that every page can say it.
+    .get("/me", signedInAtAll(auth), (c) =>
+      c.json({ ...c.var.person, textGoesTo: [...(ai.textGoesTo ?? [])] }),
+    )
     .post("/me/password", signedInAtAll(auth), body(NewPassword), async (c) => {
       const passwords = c.req.valid("json");
       if (passwords.newPassword === passwords.currentPassword) {

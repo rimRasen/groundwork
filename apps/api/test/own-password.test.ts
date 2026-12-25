@@ -3,12 +3,13 @@
  * API answers nothing but who the person is, changing the password and signing out.
  */
 import { randomUUID } from "node:crypto";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { PUBLIC_PASSWORDS } from "../scripts/demo-people.js";
 import { createApp } from "../src/app.js";
 import { createAuth, createAuthDatabase } from "../src/auth/auth.js";
 import * as s from "../src/db/schema.js";
-import { seedPeople } from "../src/people/seed.js";
+import { acceptPublicPassword, seedPeople } from "../src/people/seed.js";
 import { testDatabaseUrl } from "./env.js";
 import { fakeJudge } from "./fakes.js";
 import { createTestFirm, type Who } from "./firm.js";
@@ -310,5 +311,42 @@ describe("people made by a script, whose password is public on purpose", () => {
       .where(eq(s.accounts.userId, id));
     await seedPeople(db, demo);
     expect((await demoAccount()).at).toBeNull();
+  });
+
+  it("are named one by one, so nobody whom an admin added to their firm is accepted", async () => {
+    const organization = { name: "Named", slug: `${SLUG}-named` };
+    const { slug } = organization;
+    const [named, extra] = [`named@${SLUG}.test`, `extra@${SLUG}.test`];
+    const people = [named, extra].map((email) => ({ name: email, email, role: "junior" as const }));
+    await seedPeople(db, { organization, people, password: demo.password });
+    const emails = [named, `nobody@${SLUG}.test`];
+    const accounts = db.select({ id: s.members.userId }).from(s.members);
+    const ofFirm = accounts
+      .innerJoin(s.organizations, eq(s.organizations.id, s.members.organizationId))
+      .where(eq(s.organizations.slug, slug));
+    await db
+      .update(s.accounts)
+      .set({ ownPasswordAt: null })
+      .where(inArray(s.accounts.userId, ofFirm));
+    const accept = (over = {}) =>
+      acceptPublicPassword(db, { slug, emails, password: demo.password, ...over });
+    // The same address in another firm, and another password, are somebody else's.
+    expect(await accept({ slug: SLUG })).toBe(0);
+    expect(await accept({ password: "another-password" })).toBe(0);
+    expect(await accept()).toBe(1);
+    expect(await accept()).toBe(0);
+    const waiting = await db
+      .select({ email: s.users.email })
+      .from(s.accounts)
+      .innerJoin(s.users, eq(s.users.id, s.accounts.userId))
+      .where(and(isNull(s.accounts.ownPasswordAt), inArray(s.users.email, [named, extra])));
+    expect(waiting).toEqual([{ email: extra }]);
+  });
+
+  it("are the five of the demo firm and the seven of the simulated one", () => {
+    expect(PUBLIC_PASSWORDS.map(({ slug, emails }) => [slug, emails.length])).toEqual([
+      ["quillmont-ashe", 5],
+      ["simulated-history", 7],
+    ]);
   });
 });
