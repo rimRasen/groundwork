@@ -10,6 +10,8 @@ import migrateTestDatabase from "../../api/test/global-setup.js";
 import { signInAs, writeEvidence } from "./firm-with-evidence.js";
 
 const firm = createTestFirm("reports-e2e");
+// One firm: a second worker would set it up again while the first one uses it.
+test.describe.configure({ mode: "serial" });
 const COMMENT = "Two of these clients were new to me.\nI have asked for a second example.";
 
 test.beforeAll(async () => {
@@ -137,7 +139,7 @@ test("a draft that is deleted leaves a line that both read", async ({ page, brow
   await page.goto("/reports");
   await page.getByRole("button", { name: "Make a report" }).click();
   const dialog = page.getByRole("dialog");
-  // Other months than in the test above, which runs at the same time.
+  // Other months than in the test above: there can be only one report for the same ones.
   const from = dialog.getByLabel("From");
   await from.selectOption(await dialog.getByLabel("To").inputValue());
   await dialog.getByRole("button", { name: "Make the draft" }).click();
