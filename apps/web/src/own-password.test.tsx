@@ -10,6 +10,8 @@ import { createApp } from "./router";
 let signedIn: boolean;
 let mustChoose: boolean;
 let password: string;
+/** Newest first, as the API sends them (D-032). Undefined: it can't be read. */
+let resets: { admin: { name: string } | null; at: string }[] | undefined;
 let sent: { path: string; body: unknown }[];
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -33,6 +35,9 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     const user = { id: "ada", name: "Ada", email: "ada@firm.test" };
     const organization = { id: "firm", name: "Firm" };
     return json({ user, organization, role: "admin", mustChoosePassword: mustChoose });
+  }
+  if (path === "/me/password-resets") {
+    return resets ? json({ resets }) : refuse(500, "internal_error");
   }
   if (path === "/me/password") {
     if (body.newPassword === body.currentPassword) return refuse(422, "same_password");
@@ -85,6 +90,7 @@ const CHOOSE = "Choose your own password";
 
 beforeEach(() => {
   [signedIn, mustChoose, password, sent] = [true, true, FIRST, []];
+  resets = [];
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
 });
@@ -181,6 +187,72 @@ it("the password can be changed later, from beside the person's name", async () 
   expect(screen.getByRole("navigation", { name: "Main" })).toBeVisible();
 });
 
+describe("when an admin set a new first password", () => {
+  // The time is in the reader's own time zone.
+  const PRIYA =
+    /^Priya Raman \(admin\) set a new first password for you on 25 December 2026, \d\d:00\.$/;
+  const NOBODY =
+    /^An admin who no longer has an account set a new first password for you on 3 February 2026, \d\d:00\.$/;
+  const ADVICE = /^If you didn't ask for this, talk to somebody you trust at your firm\.$/;
+  const TITLE = "New first passwords from an admin";
+  const two = [
+    { admin: { name: "Priya Raman" }, at: "2026-12-25T12:00:00.000Z" },
+    { admin: null, at: "2026-02-03T12:00:00.000Z" },
+  ];
+
+  it("the person reads who and when above the form, with what to do", async () => {
+    resets = two;
+    open("/");
+    await heading(CHOOSE);
+    const lines = screen.getAllByText(/set a new first password for you on/);
+    expect(lines.map((line) => line.textContent)).toEqual([
+      expect.stringMatching(PRIYA),
+      expect.stringMatching(NOBODY),
+    ]);
+    const advice = screen.getByText(ADVICE);
+    for (const line of [...lines, advice])
+      expect(line.compareDocumentPosition(field.current())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await choose(FIRST, OWN);
+    await heading("People");
+  });
+
+  it("nothing is said at a first sign-in without one, nor under “Change password”", async () => {
+    open("/");
+    await heading(CHOOSE);
+    expect(screen.queryByText(/set a new first password for you/)).toBeNull();
+    expect(screen.queryByText(ADVICE)).toBeNull();
+    await choose(FIRST, OWN);
+    await userEvent.click(await screen.findByRole("link", { name: "Change password" }));
+    await heading("Change your password");
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith("/api/me/password-resets", expect.anything()),
+    );
+    expect(screen.queryByRole("heading", { name: TITLE })).toBeNull();
+  });
+
+  it("“Change password” lists every one under a heading, newest first", async () => {
+    [mustChoose, resets] = [false, two];
+    open("/password");
+    const list = within(await screen.findByRole("region", { name: TITLE }));
+    expect(list.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      expect.stringMatching(PRIYA),
+      expect.stringMatching(NOBODY),
+    ]);
+  });
+
+  it("a list that can't be read is said, and a password can still be chosen", async () => {
+    resets = undefined;
+    open("/");
+    await heading(CHOOSE);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    resets = two;
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(PRIYA)).toBeVisible();
+    await choose(FIRST, OWN);
+    await heading("People");
+  });
+});
+
 describe("the people page", () => {
   beforeEach(() => {
     mustChoose = false;
@@ -197,6 +269,7 @@ describe("the people page", () => {
     await userEvent.click(openIt);
     const dialog = within(await screen.findByRole("dialog"));
     expect(dialog.getByText(/signed out everywhere/)).toBeVisible();
+    expect(dialog.getByText(/Jo will see that you did this, and when\./)).toBeVisible();
     await userEvent.type(dialog.getByLabelText(/New first password/), FIRST);
     expect(sent).toEqual([]);
     await userEvent.click(dialog.getByRole("button", { name: "Set password" }));

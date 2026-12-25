@@ -54,6 +54,12 @@
       "new": "Use 12 to 128 characters.",
       "same": "Choose a password that differs from the current one.",
       "repeat": "The two new passwords aren't the same."
+    },
+    "resets": {
+      "title": "New first passwords from an admin",
+      "line": "{{name}} (admin) set a new first password for you on {{date}}.",
+      "lineNobody": "An admin who no longer has an account set a new first password for you on {{date}}.",
+      "advice": "If you didn't ask for this, talk to somebody you trust at your firm."
     }
   },
   "people": {
@@ -106,7 +112,7 @@
       "open": "Set a new first password",
       "openFor": "Set a new first password for {{name}}",
       "title": "Set a new first password for {{name}}?",
-      "about": "Do this when {{name}} forgot their password. The old one stops working, and {{name}} is signed out everywhere. After signing in with the new one, they must choose their own.",
+      "about": "Do this when {{name}} forgot their password. The old one stops working, and {{name}} is signed out everywhere. After signing in with the new one, they must choose their own. {{name}} will see that you did this, and when.",
       "password": "New first password, at least 12 characters",
       "submit": "Set password",
       "done": "{{name}} has a new first password. Pass it on to them yourself.",

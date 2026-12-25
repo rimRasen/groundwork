@@ -32,6 +32,7 @@ import {
   endAssignment,
   FirstPassword,
   listPeople,
+  myPasswordResets,
   NewPassword,
   NewPerson,
   setFirstPassword,
@@ -83,6 +84,10 @@ export function createApp(deps: AppDeps) {
     // With who gets the text of work (docs/responsible-use.md), so that every page can say it.
     .get("/me", signedInAtAll(auth), (c) =>
       c.json({ ...c.var.person, textGoesTo: [...(ai.textGoesTo ?? [])] }),
+    )
+    // Also before they chose their own password: that is when they need to know (D-032).
+    .get("/me/password-resets", signedInAtAll(auth), async (c) =>
+      c.json({ resets: await myPasswordResets(db, c.var.person) }),
     )
     .post("/me/password", signedInAtAll(auth), body(NewPassword), async (c) => {
       const passwords = c.req.valid("json");

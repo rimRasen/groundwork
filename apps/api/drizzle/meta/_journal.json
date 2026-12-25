@@ -113,6 +113,13 @@
       "when": 1798212027737,
       "tag": "0015_own_password",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798227848954,
+      "tag": "0016_password_resets",
+      "breakpoints": true
     }
   ]
 }

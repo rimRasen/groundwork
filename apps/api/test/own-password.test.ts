@@ -1,6 +1,7 @@
 /**
  * Everyone chooses their own password (D-031). While the password is one an admin set, the
- * API answers nothing but who the person is, changing the password and signing out.
+ * API answers nothing but who the person is, who set it, changing it and signing out.
+ * Whoever got a new first password sees which admin set it, and when (D-032).
  */
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
@@ -84,7 +85,7 @@ afterAll(async () => {
 describe("with a password that an admin set", () => {
   it("every route is refused but those needed to choose one", async () => {
     const allowed = [
-      ...["GET /me", "POST /me/password", "POST /auth/sign-out"],
+      ...["GET /me", "GET /me/password-resets", "POST /me/password", "POST /auth/sign-out"],
       ...["GET /health", "POST /auth/sign-in/email"],
     ];
     const routes = [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))].filter(
@@ -249,6 +250,117 @@ describe("a new first password", () => {
   it("works for another admin of the firm", async () => {
     const { id } = await added("admin");
     expect((await reset("admin", id)).status).toBe(200);
+  });
+});
+
+describe("who set a new first password", () => {
+  type Reset = { admin: { name: string } | null; at: string };
+  const resetsOf = async (cookie: string) => {
+    const res = await send(cookie, "GET", "/me/password-resets");
+    expect(res.status).toBe(200);
+    return ((await res.json()) as { resets: Reset[] }).resets;
+  };
+  const rowsOf = (userId: string) =>
+    db.select().from(s.passwordResets).where(eq(s.passwordResets.userId, userId));
+
+  it("is told to the person, already before they choose their own", async () => {
+    const { id, email } = await settled();
+    const start = Date.now();
+    expect((await reset("admin", id)).status).toBe(200);
+    expect(await rowsOf(id)).toMatchObject([
+      { organizationId: firm.organizationId, userId: id, adminId: firm.ids.admin },
+    ]);
+    const { cookie } = await signIn(email, FIRST);
+    expect(await meOf(cookie)).toBe(true);
+    const resets = await resetsOf(cookie);
+    expect(resets).toEqual([{ admin: { name: "admin" }, at: expect.any(String) }]);
+    // The database's clock may differ a little from this one.
+    expect(Math.abs(new Date(resets[0]?.at ?? 0).getTime() - start)).toBeLessThan(60_000);
+  });
+
+  it("shows every one, newest first, also when a password was chosen in between", async () => {
+    const { id, email } = await settled();
+    await reset("admin", id);
+    // Whoever knows the first password can do this, the admin too.
+    const between = await signIn(email, FIRST);
+    expect((await change(between.cookie, FIRST, OWN)).status).toBe(200);
+    await reset("admin", id, `${FIRST}-2`);
+    const back = await signIn(email, `${FIRST}-2`);
+    const before = await resetsOf(back.cookie);
+    expect(before).toHaveLength(2);
+    expect(Date.parse(before[0]?.at ?? "")).toBeGreaterThan(Date.parse(before[1]?.at ?? ""));
+    const res = await change(back.cookie, `${FIRST}-2`, OWN);
+    expect(await resetsOf(cookieOf(res))).toEqual(before);
+  });
+
+  it("is an empty list for somebody who was only added", async () => {
+    const { id, cookie } = await added();
+    expect(await resetsOf(cookie)).toEqual([]);
+    const res = await change(cookie, FIRST, OWN);
+    expect(await resetsOf(cookieOf(res))).toEqual([]);
+    expect(await rowsOf(id)).toEqual([]);
+  });
+
+  it("is told to nobody else, and needs a session", async () => {
+    const { id } = await settled();
+    await reset("admin", id);
+    for (const who of ["admin", "manager", "junior", "outsider"] as const)
+      expect(await resetsOf(firm.cookie(who)), who).toEqual([]);
+    expect(await errorOf(await send("", "GET", "/me/password-resets"))).toEqual([
+      ...[401, "not_signed_in"],
+    ]);
+  });
+
+  it("stays without a name once the admin's account is deleted", async () => {
+    const { id, email } = await settled();
+    const other = await added("admin");
+    const theirs = cookieOf(await change(other.cookie, FIRST, OWN));
+    const path = `/admin/users/${id}/password`;
+    expect((await send(theirs, "PUT", path, { password: FIRST })).status).toBe(200);
+    expect((await firm.call("admin", "DELETE", `/admin/users/${other.id}`)).status).toBe(200);
+    const { cookie } = await signIn(email, FIRST);
+    expect(await resetsOf(cookie)).toEqual([{ admin: null, at: expect.any(String) }]);
+  });
+
+  it("is deleted with the person's account", async () => {
+    const { id } = await settled();
+    await reset("admin", id);
+    expect(await rowsOf(id)).toHaveLength(1);
+    expect((await firm.call("admin", "DELETE", `/admin/users/${id}`)).status).toBe(200);
+    expect(await rowsOf(id)).toEqual([]);
+  });
+
+  it("is written with the new password or neither is: if it can't be, the old one works", async () => {
+    const { id, cookie, email } = await settled();
+    const before = await accountOf(id);
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    await db.execute(sql`create function reset_row_fails() returns trigger language plpgsql as
+      $$ begin raise exception 'broken for a test'; end $$`);
+    let answer: unknown;
+    try {
+      await db.execute(
+        sql.raw(`create trigger reset_row_fails before insert on password_resets for each row
+          when (new.user_id = '${id}') execute function reset_row_fails()`),
+      );
+      answer = await errorOf(await reset("admin", id));
+    } finally {
+      await db.execute(sql`drop function reset_row_fails() cascade`);
+      quiet.mockRestore();
+    }
+    expect(answer).toEqual([500, "internal_error"]);
+    expect(await accountOf(id)).toEqual(before);
+    expect(await rowsOf(id)).toEqual([]);
+    // Not even the sessions ended.
+    expect(await meOf(cookie)).toBe(false);
+    expect((await signIn(email, OWN)).status).toBe(200);
+    expect((await signIn(email, FIRST)).status).toBe(401);
+  });
+
+  it("is not written when the reset is refused", async () => {
+    const { id } = await settled();
+    for (const who of ["junior", "manager", "outsider"] as const) await reset(who, id);
+    await reset("admin", id, "too-short");
+    expect(await rowsOf(id)).toEqual([]);
   });
 });
 

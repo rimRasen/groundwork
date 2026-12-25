@@ -305,6 +305,7 @@ const own = (): Record<string, Omit<Call, "status">[]> => {
   const [first] = playbook.rules;
   return {
     "GET /me": by("/me", "junior", "manager", "admin"),
+    "GET /me/password-resets": by("/me/password-resets", "junior", "manager", "admin"),
     "GET /me/progress": by("/me/progress", "junior"),
     "GET /me/lasting": by("/me/lasting", "junior"),
     "GET /me/judgment": by("/me/judgment", "junior"),
