@@ -89,7 +89,6 @@ pnpm dev                            # API on :8000, web app on http://localhost:
 | `pnpm seed history` | The simulated firm with months of work |
 | `pnpm format` | Fixes formatting |
 | `pnpm db:generate` | A new migration, after changing `apps/api/src/db/schema.ts` |
-| `pnpm eval:checker` | Compares the checks with the labelled test set, with saved AI answers |
 
 For real AI answers set `LLM_MODE=live`, `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`. The text you check then goes to Google, so use invented text only. All other commands, the architecture and the conventions are in [CLAUDE.md](CLAUDE.md).
 
