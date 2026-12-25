@@ -37,7 +37,12 @@ export function MissedProblems({ workItemId, work, check, isChecked }: Props) {
   );
   if (!view) return null;
   return (
-    <section aria-labelledby={id} className="grid justify-items-start gap-2 border-t pt-4 text-sm">
+    <section
+      tabIndex={-1}
+      aria-labelledby={id}
+      data-missed-problems
+      className="grid justify-items-start gap-2 border-t pt-4 text-sm outline-none"
+    >
       <h2 id={id} className="font-semibold">
         {t("missed.mine.title")}
       </h2>
@@ -71,6 +76,13 @@ export function MissedProblems({ workItemId, work, check, isChecked }: Props) {
       )}
     </section>
   );
+}
+
+/** Leads here from another part of the page. */
+export function goToMissedProblems() {
+  const section = document.querySelector<HTMLElement>("[data-missed-problems]");
+  section?.focus();
+  section?.scrollIntoView?.({ block: "center" });
 }
 
 function OneReport({ report }: { report: Report }) {

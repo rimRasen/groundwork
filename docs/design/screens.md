@@ -14,7 +14,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
-| [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...`, `PUT /work-items/:id/self-review` |
+| [Mentor panel](screens/mentor-panel.html), every state | junior | M5.6, M5.8 | the check endpoints, `PUT /threads/:id/level`, `POST /threads/:id/...` (`messages`, `fine-as-it-is`, `short-on-time`, `dispute`), `GET /playbook/sections/...` |
 | Exercises, and one AI draft (not drawn) | junior | M15.2 | `GET /exercises`, `GET /me/judgment`, `GET /exercises/:id`, `POST /exercises/:id/reviews`, `/draft-reviews/:id/...` |
 | [Progress](screens/junior-progress.html) | junior | M6.4 | `GET /me/progress`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
@@ -60,6 +60,18 @@ What a mark does, by its conversation (M5.6):
 | disputed | light, so the conversation keeps its place | no, the junior has answered |
 
 Any mark also goes away once its words change (M4.6). Numbers stay the same while the page is open, although the order of the conversations changes.
+
+## Looking first (M5.8)
+
+Only before the first check, in the mentor panel. Never a dialog, and "Check my work" stays one click.
+
+1. **Offer.** "Before you check: what would you look at again?", with "Mark places" and "I think it's clean".
+2. **Mark.** The text or the sheet turns into something to choose from: a sentence, a cell, or a part where something is missing. One click marks, another takes the mark away. No reason and no certainty, unlike with an AI draft: that would make an optional step long.
+3. **Check** with the marks, or skip them. "Check my work" and "Submit" take marks along that were made.
+4. **Result,** once the check is complete: "You spotted 2 of 3", then what was spotted, what wasn't marked, and what was marked but not flagged. The last is never called wrong, and leads to "Did Groundwork miss something?". Later checks don't show it.
+
+- While the junior writes on, a mark moves along with its words and goes once they change; the panel says so. A new version of a workpaper has no marks. Marks survive a reload in the same tab.
+- A mark counts as in "Reviewing an AI draft" below. One difference: the check doesn't know which words were changed, so where a required text was reworded, only "something is missing" finds it.
 
 ## One email, from first draft to fixed
 

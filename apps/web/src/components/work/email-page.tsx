@@ -5,6 +5,7 @@ import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } fro
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
 import { Sharing } from "@/components/manager-view/sharing";
+import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -20,6 +21,7 @@ import { SaveProblem, troubleOf } from "./save-problem";
 import { type Finding, useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
 import { useLeaving } from "./use-leaving";
+import { useLookFirst } from "./use-look-first";
 import { useMarks } from "./use-marks";
 import {
   type EmailContent,
@@ -88,10 +90,19 @@ export function EmailPage({ item, content, personId }: Props) {
 
   const locked = isLocked(now.state);
   const text = locked ? now.saved.content : now.draft.content;
+  const look = useLookFirst({ type: "email", content: text }, `groundwork:look:${personId}:${id}`);
   const check = useCheck({
     item: { ...item, state: now.state },
-    prepare: async () => begin((await autosave.settle()).content),
-    onAnswer: (checkId) => answered(checkId),
+    prepare: async () => {
+      const { content } = await autosave.settle();
+      begin(content);
+      const { updatedAt } = autosave.read();
+      return { updatedAt, marks: look.marksIn({ type: "email", content }) };
+    },
+    onAnswer: (checkId) => {
+      answered(checkId);
+      look.clear();
+    },
     // Reads the new state.
     onChecked: autosave.settle,
   });
@@ -158,6 +169,7 @@ export function EmailPage({ item, content, personId }: Props) {
       coaching={{
         check,
         conversations,
+        look,
         places,
         work: {
           nameOf,
@@ -193,6 +205,8 @@ export function EmailPage({ item, content, personId }: Props) {
       />
       {locked ? (
         <EmailText content={now.saved.content} marks={marks} onChoose={conversations.chooseMark} />
+      ) : check.isFirst && look.isMarking ? (
+        <QuickMarking {...look} />
       ) : (
         <EmailFields
           draft={now.draft}

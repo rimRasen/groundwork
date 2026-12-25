@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { Sharing } from "@/components/manager-view/sharing";
+import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { listOf } from "@/dates";
 import { ItemFrame } from "./item-frame";
@@ -12,6 +13,7 @@ import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
 import { type Finding, useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
+import { useLookFirst } from "./use-look-first";
 import {
   isLocked,
   readItem,
@@ -23,9 +25,11 @@ import {
 export function WorkpaperPage({
   item,
   content,
+  personId,
 }: {
   item: WorkpaperItem;
   content: WorkpaperContent;
+  personId: string;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -42,16 +46,23 @@ export function WorkpaperPage({
     await readAgain();
     setReplaced({});
   }
+  const look = useLookFirst(
+    { type: "workpaper", content },
+    `groundwork:look:${personId}:${item.id}`,
+  );
   const check = useCheck({
     item,
     // The stored sheet is checked, so it has to be the one on the page.
     prepare: async () => {
-      if (isLocked(item.state)) return;
+      const { updatedAt } = item;
+      const prepared = { updatedAt, marks: look.marksIn({ type: "workpaper", content }) };
+      if (isLocked(item.state)) return prepared;
       const stored = await readItem(item.id);
-      if (stored.updatedAt === item.updatedAt) return;
+      if (stored.updatedAt === updatedAt) return prepared;
       queryClient.setQueryData(queryKey, stored);
       throw new ApiError("changed_elsewhere");
     },
+    onAnswer: look.clear,
     onChecked: readAgain,
   });
   // A new version is another sheet: nobody checked it yet, so nothing in it is marked.
@@ -87,6 +98,7 @@ export function WorkpaperPage({
       coaching={{
         check,
         conversations,
+        look,
         places,
         work: {
           nameOf: (findings: Finding[]) => {
@@ -109,7 +121,11 @@ export function WorkpaperPage({
         <p className="text-sm text-muted-foreground">{t("work.sheet.readOnly")}</p>
       )}
       <div ref={sheet} className="min-w-0">
-        <Sheet content={content} marks={marks} onChoose={conversations.chooseMark} />
+        {check.isFirst && look.isMarking ? (
+          <QuickMarking {...look} />
+        ) : (
+          <Sheet content={content} marks={marks} onChoose={conversations.chooseMark} />
+        )}
       </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
       <MissedProblems

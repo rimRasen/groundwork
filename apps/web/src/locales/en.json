@@ -796,6 +796,38 @@
       "unreconciled": "Unreconciled difference",
       "legend": "Tick mark legend",
       "conclusion": "Conclusion"
+    },
+    "look": {
+      "title": "Before you check: what would you look at again?",
+      "about": "This is optional. Mark what you think is wrong, and after the check you see what you spotted. Only you see it, and it changes none of your numbers.",
+      "start": "Mark places",
+      "stop": "Back to writing",
+      "stopSheet": "Stop marking",
+      "clean": "I think it's clean",
+      "check_one": "Check with my mark",
+      "check_other": "Check with my marks",
+      "skip": "Skip and check",
+      "marks": "Your marks",
+      "remove": "Remove",
+      "removeFor": "Remove mark {{number}}",
+      "lost_one": "One mark is gone, because that place has changed.",
+      "lost_other": "{{count}} marks are gone, because those places have changed.",
+      "result": {
+        "label": "What you marked before the check",
+        "waiting": "What you marked is compared once the check is complete.",
+        "waitingClean": "You said it's clean. You see how that compares once the check is complete.",
+        "failed": "Part of the check didn't work, so nothing is compared yet. Try the check again.",
+        "spotted": "You spotted {{spotted}} of {{total}}.",
+        "nothing": "The check found nothing, also not at the places you marked.",
+        "clean": "You thought it's clean, and the check found nothing either.",
+        "notClean_one": "You thought it's clean. The check found {{count}} thing to look at again.",
+        "notClean_other": "You thought it's clean. The check found {{count}} things to look at again.",
+        "found": "You spotted",
+        "missed": "You didn't mark",
+        "notFlagged": "Marked, not flagged by the check",
+        "canMiss": "The check can miss things. If you still think something is wrong there, you can report it.",
+        "report": "Go to “Did Groundwork miss something?”"
+      }
     }
   },
   "marking": {
@@ -811,7 +843,8 @@
     "names": {
       "words": "“{{words}}”",
       "cell_one": "Cell {{cells}}",
-      "cell_other": "Cells {{cells}}"
+      "cell_other": "Cells {{cells}}",
+      "missing": "Something missing: {{part}}"
     },
     "parts": {
       "subject": "The subject",
@@ -837,6 +870,10 @@
       "not_sure": "Not sure",
       "fairly_sure": "Fairly sure",
       "very_sure": "Very sure"
+    },
+    "quick": {
+      "again": "Choose it again to take the mark away.",
+      "missing": "Is something missing? Say where:"
     }
   },
   "exercises": {
@@ -1396,7 +1433,8 @@
     "checker_unavailable": "Nothing was stored, because the checker didn't answer, so nobody knows whether it fails this example. Try again in a moment.",
     "example_not_checkable": "Nothing was stored, because the checker can't tell whether this rule applies to the example. If it is about cross-references, name the workpapers that exist.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
-    "internal_error": "Something went wrong on our side. Try again."
+    "internal_error": "Something went wrong on our side. Try again.",
+    "already_checked": "This was checked in the meantime, so your marks weren't compared. You see the result now."
   },
   "health": {
     "title": "System status",

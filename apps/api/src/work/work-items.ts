@@ -14,6 +14,7 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { checks, clients, engagements, workItemRevisions, workItems } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { type SelfReview, storeSelfReview } from "../self-review/self-review.js";
 
 type WorkItem = typeof workItems.$inferSelect;
 
@@ -210,16 +211,26 @@ export async function saveContent(
  * Checking the same text again gives the check it already has; a failed one is started
  * again, also when the item is submitted. The item stays locked while this is decided, so
  * a double click gives one check.
+ *
+ * What the junior marked themselves can come with the first check only (M5.8).
  */
 export function startCheck(
   db: Database,
   junior: Person,
   id: string,
   trigger: "check" | "submit",
+  selfReview?: SelfReview,
 ): Promise<{ checkId: string; revision: number; started: boolean }> {
   return asPerson(db, junior, async (tx) => {
     const item = trigger === "submit" ? await lockDraft(tx, id) : await lockItem(tx, id);
     const current = await currentRevision(tx, id);
+    const [earlier] = await tx
+      .select({ id: workItemRevisions.id })
+      .from(workItemRevisions)
+      .where(and(eq(workItemRevisions.workItemId, id), eq(workItemRevisions.isFirstDraft, true)));
+    if (selfReview) {
+      await storeSelfReview(tx, item, { ...current, isFirst: !earlier }, selfReview);
+    }
     if (trigger === "check") {
       // Locked too: an older run may be storing its results right now.
       const [newest] = await tx
@@ -240,10 +251,6 @@ export function startCheck(
         return { checkId: newest.id, revision: current.number, started };
       }
     }
-    const [earlier] = await tx
-      .select({ id: workItemRevisions.id })
-      .from(workItemRevisions)
-      .where(and(eq(workItemRevisions.workItemId, id), eq(workItemRevisions.isFirstDraft, true)));
     if (!earlier) {
       await tx
         .update(workItemRevisions)
