@@ -8,14 +8,14 @@ Part of [api.md](../api.md).
 |---|---|---|---|---|
 | `GET /admin/users` | built | | `{ users: [{ id, name, email, role, managerIds }] }`, by name | |
 | `POST /admin/users` | built | `{ name, email, password, role }`, password 12 to 128 characters. The person must choose their own at the first sign-in (D-031) | 201 `{ id }` | 409 `email_taken` |
-| `PUT /admin/users/:id/password` | built | `{ password }`, a new first password for somebody who forgot theirs | `{ reset: true }`. All their sessions end, and they must choose their own again | 404 `person_not_found`, 409 `cannot_reset_yourself` |
+| `PUT /admin/users/:id/password` | built | `{ password }`, a new first password for somebody who forgot theirs | `{ reset: true }`. All their sessions end, and they must choose their own again. They are told who did it and when: `GET /me/password-resets` ([api.md](../api.md)) | 404 `person_not_found`, 409 `cannot_reset_yourself` |
 | `POST /admin/assignments` | built | `{ managerId, juniorId }` | 201 `{ assigned: true }`, also when it already was | 422 `invalid_assignment`: not a manager and a junior of this firm |
 | `DELETE /admin/assignments/:managerId/:juniorId` | built | | `{ assigned: false }`, also when it already was | |
 | `DELETE /admin/users/:id` | built | | `{ deleted: true }`. Everything of theirs goes too | 404 `person_not_found`, 409 `cannot_delete_yourself` |
 
 Without the `DELETE` on assignments, a junior who changes manager stays visible to the old one.
 
-**Who can see it:** admins see names, email addresses and who manages whom. Never skills, coaching or work.
+**Who can see it:** admins see names, email addresses and who manages whom. Never skills, coaching or work, nor the list of somebody's password resets.
 
 ## Playbook
 

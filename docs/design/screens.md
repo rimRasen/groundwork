@@ -11,7 +11,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | Screen | For | Built in | Uses |
 |---|---|---|---|
 | [Login](screens/login.html) | everyone | M3.2 | `POST /auth/sign-in/email`, `GET /me`; sign out: `POST /auth/sign-out` |
-| Choose your own password, Change your password (not drawn) | everyone | D-031 | `POST /me/password`, `GET /me` |
+| Choose your own password, Change your password (not drawn) | everyone | D-031, D-032 | `POST /me/password`, `GET /me`, `GET /me/password-resets` |
 | [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /me/waiting`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET`, `PUT` and `DELETE /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
@@ -32,9 +32,10 @@ Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their end
 ## Choosing a password (D-031)
 
 - **At the first sign-in,** and after an admin set a new first password: one page that says why in two sentences, with the password from the admin (named like that only here), the new one and the new one again. No navigation, only "Sign out". Any page or request that the API refuses with `password_change_required` leads there, and afterwards to the page that was wanted.
-- **Later:** the same form, from "Change password" beside the person's name.
+- **After a reset** (D-032) a box above the form has one line for each new first password an admin ever set for this person, newest first: "Priya Nair (admin) set a new first password for you on 25 December 2026, 09:14." Under them, once, what to do if they didn't ask for it. All of them and not only the newest: whoever knows a first password can also choose the next one, so a password chosen in between proves nothing.
+- **Later:** the same form, from "Change password" beside the person's name. Under it the same lines as a list with a heading, and nothing when there are none.
 - What is wrong is shown at its field, which gets the focus.
-- **People page:** "Set a new first password" opens a dialog that says what happens: the old password stops working, the person is signed out everywhere and must choose their own. An admin's own row doesn't have it.
+- **People page:** "Set a new first password" opens a dialog that says what happens: the old password stops working, the person is signed out everywhere and must choose their own, and will see who did this and when. An admin's own row doesn't have it.
 
 ## What waits for you (M9.3)
 

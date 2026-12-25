@@ -13,7 +13,7 @@ Words in **bold** are on the screen exactly like that: a button, a link, a page 
 ## The first sign-in
 There is no sign-up. An admin adds you and gives you a first password. Sign in with it, and Groundwork asks you to **Choose your own password** before anything else opens. After that the admin no longer knows your password. **Change password** at the top changes it later and signs you out everywhere else.
 
-If you forget it, an admin can set a new first one. Your old one then stops working, so you would notice.
+If you forget it, an admin can set a new first one. Your old one then stops working, and Groundwork shows you which admin did it and when, also later under **Change password**.
 
 The people of the demo have their password already: see [the demo](../README.md#try-the-demo).
 

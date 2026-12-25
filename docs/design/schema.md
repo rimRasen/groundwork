@@ -26,6 +26,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `deleted_drafts` | read | read | no | no |
 | `view_log` | read, for a draft report once it is shared | add | no | no |
 | `number_questions` | read, ask | read, answer once | no | no |
+| `password_resets` | read, whatever their role | no | add | no |
 | `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
 
@@ -143,6 +144,11 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 - Changing the password sets it in the same `UPDATE`. An admin's new first password empties it and deletes the person's `sessions` in one transaction, which acts as the sign-in connection for these two statements only.
 - People from before the column stay empty, so they choose at their next request.
 - Demo and simulated people count as having chosen, because their password is public on purpose. `pnpm demo` and `pnpm seed people` also mark those who were there before, in both firms, by their exact addresses and only while the demo password still fits. The simulated history isn't written again for this.
+
+**`password_resets`** (D-032) has a row for each time an admin set a new first password for somebody: the person, the admin and the time. A row and not one date, because a second reset would hide the first.
+- `setFirstPassword` writes it in the transaction that changes the password, so neither happens without the other. Adding a person writes none.
+- Only the person reads their rows, also while they still have to choose a password. An admin can add a row only in their own name, for somebody in their firm, with the database's time.
+- Nobody can change or delete one: there is no policy for it, and the app's role has no right to (migration 0016). Rows go with the person's account. When the admin's account is deleted, the row stays without a name.
 
 ## Not here yet
 - Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Reviewers: M16 (D-021).

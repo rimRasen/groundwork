@@ -16,6 +16,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | A draft report is hidden from the junior, a deleted one leaves a line | `readinessReports` in `src/db/schema.ts`, `drizzle/0014_report_rules.sql`; `readiness-reports.test.ts` |
 | Practice is the junior's only | `draftReviews` in `src/db/schema.ts`; `db/row-level-security.test.ts` |
 | People choose their own password before anything else opens; an admin can set a new first one | `signedIn` in `src/http.ts`, `setFirstPassword` in `src/people/people.ts`; `own-password.test.ts` (added and run with D-031) |
+| The person sees which admin set a new first password and when; nobody else does, and nobody can change it | `passwordResets` in `src/db/schema.ts`, `drizzle/0016_password_resets.sql`, `myPasswordResets` in `src/people/people.ts`; `own-password.test.ts`, `db/row-level-security.test.ts`, `db/delete-user.test.ts` (added and run with D-032) |
 
 ## What the AI sees
 
@@ -46,7 +47,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | Claim | Proof |
 |---|---|
 | 90 days to closing, 90 more to clearing | `src/work/retention.ts`; `retention.test.ts` |
-| Only that job closes work, and juniors can't delete it | `src/work/routes.ts` has no such route |
+| Only that job closes work, and juniors can delete a draft only until its first check | `src/work/routes.ts` has no route to close work; `deleteDraft` in `src/work/work-items.ts`; `work-items.test.ts` |
 | Everything else stays with the account | No other job in `src/jobs/setup.ts` than retention and month-end numbers |
 | Sessions keep browser and IP address; no job deletes expired ones | `sessions` in `src/db/schema.ts`; 7 days is the default of Better Auth 1.7, which `src/auth/auth.ts` doesn't change |
 | Openings of the page and of reports are logged and can't be changed | `src/evidence/view-log.ts`, `viewLog` in `src/db/schema.ts`; `who-looked.test.ts` |

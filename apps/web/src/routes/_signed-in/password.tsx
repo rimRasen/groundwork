@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/page-title";
 import { PasswordForm } from "@/components/password-form";
+import { PasswordResetList } from "@/components/password-resets";
 
 export const Route = createFileRoute("/_signed-in/password")({ component: PasswordPage });
 
@@ -30,6 +31,7 @@ function PasswordPage() {
       )}
       {!done && <p className="text-sm text-muted-foreground">{t("password.about")}</p>}
       <PasswordForm email={person.user.email} onDone={() => setDone({})} />
+      <PasswordResetList />
     </div>
   );
 }

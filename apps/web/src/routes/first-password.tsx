@@ -7,6 +7,7 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "@/components/page-title";
 import { PasswordForm } from "@/components/password-form";
+import { PasswordResetNotice, passwordResetsQuery } from "@/components/password-resets";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { errorText } from "@/error-text";
@@ -26,6 +27,8 @@ export const Route = createFileRoute("/first-password")({
     if (!person.mustChoosePassword) throw redirect({ to: "/" });
     return { person };
   },
+  // Read before the page is drawn, so that the form doesn't move. An error is shown on it.
+  loader: ({ context: { queryClient } }) => queryClient.prefetchQuery(passwordResetsQuery),
   component: FirstPasswordPage,
 });
 
@@ -54,6 +57,7 @@ function FirstPasswordPage() {
         </CardHeader>
         <CardContent className="grid gap-4">
           <p>{t("password.first.why")}</p>
+          <PasswordResetNotice />
           <PasswordForm email={person.user.email} isFirst onDone={onDone} />
           {leave.error && (
             <p role="alert" className="text-sm text-destructive">

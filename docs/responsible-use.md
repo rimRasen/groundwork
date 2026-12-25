@@ -11,7 +11,7 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 
 - No model writes anything for a manager. But one judges some rules, which count in the numbers once they are scored.
 - The manager side would, in my reading, be **high-risk AI** in the EU. The coaching alone probably not.
-- **It isn't ready for real people.** The biggest gap: nothing records what an admin opens, or that they set a new first password for somebody.
+- **It isn't ready for real people.** The biggest gap: nothing records what an admin opens.
 
 ## Who sees what
 
@@ -23,10 +23,11 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 | Readiness report | once shared | yes, drafts too | no |
 | Who opened the page or a report | yes | no | no |
 | Practice on AI drafts and its numbers | yes | no | no |
+| Which admin set a new first password for them, and when (everybody sees this about their own account) | yes | no | no |
 
 Limits of this table:
 - Whoever runs the server and its database can read everything.
-- People choose their own password at the first sign-in (D-031), and an admin doesn't know it. But an admin can set a new first password and sign in with it as that person. The person notices, because their own password no longer works; Groundwork doesn't record it.
+- People choose their own password at the first sign-in (D-031), and an admin doesn't know it. But an admin can set a new first password and sign in with it as that person. The person's own password then no longer works, and at their next sign-in Groundwork tells them which admin did it and when (D-032). It doesn't tell them what was opened.
 - Managers see counts, never which mistake. Below 5 checks they get only the number of checks, and no total from which the rest follows. A label or a corrected month can still hint at it.
 
 ## What the AI sees
@@ -62,14 +63,14 @@ The system sends no alerts about a junior, ranks nobody, and has no feature that
 
 | What | How long |
 |---|---|
-| Text of work, quotes, conversations, dispute reasons, notes | Closed after 90 days without activity, cleared 90 days later: **about 180 days after the last activity**. The junior can't close or delete work earlier |
-| Results per rule, skill events, months, reports with comments, questions, view log | Until the account is deleted. **No other limit** |
+| Text of work, quotes, conversations, dispute reasons, notes | Closed after 90 days without activity, cleared 90 days later: **about 180 days after the last activity**. The junior can delete a draft only until its first check, and can't close work earlier |
+| Results per rule, skill events, months, reports with comments, questions, view log, password resets | Until the account is deleted. **No other limit** |
 | Sign-in sessions, with browser and, behind a proxy, IP address | Valid for 7 days, renewed by use. An expired row can stay until the account is deleted |
 | Made-up examples | No limit |
 | Server log | Ids, rule names and error reasons, meant to hold no work text. The app sets no limit |
 | Backups, Google's logs | Outside the app |
 
-**Logged for the junior:** each time a manager opens their page or a report. Not logged: the team page, lists, printed copies, and **anything an admin opens**. Not recorded: **which model** made a judgment.
+**Logged for the junior:** each time a manager opens their page or a report, and each time an admin sets a new first password for them. Not logged: the team page, lists, printed copies, and **anything an admin opens**. Not recorded: **which model** made a judgment.
 
 Deleting an account deletes everything of that person, final reports included. Where they acted on others' things, only the name goes.
 
@@ -119,7 +120,7 @@ Annex III point 4(b) lists AI meant "to monitor and evaluate the performance and
 
 1. Use the paid service, sign the provider's data processing terms, and check transfers. Check that client contracts allow it.
 2. Show juniors the whole notice before first use. The app names only the provider.
-3. Log what admins open, and when they set a new first password.
+3. Log what admins open.
 4. Do an impact assessment, choose a legal basis, and involve employee representatives.
 5. Set limits for numbers, reports, sessions and logs. Build an export.
 6. Record which model judged what, and measure its errors, also between groups (such as second-language writers).

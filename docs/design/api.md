@@ -42,7 +42,7 @@ The endpoints are in these parts. The rules below apply to all of them.
 | Status | Code | When |
 |---|---|---|
 | 401 | `not_signed_in` | no valid session |
-| 403 | `password_change_required` | the password is one an admin set (D-031). Checked before the role. Only `GET /me`, `POST /me/password` and signing out answer |
+| 403 | `password_change_required` | the password is one an admin set (D-031). Checked before the role. Only `GET /me`, `GET /me/password-resets`, `POST /me/password` and signing out answer |
 | 403 | `forbidden` | signed in with the wrong role |
 | 403 | `wrong_origin` | a change asked for by a page of another site or port |
 | 404 | `not_found` | no such path |
@@ -62,6 +62,7 @@ Most lists are short (one firm, one junior) and come whole. Lists that only grow
 | `POST /auth/sign-in/email` | anyone | built | `{ email, password }` | 200 `{}` and the cookie; 401 for a wrong email or password, without saying which; in production 429 after 3 tries in 10 seconds |
 | `POST /auth/sign-out` | signed in | built | `{}` | 200 |
 | `GET /me` | signed in | built | | `{ user: { id, name, email }, organization: { id, name }, role, mustChoosePassword, textGoesTo }`, role `junior`, `manager` or `admin`. `textGoesTo`: the other companies whose AI reads people's work, such as `["Google"]`; empty unless answers are live |
+| `GET /me/password-resets` | signed in | built | | `{ resets: [{ admin: { name } or null, at }] }`: each time an admin set a new first password for the caller, newest first (D-032). `null` once the admin's account is deleted |
 | `POST /me/password` | signed in | built | `{ currentPassword, newPassword }`, the new one 12 to 128 characters | `{ changed: true }` and a new cookie. Every other session of the person ends. 422 `wrong_password`, 422 `same_password`; in production 429 `too_many_tries` after 3 tries in 10 seconds |
 | `GET /health` | anyone | built | | `{ status, database }`; 503 when the database doesn't answer |
 

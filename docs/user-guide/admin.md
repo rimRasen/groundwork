@@ -16,7 +16,9 @@ Juniors aren't told what you opened, and Groundwork keeps no record of it.
 In the junior's row **Assign**, choose the manager, **Assign**. From then on the manager sees the junior's finished months, also earlier ones, and their reports. **Remove** ends that at once. A junior can have several managers.
 
 ## Help somebody who forgot their password
-In their row **Set a new first password**. Their old password stops working, they are signed out everywhere, and they choose a new one of their own after signing in. Until they do, you know their password. Do this only when they ask: Groundwork doesn't record it.
+In their row **Set a new first password**. Their old password stops working, they are signed out everywhere, and they choose a new one of their own after signing in. Until they do, you know their password.
+
+*Who sees it:* the person sees that you did this, and when. Do it only when they ask.
 
 Your own password changes with **Change password** at the top.
 
