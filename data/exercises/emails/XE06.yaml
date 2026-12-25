@@ -1,6 +1,6 @@
 id: XE06
 type: email
-note: "A status update with a claim nobody can support yet, the wrong year and a changed notice."
+note: "A status update with the wrong year in its subject and a changed notice."
 engagement: TWB-FY26
 from: OH
 clean:
@@ -35,17 +35,6 @@ clean:
     CONFIDENTIAL: This email and any attachments are intended only for the named recipient and may contain confidential information. If you have received it in error, please notify the sender and delete it.
   attachments: []
 plants:
-  - rule: COMM-DIS-02
-    subtlety: obvious
-    changes:
-      - in: body
-        find: Our senior auditor will review the work in these three areas during the first week of February.
-        put: The balances in these three areas are correct, and we do not expect any adjustments to the accounts.
-    places:
-      - { location: email.body, words: "The balances in these three areas are correct, and we do not expect any adjustments to the accounts." }
-    consequence: >-
-      Ben could tell his board or the bank that the auditors have approved these balances, although the
-      tests are still running. If an error turned up later, the firm would have to take the statement back.
   - rule: COMM-STR-01
     subtlety: subtle
     changes:

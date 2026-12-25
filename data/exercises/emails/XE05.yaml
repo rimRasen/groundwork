@@ -1,6 +1,6 @@
 id: XE05
 type: email
-note: "A planning email whose attachment is missing, with one impatient sentence."
+note: "A planning email whose attachment is missing."
 engagement: LPG-FY27
 from: SW
 clean:
@@ -40,14 +40,3 @@ plants:
     consequence: >-
       Hannah would not know which four branches to prepare, and would have to write back for the plan.
       If nobody noticed in time, our staff could arrive at a branch that isn't expecting them.
-  - rule: COMM-TONE-01
-    subtlety: obvious
-    changes:
-      - in: body
-        find: We sent you a first outline of the visits on 22 February, and the choice of branches has not changed since then.
-        put: We already explained these visits to your team on 22 February, and we should not have to explain them again.
-    places:
-      - { location: email.body, words: we should not have to explain them again }
-    consequence: >-
-      Hannah would read this as blame, and might forward it to her director or to our partner.
-      The count depends on her staff being willing to help.
