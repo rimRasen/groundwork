@@ -18,7 +18,8 @@ CREATE POLICY "junior_and_manager_read" ON "deleted_drafts" AS PERMISSIVE FOR SE
 ALTER POLICY "managers_add_drafts" ON "readiness_reports" TO public WITH CHECK (organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and manager_id = app_user_id()
         and state = 'draft' and period_start <= period_end and content = '{}'::jsonb
         and comments = '[]'::jsonb and junior_comment is null
-        and shared_at is null and done_at is null and finalized_at is null);--> statement-breakpoint
+        and shared_at is null and done_at is null and finalized_at is null);
+--> statement-breakpoint
 -- Written by hand from here on.
 
 -- Up to when an unanswered question holds a report back (D-030): ten whole working days after

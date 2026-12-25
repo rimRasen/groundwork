@@ -173,6 +173,10 @@ export async function seed(tx: Tx) {
   await tx
     .insert(s.selfReviews)
     .values({ ...mine, workItemId: workItem.id, looksClean: false, marks: [{ quote: "secret" }] });
+  await tx.insert(s.lessHelp).values({
+    ...{ ...mine, workItemId: workItem.id, skillId: skill.id, ruleIds: [rule.id] },
+    ...{ step: 2, opportunities: 40, problems: 2 },
+  });
   const check = one(
     await tx
       .insert(s.checks)

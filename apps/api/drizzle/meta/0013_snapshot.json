@@ -1,5 +1,5 @@
 {
-  "id": "cb9d9aef-b70e-4492-be1e-008cd4c6f7aa",
+  "id": "38b82801-f002-4283-b0a5-0f32054a6a0f",
   "prevId": "473413a7-4320-43ec-a516-ceffc0873bf4",
   "version": "7",
   "dialect": "postgresql",
@@ -447,99 +447,6 @@
           "to": ["public"],
           "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())",
           "withCheck": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin') or (app_is_system() and organization_id = app_organization_id())"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.deleted_drafts": {
-      "name": "deleted_drafts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "junior_id": {
-          "name": "junior_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "period_start": {
-          "name": "period_start",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "period_end": {
-          "name": "period_end",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "deleted_drafts_junior_id_index": {
-          "name": "deleted_drafts_junior_id_index",
-          "columns": [
-            {
-              "expression": "junior_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "deleted_drafts_organization_id_organizations_id_fk": {
-          "name": "deleted_drafts_organization_id_organizations_id_fk",
-          "tableFrom": "deleted_drafts",
-          "tableTo": "organizations",
-          "columnsFrom": ["organization_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "deleted_drafts_junior_id_users_id_fk": {
-          "name": "deleted_drafts_junior_id_users_id_fk",
-          "tableFrom": "deleted_drafts",
-          "tableTo": "users",
-          "columnsFrom": ["junior_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {
-        "junior_and_manager_read": {
-          "name": "junior_and_manager_read",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id))"
         }
       },
       "checkConstraints": {},
@@ -1774,6 +1681,138 @@
         }
       },
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.less_help": {
+      "name": "less_help",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "junior_id": {
+          "name": "junior_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "work_item_id": {
+          "name": "work_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "skill_id": {
+          "name": "skill_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step": {
+          "name": "step",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opportunities": {
+          "name": "opportunities",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "problems": {
+          "name": "problems",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule_ids": {
+          "name": "rule_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "less_help_organization_id_organizations_id_fk": {
+          "name": "less_help_organization_id_organizations_id_fk",
+          "tableFrom": "less_help",
+          "tableTo": "organizations",
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "less_help_junior_id_users_id_fk": {
+          "name": "less_help_junior_id_users_id_fk",
+          "tableFrom": "less_help",
+          "tableTo": "users",
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "less_help_work_item_id_work_items_id_fk": {
+          "name": "less_help_work_item_id_work_items_id_fk",
+          "tableFrom": "less_help",
+          "tableTo": "work_items",
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "less_help_skill_id_skills_id_fk": {
+          "name": "less_help_skill_id_skills_id_fk",
+          "tableFrom": "less_help",
+          "tableTo": "skills",
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "less_help_workItemId_skillId_unique": {
+          "name": "less_help_workItemId_skillId_unique",
+          "nullsNotDistinct": false,
+          "columns": ["work_item_id", "skill_id"]
+        }
+      },
+      "policies": {
+        "owner_only": {
+          "name": "owner_only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
+          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
+        }
+      },
+      "checkConstraints": {
+        "less_help_step_2_or_3": {
+          "name": "less_help_step_2_or_3",
+          "value": "step in (2, 3)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.manager_assignments": {
@@ -3174,12 +3213,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "done_at": {
-          "name": "done_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "finalized_at": {
           "name": "finalized_at",
           "type": "timestamp with time zone",
@@ -3248,14 +3281,7 @@
           "as": "PERMISSIVE",
           "for": "INSERT",
           "to": ["public"],
-          "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and manager_id = app_user_id()\n        and state = 'draft' and period_start <= period_end and content = '{}'::jsonb\n        and comments = '[]'::jsonb and junior_comment is null\n        and shared_at is null and done_at is null and finalized_at is null"
-        },
-        "managers_delete_own_drafts": {
-          "name": "managers_delete_own_drafts",
-          "as": "PERMISSIVE",
-          "for": "DELETE",
-          "to": ["public"],
-          "using": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and manager_id = app_user_id()\n        and state = 'draft'"
+          "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and manager_id = app_user_id()\n        and state = 'draft' and period_start <= period_end and content = '{}'::jsonb\n        and comments = '[]'::jsonb and junior_comment is null\n        and shared_at is null and finalized_at is null"
         },
         "managers_share_and_finalize": {
           "name": "managers_share_and_finalize",

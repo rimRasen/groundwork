@@ -460,6 +460,39 @@ export const selfReviews = pgTable(
   () => [juniorOnly()],
 );
 
+/**
+ * The skills in which a piece of work gives less help (M6.7), decided at its first check and
+ * kept, so that no reload and no later evidence changes what a check shows. Without a row a
+ * skill gets all help. The rows go when the junior asks for everything, and at submit.
+ */
+export const lessHelp = pgTable(
+  "less_help",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    workItemId: uuid()
+      .notNull()
+      .references(() => workItems.id, { onDelete: "cascade" }),
+    skillId: uuid()
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    /** 2: only how many problems. 3: nothing until submit. */
+    step: smallint().notNull(),
+    /** The evidence it followed from: what the junior reads as the reason. */
+    opportunities: integer().notNull(),
+    problems: integer().notNull(),
+    /** The rules it is about: neither critical nor unscored at that time. */
+    ruleIds: uuid().array().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.workItemId, t.skillId),
+    check("less_help_step_2_or_3", sql`step in (2, 3)`),
+    juniorOnly(),
+  ],
+);
+
 export const checks = pgTable(
   "checks",
   {

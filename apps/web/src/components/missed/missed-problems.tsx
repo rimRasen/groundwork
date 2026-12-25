@@ -49,6 +49,7 @@ export function MissedProblems({ workItemId, work, check, isChecked }: Props) {
       {news}
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       <p>{t("missed.mine.about")}</p>
+      {view.lessHelp.length > 0 && <p>{t("missed.mine.lessHelp")}</p>}
       {view.status === "done" && isChecked ? (
         <ReportMissed
           trigger={<Button variant="outline">{t("missed.report.open")}</Button>}

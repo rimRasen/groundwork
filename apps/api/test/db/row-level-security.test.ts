@@ -23,6 +23,7 @@ const JUNIOR_ONLY: PgTable[] = [
   s.workItems,
   s.workItemRevisions,
   s.selfReviews,
+  s.lessHelp,
   s.checks,
   s.opportunities,
   s.findings,

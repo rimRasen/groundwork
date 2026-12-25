@@ -435,6 +435,7 @@
     "mine": {
       "title": "Did Groundwork miss something?",
       "about": "Tell an admin about a problem that the check didn't find. It helps to improve the check, and changes nothing in your numbers.",
+      "lessHelp": "You get less help in this work, so Groundwork may have found it without telling you. Choose “Show me everything” first.",
       "who": "An admin reads your note and this text, to improve the check. Groundwork doesn't tell them who you are, but a name in the text does. Your manager doesn't see it.",
       "notYet": "You can do this when this text has been checked completely.",
       "byMe": "You, on {{day}}",
@@ -602,6 +603,7 @@
         "workpaper": "This version hasn't been checked yet."
       },
       "nothing": "There is nothing to look at again.",
+      "lessHelp": "You get less help in some skills, so there can be problems that aren't marked.",
       "marked_one": "There is {{count}} thing to look at again.",
       "marked_other": "There are {{count}} things to look at again.",
       "unsure_one": "{{count}} of them has a question mark: Groundwork isn't sure about it.",
@@ -633,7 +635,10 @@
         "email": "Submit this email?",
         "workpaper": "Submit this workpaper?"
       },
-      "about": "It is checked one more time, and after that you can't change it any more."
+      "about": "It is checked one more time, and after that you can't change it any more.",
+      "lessHelp": "You get less help in some skills. If Groundwork knows of a problem it hasn't shown you, it says so before anything is submitted.",
+      "show": "Show me everything first",
+      "anyway": "Submit anyway"
     },
     "share": {
       "title": "Sharing",
@@ -818,7 +823,9 @@
         "waitingClean": "You said it's clean. You see how that compares once the check is complete.",
         "failed": "Part of the check didn't work, so nothing is compared yet. Try the check again.",
         "spotted": "You spotted {{spotted}} of {{total}}.",
+        "spottedPart": "Of the {{total}} you can be told about, you spotted {{spotted}}. In some skills Groundwork doesn't say yet whether there are more.",
         "nothing": "The check found nothing, also not at the places you marked.",
+        "nothingPart": "There is nothing to compare yet. In some skills Groundwork doesn't say whether it found something.",
         "clean": "You thought it's clean, and the check found nothing either.",
         "notClean_one": "You thought it's clean. The check found {{count}} thing to look at again.",
         "notClean_other": "You thought it's clean. The check found {{count}} things to look at again.",
@@ -828,6 +835,26 @@
         "canMiss": "The check can miss things. If you still think something is wrong there, you can report it.",
         "report": "Go to “Did Groundwork miss something?”"
       }
+    },
+    "lessHelp": {
+      "title": "You get less help here",
+      "why": "Your first drafts have been reliable in some skills for weeks, so Groundwork leaves more of the looking to you.",
+      "counting": "How many more problems there are is shown once the check is complete.",
+      "count_zero": "Groundwork found no more problems in the skills where it tells you only their number.",
+      "count_one": "There is {{count}} more problem in this work that isn't marked.",
+      "count_other": "There are {{count}} more problems in this work that aren't marked.",
+      "silent": "In other skills it doesn't say whether it found something. That nothing is shown doesn't mean that all is fine. If it knows of a problem, you hear about it before you submit.",
+      "silentOnly": "In these skills it doesn't say whether it found something. That nothing is shown doesn't mean that all is fine. If it knows of a problem, you hear about it before you submit.",
+      "critical": "The most serious problems are always marked.",
+      "show": "Show me everything",
+      "free": "You can always do this. Nobody sees it, and it changes none of your numbers.",
+      "shown": "Everything that Groundwork found is shown now.",
+      "where": "Where, and why",
+      "steps": {
+        "2": "only how many problems there are",
+        "3": "nothing until you submit"
+      },
+      "skill": "{{skill}}: {{step}}. {{problems}} of your {{opportunities}} checks in the 90 days before found a problem."
     }
   },
   "marking": {
@@ -1047,6 +1074,12 @@
       "after": "Since that was coached on {{since}}: none of {{count}}, the latest on {{latest}}.",
       "about": "Only you can see this. It names up to three rules that you often broke in first drafts, were coached on, and haven't broken in a first draft since, for at least six weeks and often enough that chance is an unlikely reason. It doesn't show what the reason was.",
       "none": "No rule to name yet. One appears here when you often broke it in first drafts, were coached on it, and then didn't break it in a first draft for at least six weeks. That takes time, so an empty list says nothing about your work. Only you can see this."
+    },
+    "lessHelp": {
+      "title": "How much help you get",
+      "full": "For now, problems are marked in all skills. Once your first drafts have been reliable in a skill for weeks, Groundwork leaves more of the looking to you: first it only says how many problems there are, later nothing until you submit.",
+      "some": "In these skills, new work gives you less help, because your first drafts have been reliable for weeks. In all others, problems are marked.",
+      "back": "It goes back to more help by itself when your first drafts get worse or there are few recent ones. The most serious problems are always marked, and in each piece of work you can choose “Show me everything”. Only you can see this."
     },
     "how": {
       "title": "How to read these numbers",
@@ -1469,7 +1502,8 @@
     "example_not_checkable": "Nothing was stored, because the checker can't tell whether this rule applies to the example. If it is about cross-references, name the workpapers that exist.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again.",
-    "already_checked": "This was checked in the meantime, so your marks weren't compared. You see the result now."
+    "already_checked": "This was checked in the meantime, so your marks weren't compared. You see the result now.",
+    "problems_held_back": "Groundwork found problems that it hasn't shown you, because you get less help in some skills. Nothing was submitted. Look at them first, or submit anyway: then you see them, but can't change the work any more."
   },
   "health": {
     "title": "System status",
