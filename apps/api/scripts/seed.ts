@@ -17,9 +17,8 @@ import { createDatabase } from "../src/db/client.js";
 import { loadRegister, parseRegister } from "../src/firm/register.js";
 import { seedPeople } from "../src/people/seed.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
+import { DEMO_PASSWORD } from "./demo-password.js";
 
-/** For the local demo only: these people don't exist and the script refuses production. */
-const DEMO_PASSWORD = "groundwork-demo";
 const at = (name: string) => `${name}@quillmont.example`;
 
 const url = process.env.DATABASE_OWNER_URL;
