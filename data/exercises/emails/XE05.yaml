@@ -45,9 +45,9 @@ plants:
     changes:
       - in: body
         find: We sent you a first outline of the visits on 22 February, and the choice of branches has not changed since then.
-        put: We already explained all of this on 22 February, and we should not have to chase your team for basic information again.
+        put: We already explained these visits to your team on 22 February, and we should not have to explain them again.
     places:
-      - { location: email.body, words: we should not have to chase your team for basic information again }
+      - { location: email.body, words: we should not have to explain them again }
     consequence: >-
       Hannah would read this as blame, and might forward it to her director or to our partner.
       The count depends on her staff being willing to help.
