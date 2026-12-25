@@ -380,6 +380,8 @@ describe("what a manager can learn", () => {
         manager: [await everyAnswer("manager"), await everyRow("manager")],
         otherJunior: await everyAnswer("otherJunior"),
       });
+      // These calls start the other junior's own exercise, which only the first round changes.
+      await everyAnswer("otherJunior");
       const before = await seen();
       const change = { reason: REASON };
       const after = await asJunior("POST", `/threads/${twoPlaces?.id}/dispute`, change);

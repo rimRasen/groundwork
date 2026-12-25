@@ -224,13 +224,35 @@ describe("marking", () => {
 
 describe("finishing", () => {
   it("shows what was caught, missed, and marked although it was fine", async () => {
-    // XE05: the attachment is missing, and one sentence sounds impatient.
-    let review = await start("XE05");
-    review = await mark(review, words("XE05", "The attached plan shows the branches"));
-    review = await mark(review, words("XE05", "Dear Hannah,"));
+    // XE03: the disclaimer is softened, and one sentence names an internal workpaper.
+    let review = await start("XE03");
+    review = await mark(review, words("XE03", "is documented in E-2"));
+    review = await mark(review, words("XE03", "Dear Rachel,"));
     review = await finish(review);
     expect(review.result).toMatchObject({ decision: "fix", finishedAt: expect.any(String) });
-    const [file, tone] = problemsOf(review);
+    const caught = problemsOf(review).find((one) => one.caught);
+    const missed = problemsOf(review).find((one) => !one.caught);
+    expect(problemsOf(review)).toHaveLength(2);
+    expect(caught).toMatchObject({
+      solution: {
+        rule: { id: "COMM-CONF-03" },
+        consequence: expect.stringContaining("Rachel can't open"),
+      },
+    });
+    expect(missed).toMatchObject({ caught: false, level: 0, nextLevel: 1, solution: null });
+    expect(review.marks.map(({ problems }) => problems)).toEqual([[caught?.id], []]);
+    // The next visit shows the same.
+    const { json } = await call("GET", "/exercises/XE03");
+    expect(json.review).toEqual(JSON.parse(JSON.stringify(review)));
+  });
+
+  it("shows a missing attachment as the change", async () => {
+    // XE05: the email speaks of an attachment that isn't there.
+    let review = await start("XE05");
+    review = await mark(review, words("XE05", "The attached plan shows the branches"));
+    review = await finish(review);
+    const [file] = problemsOf(review);
+    expect(problemsOf(review)).toHaveLength(1);
     expect(file).toMatchObject({
       caught: true,
       level: null,
@@ -241,11 +263,6 @@ describe("finishing", () => {
         consequence: expect.stringContaining("Hannah would not know"),
       },
     });
-    expect(tone).toMatchObject({ caught: false, level: 0, nextLevel: 1, solution: null });
-    expect(review.marks.map(({ problems }) => problems)).toEqual([[file?.id], []]);
-    // The next visit shows the same.
-    const { json } = await call("GET", "/exercises/XE05");
-    expect(json.review).toEqual(JSON.parse(JSON.stringify(review)));
   });
 
   it("says nothing about a missed problem but its place", async () => {
@@ -284,7 +301,7 @@ describe("finishing", () => {
   });
 
   it("works once when it is pressed twice at the same moment", async () => {
-    const review = await start("XE05");
+    const review = await start("XE03");
     const path = `/draft-reviews/${review.id}/finish`;
     const both = await Promise.all([1, 2].map(() => call("POST", path, { decision: "fix" })));
     expect(both.map(({ status }) => status).sort()).toEqual([200, 409]);
@@ -402,7 +419,7 @@ describe("the list", () => {
     try {
       const { json } = await call("GET", "/exercises");
       const ids = (json.drafts as Json[]).map(({ id }) => id);
-      expect(exerciseIds().filter((id) => !ids.includes(id))).toEqual(["XE06", "XE07"]);
+      expect(exerciseIds().filter((id) => !ids.includes(id))).toEqual(["XE07"]);
       const gone = [404, "exercise_not_found"];
       expect(await refusal("GET", "/exercises/XE07")).toEqual(gone);
       expect(await refusal("POST", "/exercises/XE07/reviews")).toEqual(gone);
