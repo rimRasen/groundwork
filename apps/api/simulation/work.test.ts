@@ -53,7 +53,10 @@ describe.each(PROFILES)("the work of $name", (profile) => {
 
   it("breaks exactly the planned rules, and the same rules apply as planned", async () => {
     for (const item of items) {
-      const planned = item.opportunities.map((one) => [one.rule, one.broken]);
+      const planned = [...item.opportunities, ...item.unscored].map((one) => [
+        one.rule,
+        one.broken,
+      ]);
       const work = workOf(item, profile, brokenRules(item));
       expect(await check(work), item.key).toEqual(Object.fromEntries(planned));
       if (work.type === "workpaper") WorkpaperContentSchema.parse(work.content);

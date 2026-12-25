@@ -15,7 +15,7 @@ import {
   type Playbook,
   type RuleHistory,
 } from "@groundwork/core";
-import { and, eq, like, ne, notLike, or, sql } from "drizzle-orm";
+import { and, eq, inArray, like, ne, notInArray, notLike, or, sql } from "drizzle-orm";
 import type { AiClient } from "../src/ai/client.js";
 import type { Person } from "../src/auth/auth.js";
 import { type CheckView, readNewestCheck } from "../src/checker/check-view.js";
@@ -52,7 +52,7 @@ import {
   type SimulatedDatabase,
 } from "./clock.js";
 import { STUCK, scriptedAi } from "./judge.js";
-import { brokenRules, type Ending, type ItemPlan, planItems, shuffled } from "./plan.js";
+import { brokenRules, type Ending, type ItemPlan, planItems, shuffled, UNSCORED } from "./plan.js";
 import { PROFILES, type Profile } from "./profiles.js";
 import { randomFor } from "./random.js";
 import {
@@ -238,7 +238,15 @@ async function createFirm(options: HistoryOptions): Promise<string> {
     await loadPlaybook(db, id, playbook, standards);
     // The playbook service has no way to do this yet, on purpose: a rule is scored once it
     // is measured. This firm's checker is the scripted one, which makes no mistakes.
-    await db.update(ruleVersions).set({ scored: true }).where(eq(ruleVersions.organizationId, id));
+    // The rules that nobody has measured stay unscored even so (D-030).
+    const measured = db
+      .select({ id: rules.id })
+      .from(rules)
+      .where(and(eq(rules.organizationId, id), notInArray(rules.key, [...UNSCORED])));
+    await db
+      .update(ruleVersions)
+      .set({ scored: true })
+      .where(inArray(ruleVersions.ruleId, measured));
     for (const profile of byStart) {
       await setTime(at(startOf(profile, now), 1, 8));
       const { name } = profile;

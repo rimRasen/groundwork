@@ -85,7 +85,7 @@ The file has no version numbers. When a playbook is loaded (M3.3) or a rule is e
 
 WP-EVID-01, WP-EVID-02 and WP-CONC-04 (D-030) ask whether the evidence supports the conclusion. They have **no labelled examples, so nobody knows how often the checker is right about them**, neither how much it misses nor how often it raises a false alarm. Until they are labelled and measured (`docs/eval/targets.md`):
 
-- they stay unscored: their findings are questions and count in no skill number;
+- they stay unscored, in the simulated firm too: their findings are questions and count in no skill number;
 - the evaluation leaves them out and says so;
 - `labelled-set.test.ts` names them, so a rule can't be without labels unnoticed.
 
