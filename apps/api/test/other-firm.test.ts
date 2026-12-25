@@ -224,6 +224,8 @@ const naming = (x: Ids): Record<string, Call[]> => {
     "POST /reports/:id/share": manager(`/reports/${x.draft}/share`),
     "PUT /reports/:id/comments": junior(`/reports/${x.report}/comments`, { comments: [] }),
     "POST /reports/:id/finalize": manager(`/reports/${x.report}/finalize`),
+    "PUT /reports/:id/done": junior(`/reports/${x.report}/done`, { done: true }),
+    "DELETE /reports/:id": manager(`/reports/${x.draft}`),
     "GET /playbook/rules/:id": wide(junior(`/playbook/rules/${x.rule}`)),
     "GET /playbook/sections/:document/:section": wide(
       junior(`/playbook/sections/CCS/${x.section}`),
