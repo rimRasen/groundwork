@@ -22,13 +22,13 @@ Run on 25 December 2026 with saved AI answers, in Chromium at 1280 and 375 pixel
 
 | Script | Run on | Result | Found |
 |---|---|---|---|
-| [1 · Admin setup](01-admin-setup.md) | `eaa90dc`; steps 1, 2 and 8 to 13 again `8a7da7d` | pass | fixed: O; open: 14 |
-| [2 · Junior: an email](02-junior-email.md) | `eaa90dc`; 3 and 5 again `36ab6d3`; 0, 5, 7, 8 again `8a7da7d`; 6 (one place) again `9169021` | pass after fixes | fixed: A, B, C, D, L, N; open: 9, 11, 12 |
-| [3 · Junior: a workpaper](03-junior-workpaper.md) | `eaa90dc`; 6 to 8 again `36ab6d3`; 0 `9169021` | pass after fixes | fixed: E, K, L; open: 13 |
+| [1 · Admin setup](01-admin-setup.md) | `eaa90dc`; steps 1, 2 and 8 to 13 again `8a7da7d` | pass | fixed: O, V |
+| [2 · Junior: an email](02-junior-email.md) | `eaa90dc`; 3 and 5 again `36ab6d3`; 0, 5, 7, 8 again `8a7da7d`; 6 (one place) again `9169021` | pass after fixes | fixed: A, B, C, D, L, N, Q, R, S, W |
+| [3 · Junior: a workpaper](03-junior-workpaper.md) | `eaa90dc`; 6 to 8 again `36ab6d3`; 0 `9169021` | pass after fixes | fixed: E, K, L, T |
 | [4 · The mentor's paths](04-mentor-paths.md) | `eaa90dc`; 1, 2 and 8 again `36ab6d3`; the choice in 1 and the new line in 4 again `8a7da7d`; 1 and 2 again `9169021` | pass after fixes | fixed: B, F, G, M, N, P; open: 7 |
-| [5 · Progress and less help](05-progress.md) | `eaa90dc`; 6 and 7 again `36ab6d3` | pass | open: 7 |
-| [6 · Practice on AI drafts](06-ai-drafts.md) | `eaa90dc`; 1 to 7 again `36ab6d3` | pass | open: 10 |
-| [7 · Manager: team and junior](07-manager-pages.md) | `eaa90dc`; 3 and 6 to 8 again `8a7da7d` | pass | open: 7 |
+| [5 · Progress and less help](05-progress.md) | `eaa90dc`; 6 and 7 again `36ab6d3` | pass | – |
+| [6 · Practice on AI drafts](06-ai-drafts.md) | `eaa90dc`; 1 to 7 again `36ab6d3` | pass | fixed: U |
+| [7 · Manager: team and junior](07-manager-pages.md) | `eaa90dc`; 3 and 6 to 8 again `8a7da7d` | pass | fixed: X, Y |
 | [8 · Readiness report](08-readiness-report.md) | `eaa90dc`; 1, 3 and 4 again `8a7da7d`; 1, 3, 4, 6, 7 again `9169021`; 9 with D-033 | pass after fixes | fixed: H, J, and 4 (D-033) |
 | [9 · A question, and deleting a draft](09-question-and-deleted-draft.md) | `eaa90dc`; 1 and 7 again `36ab6d3`; 2 to 4 again `9169021` | pass after fixes | fixed: H, I, J; open: 18 |
 | [10 · Disputes and missed problems](10-disputes-and-missed.md) | `eaa90dc`; the dialog of 7 again `8a7da7d` | pass | fixed: J (the line in 4 by automated tests only) |
@@ -56,6 +56,17 @@ Open problems, with how much they hurt and a proposal: [known-issues.md](known-i
 | N | After a reload a fixed conversation was called "Problem 1" instead of its place |
 | O | The first-password page asked for the "Current password" instead of the one from the admin |
 | P | The first button to go on said "Another hint", although there was none yet |
+| Q | "Did Groundwork miss something?" stood between the work and the result of the check |
+| R | Submitted work said "There is 1 thing to look at again", although it can't be changed |
+| S | The number at a mark in the subject line was cut off |
+| T | A workpaper with another reference replaced the one before without a word |
+| U | Exercises with the same title couldn't be told apart |
+| V | On a phone the buttons of "People" and "Rule health" were out of sight |
+| W | "My work" had no search and no filter |
+| X | Five paragraphs stood before the first number about the team, and many before a junior's |
+| Y | The page "Playbook" said that everyone can read it, but only admins had it. Now managers do too; for juniors see known issue 19 |
+
+Q to Y were fixed after the walkthrough. Their new steps were tested automatically and looked at in the browser at both widths; the scripts weren't run again as a whole.
 
 **Not tested:** live AI answers (replies of the mentor, complete checks of a free text), a screen reader, a real phone, other browsers than Chromium, and paper apart from the automated test.
 

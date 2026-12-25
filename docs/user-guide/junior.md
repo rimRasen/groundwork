@@ -10,14 +10,14 @@ Your pages: **My work**, **Exercises**, **My progress**, **What my manager sees*
 3. If you like, look for problems yourself first: **Mark places**, choose the sentences you would look at again, then **Check with my marks**. Or say **I think it's clean**. After a complete check you see what you spotted. This is optional, and only you see it.
 4. Otherwise press **Check my work**. Some results are there at once, others follow after a few seconds.
 
-Places to look at again are marked and numbered in the text. A dashed mark with a question mark means that Groundwork isn't sure.
+The result stands below the text. Places to look at again are marked and numbered in the text. A dashed mark with a question mark means that Groundwork isn't sure.
 
 *Who sees it:* only you. If an AI service is used, a line above the button names the company whose service reads the whole text. No line means that no text is sent.
 
 ## Check a workpaper
 1. **My work**, **Upload a workpaper**. It has to follow the firm's template: **Download the empty workpaper template** gives you one.
 2. **Check my work**. Cells are marked instead of sentences.
-3. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Groundwork never changes your file, and doesn't keep it, only what is in the sheet.
+3. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
 
 ## Work through a problem with the mentor
 Each problem has a conversation under **Mentor**. Choose a mark to open it. On a phone, **Go to conversation …** takes you there.
@@ -50,6 +50,9 @@ In work that was checked completely: **Report a missed problem**, say where it i
 **Submit** checks the work once more and then locks it. Places that are still marked don't stop you. Submitting in Groundwork doesn't send the email to anyone.
 
 **Delete this draft** is there until the first check. After that the work stays, because its result counts. Work closes after 90 days without activity, and its text is deleted 90 days later.
+
+## Find a piece of work
+With more than 10 pieces, **My work** has **Search**, **State** and **Engagement** above the list. Your choice stays until you close the browser tab. **Show everything** ends it.
 
 ## Show good work to your manager
 Open something you submitted, **Share as an example**. Before anything is shared you see what your manager will see: the submitted text and your note, not what the check found. **Stop sharing** ends it, but they may have read it already.
@@ -89,6 +92,6 @@ A manager can make a readiness report, for example at the end of an internship. 
 After that a manager can make it final, and nothing in it changes any more. **Print or save as PDF** gives you a copy. If a manager deletes a draft that you never saw, a line under **Reports** tells you.
 
 ## Practise on drafts written by an AI
-**Exercises** has emails and workpapers as an AI would write them. Some have problems, some are fine. **Start reviewing**, mark what looks wrong with a reason and how sure you are, decide what you would do with the draft, **Finish the review**. Then you see what was planted, and get hints for what you missed.
+**Exercises** has emails and workpapers as an AI would write them, each with a number. Some have problems, some are fine. **Start reviewing**, mark what looks wrong with a reason and how sure you are, decide what you would do with the draft, **Finish the review**. Then you see what was planted, and get hints for what you missed.
 
 *Who sees it:* only you. It counts for no skill and no report.
