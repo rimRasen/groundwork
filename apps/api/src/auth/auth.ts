@@ -27,9 +27,16 @@ export type Auth = {
 export const createAuthDatabase = (url: string) =>
   createDatabase(url, { maxConnections: 4, settings: { "app.actor": "auth" } });
 
-export type AuthOptions = { db: Database; secret: string; webOrigin: string };
+export type AuthOptions = {
+  db: Database;
+  secret: string;
+  webOrigin: string;
+  /** Three tries to sign in per 10 seconds and address. Off for local use and tests, where
+   * everybody has the same address. */
+  limitTries?: boolean;
+};
 
-export function createAuth({ db, secret, webOrigin }: AuthOptions): Auth {
+export function createAuth({ db, secret, webOrigin, limitTries = false }: AuthOptions): Auth {
   const auth = betterAuth({
     secret,
     baseURL: webOrigin,
@@ -47,6 +54,8 @@ export function createAuth({ db, secret, webOrigin }: AuthOptions): Auth {
     advanced: { database: { generateId: "uuid" } },
     // Admins create people; nobody signs themselves up.
     emailAndPassword: { enabled: true, disableSignUp: true },
+    // The library decides by NODE_ENV, which nothing here sets.
+    rateLimit: { enabled: limitTries },
     telemetry: { enabled: false },
   });
 

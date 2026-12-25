@@ -5,7 +5,7 @@ import { loadServerAiSettings } from "./ai/settings.js";
 import { createApp } from "./app.js";
 import { createAuth, createAuthDatabase } from "./auth/auth.js";
 import { createBackground } from "./background.js";
-import { loadConfig } from "./config.js";
+import { listensOn, loadConfig } from "./config.js";
 import { createDatabase, isDatabaseReachable } from "./db/client.js";
 import { runSnapshots } from "./evidence/snapshots.js";
 import { startJobs } from "./jobs/jobs.js";
@@ -25,15 +25,18 @@ const app = createApp({
     db: authDatabase.db,
     secret: config.AUTH_SECRET,
     webOrigin: config.WEB_ORIGIN,
+    limitTries: config.APP_ENV === "prod",
   }),
   ai: createAiClientFromSettings(loadServerAiSettings()),
   background,
+  webOrigin: config.WEB_ORIGIN,
 });
 
 const server = serve(
   {
     fetch: app.fetch,
     port: config.API_PORT,
+    ...listensOn(config),
   },
   (info) => console.log(`API listening on http://localhost:${info.port} (${config.APP_ENV})`),
 );

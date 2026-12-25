@@ -1,6 +1,6 @@
 /** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
-import { eq, getTableName, sql } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
+import { type PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { afterAll, describe, expect, it } from "vitest";
 import * as s from "../../src/db/schema.js";
 import {
@@ -462,11 +462,10 @@ describe("what managers see", () => {
 });
 
 describe("organizations", () => {
-  const everything = [
-    ...[...JUNIOR_ONLY, ...SHARED_WITH_MANAGER],
-    ...[s.rules, s.clients, s.members, s.playbookDocuments, s.playbookSections],
-    s.checkerExamples,
-  ];
+  /** From the schema itself, so a new table can't be forgotten here. */
+  const everything = Object.values<unknown>(s).filter(
+    (table): table is PgTable => is(table, PgTable) && "organizationId" in getTableColumns(table),
+  );
 
   it("hides every row from another organization, whichever organization id is claimed", () =>
     inRollback(async (tx) => {
@@ -484,6 +483,45 @@ describe("organizations", () => {
         });
       }
     }));
+
+  it.each(everything.map((table) => [getTableName(table), table] as const))(
+    "lets nobody from another one change or delete a row of %s",
+    (name, table) =>
+      inRollback(async (tx) => {
+        const f = await seed(tx);
+        await dispute(tx, f);
+        const { organizationId: column } = getTableColumns(table) as Record<string, PgColumn>;
+        const rows = async () =>
+          (
+            await tx
+              .select()
+              .from(table)
+              .where(eq(column as PgColumn, f.org.id))
+          )
+            .map((row) => JSON.stringify(row))
+            .sort();
+        const before = await rows();
+        expect(before.length).toBeGreaterThan(0);
+        // Refused, or it finds no row of theirs: both leave everything as it was.
+        for (const organizationId of [f.org.id, f.otherOrg.id]) {
+          const outsider = { userId: f.people.outsider, organizationId };
+          await refused(tx, outsider, (inner) =>
+            inner.execute(
+              sql`update ${sql.identifier(name)} set organization_id = ${f.otherOrg.id}`,
+            ),
+          );
+          expect(await rows()).toEqual(before);
+        }
+        // Last, because it may delete the outsider's own membership.
+        for (const organizationId of [f.org.id, f.otherOrg.id]) {
+          const outsider = { userId: f.people.outsider, organizationId };
+          await refused(tx, outsider, (inner) =>
+            inner.execute(sql`delete from ${sql.identifier(name)}`),
+          );
+          expect(await rows()).toEqual(before);
+        }
+      }),
+  );
 
   it("shows nothing when no user is set", () =>
     inRollback(async (tx) => {
