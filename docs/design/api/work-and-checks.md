@@ -13,8 +13,9 @@ Part of [api.md](../api.md).
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
 | `PUT /work-items/:id` | built | `{ content, updatedAt, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision, updatedAt }` | 409 `not_an_email`, `changed_elsewhere` |
 | `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
-| `POST /work-items/:id/submit` | built | `{ selfReview? }` | `CheckView` | see below |
+| `POST /work-items/:id/submit` | built | `{ selfReview?, evenIfHeldBack? }` | `CheckView` | 409 `problems_held_back`; see below |
 | `POST /work-items/:id/check` | built | `{ selfReview? }` | `CheckView` | with `selfReview`: 409 `already_checked`, `changed_elsewhere` |
+| `POST /work-items/:id/show-everything` | built | | `CheckView` with nothing held back, now and later | 404 `not_checked_yet` |
 | `GET /work-items/:id/check` | built | | `CheckView` of the newest check | 404 `not_checked_yet` |
 | `GET`, `POST /work-items/:id/missed-problems` | built | [missed-problems.md](missed-problems.md) | | |
 
@@ -60,6 +61,8 @@ Exact checks answer at once; the AI-judged ones can take up to about 20 seconds.
 ### Submitting
 Submit locks the item and always runs a new check. It answers like `POST .../check`, without waiting for the model. A check that fails is a `status`, not an error.
 
+While a problem is held back (M6.7), submitting is refused with 409 `problems_held_back` and nothing changes, unless the request says `evenIfHeldBack: true`. After submitting nothing is held back.
+
 ### `CheckView`
 One shape for everything the workspace needs. Every action on a conversation answers it too, because one action can open the next conversation.
 
@@ -76,11 +79,13 @@ One shape for everything the workspace needs. Every action on a conversation ans
     marks: [{ location, span, quote, threadIds }],   // [] = the check flagged nothing there
     result: { spotted, total, missed: [threadId] }
   } | null,
-  hidden: 0                          // M6.7: problems it holds back because help is fading
+  lessHelp: [{ skill: { id, name }, step: 2 | 3, opportunities, problems }],
+  hidden                             // how many problems of this check are held back at step 2
 }
 ```
 
-- **Until its slice:** `hidden` is `0`.
+- **`lessHelp`** (M6.7, [fading.md](../fading.md)) names the skills with less help in this work, and the counts that is based on. It is the same whether something is held back or not. Problems that are held back are in neither `findings` nor `threads`.
+- **`hidden`** is one number for all skills at step 2, and `null` while the check runs and there is such a skill. That step 3 holds something back is never said, except by refusing to submit.
 - **`selfReview.result` and `threadIds`** are `null` until `status` is `done`: "1 of 2" could still become "1 of 3". One rule is one problem, like its conversation, and marking any of its places is enough. Questions count too. The result is calculated when it is read and doesn't change with what happens in the conversations.
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.

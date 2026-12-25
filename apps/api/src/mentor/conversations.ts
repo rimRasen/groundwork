@@ -27,6 +27,7 @@ import {
 } from "../db/schema.js";
 import { AppError, reasonOf } from "../errors.js";
 import { recordCoaching } from "../evidence/evidence.js";
+import { giveAllHelp } from "../fading/less-help.js";
 import { hint, type Level, nextLevel, type Topic } from "./hints.js";
 import { changedAt, samePlace } from "./match.js";
 import type { MentorWork } from "./place.js";
@@ -225,13 +226,14 @@ async function linkFindings(tx: Transaction, junior: Owner, check: SeenFrom) {
 }
 
 /** Fills the free places, from what the newest check found: a waiting one whose rule has no
- * result yet stays where it is. After submitting nothing opens any more. */
+ * result yet stays where it is. One that is held back takes no place (M6.7). After submitting
+ * nothing opens any more. */
 async function openNext(tx: Transaction, junior: Owner, check: SeenFrom) {
   if (check.trigger === "submit") return;
   const threads = await loadThreads(tx, check);
   const free = MOST_OPEN - threads.filter((thread) => thread.state === "open").length;
   const next = threads
-    .filter((thread) => thread.state === "waiting" && thread.found)
+    .filter((thread) => thread.state === "waiting" && thread.found && !thread.heldBack)
     .sort(byPriority)
     .slice(0, Math.max(0, free));
   for (const thread of next) {
@@ -442,6 +444,27 @@ async function replyWithin(
 const fits = (reply: Reply, asked: ReplyInput | undefined, thread: Thread) =>
   thread.state === "open" &&
   (reply.level > thread.level || (reply.level === thread.level && asked?.level === thread.level));
+
+/**
+ * "Show me everything" (M6.7): from now on this piece of work gets all help. No trace is left
+ * that it was asked for. Pressing it again, or without need, changes nothing.
+ */
+export function showEverything(db: Database, junior: Person, workItemId: string) {
+  return asPerson(db, junior, async (tx) => {
+    const [item] = z.uuid().safeParse(workItemId).success
+      ? await tx
+          .select({ status: workItems.status })
+          .from(workItems)
+          .where(eq(workItems.id, workItemId))
+          .for("update")
+      : [];
+    if (!item) throw new AppError("work_item_not_found", 404);
+    const check = await newestCheck(tx, workItemId);
+    await giveAllHelp(tx, workItemId);
+    if (item.status !== "closed") await openNext(tx, junior, check);
+    return viewOfNewest(tx, workItemId);
+  });
+}
 
 // --- Building blocks ---------------------------------------------------------------------
 

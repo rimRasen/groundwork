@@ -14,7 +14,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 
 | Tables | Junior (their own) | Their manager | Admin | Other juniors and managers |
 |---|---|---|---|---|
-| `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
+| `work_items`, `self_reviews`, `less_help`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
 | `draft_reviews`, `draft_review_marks`, `draft_review_problems` (practice, M15.2) | read, write until finished | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
 | `missed_problems` | read; report on own work | report on shared work, never read | read, decide | no |
@@ -56,7 +56,8 @@ rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
      ├─ self_reviews                       ├─ findings ─ disputes
-     ├─ shared_examples                    └─ missed_problems        checker_examples
+     ├─ less_help                          └─ missed_problems        checker_examples
+     ├─ shared_examples
      └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports ─ view_log
 skills ─ number_questions
@@ -69,6 +70,7 @@ draft_reviews ─┬─ draft_review_marks          (practice: connected to noth
 - **Checks:** `started_at` is set when a check starts and again when a failed one is retried. One that is still `running` after two minutes counts as failed (`apps/api/src/checker/check-view.ts`); the row itself keeps `running` until a retry.
 - **First draft:** the revision of the first check has `is_first_draft`; the database allows one per work item.
 - **Self-reviews (M5.8):** `self_reviews` holds what the junior marked before the first check: places only, no words. It is written in the transaction that starts that check, so it is always about the first draft, and never changed. No row means skipped. What was spotted isn't stored, and nothing but the junior's own check reads it: no evidence, no snapshot, no job except the one that clears it.
+- **Less help (M6.7):** `less_help` has one row per work item and skill that gets less help, with the step, the counts it is based on and the rules it covers. It is written with the first check, never changed, and deleted by "Show me everything" and by submitting. Why it is stored: [fading.md](fading.md).
 - **Rule versions:** opportunities, findings and events point at the version they were made with. `scored` says whether its results count (D-019).
 - **Conversations:** `mentor_threads` has one row per rule and work item (unique), with `rule_id` and the `rule_version_id` whose words the mentor uses. Its places are the findings of that rule, so findings don't point to it. A problem closed as "fine as it is" gets the outcome `fine_as_it_is`; the database refuses an evidence event with it, so it can't count.
 - **Standards:** `playbook_documents.name` and `playbook_sections` (section number, title, text) hold what the mentor shows at level 2. `pnpm seed playbook` loads them; until then a document is called by its key and has no sections.

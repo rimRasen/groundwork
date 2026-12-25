@@ -153,6 +153,8 @@ export async function selfReviewIn(
   tx: Transaction,
   check: { workItemId: string; checkId: string; status: string },
   threadOf: ReadonlyMap<string, string>,
+  /** The rules whose problem is held back (M6.7): 2 is counted, 3 isn't mentioned at all. */
+  heldBack: ReadonlyMap<string, 2 | 3>,
 ) {
   const review = await compared(tx, check.workItemId);
   if (review?.checkId !== check.checkId) return null;
@@ -160,7 +162,8 @@ export async function selfReviewIn(
   const threads = (rules: Iterable<string>) =>
     [...rules].flatMap((rule) => threadOf.get(rule) ?? []).sort();
   const spotted = new Set(review.marks.flatMap(({ rules }) => rules));
-  const missed = [...review.found].filter((rule) => !spotted.has(rule));
+  const told = [...review.found].filter((rule) => heldBack.get(rule) !== 3);
+  const missed = told.filter((rule) => !spotted.has(rule));
   return {
     looksClean: review.looksClean,
     marks: review.marks.map(({ rules, ...mark }) => ({
@@ -169,7 +172,7 @@ export async function selfReviewIn(
       threadIds: isComplete ? threads(rules) : null,
     })),
     result: isComplete
-      ? { spotted: spotted.size, total: review.found.size, missed: threads(missed) }
+      ? { spotted: spotted.size, total: told.length, missed: threads(missed) }
       : null,
   };
 }

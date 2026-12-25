@@ -399,7 +399,7 @@ describe("what a finding reveals", () => {
     expect(Object.keys(check).sort()).toEqual(
       [
         ...["checkId", "revision", "trigger", "status", "startedAt", "finishedAt"],
-        ...["findings", "threads", "selfReview", "hidden"],
+        ...["findings", "threads", "selfReview", "lessHelp", "hidden"],
       ].sort(),
     );
     expect(check).toMatchObject({ selfReview: null, hidden: 0 });

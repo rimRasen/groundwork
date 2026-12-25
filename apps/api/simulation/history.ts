@@ -34,7 +34,7 @@ import {
 } from "../src/db/schema.js";
 import { runSnapshots } from "../src/evidence/snapshots.js";
 import { loadRegister, type Register } from "../src/firm/register.js";
-import { sendMessage, showFix, showLevel } from "../src/mentor/conversations.js";
+import { sendMessage, showEverything, showFix, showLevel } from "../src/mentor/conversations.js";
 import { seedPeople } from "../src/people/seed.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import {
@@ -339,7 +339,8 @@ async function makeItem({ clock, ai, person, profile }: Desk, item: ItemPlan, st
     const view = await readNewestCheck(db, person, id);
     // runCheck logs what goes wrong and goes on, but a history with holes is of no use.
     if (view.status !== "done") throw new Error(`the check of ${item.key} ended ${view.status}`);
-    return view;
+    // They always ask for everything, so what they do about a problem is what was planned.
+    return view.lessHelp.length > 0 ? showEverything(db, person, id) : view;
   };
 
   const broken = brokenRules(item);
