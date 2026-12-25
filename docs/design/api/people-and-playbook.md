@@ -23,11 +23,13 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 | `GET /playbook` | signed in | built | | `{ documents: [{ id, path }], skills: [{ id, area, name, description }], rules: [RuleNow] }` | |
 | `GET /playbook/rules/:id` | signed in | built | | `RuleNow` and `versions: [{ version, scored, createdAt, rule }]`, newest first | 404 `rule_not_found` |
 | `GET /playbook/sections/:document/:section` | signed in | built | `CCS`, `2.2` | `{ document: { id, name }, section, title, text }` | 404 `section_not_found` |
-| `GET /playbook/hard-for-everyone?month=` | signed in | M7.1 | a month, default the last finished one | `{ month, rules: [{ id, title, skill, juniors }] }`; `juniors` is how many had enough checks. Never who | |
+| `GET /playbook/hard-for-everyone?month=` | signed in | built | a finished month, default the last one | `{ month, rules: [{ id, title, skill, juniors }] }`; `juniors` is how many had enough checks. Never who | |
 | `POST /admin/playbook/rules` | admin | built | a rule (`playbook.md`) | 201 `{ id, version }` | 409 `rule_exists` |
 | `PUT /admin/playbook/rules/:id` | admin | built | `{ version, rule }`, the version the admin was looking at | `{ id, version }`; the same version if nothing changed | 404 `rule_not_found`, 409 `rule_changed`: someone else saved first |
-| `PUT /admin/playbook/rules/:id/enabled` | admin | built | `{ enabled }` | `{ id, enabled }` | 404 `rule_not_found` |
+| `PUT /admin/playbook/rules/:id/enabled` | admin | built | `{ enabled, version? }` | `{ id, enabled }` | 404 `rule_not_found`; 409 `rule_changed` |
 
+- **Hard for everyone** looks at the 90 days up to the end of the month (`skill-model.md`). A rule with fewer than 5 juniors who had at least 3 checks is left out, so that nobody can be recognised.
+- **Switching** with a `version` is refused if there is a newer one, so numbers about an old version can't switch off its repair. A rule that is off closes its open conversations at the next check as `fine_as_it_is`, which counts nowhere.
 - `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`.
 - When a rule is refused, `fields` holds paths inside the rule: `check.params.pattern`.
 - `rule` may have `questions`, one or two (D-023). A refused one is named in `fields` as `questions.0`.

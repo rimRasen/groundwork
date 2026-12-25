@@ -126,19 +126,3 @@ export async function endAssignment(
       ),
   );
 }
-
-export function listMyJuniors(db: Database, manager: Person) {
-  return asPerson(db, manager, (tx) =>
-    tx
-      .select({ id: users.id, name: users.name })
-      .from(managerAssignments)
-      .innerJoin(users, eq(users.id, managerAssignments.juniorId))
-      .where(
-        and(
-          eq(managerAssignments.managerId, manager.user.id),
-          eq(managerAssignments.organizationId, manager.organization.id),
-        ),
-      )
-      .orderBy(asc(users.name)),
-  );
-}

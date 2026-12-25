@@ -1,15 +1,46 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { NotBuiltYet } from "@/components/not-built-yet";
+import { ManagerView } from "@/components/manager-view/manager-view";
+import { MonthOf } from "@/components/manager-view/month-of";
+import { MyShared } from "@/components/manager-view/my-shared";
+import { monthSearch, myManagerViewQuery } from "@/components/manager-view/queries";
+import { PageTitle } from "@/components/page-title";
+import { AskAboutNumber } from "@/components/questions/ask";
+import { SeenBy } from "@/components/questions/seen-by";
+import { monthAndYear } from "@/dates";
 import { onlyFor } from "@/session";
 
-/** Built in M7.3. */
+/** The junior sees their manager's page about them (D-013). */
 export const Route = createFileRoute("/_signed-in/manager-view")({
+  validateSearch: monthSearch,
   beforeLoad: ({ context }) => onlyFor(context.person, "junior"),
-  component: Page,
+  component: ManagerViewPage,
 });
 
-function Page() {
+function ManagerViewPage() {
   const { t } = useTranslation();
-  return <NotBuiltYet title={t("nav.managerView")} />;
+  const { month } = Route.useSearch();
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-1">
+        <PageTitle tab={t("nav.managerView")}>{t("nav.managerView")}</PageTitle>
+        <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.same")}</p>
+        <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.team")}</p>
+      </div>
+      <SeenBy />
+      <MyShared />
+      <MonthOf query={myManagerViewQuery(month)} month={month} loading={t("managerView.loading")}>
+        {(shown) => (
+          <>
+            <ManagerView {...shown} />
+            <AskAboutNumber
+              skills={shown.view.skills}
+              months={monthAndYear(shown.view.month)}
+              about={{ month: shown.view.month }}
+            />
+          </>
+        )}
+      </MonthOf>
+    </div>
+  );
 }

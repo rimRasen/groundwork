@@ -139,6 +139,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     }));
     return json({ items: listed });
   }
+  if (path.endsWith("/missed-problems") && method === "GET") return json({ reports: [] });
   if (init?.body instanceof FormData) {
     lastForm = init.body;
     if (method === "POST") items = [paper(), ...items];

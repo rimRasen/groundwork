@@ -26,7 +26,9 @@ export type CanTransact = Pick<Database, "transaction">;
 
 /**
  * Runs queries as a background job, for one organization at a time. With `null` it can only
- * read the list of organizations. Never call this for a request: a person uses `asPerson`.
+ * read the list of organizations. A person uses `asPerson`. The requests that need this are an
+ * admin's decisions about a dispute (disputes.ts) and about a missed problem (missed.ts): they
+ * read or change what no admin may.
  */
 export function asSystem<T>(
   db: CanTransact,

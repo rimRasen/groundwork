@@ -9,18 +9,19 @@ import type { AiClient } from "./ai/client.js";
 import type { Auth } from "./auth/auth.js";
 import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
+import { disputeRoutes } from "./disputes/routes.js";
 import { draftReviewRoutes } from "./draft-reviews/routes.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
-import { progressRoutes } from "./evidence/routes.js";
+import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
 import { body, type SignedIn, signedIn } from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
+import { missedRoutes } from "./missed/routes.js";
 import {
   Assignment,
   addPerson,
   assignJunior,
   deletePerson,
   endAssignment,
-  listMyJuniors,
   listPeople,
   NewPerson,
 } from "./people/people.js";
@@ -66,13 +67,14 @@ export function createApp(deps: AppDeps) {
       await endAssignment(db, c.var.person, c.req.param());
       return c.json({ assigned: false as const });
     })
-    .get("/team/juniors", signedIn(auth, "manager"), async (c) =>
-      c.json({ juniors: await listMyJuniors(db, c.var.person) }),
-    )
     .route("/", playbookRoutes(db, auth))
     .route("/", workRoutes(db, auth, ai, background))
     .route("/", mentorRoutes(db, auth, ai))
     .route("/", progressRoutes(db, auth))
+    .route("/", teamRoutes(db, auth))
+    .route("/", reportRoutes(db, auth))
+    .route("/", disputeRoutes(db, auth))
+    .route("/", missedRoutes(db, auth, ai))
     .route("/", draftReviewRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));

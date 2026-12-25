@@ -4,6 +4,8 @@ import { useRouter } from "@tanstack/react-router";
 import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
+import { Sharing } from "@/components/manager-view/sharing";
+import { MissedProblems } from "@/components/missed/missed-problems";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
@@ -200,6 +202,23 @@ export function EmailPage({ item, content, personId }: Props) {
           readOnly={now.status === "gone"}
           wrong={now.status === "refused" ? (now.error?.fields ?? []) : []}
           onChange={autosave.change}
+        />
+      )}
+      <MissedProblems
+        workItemId={id}
+        work={{ type: "email", content: now.saved.content }}
+        check={check}
+        isChecked={now.state !== "draft"}
+      />
+      {locked && item.submittedAt && (
+        <Sharing
+          workItemId={id}
+          work={{
+            type: "email",
+            title: now.saved.content.subject,
+            content: now.saved.content,
+            note: "",
+          }}
         />
       )}
       {leaveDialog}

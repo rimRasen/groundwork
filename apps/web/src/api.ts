@@ -21,6 +21,8 @@ export class ApiError extends Error {
     readonly fields: readonly string[] = [],
     /** For `not_the_template`. */
     readonly issues: readonly FileIssue[] = [],
+    /** For `copied_from_work`: the words that repeat someone's work. */
+    readonly repeated: readonly string[] = [],
   ) {
     super(code);
   }
@@ -36,8 +38,8 @@ export async function answer<T>(request: Promise<Answer<T>>): Promise<T> {
   if (res.ok) return res.json();
   // A proxy in front of the API can answer with something other than JSON.
   const body = (await res.json().catch(() => undefined)) as
-    | { error?: { code?: string; fields?: string[]; issues?: FileIssue[] } }
+    | { error?: { code?: string; fields?: string[]; issues?: FileIssue[]; repeated?: string[] } }
     | undefined;
-  const { code = "unreachable", fields, issues } = body?.error ?? {};
-  throw new ApiError(code, fields, issues);
+  const { code = "unreachable", fields, issues, repeated } = body?.error ?? {};
+  throw new ApiError(code, fields, issues, repeated);
 }

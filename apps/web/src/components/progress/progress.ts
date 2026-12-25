@@ -8,6 +8,12 @@ export const progressQuery = queryOptions({
   queryFn: () => answer(api.me.progress.$get()),
 });
 
+/** The rules that stayed clean after coaching. The junior's alone, like everything live. */
+export const lastingQuery = queryOptions({
+  queryKey: ["lasting"],
+  queryFn: () => answer(api.me.lasting.$get()),
+});
+
 /** Whether there is any month to draw. */
 export const hasMonths = ({ months }: Estimate) => months.some(({ rate }) => rate !== null);
 

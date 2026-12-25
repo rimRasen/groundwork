@@ -12,6 +12,8 @@ export type ErrorDetails = {
   fields?: string[];
   /** What doesn't follow the workpaper template, for not_the_template. */
   issues?: FileIssue[];
+  /** Which of the sender's words repeat someone's work, for copied_from_work. */
+  repeated?: string[];
 };
 export type FileIssue =
   | TemplateIssue

@@ -26,7 +26,7 @@ const roles = [
   {
     who: "priya",
     label: "Priya Nair · Admin",
-    pages: ["People", "Playbook"],
+    pages: ["People", "Playbook", "Disputes", "Missed problems"],
     others: ["/team", "/work"],
   },
 ];

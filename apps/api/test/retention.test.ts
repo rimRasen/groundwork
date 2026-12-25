@@ -114,6 +114,27 @@ describe("an item closed more than 90 days ago", () => {
       expect(disputed).toMatchObject({ findingId: f.finding.id, status: "open", reason: null });
     }));
 
+  it("keeps a report of a missed problem without its note, and the fictional example", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await setItem(tx, f, closed(daysAgo(91)));
+      await run(tx);
+      expect(await tx.select().from(s.missedProblems)).toEqual([{ ...f.missed, note: null }]);
+      expect(await tx.select().from(s.checkerExamples)).toEqual([f.checkerExample]);
+    }));
+
+  it("is no longer a shared example, while others stay", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const examples = () => tx.select().from(s.sharedExamples);
+      await setItem(tx, f, closed(daysAgo(90)));
+      await run(tx);
+      expect(await examples()).toHaveLength(1);
+      await setItem(tx, f, closed(daysAgo(91)));
+      await run(tx);
+      expect(await examples()).toEqual([]);
+    }));
+
   it("shows an admin the disputed finding without its words", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);
@@ -183,6 +204,15 @@ describe("the 90-day limit", () => {
 });
 
 describe("an item nobody touches", () => {
+  it("isn't kept any longer by a report, which can come from a manager", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await touchedAt(tx, daysAgo(400));
+      await tx.update(s.missedProblems).set({ createdAt: daysAgo(10), decidedAt: daysAgo(5) });
+      expect(await run(tx)).toEqual({ closed: 1, cleared: 0 });
+      expect((await readItem(tx, f)).status).toBe("closed");
+    }));
+
   it("is closed first and loses its text 90 days later", () =>
     inRollback(async (tx) => {
       const f = await seed(tx);

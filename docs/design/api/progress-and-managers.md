@@ -7,9 +7,9 @@ Part of [api.md](../api.md).
 | Endpoint | Status | Answers |
 |---|---|---|
 | `GET /me/progress` | built | `{ window: { from, to }, skills: [Estimate], coaching: { fixedYourself, closed } }` over the last 90 days |
-| `GET /me/manager-view?month=` | M7.1 | the same `ManagerView` the manager gets, made by the same function |
+| `GET /me/manager-view?month=` | built | the same `ManagerView` the manager gets, made by the same function |
 | `PUT /me/skills/:id/help` | M6.7, outline | takes `{ step: "full" }`: more help again |
-| `GET /me/lasting` | M6.8, outline | problems that did not come back |
+| `GET /me/lasting` | built | `{ lasting: [{ rule: { id, title }, since, latest, before, after }] }`: up to three rules that did not come back |
 | `GET /practice`, `POST /practice`, `POST /practice/:id/check` | M6.5, outline | exercises for the weakest skills; never in a number a manager sees |
 
 ```
@@ -29,23 +29,34 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 
 - **`window`** is in days, in UTC: today and the 89 days before it, both ends included.
 - **`skills`** has every skill of the firm, also those without evidence.
-- **`trend` in the live view** is about finished months: the last one against the one before, or the three months up to it against the three before. This month joins once it is over. A period is `null` below 5 opportunities.
+- **`trend` in the live view** is about finished months: the last one against the one before, the three months up to it against the three before, or both; the periods are those that gave the label (`skill-model.md`). This month joins once it is over. A period is `null` below 5 opportunities.
 - **Six months of history** means that the junior's first scored first draft, in any skill, is from the first of the six months or earlier.
 - **`months`** are the six finished months up to the one the trend is about, oldest first. `rate` and `range` are `null` below 5 opportunities.
 - **`coaching.closed`** counts `fixed_after_*`, `revealed` and `short_on_time` in the same 90 days. Overridden and disputed problems and `not_scored` events are left out.
 
-**Who can see it:** `/me/progress` is for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
+- **`/me/lasting`**: `since` is the day the last coaching on the rule ended, `latest` the day of the latest first draft since, both in UTC. `before` and `after` are `{ opportunities, problems }`: the first drafts before the one with the last problem, and since the coaching. When a rule is named: `docs/eval/coaching.md`.
+
+**Who can see it:** `/me/progress` and `/me/lasting` are for the junior only: it is live, and `coaching` counts hints and "short on time". Managers get finished months instead.
 
 ## Managers
 
 | Endpoint | Status | Takes | Answers |
 |---|---|---|---|
 | `GET /team/juniors` | built | | `{ juniors: [{ id, name }] }`, only their own |
-| `GET /team/overview` | M7.1 | `?month=` | `{ month, months, juniors: [{ id, name, skills: [Estimate] }], summary }`; `summary` (M7.5) names no junior |
-| `GET /team/juniors/:id` | M7.1 | `?month=` | `ManagerView`; adds a line to the view log (M7.7) |
-| `POST /team/juniors/:id/reports` | M7.4 | `{ from, to }`, finished months | 201 `{ id }`, a draft |
+| `GET /team/overview` | built | `?month=` | `{ month, months, juniors: [{ id, name, skills: [Estimate] }], summary }`; `summary` (M7.5) names no junior |
+| `GET /team/juniors/:id` | built | `?month=` | `ManagerView`; adds an entry to the view log |
+| `GET /team/juniors/:id/months` | built | | `{ months, hasChecks }` for the form that makes a report: not logged. `hasChecks`: a check counted in the last six finished months |
+| `POST /team/juniors/:id/reports` | built | `{ from, to }`, both among the junior's `months` | 201 `{ id }`, a draft ([Readiness reports](reports-and-admin.md)) |
 
 `ManagerView = { junior: { id, name }, month, months, skills: [Estimate], sharedExamples, questions }`. `month` is by default the last finished one; an unfinished month gives 422. `months` lists what can be chosen. A junior who isn't theirs: 404 `junior_not_found`. The team overview isn't logged; `viewed_thing` has only the junior's page and reports.
+
+- **Until its slice:** `summary` is `null` (M7.5).
+- **`questions`** is `[{ id, skill, from, to, text, answer: { text, by } | null }]`, oldest first: those about this month, and every unanswered one, because nothing else tells a manager about it. `from` and `to` are months; there are no days. `by` is `null` once that manager's account is deleted.
+- **`month`** is refused with `fields: ["month"]` when it isn't a finished month. **`months`** are the frozen ones, newest first; for the team, those of any of its juniors.
+- **`skills`** has only the skills frozen for that month. It is empty when nothing was: before the junior started, or in the first hours of a new month until the snapshot job has run. A skill without evidence is there, with zeros.
+- **`trend.label`** is the frozen one. `now` and `before` are added up from the frozen months, and are also `null` when those no longer lead to that label: a trend is named from events, which can differ a little from frozen counts.
+- **`sharedExamples`** is `[{ id, type, title, note, content }]`, newest first, but without a date: nothing a manager gets is dated to a day.
+- **An ended assignment** counts at once, and answers like a junior who doesn't exist.
 
 ### What managers can never read
 
@@ -53,11 +64,14 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 |---|---|---|
 | `GET /team/juniors` | `users`, `manager_assignments` | anything but names |
 | `GET /team/overview` | `skill_snapshots` | short on time, disputes, hints, single mistakes, live numbers, work text |
+| `GET /team/juniors/:id/months` | `skill_snapshots` | anything but months, and whether a check counted |
 | `GET /team/juniors/:id` | `skill_snapshots`, `shared_examples`, `number_questions` | the same; work text only if the junior shared it |
-| `GET /playbook/hard-for-everyone` | a database function that returns counts per rule | names, or a rule with fewer juniors than the minimum |
-| Reports, all endpoints below | `skill_snapshots`, `readiness_reports`, `number_questions` | short on time, disputes, hints, work text |
+| `GET /playbook/hard-for-everyone` | the database function `app_hard_for_everyone`, which returns counts per rule | names, or a rule with fewer than 5 juniors who had enough checks |
+| Reports, all endpoints below | `skill_snapshots`, `readiness_reports`, `number_questions`; `app_hard_for_everyone` as a yes or no per skill | short on time, disputes, hints, work text; which rule is hard, or for how many |
 
-Three locks: row-level security gives managers no row of `mentor_threads`, `mentor_messages`, `disputes`, `findings`, `checks`, `work_items` or `evidence_events`; `skill_snapshots` has no column for coaching; and a test (M5.5, M7.1) fills all of them and compares every manager answer with the shapes on this page.
+Three locks: row-level security gives managers no row of `shared_examples` (they get the submitted version through the function `app_shared_examples`), `mentor_threads`, `mentor_messages`, `disputes`, `findings`, `checks`, `work_items` or `evidence_events`; `skill_snapshots` has no column for coaching; and a test (M5.5, M7.1) fills all of them and compares every manager answer with the shapes on this page.
+
+A manager can report a problem that the checker missed in shared work ([missed-problems.md](missed-problems.md)). The answer says only that it was sent.
 
 There is no endpoint that tells a manager about one mistake, that something just happened, or that a junior is working.
 
@@ -65,13 +79,18 @@ There is no endpoint that tells a manager about one mistake, that something just
 
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
-| `GET /me/shared-examples` | junior | M7.1 | | `{ examples: [{ id, workItemId, type, title, note, sharedAt }] }` | |
-| `POST /me/shared-examples` | junior | M7.1 | `{ workItemId, note }` | 201 `{ id }` | 409 `not_submitted` |
-| `DELETE /me/shared-examples/:id` | junior | M7.1 | | `{ deleted: true }` | 404 `example_not_found` |
-| `GET /me/views` | junior | M7.7 | **paged** | who opened their page or a report, and when: `{ viewer, viewed, reportId, viewedAt }` | |
-| `POST /me/number-questions` | junior | M7.7 | `{ skill, month or reportId, text }` | 201 `{ id }` | |
-| `PUT /number-questions/:id/answer` | manager | M7.7 | `{ text }` | `{ answered: true }` | 404 `question_not_found` |
+| `GET /me/shared-examples` | junior | built | | `{ examples: [{ id, workItemId, type, title, note, reports, sharedAt }] }`; `reports` counts those of managers about missed problems | |
+| `POST /me/shared-examples` | junior | built | `{ workItemId, note }`; the note has up to 1,000 characters and may be empty | 201 `{ id }` | 404 `work_item_not_found`, 409 `not_submitted`, `already_shared`, `text_cleared` |
+| `DELETE /me/shared-examples/:id` | junior | built | | `{ deleted: true }` | 404 `example_not_found` |
+| `GET /me/views` | junior | built | `?report=` an id; `?before=` a day | `{ views: [{ viewer: { id, name } or null, day }], next }`: who opened the page about them, or that report. Ten days with an opening at a time; `next` is the `before` of the next part | 404 `report_not_found` |
+| `POST /me/number-questions` | junior | built | `{ skill, month or reportId, text }`, up to 1,000 characters | 201 `{ id }` | 404 `report_not_found`; 409 `already_asked`, `report_final` |
+| `PUT /number-questions/:id/answer` | manager | built | `{ text }`, up to 1,000 characters | `{ answered: true }` | 404 `question_not_found`; 409 `already_answered` |
 
-- A shared example is the **submitted** version with the junior's note. Never an earlier draft, the findings or the conversations. In `ManagerView` it also has `content`.
-- **Who can see it:** the junior and their managers. The view log is for the junior; a manager's own entries are readable to them but shown nowhere.
-- Opening the same page again within an hour adds no second line, or reloading would fill the log.
+- A shared example is the **submitted** version with the junior's note. Never an earlier draft, the findings or the conversations. In `ManagerView` it has `content`, and neither `workItemId` nor `sharedAt`.
+- It ends when the junior stops sharing it, and when the text of the work is cleared: sharing doesn't keep the text any longer.
+- **Who can see it:** the junior and their managers. The view log is for the junior alone; the manager's pages say that they are logged.
+- **What is logged:** each time a manager gets a junior's page or a report, in the transaction that reads it. If the entry can't be written, the manager gets an error and no page; if reading fails, there is no entry. Not logged: the team page, the list of reports, the months for a new report.
+- **What is shown:** one line for each manager and day (UTC). There is no count, because the web app also reads a page again when its tab gets the focus.
+- **A draft report's** openings are shown once it is shared: before that the junior doesn't know about it.
+- **A question about a report** is about all of its months. It holds back every report that covers one of them, also other ones. Either manager can answer, once; the junior can ask again.
+- **After a report is final** the months can still be questioned on the junior's page. That changes nothing in the final report, and holds back the next one.

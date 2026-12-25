@@ -1,5 +1,5 @@
 {
-  "id": "41e4f14e-ed0b-4156-914f-626c50c1a53b",
+  "id": "554fe4c5-033d-4d4a-ade5-5d9f62bdf50c",
   "prevId": "1e7884a3-d44b-4260-aff2-cf16174e6bb1",
   "version": "7",
   "dialect": "postgresql",
@@ -458,423 +458,6 @@
         }
       },
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.draft_review_marks": {
-      "name": "draft_review_marks",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "junior_id": {
-          "name": "junior_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "review_id": {
-          "name": "review_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "location": {
-          "name": "location",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "span": {
-          "name": "span",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "quote": {
-          "name": "quote",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reason": {
-          "name": "reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "certainty": {
-          "name": "certainty",
-          "type": "certainty",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "caught": {
-          "name": "caught",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "draft_review_marks_organization_id_organizations_id_fk": {
-          "name": "draft_review_marks_organization_id_organizations_id_fk",
-          "tableFrom": "draft_review_marks",
-          "tableTo": "organizations",
-          "columnsFrom": ["organization_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "draft_review_marks_junior_id_users_id_fk": {
-          "name": "draft_review_marks_junior_id_users_id_fk",
-          "tableFrom": "draft_review_marks",
-          "tableTo": "users",
-          "columnsFrom": ["junior_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "draft_review_marks_review_id_draft_reviews_id_fk": {
-          "name": "draft_review_marks_review_id_draft_reviews_id_fk",
-          "tableFrom": "draft_review_marks",
-          "tableTo": "draft_reviews",
-          "columnsFrom": ["review_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "one_mark_per_place": {
-          "name": "one_mark_per_place",
-          "nullsNotDistinct": true,
-          "columns": ["review_id", "location", "span"]
-        }
-      },
-      "policies": {
-        "owner_reads": {
-          "name": "owner_reads",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
-        },
-        "owner_writes_open": {
-          "name": "owner_writes_open",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and exists (select 1 from draft_reviews r where r.id = review_id and r.finished_at is null)",
-          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and exists (select 1 from draft_reviews r where r.id = review_id and r.finished_at is null)"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.draft_review_problems": {
-      "name": "draft_review_problems",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "junior_id": {
-          "name": "junior_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "review_id": {
-          "name": "review_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rule": {
-          "name": "rule",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "caught": {
-          "name": "caught",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "level": {
-          "name": "level",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "draft_review_problems_organization_id_organizations_id_fk": {
-          "name": "draft_review_problems_organization_id_organizations_id_fk",
-          "tableFrom": "draft_review_problems",
-          "tableTo": "organizations",
-          "columnsFrom": ["organization_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "draft_review_problems_junior_id_users_id_fk": {
-          "name": "draft_review_problems_junior_id_users_id_fk",
-          "tableFrom": "draft_review_problems",
-          "tableTo": "users",
-          "columnsFrom": ["junior_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "draft_review_problems_review_id_draft_reviews_id_fk": {
-          "name": "draft_review_problems_review_id_draft_reviews_id_fk",
-          "tableFrom": "draft_review_problems",
-          "tableTo": "draft_reviews",
-          "columnsFrom": ["review_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "draft_review_problems_reviewId_rule_unique": {
-          "name": "draft_review_problems_reviewId_rule_unique",
-          "nullsNotDistinct": false,
-          "columns": ["review_id", "rule"]
-        }
-      },
-      "policies": {
-        "owner_reads": {
-          "name": "owner_reads",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
-        },
-        "owner_adds_open": {
-          "name": "owner_adds_open",
-          "as": "PERMISSIVE",
-          "for": "INSERT",
-          "to": ["public"],
-          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and exists (select 1 from draft_reviews r where r.id = review_id and r.finished_at is null)"
-        },
-        "owner_takes_hints": {
-          "name": "owner_takes_hints",
-          "as": "PERMISSIVE",
-          "for": "UPDATE",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and exists (select 1 from draft_reviews r where r.id = review_id and r.finished_at is not null)"
-        }
-      },
-      "checkConstraints": {
-        "only_missed_has_level": {
-          "name": "only_missed_has_level",
-          "value": "caught = (level is null)"
-        },
-        "hint_level_0_to_3": {
-          "name": "hint_level_0_to_3",
-          "value": "level between 0 and 3"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.draft_reviews": {
-      "name": "draft_reviews",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "junior_id": {
-          "name": "junior_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "exercise_id": {
-          "name": "exercise_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "work_type",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "attempt": {
-          "name": "attempt",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "draft_version": {
-          "name": "draft_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "decision": {
-          "name": "decision",
-          "type": "draft_decision",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "finished_at": {
-          "name": "finished_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "one_open_draft_review": {
-          "name": "one_open_draft_review",
-          "columns": [
-            {
-              "expression": "junior_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "exercise_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "finished_at is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "draft_reviews_organization_id_organizations_id_fk": {
-          "name": "draft_reviews_organization_id_organizations_id_fk",
-          "tableFrom": "draft_reviews",
-          "tableTo": "organizations",
-          "columnsFrom": ["organization_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "draft_reviews_junior_id_users_id_fk": {
-          "name": "draft_reviews_junior_id_users_id_fk",
-          "tableFrom": "draft_reviews",
-          "tableTo": "users",
-          "columnsFrom": ["junior_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "draft_reviews_juniorId_exerciseId_attempt_unique": {
-          "name": "draft_reviews_juniorId_exerciseId_attempt_unique",
-          "nullsNotDistinct": false,
-          "columns": ["junior_id", "exercise_id", "attempt"]
-        }
-      },
-      "policies": {
-        "owner_reads": {
-          "name": "owner_reads",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
-        },
-        "owner_starts": {
-          "name": "owner_starts",
-          "as": "PERMISSIVE",
-          "for": "INSERT",
-          "to": ["public"],
-          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and finished_at is null"
-        },
-        "owner_changes_open": {
-          "name": "owner_changes_open",
-          "as": "PERMISSIVE",
-          "for": "UPDATE",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and finished_at is null",
-          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
-        },
-        "owner_deletes_open": {
-          "name": "owner_deletes_open",
-          "as": "PERMISSIVE",
-          "for": "DELETE",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and finished_at is null"
-        }
-      },
-      "checkConstraints": {
-        "draft_review_attempt_from_1": {
-          "name": "draft_review_attempt_from_1",
-          "value": "attempt >= 1"
-        },
-        "finished_has_decision": {
-          "name": "finished_has_decision",
-          "value": "(finished_at is null) = (decision is null)"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.engagement_workpapers": {
@@ -2956,6 +2539,116 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.shared_examples": {
+      "name": "shared_examples",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "organization_id": {
+          "name": "organization_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "junior_id": {
+          "name": "junior_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "work_item_id": {
+          "name": "work_item_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "shared_examples_junior_id_index": {
+          "name": "shared_examples_junior_id_index",
+          "columns": [
+            {
+              "expression": "junior_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shared_examples_organization_id_organizations_id_fk": {
+          "name": "shared_examples_organization_id_organizations_id_fk",
+          "tableFrom": "shared_examples",
+          "tableTo": "organizations",
+          "columnsFrom": ["organization_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_examples_junior_id_users_id_fk": {
+          "name": "shared_examples_junior_id_users_id_fk",
+          "tableFrom": "shared_examples",
+          "tableTo": "users",
+          "columnsFrom": ["junior_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_examples_work_item_id_work_items_id_fk": {
+          "name": "shared_examples_work_item_id_work_items_id_fk",
+          "tableFrom": "shared_examples",
+          "tableTo": "work_items",
+          "columnsFrom": ["work_item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "shared_examples_workItemId_unique": {
+          "name": "shared_examples_workItemId_unique",
+          "nullsNotDistinct": false,
+          "columns": ["work_item_id"]
+        }
+      },
+      "policies": {
+        "owner_only": {
+          "name": "owner_only",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": ["public"],
+          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())",
+          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (app_is_system() and organization_id = app_organization_id())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.skill_snapshots": {
       "name": "skill_snapshots",
       "schema": "",
@@ -3750,11 +3443,6 @@
     }
   },
   "enums": {
-    "public.certainty": {
-      "name": "certainty",
-      "schema": "public",
-      "values": ["not_sure", "fairly_sure", "very_sure"]
-    },
     "public.check_status": {
       "name": "check_status",
       "schema": "public",
@@ -3769,11 +3457,6 @@
       "name": "dispute_status",
       "schema": "public",
       "values": ["open", "upheld", "rejected"]
-    },
-    "public.draft_decision": {
-      "name": "draft_decision",
-      "schema": "public",
-      "values": ["send", "fix", "reject"]
     },
     "public.evidence_kind": {
       "name": "evidence_kind",
