@@ -1,7 +1,7 @@
 /** Choosing one's own password at the first sign-in, and again after an admin's reset (D-031). */
 import { expect, type Page, test } from "@playwright/test";
 
-/** The same as in apps/api/scripts/seed.ts, for people who don't exist. */
+/** The same as in apps/api/scripts/demo-password.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 const [FIRST, OWN, SECOND_FIRST] = ["first-from-admin", "chosen-by-myself", "second-from-admin"];
 

@@ -55,7 +55,7 @@ async function history(ownerUrl: string) {
   for (const { person, items } of juniors) {
     console.log(`${person.user.name}: ${items.length} pieces of work, ${person.user.email}`);
   }
-  console.log("history: done. The demo password is in apps/api/scripts/seed.ts.");
+  console.log("history: done. The demo password is in apps/api/scripts/demo-password.ts.");
 }
 
 if (what === "history") {
@@ -83,7 +83,7 @@ try {
     }
     console.log(`${step}: done`);
   }
-  console.log("The demo password is in apps/api/scripts/seed.ts.");
+  console.log("The demo password is in apps/api/scripts/demo-password.ts.");
 } finally {
   await close();
 }

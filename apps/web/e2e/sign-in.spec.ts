@@ -1,7 +1,7 @@
 /** Signing in as the demo people that `pnpm seed people` creates (M3.2). */
 import { expect, type Page, test } from "@playwright/test";
 
-/** The same as in apps/api/scripts/seed.ts, for people who don't exist. */
+/** The same as in apps/api/scripts/demo-password.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 
 async function signIn(page: Page, who: string, password = DEMO_PASSWORD) {
