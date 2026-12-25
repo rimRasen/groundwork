@@ -260,6 +260,9 @@ export async function seed(tx: Tx) {
       })
       .returning(),
   );
+  // Nobody's hand writes this one: a trigger does when a manager deletes a draft.
+  const draft = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+  await tx.insert(s.deletedDrafts).values({ ...mine, ...draft, deletedAt: new Date() });
   await tx.insert(s.viewLog).values([
     { ...mine, viewerId: people.manager, viewed: "report", reportId: report.id },
     { ...mine, viewerId: people.manager, viewed: "junior_page" },

@@ -800,12 +800,15 @@ export const readinessReports = pgTable(
     /** The junior's words, `[{ section, text }]`. */
     comments: jsonb().notNull().default([]),
     createdAt: createdAt(),
-    /** Set by the database, like `finalizedAt`: the waiting time counts from here. */
+    /** Set by the database, like the two below: the waiting time counts from here. */
     sharedAt: at(),
+    /** When the junior said "I'm done" (D-030). Null again when they take it back. */
+    doneAt: at(),
     finalizedAt: at(),
   },
   // What may change in which state is decided by the trigger `readiness_report_steps`
-  // (migration readiness_reports). There is no delete policy: a report goes with the junior.
+  // (last changed by migration report_rules). A shared report can't be deleted by anyone: it
+  // goes with the junior. A deleted draft leaves a row in `deleted_drafts`, by a trigger.
   (t) => [
     index().on(t.juniorId),
     read("managers_read", sql`${inOrganization} and app_manages(junior_id)`),
@@ -814,7 +817,12 @@ export const readinessReports = pgTable(
       withCheck: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
         and state = 'draft' and period_start <= period_end and content = '{}'::jsonb
         and comments = '[]'::jsonb and junior_comment is null
-        and shared_at is null and finalized_at is null`,
+        and shared_at is null and done_at is null and finalized_at is null`,
+    }),
+    pgPolicy("managers_delete_own_drafts", {
+      for: "delete",
+      using: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
+        and state = 'draft'`,
     }),
     pgPolicy("managers_share_and_finalize", {
       for: "update",
@@ -829,6 +837,31 @@ export const readinessReports = pgTable(
     }),
     /** An upheld dispute leaves the months of a final report alone (D-024). */
     read("jobs_read_final", sql`${system} and state = 'final'`),
+  ],
+);
+
+/**
+ * That there was a draft which was never shared (D-030), so that nobody tries several periods
+ * unseen: its months and when it was deleted, for the junior and their managers. No numbers,
+ * no text and nobody's name. Only the trigger `keep_deleted_draft` adds rows; migration
+ * `report_rules` takes every other right from the app's role.
+ */
+export const deletedDrafts = pgTable(
+  "deleted_drafts",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    periodStart: date().notNull(),
+    periodEnd: date().notNull(),
+    deletedAt: at().notNull(),
+  },
+  (t) => [
+    index().on(t.juniorId),
+    read(
+      "junior_and_manager_read",
+      sql`${isOwner} or (${inOrganization} and app_manages(junior_id))`,
+    ),
   ],
 );
 
