@@ -16,6 +16,8 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 |---|---|---|---|---|
 | `work_items`, `self_reviews`, `checks`, `opportunities`, `mentor_threads`, `mentor_messages`, `evidence_events` | read, write | no | no | no |
 | `work_item_revisions`, `findings` | read, write | no | read, only where the junior disputed the finding | no |
+| `missed_problems` | read; report on own work | report on shared work, never read | read, decide | no |
+| `checker_examples` | no | no | read, add | no |
 | `disputes` | read, write | no | read, decide | no |
 | `shared_examples` | read, write | no; the function below | no | no |
 | `skill_snapshots` | read | read | no | no |
@@ -30,10 +32,11 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **Two functions give managers what they can't read themselves** (M7.1). Both look the caller up like the policies do:
   - `app_shared_examples(junior)`: type, title, note and submitted version of what the junior shares, for the junior and their managers of today. No dates and no id of the work.
   - `app_hard_for_everyone(month)`: per rule, how many juniors had enough checks, if it was hard for everyone. Only finished months, and only from 5 such juniors. Readiness reports turn it into a yes or no per skill (D-029).
-- **Admins see less than the plan first said.** They need the work only to decide a dispute, so that is all they get.
+- **Admins see less than the plan first said.** They need the work only to decide a dispute or a report of a missed problem, so that is all they get.
 - **Two functions are for admins** (M8.3), and answer anyone else with nothing, like the two behind the policies (`app_finding_disputed`, `app_revision_disputed`):
   - `app_disputed_work(dispute)`: the revision and every place of the disputed rule in it. The policy on `findings` stays at the one disputed.
   - `app_rule_health()`: counts per rule. How often a rule applied and found something only from 5 juniors on.
+- **Three more are about missed problems** (M8.4): `app_may_report_missed(check, junior)` is the rule for who may report, `app_shared_check(example)` finds the check of shared work for a manager without showing it, and `app_missed_work(report)` gives an admin the text of one report. `app_rule_health()` counts them.
 - **A draft report is hidden from the junior** until the manager shares it. The numbers in it are never hidden: they come from snapshots the junior can already read.
 - **A report's steps are checked by a trigger** (`readiness_report_steps`, M7.4), because a policy can't compare a row with what it was. Each step may change only its own columns, and `shared_at` and `finalized_at` are set by the database. A final report can't be changed by anyone, the owner of the tables included; only the name of a deleted manager is emptied. Nobody can delete a report: it goes with the junior's account.
 - **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists. `junior_comment` is not used: comments are per section, in `comments`.
@@ -48,8 +51,8 @@ skills ─┐
 rules ──┴─ rule_versions
                  │
 work_items ─ work_item_revisions ─ checks ─┬─ opportunities
-     ├─ self_reviews                       └─ findings ─ disputes
-     ├─ shared_examples
+     ├─ self_reviews                       ├─ findings ─ disputes
+     ├─ shared_examples                    └─ missed_problems        checker_examples
      └─ mentor_threads ─ mentor_messages
 evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 ```
@@ -64,6 +67,7 @@ evidence_events ─► skill_snapshots ─► readiness_reports        view_log
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
 - **Shared examples:** `shared_examples` holds the choice and the note, once per work item. The work stays in its last revision, which submitting has locked, so there is no second copy.
+- **Missed problems:** `missed_problems` holds the place, the note and the decision. The marked words are read from the revision, so there is no second copy. `checker_examples` holds the made-up examples that the checker failed: the work with its context (`work`), the problem it should have found (`expected`) and the rule version that failed. That is one row per example in the checker's own format, so an export is a plain select. It has no link to the report or the junior, and stays when either is deleted.
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).
 
 ## Deleting
@@ -80,9 +84,9 @@ Runs every night at 03:00 UTC (`apps/api/src/work/retention.ts`). If the API was
 
 So an abandoned item keeps its text for about 180 days after the last activity: 90 until it is closed, then 90 more.
 
-- **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, evidence events.
+- **What stays:** checks, opportunities, findings without their quote, threads and their outcome, disputes without their reason, missed problems without their note, evidence events, the made-up examples.
 - **Shared examples are deleted** in step 2, note included. Sharing isn't activity, so it doesn't keep the text any longer.
-- **Disputes don't stop the clock.** If an admin hasn't decided a dispute by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
+- **Neither disputes nor reports of missed problems stop the clock**, and a report isn't activity. If an admin hasn't decided one by then, the text it is about is gone. Nobody can decide it any more: the row stays `open`, and the API calls it `expired`.
 - **Not covered:** database backups, and anything written to the API's log.
 
 The job acts as `app.actor = 'system'` through `asSystem` (`apps/api/src/db/request.ts`), one organization at a time, on the app role's connection. The existing policies already allow that.

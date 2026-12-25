@@ -19,7 +19,7 @@ export function MyShared() {
       {examples && <p>{t(`managerView.sharing.${examples.length === 0 ? "none" : "about"}`)}</p>}
       {examples && examples.length > 0 && (
         <ul className="grid gap-2">
-          {examples.map(({ id, workItemId, type, title }) => {
+          {examples.map(({ id, workItemId, type, title, reports }) => {
             const name = title || t(`work.untitled.${type}`);
             return (
               <li key={id} className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -30,6 +30,7 @@ export function MyShared() {
                 >
                   {name}
                 </Link>
+                {reports > 0 && <span>{t("managerView.sharing.reports", { count: reports })}</span>}
                 <StopSharing id={id} title={name} named onDone={(done) => void onDone(done)} />
               </li>
             );

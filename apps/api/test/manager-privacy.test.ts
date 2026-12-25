@@ -220,7 +220,12 @@ async function everyRow(who: "junior" | "manager" | "admin") {
   );
   return asPerson(firm.main.db, personOf(who), async (tx) => {
     const rows: Record<string, Record<string, unknown>[]> = {};
-    for (const table of tables) rows[getTableName(table)] = await tx.select().from(table);
+    // Sorted, because without an order PostgreSQL may answer the same rows in another one.
+    for (const table of tables) {
+      const all: Record<string, unknown>[] = await tx.select().from(table);
+      const text = (row: object) => JSON.stringify(row);
+      rows[getTableName(table)] = all.sort((a, b) => text(a).localeCompare(text(b)));
+    }
     return rows;
   });
 }

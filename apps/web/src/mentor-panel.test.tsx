@@ -82,6 +82,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return json({ user, organization: { id: "firm", name: "Firm" }, role: "junior" });
   }
   if (path === "/engagements") return json({ engagements: [] });
+  if (path === "/work-items/mail/missed-problems") return json({ reports: [] });
   if (path === "/work-items/mail/check") {
     if (request.startsWith("POST")) state = "checked";
     return checked ? json(checked) : refuse(404, "not_checked_yet")();

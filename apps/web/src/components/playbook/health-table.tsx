@@ -28,6 +28,7 @@ export function HealthTable({ health: { month, rules } }: { health: Health }) {
           <TableHead className="text-right">{t("playbook.health.disputes")}</TableHead>
           <TableHead className="text-right">{t("playbook.health.upheld")}</TableHead>
           <TableHead>{t("playbook.health.falseAlarms")}</TableHead>
+          <TableHead className="text-right">{t("playbook.health.missed")}</TableHead>
           <TableHead>{t("playbook.state")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -74,6 +75,13 @@ export function HealthTable({ health: { month, rules } }: { health: Health }) {
             </TableCell>
             <TableCell className={number}>{rule.upheld}</TableCell>
             <TableCell className="min-w-44 whitespace-normal">{sayFalseAlarms(t, rule)}</TableCell>
+            {rule.missed === null ? (
+              <TableCell className="text-right text-muted-foreground">
+                {t("playbook.health.heldBack")}
+              </TableCell>
+            ) : (
+              <TableCell className={number}>{rule.missed}</TableCell>
+            )}
             <TableCell>
               <RuleSwitch rule={rule} title={rule.title} compact />
             </TableCell>

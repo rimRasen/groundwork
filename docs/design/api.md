@@ -13,6 +13,7 @@ The endpoints are in these parts. The rules below apply to all of them.
 | [Conversations with the mentor](api/conversations.md) | Conversations (junior, their own) |
 | [Progress, managers and shared examples](api/progress-and-managers.md) | Skills and progress (junior, their own) · Managers · Shared examples, questions and the view log |
 | [Readiness reports and admin](api/reports-and-admin.md) | Readiness reports · Admin: disputes and rule health |
+| [Missed problems](api/missed-problems.md) | Reporting what the checker missed · The admin's decision |
 
 ## Rules for every endpoint
 

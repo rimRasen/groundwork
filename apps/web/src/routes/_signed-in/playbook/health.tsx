@@ -32,6 +32,7 @@ function HealthPage() {
       <Note title={t("playbook.health.how.title")}>
         <p>{t("playbook.health.how.counts")}</p>
         <p>{t("playbook.health.how.falseAlarms")}</p>
+        <p>{t("playbook.health.how.missed")}</p>
         <p>{t("playbook.health.how.heldBack")}</p>
         <p>{t("playbook.health.how.off")}</p>
       </Note>

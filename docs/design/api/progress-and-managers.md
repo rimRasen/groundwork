@@ -68,13 +68,15 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 
 Three locks: row-level security gives managers no row of `shared_examples` (they get the submitted version through the function `app_shared_examples`), `mentor_threads`, `mentor_messages`, `disputes`, `findings`, `checks`, `work_items` or `evidence_events`; `skill_snapshots` has no column for coaching; and a test (M5.5, M7.1) fills all of them and compares every manager answer with the shapes on this page.
 
+A manager can report a problem that the checker missed in shared work ([missed-problems.md](missed-problems.md)). The answer says only that it was sent.
+
 There is no endpoint that tells a manager about one mistake, that something just happened, or that a junior is working.
 
 ## Shared examples, questions and the view log
 
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
-| `GET /me/shared-examples` | junior | built | | `{ examples: [{ id, workItemId, type, title, note, sharedAt }] }` | |
+| `GET /me/shared-examples` | junior | built | | `{ examples: [{ id, workItemId, type, title, note, reports, sharedAt }] }`; `reports` counts those of managers about missed problems | |
 | `POST /me/shared-examples` | junior | built | `{ workItemId, note }`; the note has up to 1,000 characters and may be empty | 201 `{ id }` | 404 `work_item_not_found`, 409 `not_submitted`, `already_shared`, `text_cleared` |
 | `DELETE /me/shared-examples/:id` | junior | built | | `{ deleted: true }` | 404 `example_not_found` |
 | `GET /me/views` | junior | M7.7 | **paged** | who opened their page or a report, and when: `{ viewer, viewed, reportId, viewedAt }` | |
