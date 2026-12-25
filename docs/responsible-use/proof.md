@@ -16,6 +16,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | A draft report is hidden from the junior, a deleted one leaves a line | `readinessReports` in `src/db/schema.ts`, `drizzle/0014_report_rules.sql`; `readiness-reports.test.ts` |
 | Practice is the junior's only | `draftReviews` in `src/db/schema.ts`; `db/row-level-security.test.ts` |
 | People choose their own password before anything else opens; an admin can set a new first one | `signedIn` in `src/http.ts`, `setFirstPassword` in `src/people/people.ts`; `own-password.test.ts` (added and run with D-031) |
+| The person sees which admin set a new first password and when; nobody else does, and nobody can change it | `passwordResets` in `src/db/schema.ts`, `drizzle/0016_password_resets.sql`, `myPasswordResets` in `src/people/people.ts`; `own-password.test.ts`, `db/row-level-security.test.ts`, `db/delete-user.test.ts` (added and run with D-032) |
 
 ## What the AI sees
 

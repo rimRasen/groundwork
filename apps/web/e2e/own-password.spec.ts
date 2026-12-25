@@ -1,6 +1,9 @@
-/** Choosing one's own password at the first sign-in, and again after an admin's reset (D-031). */
+/** Choosing one's own password at the first sign-in, and again after an admin's reset (D-031),
+ * which names the admin (D-032). */
 import { expect, type Page, test } from "@playwright/test";
 
+const RESET =
+  /^Priya Nair \(admin\) set a new first password for you on \d+ \w+ \d{4}, \d\d:\d\d\.$/;
 /** The same as in apps/api/scripts/seed.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 const [FIRST, OWN, SECOND_FIRST] = ["first-from-admin", "chosen-by-myself", "second-from-admin"];
@@ -38,6 +41,8 @@ test("a new junior chooses a password, and again after an admin set a new first 
   const junior = await context.newPage();
   await junior.goto("/");
   await signIn(junior, email, FIRST);
+  await expect(junior.getByRole("heading", { name: "Choose your own password" })).toBeFocused();
+  await expect(junior.getByText(RESET)).toHaveCount(0);
   await choose(junior, FIRST, OWN);
   await expect(junior.getByRole("heading", { level: 1, name: "My work" })).toBeVisible();
   // The session goes on with the cookie that the change gave.
@@ -55,8 +60,13 @@ test("a new junior chooses a password, and again after an admin set a new first 
   await signIn(junior, email, OWN);
   await expect(junior.getByRole("alert")).toHaveText("That email or password isn't right.");
   await signIn(junior, email, SECOND_FIRST);
+  await expect(junior.getByText(RESET)).toBeVisible();
+  await expect(junior.getByText("talk to somebody you trust at your firm")).toBeVisible();
   await choose(junior, SECOND_FIRST, OWN);
   await expect(junior.getByRole("heading", { level: 1, name: "My progress" })).toBeVisible();
+  await junior.getByRole("link", { name: "Change password" }).click();
+  const resets = junior.getByRole("region", { name: "New first passwords from an admin" });
+  await expect(resets.getByRole("listitem")).toHaveText([RESET]);
   await context.close();
 
   await row.getByRole("button", { name: "Delete" }).click();
