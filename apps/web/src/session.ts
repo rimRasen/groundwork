@@ -70,14 +70,20 @@ export function loginSearch(from: string, ended: boolean): LoginSearch {
 }
 
 /** Better Auth's endpoints have no types in `AppType` and their own error format. */
-const post = (path: string, body: object) =>
-  fetch(`${API_BASE_URL}${path}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  }).catch(() => {
+const post = async (path: string, body: object) => {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    // Only the status matters, but a browser keeps the request open until all is read.
+    await res.text();
+    return res;
+  } catch {
     throw new ApiError("unreachable");
-  });
+  }
+};
 
 export async function signIn(credentials: { email: string; password: string }) {
   const res = await post("/auth/sign-in/email", credentials);

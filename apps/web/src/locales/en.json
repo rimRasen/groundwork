@@ -1446,6 +1446,8 @@
     "sign_out_failed": "You are still signed in, because signing out didn't work. Try again.",
     "not_signed_in": "Your session has ended. Sign in to go on.",
     "forbidden": "Your role can't do this.",
+    "wrong_origin": "This page isn't at the address that Groundwork expects. Open Groundwork from its usual address.",
+    "request_too_large": "This is too large to send. Make it shorter and try again.",
     "invalid_input": "Something in the form isn't right. Check it and try again.",
     "email_taken": "Someone with this email already has an account.",
     "invalid_assignment": "One of these people was changed or deleted. Reload the page and try again.",
