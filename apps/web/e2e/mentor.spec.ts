@@ -136,7 +136,10 @@ test("on a phone: from a mark to its conversation, the example, and submitting",
   // The panel is below the work. Choosing a mark doesn't move the page while someone may type.
   const at = await page.locator("[data-layer] [data-mark]", { hasText: "Thx" }).boundingBox();
   if (!at) throw new Error("no mark");
-  await page.evaluate((y) => window.scrollTo(0, y), at.y + (await page.evaluate("scrollY")) - 300);
+  await page.evaluate(
+    (y) => window.scrollTo(0, y),
+    at.y + (await page.evaluate(() => window.scrollY)) - 300,
+  );
   const now = await page.locator("[data-layer] [data-mark]", { hasText: "Thx" }).boundingBox();
   if (!now) throw new Error("no mark");
   await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2);

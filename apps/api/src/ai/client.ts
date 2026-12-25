@@ -19,7 +19,7 @@ import {
   FileCassetteStore,
   PendingCassette,
 } from "./cassette.js";
-import { buildProviders, type ConfiguredProvider } from "./providers.js";
+import { buildProviders, COMPANIES, type ConfiguredProvider } from "./providers.js";
 import { CassetteMissingError, type LlmMode, recordReplayMiddleware } from "./record-replay.js";
 import type { AiSettings } from "./settings.js";
 
@@ -60,6 +60,9 @@ export class AiUnavailableError extends Error {
 
 export type AiClient = {
   generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>>;
+  /** The other companies that get what is sent, so that people can be told. Left out or empty
+   * when nothing leaves our own computers. */
+  textGoesTo?: readonly string[];
 };
 
 export type AiClientOptions = {
@@ -83,7 +86,11 @@ export function createAiClient(options: AiClientOptions): AiClient {
       ? [replayOnlyProvider]
       : options.providers;
 
+  const companies =
+    options.mode === "replay" ? [] : options.providers.flatMap(({ name }) => COMPANIES[name] ?? []);
+
   return {
+    textGoesTo: [...new Set(companies)],
     async generate<T>(request: GenerateRequest<T>): Promise<GenerateResult<T>> {
       const fallbacks = (options.skipped ?? []).map((s) => ({
         provider: s.name,

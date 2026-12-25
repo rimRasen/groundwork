@@ -65,6 +65,8 @@ const viewOf = (threads: Thread[], part: Partial<CheckView> = {}): CheckView => 
 /** What the pretend API holds, and how it answers an action. */
 let state: string;
 let checked: CheckView | undefined;
+/** The companies whose AI reads the text, as the API says. */
+let textGoesTo: string[];
 let answers: Record<string, () => Response | Promise<Response>>;
 let requests: string[];
 let bodies: unknown[];
@@ -81,7 +83,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (answer) return answer();
   if (path === "/me") {
     const user = { id: "jo", name: "Jo", email: "jo@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role: "junior" });
+    return json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "junior",
+      textGoesTo,
+    });
   }
   if (path === "/engagements") return json({ engagements: [] });
   if (path === "/work-items/mail/missed-problems") return json({ reports: [] });
@@ -179,6 +186,7 @@ beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
   sessionStorage.clear();
   state = "checked";
+  textGoesTo = [];
   answers = {};
   requests = [];
   bodies = [];
@@ -247,6 +255,36 @@ describe("the list of conversations", () => {
     checked = viewOf([], { findings: [] });
     await user.click(screen.getByRole("button", { name: "Check my work" }));
     expect(await panel().findByText("Nothing found in this check.")).toBeVisible();
+  });
+});
+
+describe("where the text goes", () => {
+  const CHECKING =
+    "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it.";
+  const WRITING =
+    "What you write here goes to an AI service of Google, with this conversation and the words in your work that it is about.";
+
+  it("is said before the first check, and tied to its button", async () => {
+    textGoesTo = ["Google"];
+    await open();
+    // Beside "Check my work", and beside the buttons of the step before the first check.
+    expect(screen.getAllByText(CHECKING)).toHaveLength(2);
+    for (const name of ["Check my work", "I think it's clean"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toHaveAccessibleDescription(CHECKING);
+    }
+  });
+
+  it("is said where the junior writes to the mentor, once", async () => {
+    textGoesTo = ["Google"];
+    await open(viewOf([one(), two()]));
+    expect(screen.getAllByText(WRITING)).toHaveLength(1);
+    expect(inside("one").getByLabelText("Your reply")).toHaveAccessibleDescription(WRITING);
+  });
+
+  it("isn't claimed when nothing leaves our computers", async () => {
+    await open(viewOf([one(), two()]));
+    expect(screen.queryByText(/an AI service of/)).toBeNull();
   });
 });
 

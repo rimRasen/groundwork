@@ -45,6 +45,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 - **`readiness_reports.content` is `{}` until the report is final**, and then holds its numbers and lists, the ids of the questions that were asked about its months (`questions`), and of those that had no answer then (`unanswered`). `junior_comment` is not used: comments are per section, in `comments`.
 - **A deleted draft leaves a row in `deleted_drafts`** (D-030): the junior, its months and when. The trigger `keep_deleted_draft` writes it, whoever deletes the draft and however; the app's role can only read the table. A draft that goes with the junior's account leaves nothing.
 - **`view_log` can only be added to** (M7.7). It has no update or delete policy, and the app's role has no right to either (migration `who_looked`), whoever is signed in. The time is the database's own. Rows go only when the junior's account does, or with a draft report that is deleted before the junior could see them. Every opening is a row; the API groups them by day when showing. Only the junior reads it, not even the manager who is in it.
+- **`skill_snapshots` and a final report's `content` hold every count,** also of months with one check. What a manager isn't told is left out by the API when it answers ([small counts](api/progress-and-managers.md#small-counts)), not by row-level security.
 - **`number_questions`** (M7.7): a junior's question about a skill in one or more whole months, and one answer. The app's role can write the three answer columns only, once: nobody can reword or delete a question. It doesn't refer to a report, because it counts for every report that covers one of its months. One unanswered question per skill and months.
 - **An unanswered question holds a report back.** The trigger `readiness_report_steps` refuses "final" while a question about one of the report's months has no answer, up to ten working days after it was asked (`app_question_holds_until`), unless it was asked after "I'm done". After that it wants the question in the report as unanswered. It takes the lock on the junior first (`app_lock_junior`); asking and "I'm done" take the same one (`app_lock_me`, the caller's own row only), and so do answering and deleting a draft (`app_lock_junior`).
 
@@ -137,6 +138,11 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 
 ## Signing in (M3.1)
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
+
+**`accounts.own_password_at`** (D-031) says when the person chose their password. Empty means that an admin set it, and until the person chooses their own the API refuses everything else.
+- Changing the password sets it in the same `UPDATE`. An admin's new first password empties it and deletes the person's `sessions` in one transaction, which acts as the sign-in connection for these two statements only.
+- People from before the column stay empty, so they choose at their next request.
+- Demo and simulated people count as having chosen, because their password is public on purpose. `pnpm demo` and `pnpm seed people` also mark those who were there before, in both firms, by their exact addresses and only while the demo password still fits. The simulated history isn't written again for this.
 
 ## Not here yet
 - Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Reviewers: M16 (D-021).

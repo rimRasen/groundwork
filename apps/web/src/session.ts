@@ -34,6 +34,10 @@ export const NAVIGATION = {
 export const isSignedOut = (error: unknown) =>
   error instanceof ApiError && error.code === "not_signed_in";
 
+/** The password is still one an admin set (D-031). The API refuses everything until then. */
+export const isPasswordMissing = (error: unknown) =>
+  error instanceof ApiError && error.code === "password_change_required";
+
 /** The signed-in person, or null. Asked again when a page opens after half a minute. */
 export const personQuery = queryOptions({
   queryKey: ["me"],
@@ -64,6 +68,9 @@ export type LoginSearch = {
 /** Only addresses inside this app, so a link to the login page can't lead to another site. */
 export const isOwnPath = (path: unknown): path is string =>
   typeof path === "string" && /^\/(?![/\\])/.test(path);
+
+/** The page to go to once the person chose their own password. */
+export const firstPasswordSearch = (from: string) => (from === "/" ? {} : { redirect: from });
 
 export function loginSearch(from: string, ended: boolean): LoginSearch {
   return { ...(from === "/" ? {} : { redirect: from }), ...(ended ? { ended } : {}) };

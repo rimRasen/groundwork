@@ -1,11 +1,12 @@
 /** Before the first check: the junior can look for problems first, or not (M5.8). "Check my
  * work" skips it with one click, and so does the button here. */
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { nameOfMark, quoteOf } from "../marking/places";
 import type { Check } from "./use-check";
 import type { LookFirst } from "./use-look-first";
+import { WhereTextGoes } from "./where-text-goes";
 
 type Props = { check: Check; look: LookFirst };
 
@@ -13,6 +14,7 @@ export function LookFirstStep({ check, look }: Props) {
   const { t } = useTranslation();
   const { work, marks, isMarking, lost } = look;
   const stop = work.type === "email" ? "stop" : "stopSheet";
+  const whereId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const isBusy = check.isChecking;
   return (
@@ -47,9 +49,16 @@ export function LookFirstStep({ check, look }: Props) {
           ))}
         </ol>
       )}
+      {/* These buttons check too. On a phone the same sentence stands right above this panel. */}
+      <WhereTextGoes what="check" id={whereId} className="max-lg:hidden" />
       <div className="flex flex-wrap gap-2">
         {marks.length > 0 ? (
-          <Button size="sm" aria-disabled={isBusy} onClick={() => check.check()}>
+          <Button
+            size="sm"
+            aria-disabled={isBusy}
+            aria-describedby={whereId}
+            onClick={() => check.check()}
+          >
             {t("work.look.check", { count: marks.length })}
           </Button>
         ) : (
@@ -57,6 +66,7 @@ export function LookFirstStep({ check, look }: Props) {
             size="sm"
             variant="outline"
             aria-disabled={isBusy}
+            aria-describedby={whereId}
             onClick={() => check.check("clean")}
           >
             {t("work.look.clean")}
@@ -70,6 +80,7 @@ export function LookFirstStep({ check, look }: Props) {
             size="sm"
             variant="ghost"
             aria-disabled={isBusy}
+            aria-describedby={whereId}
             onClick={() => check.check("skip")}
           >
             {t("work.look.skip")}

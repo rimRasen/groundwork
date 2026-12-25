@@ -4,14 +4,29 @@ import { createRouter, type RouterHistory } from "@tanstack/react-router";
 import { ApiError } from "./api";
 import { ErrorPage, NotFoundPage } from "./components/error-page";
 import { routeTree } from "./routeTree.gen";
-import { isSignedOut, loginSearch, personQuery } from "./session";
+import {
+  firstPasswordSearch,
+  isPasswordMissing,
+  isSignedOut,
+  loginSearch,
+  personQuery,
+} from "./session";
 
 export function createApp(history?: RouterHistory) {
-  /** Any request can find out that the session is over. */
+  /** Any request can find out that the session is over, or that a password must be chosen. */
   const onError = (error: unknown) => {
+    const { pathname, href } = router.latestLocation;
+    if (isPasswordMissing(error)) {
+      queryClient.setQueryData(
+        personQuery.queryKey,
+        (person) => person && { ...person, mustChoosePassword: true },
+      );
+      if (pathname === "/first-password") return;
+      void router.navigate({ to: "/first-password", search: firstPasswordSearch(href) });
+      return;
+    }
     if (!isSignedOut(error)) return;
     queryClient.setQueryData(personQuery.queryKey, null);
-    const { pathname, href } = router.latestLocation;
     if (pathname === "/login") return;
     void router.navigate({ to: "/login", search: loginSearch(href, true) });
   };

@@ -15,6 +15,7 @@ import { outcomeOf, type Thread } from "./conversations";
 import { StandardText } from "./standard-text";
 import type { Check, CheckView } from "./use-check";
 import { useKeptText } from "./use-kept-text";
+import { WhereTextGoes } from "./where-text-goes";
 
 const actions = api.threads[":id"];
 const STEPS = ["flag", "question", "section", "example"] as const;
@@ -46,6 +47,7 @@ export function Conversation(props: Props) {
   const { id, state, level, nextLevel } = thread;
   const param = { id };
   const box = useRef<HTMLLIElement>(null);
+  const whereId = useId();
   const [isDisputing, setDisputing] = useState(false);
   const [reply, setReply] = useKeptText(`groundwork:reply:${id}`);
 
@@ -173,6 +175,7 @@ export function Conversation(props: Props) {
       {isUnfolded && isOpen && (
         <form onSubmit={say} className="flex gap-2">
           <Input
+            aria-describedby={whereId}
             aria-label={t("work.mentor.reply")}
             placeholder={t("work.mentor.replyShort")}
             autoComplete="off"
@@ -192,6 +195,7 @@ export function Conversation(props: Props) {
           </Button>
         </form>
       )}
+      {isUnfolded && isOpen && <WhereTextGoes what="mentor" id={whereId} className="text-xs" />}
       {/* Always there, so that screen readers read out what appears in it. */}
       <p role="status" className="text-muted-foreground empty:hidden">
         {send.isPending && t("work.mentor.typing")}

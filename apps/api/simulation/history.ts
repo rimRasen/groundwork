@@ -70,6 +70,11 @@ const ORGANIZATION = { name: "Simulated firm (not real people)", slug: SLUG };
 const MANAGER = { name: "Mara Lindt (simulated)", email: `manager@${DOMAIN}` };
 const ADMIN = { name: "Ada Brandt (simulated)", email: `admin@${DOMAIN}` };
 export const emailOf = ({ key }: Profile) => `${key}@${DOMAIN}`;
+/** Whose password is the public one. */
+export const SIMULATED = {
+  slug: SLUG,
+  emails: [ADMIN.email, MANAGER.email, ...PROFILES.map(emailOf)],
+};
 
 export type HistoryOptions = {
   ownerUrl: string;

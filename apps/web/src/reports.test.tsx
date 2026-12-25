@@ -15,7 +15,7 @@ import { createApp } from "./router";
 const DAY = 24 * 60 * 60 * 1000;
 const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
 
-const NOTHING = { opportunities: 0, problems: 0, rate: null, range: null };
+const NOTHING = { opportunities: 0, problems: null, rate: null, range: null };
 const month = (name: string, numbers: Partial<Month> = {}): Month => ({
   ...{ month: name, ...NOTHING, ...numbers },
 });
@@ -93,7 +93,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (other) return other();
   if (path === "/me") {
     const user = { id: "me", name: role, email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Quillmont & Ashe" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Quillmont & Ashe" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/team/juniors") {
     return Response.json({ juniors: [view.junior, { id: "tom", name: "Tom Hale" }] });
@@ -171,7 +176,7 @@ beforeEach(() => {
     ...{ manager: { id: "maya", name: "Maya Okafor" }, from: "2025-11", to: "2026-01" },
     ...{ state: "draft", notes: [] as unknown as Report["notes"] },
     skills: [
-      estimate(CLARITY, { opportunities: 3, problems: 1 }),
+      estimate(CLARITY, { opportunities: 3 }),
       estimate(TONE, { ...LOW, label: "strong" }),
       estimate(REFERENCING, { ...HIGH, label: "needs_work", hardForMany: true }),
       estimate(SIGNOFFS),
@@ -279,6 +284,31 @@ describe("a report", () => {
     expect(lines[0]).toHaveTextContent("3 checks, too few for a rate");
     expect(lines[0]).not.toHaveTextContent(/%|Trend/);
     expect(skills.getByText("Improving: down from 50% in December.")).toBeVisible();
+  });
+
+  it("says why a number is left out, and still what it means", async () => {
+    const hidden = { opportunities: 83, problems: null, rate: null, range: null } as const;
+    const change = {
+      label: "improving",
+      before: null,
+      now: BY_CHANGE.change?.now ?? null,
+    } as const;
+    report = {
+      ...report,
+      skills: [estimate(TICKS, { ...hidden, label: "developing" })],
+      strengths: [{ ...BY_CHANGE, ...hidden, change }],
+      needsSupport: [],
+    };
+    open("manager");
+    const why = /^83 checks\. How many found a problem isn't shown, because/;
+    const all = await region("All skills in these months");
+    expect(all.getByText(why)).toBeVisible();
+    expect(all.getByText("Developing")).toBeVisible();
+    const strengths = await region("Strengths");
+    expect(strengths.getByText(why)).toBeVisible();
+    expect(strengths.getByText(/^Named here because the rate clearly fell/)).toBeVisible();
+    expect(strengths.getByText(/^The rates behind this aren't shown/)).toBeVisible();
+    expect((await document_()).textContent).not.toMatch(/null|NaN|undefined/);
   });
 
   it("explains an empty list", async () => {

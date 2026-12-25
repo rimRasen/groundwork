@@ -470,16 +470,27 @@ describe("upholding", () => {
       .set({ occurredAt })
       .where(eq(s.evidenceEvents.workItemId, one.id));
     await runSnapshots(firm.main.db, new Date(), undefined, firm.organizationId);
+    // The month behind the manager's page, which doesn't send a number that rests on so few
+    // checks (manager-visibility.test.ts).
     const problems = async () => {
-      const path = `/team/juniors/${firm.ids.junior}`;
-      const { skills } = await ok<{ skills: Skill[] }>(await firm.call("manager", "GET", path));
-      return skills.find((skill) => skill.skill.id === ruleOf(RULE).skill)?.problems;
+      const [row] = await db
+        .select({ problems: s.skillSnapshots.problems })
+        .from(s.skillSnapshots)
+        .innerJoin(s.skills, eq(s.skills.id, s.skillSnapshots.skillId))
+        .where(
+          and(
+            eq(s.skillSnapshots.juniorId, firm.ids.junior),
+            eq(s.skillSnapshots.month, `${month}-01`),
+            eq(s.skills.key, ruleOf(RULE).skill),
+          ),
+        );
+      return row?.problems;
     };
     expect(await problems()).toBe(1);
     return { ...one, month, problems };
   }
 
-  it("corrects the month the manager sees", async () => {
+  it("corrects the month behind what the manager sees", async () => {
     const { disputeId, problems } = await lastMonth();
     await uphold(disputeId);
     expect(await problems()).toBe(0);

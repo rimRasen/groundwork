@@ -13,10 +13,13 @@
  */
 import {
   monthOf,
+  type Period,
   type Readiness,
   rangeOf,
   rateOf,
   readinessOf,
+  tellablePeriods,
+  tellNumbers,
   wholeMonths,
 } from "@groundwork/core";
 import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
@@ -27,7 +30,15 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { deletedDrafts, numberQuestions, readinessReports, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { MonthText, monthsIn, readSnapshots, skillsHardForMany, skillsIn } from "./manager-view.js";
+import {
+  MonthText,
+  monthsIn,
+  readSnapshots,
+  type Snapshot,
+  skillsHardForMany,
+  skillsIn,
+  toldEstimate,
+} from "./manager-view.js";
 import type { Estimate } from "./progress.js";
 import { about, type Question, readDatedQuestions } from "./questions.js";
 import { logView } from "./view-log.js";
@@ -68,6 +79,45 @@ type Content = {
   needsSupport: Statement[];
 };
 
+/**
+ * The content as both read it: without the numbers of problems that rest on fewer than 5
+ * checks, and without the totals that would give one away (`tellablePeriods`). Final reports
+ * hold all counts, so this is done on every reading and never stored. Which months are small
+ * depends on all months of the junior, so that no two reports give one away together; for the
+ * months of this report, the counts in it decide.
+ */
+function toldContent(content: Content, rows: Snapshot[], { from, to }: ReportPeriod) {
+  const tellable = new Map(
+    content.skills.map(({ skill, months }) => {
+      const frozen = new Set(months.map((one) => one.month));
+      const others = rows.filter((row) => row.skill.id === skill.id && !frozen.has(row.month));
+      return [skill.id, tellablePeriods([...others, ...months])];
+    }),
+  );
+  const isTellable = (skill: Statement["skill"], period: ReportPeriod) =>
+    tellable.get(skill.id)?.(period) ?? false;
+  const statements = (all: Statement[]) =>
+    all.map(({ change, ...one }) => {
+      const half = (period: Period) => (isTellable(one.skill, period) ? period : null);
+      return {
+        ...tellNumbers(one, isTellable(one.skill, { from, to })),
+        change: change && {
+          label: change.label,
+          before: half(change.before),
+          now: half(change.now),
+        },
+      };
+    });
+  return {
+    skills: content.skills.map((one) => ({
+      ...toldEstimate(one, { from, to }, (period) => isTellable(one.skill, period)),
+      hardForMany: one.hardForMany,
+    })),
+    strengths: statements(content.strengths),
+    needsSupport: statements(content.needsSupport),
+  };
+}
+
 /** What a final report froze. One from before D-029 doesn't have the field. */
 function frozenContent(stored: unknown): Content {
   const { skills, strengths, needsSupport } = stored as Content;
@@ -89,15 +139,13 @@ const NOTES = [
 ] as const;
 type Note = (typeof NOTES)[number] | "junior_has_not_commented";
 
-/** The report's numbers, from the months as they are now. Skills are in the usual order. */
+/** The report's numbers, from the junior's months as they are now. Skills are in the usual order. */
 async function contentOf(
   tx: Transaction,
   { organization }: Person,
-  juniorId: string,
+  rows: Snapshot[],
   { from, to }: ReportPeriod,
-  now: Date,
 ): Promise<Content> {
-  const rows = await readSnapshots(tx, [juniorId], now);
   const hard = await skillsHardForMany(tx, organization.id, to);
   const content: Content = { skills: [], strengths: [], needsSupport: [] };
   // The trend is the one frozen for the last month, as on the junior's page.
@@ -233,10 +281,11 @@ export function readReport(db: Database, person: Person, id: string, now = new D
   return asPerson(db, person, async (tx) => {
     const { report, junior, manager } = await findReport(tx, id);
     const period = periodOf(report);
-    const { skills, strengths, needsSupport } =
+    const rows = await readSnapshots(tx, [junior.id], now);
+    const content =
       report.state === "final"
         ? frozenContent(report.content)
-        : await contentOf(tx, person, junior.id, period, now);
+        : await contentOf(tx, person, rows, period);
     const comments = report.comments as ReportComments["comments"];
     const questions = await questionsOn(tx, report);
     // Final without a comment only means that time passed, so the report says so itself.
@@ -249,7 +298,7 @@ export function readReport(db: Database, person: Person, id: string, now = new D
     if (person.role === "manager") await logView(tx, person, junior.id, report.id);
     return {
       ...{ id: report.id, junior, manager, ...period, state: report.state },
-      ...{ notes, skills, strengths, needsSupport, comments, questions },
+      ...{ notes, ...toldContent(content, rows, period), comments, questions },
       createdAt: report.createdAt,
       sharedAt: report.sharedAt,
       doneAt: report.doneAt,
@@ -429,7 +478,7 @@ export function finalizeReport(db: Database, person: Person, id: string, now = n
       throw new AppError("unanswered_question", 409);
     }
     const content = {
-      ...(await contentOf(tx, person, junior.id, period, now)),
+      ...(await contentOf(tx, person, await readSnapshots(tx, [junior.id], now), period)),
       questions: questions.map(({ question }) => question.id),
       unanswered: questions
         .filter(({ question }) => question.answer === null)

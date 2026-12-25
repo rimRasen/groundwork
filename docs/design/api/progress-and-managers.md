@@ -43,13 +43,14 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 | Endpoint | Status | Takes | Answers |
 |---|---|---|---|
 | `GET /team/juniors` | built | | `{ juniors: [{ id, name }] }`, only their own |
-| `GET /team/overview` | built | `?month=` | `{ month, months, juniors: [{ id, name, skills: [Estimate] }], summary }`; `summary` (M7.5) names no junior |
+| `GET /team/overview` | built | `?month=` | `{ month, months, juniors: [{ id, name, skills: [ToldEstimate] }], summary }`; `summary` (M7.5) names no junior |
 | `GET /team/juniors/:id` | built | `?month=` | `ManagerView`; adds an entry to the view log |
 | `GET /team/juniors/:id/months` | built | | `{ months, hasChecks }` for the form that makes a report: not logged. `hasChecks`: a check counted in the last six finished months |
 | `POST /team/juniors/:id/reports` | built | `{ from, to }`, both among the junior's `months` | 201 `{ id }`, a draft ([Readiness reports](reports-and-admin.md)) |
 
-`ManagerView = { junior: { id, name }, month, months, skills: [Estimate], sharedExamples, questions }`. `month` is by default the last finished one; an unfinished month gives 422. `months` lists what can be chosen. A junior who isn't theirs: 404 `junior_not_found`. The team overview isn't logged; `viewed_thing` has only the junior's page and reports.
+`ManagerView = { junior: { id, name }, month, months, skills: [ToldEstimate], sharedExamples, questions }`. `month` is by default the last finished one; an unfinished month gives 422. `months` lists what can be chosen. A junior who isn't theirs: 404 `junior_not_found`. The team overview isn't logged; `viewed_thing` has only the junior's page and reports.
 
+- **`ToldEstimate`** is an `Estimate` without what would tell about a single mistake ([below](#small-counts)).
 - **Until its slice:** `summary` is `null` (M7.5).
 - **`questions`** is `[{ id, skill, from, to, text, answer: { text, by } | null }]`, oldest first: those about this month, and every unanswered one, because nothing else tells a manager about it. `from` and `to` are months; there are no days. `by` is `null` once that manager's account is deleted.
 - **`month`** is refused with `fields: ["month"]` when it isn't a finished month. **`months`** are the frozen ones, newest first; for the team, those of any of its juniors.
@@ -57,6 +58,14 @@ How each is calculated: `skill-model.md`. The web app builds the sentence from t
 - **`trend.label`** is the frozen one. `now` and `before` are added up from the frozen months, and are also `null` when those no longer lead to that label: a trend is named from events, which can differ a little from frozen counts.
 - **`sharedExamples`** is `[{ id, type, title, note, content }]`, newest first, but without a date: nothing a manager gets is dated to a day.
 - **An ended assignment** counts at once, and answers like a junior who doesn't exist.
+
+### Small counts
+"1 of 1" is one mistake, so below 5 checks a manager gets the number of checks and not the number of problems. The junior reads the same under "What my manager sees" and in reports; `/me/progress` keeps every count. The rule is `tellablePeriods` in `packages/core/src/skills/small-counts.ts`.
+
+- **A skill or month** with fewer than 5 checks (also none) has `problems`, `rate` and `range` `null`.
+- **A longer period** is left out when the small month could be calculated from it and the others: 4 of 23 in three months, less 1 of 10 and 2 of 10, is 1 of 3. So months with 1 to 4 checks are put together, oldest first, until a group has 5 checks. A total is told only if it has each group completely or not at all. This is for a report's numbers, the halves of a `change`, and the periods of a `trend` (then `now` or `before` is `null`).
+- **Not left out:** the number of checks, `label`, the name of a trend and the lists of a report. **Known limit:** a label is calculated from all checks, so someone who knows the formula can sometimes narrow down a small month, for example when 0 of 25 is "Strong" and three more checks make it "Strong or Developing".
+- **Numbers that change** after an upheld dispute can be compared with what was read before. Nothing here prevents that.
 
 ### What managers can never read
 

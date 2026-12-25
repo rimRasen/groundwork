@@ -22,7 +22,7 @@ Report = {
   from, to, state: "draft" | "shared" | "commented" | "final",
   notes: ["measured_before_groundworks_help", "other_tools_may_have_been_used", "people_decide",
           "only_about_written_work", "junior_has_not_commented"?],
-  skills: [Estimate & { hardForMany }],
+  skills: [ToldEstimate & { hardForMany }],
   strengths: [Statement], needsSupport: [Statement],
   comments: [{ section: "skills" | "strengths" | "needs_support", text }],
   questions: [{ id, skill, from, to, text, answer: { text, by } | null,
@@ -32,7 +32,7 @@ Report = {
 Statement = {
   skill, opportunities, problems, rate, range, label,        // the whole period
   reason: "level" | "change",
-  change: { label: "improving" | "slipping", before: Period, now: Period } | null,
+  change: { label: "improving" | "slipping", before: Period | null, now: Period | null } | null,
   hardForMany
 }                                                            // M7.5 adds the text
 ```
@@ -41,6 +41,7 @@ Statement = {
 - No score and no recommendation: there is no field for one.
 - **`notes`** are what a reader must always be told; the web app has the sentences. The first four are always there (D-016, D-020, D-030), also on a report made final before one of them existed: they are how to read a report, not part of what it froze.
 - **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
+- **Small counts:** `problems`, `rate`, `range` and the periods can be `null`, also when the period has 5 checks or more ([why](progress-and-managers.md#small-counts)). The label, the list and the reason stay. A final report has all counts in its stored content; they are left out each time it is read, so this holds for old reports too.
 - **`hardForMany`** (D-029): `true` when at least half of the juniors find a rule in this skill hard. See [below](#when-many-juniors-find-a-rule-hard).
 - `unanswered_question`: a question holds the report back ([below](#questions-without-an-answer)). A final report keeps the questions it was made final with.
 - A PDF is the browser's print of the page, not an endpoint.

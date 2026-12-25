@@ -10,7 +10,7 @@ import { createApp } from "./router";
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 const month = (name: string, opportunities = 0, numbers: Partial<Month> = {}): Month => ({
-  ...{ month: name, opportunities, problems: 0, rate: null, range: null },
+  ...{ month: name, opportunities, problems: null, rate: null, range: null },
   ...numbers,
 });
 const OCTOBER = month("2026-10", 20, {
@@ -20,11 +20,11 @@ const NOVEMBER = month("2026-11", 20, {
   ...{ problems: 3, rate: 0.15, range: { low: 0.0599, high: 0.3239 } },
 });
 const period = ({ month: name, opportunities, problems, rate }: Month) => ({
-  ...{ from: name, to: name, opportunities, problems, rate: rate ?? 0 },
+  ...{ from: name, to: name, opportunities, problems: problems ?? 0, rate: rate ?? 0 },
 });
 const empty = (id: string, area: string, name: string): Estimate => ({
   skill: { id, area, name },
-  ...{ opportunities: 0, problems: 0, rate: null, range: null, label: "not_enough_evidence" },
+  ...{ opportunities: 0, problems: null, rate: null, range: null, label: "not_enough_evidence" },
   trend: { label: "not_enough_evidence", now: null, before: null },
   months: NAMES.map((one) => month(one)),
 });
@@ -64,7 +64,12 @@ async function pretendApi(input: RequestInfo | URL): Promise<Response> {
   const about = { month: chosen ?? team.month };
   if (page === "/me") {
     const user = { id: "me", name: "Maya", email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role: "manager" });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "manager",
+      textGoesTo: [],
+    });
   }
   if (page === "/team/overview") return Response.json({ ...team, ...about });
   if (page === "/playbook/hard-for-everyone") return Response.json({ ...about, rules: hard });
@@ -185,7 +190,7 @@ describe("the table", () => {
 
   it("still names a trend over three months when this month has too few checks", async () => {
     const lena = team.juniors[1] as TeamOverview["juniors"][number];
-    const few = { opportunities: 3, problems: 0, rate: null, range: null } as const;
+    const few = { opportunities: 3, problems: null, rate: null, range: null } as const;
     lena.skills = [{ ...DISCLAIMERS, ...few, label: "not_enough_evidence" }];
     open();
     const cellOf = await cell("Disclaimers and assurance", "Lena Fischer");

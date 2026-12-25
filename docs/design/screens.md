@@ -11,6 +11,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | Screen | For | Built in | Uses |
 |---|---|---|---|
 | [Login](screens/login.html) | everyone | M3.2 | `POST /auth/sign-in/email`, `GET /me`; sign out: `POST /auth/sign-out` |
+| Choose your own password, Change your password (not drawn) | everyone | D-031 | `POST /me/password`, `GET /me` |
 | [Junior home](screens/junior-home.html) | junior | M3.7 | `GET /work-items`, `GET /engagements`, `POST /work-items`, `POST /work-items/workpaper` |
 | [Email](screens/junior-email.html) | junior | M3.7, M4.6, M5.6, M7.3 | `GET` and `PUT /work-items/:id`, `POST` and `GET /work-items/:id/check`, `POST /work-items/:id/submit`, `GET`, `POST` and `DELETE /me/shared-examples` |
 | [Workpaper](screens/junior-workpaper.html) | junior | M3.7, M4.6, M5.6, M7.3 | the same, with `PUT /work-items/:id/workpaper` |
@@ -24,9 +25,16 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
 | Missed problems (not drawn) | admin; the junior and a manager report from the work's page and the junior's page | M8.4 | [missed-problems.md](api/missed-problems.md) |
 | Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
-| [People](screens/people.html) | admin | M3.2 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `POST` and `DELETE /admin/assignments` |
+| [People](screens/people.html) | admin | M3.2, D-031 | `GET` and `POST /admin/users`, `DELETE /admin/users/:id`, `PUT /admin/users/:id/password`, `POST` and `DELETE /admin/assignments` |
 
 Not drawn: practice exercises (M6.5) and importing rules (M8.1, M8.2). Their endpoints are still outlines.
+
+## Choosing a password (D-031)
+
+- **At the first sign-in,** and after an admin set a new first password: one page that says why in two sentences, with the current password, the new one and the new one again. No navigation, only "Sign out". Any page or request that the API refuses with `password_change_required` leads there, and afterwards to the page that was wanted.
+- **Later:** the same form, from "Change password" beside the person's name.
+- What is wrong is shown at its field, which gets the focus.
+- **People page:** "Set a new first password" opens a dialog that says what happens: the old password stops working, the person is signed out everywhere and must choose their own. An admin's own row doesn't have it.
 
 ## The mentor panel
 
@@ -129,6 +137,10 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - **Hard for everyone** can be empty for two reasons, nothing hard or fewer than 5 juniors with enough checks. The answer doesn't say which, so the page names both.
 - **Without numbers** there is no table: the page says why, once, and lists the juniors.
 
+## Where the text goes
+
+While answers are live, a sentence names the company whose AI service reads the text: above "Check my work" and "Submit", and under the box for a reply to the mentor. Before the first check it also stands beside "I think it's clean", because that button checks too and on a wide screen the others are below the fold. It is quiet text in the page, so there is nothing to click away. It isn't there when nothing leaves the computer.
+
 ## Sharing an example (M7.3)
 
 - **The button is on the page of the submitted work**, below the text, not in the list "My work": the junior decides with the text in front of them.
@@ -158,6 +170,7 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - A trend is only "Improving" or "Slipping" when the evidence is clear. Otherwise "No clear change yet".
 - Each chart shows the likely range as a bar around the dot. A month with fewer than 5 checks stays empty, and no line crosses it.
 - In a finished month below 5 checks: "3 checks, too few for a rate", because "so far" would be wrong. A trend that rests on three months is still named.
+- In a report, a skill with 5 checks or more can have no number of problems, because it would say how a small month went. The label stays and the sentence says why. The same goes for the two halves of a change.
 - "No checks" and "Not recorded" are different: the second is a month from before the junior started, or one whose numbers aren't there yet.
 - A trend whose two periods are missing keeps its name, and a sentence says why there is no earlier rate.
 - With no evidence in any skill, the page says once why, instead of an empty card per skill.
