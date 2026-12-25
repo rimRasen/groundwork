@@ -194,8 +194,8 @@ describe("before the first check", () => {
     expect(list("You spotted")).toEqual([`“${CLIENT}”`, "Something missing: The message"]);
     expect(list("You didn't mark")).toEqual(["“C-2” in the message"]);
     expect(within(result()).queryByText("Marked, not flagged by the check")).toBeNull();
-    expect(document.querySelector('[data-thread="ref"]')).toHaveTextContent("Another hint");
-    expect(document.querySelector('[data-thread="whole"]')).not.toHaveTextContent("Another hint");
+    expect(document.querySelector('[data-thread="ref"]')).toHaveTextContent("Give me a hint");
+    expect(document.querySelector('[data-thread="whole"]')).not.toHaveTextContent("Give me a hint");
     // Writing goes on, and there is nothing more to mark.
     expect(screen.getByLabelText("Message")).toHaveValue(TEXT);
     expect(screen.queryByRole("button", { name: "Mark places" })).toBeNull();
@@ -344,7 +344,7 @@ describe("the result", () => {
     expect(await panel().findByText("You spotted 1 of 3.")).toBeVisible();
     // One that was missed is one click away.
     await user.click(within(result()).getByRole("button", { name: "The whole message" }));
-    expect(document.querySelector('[data-thread="whole"]')).toHaveTextContent("Another hint");
+    expect(document.querySelector('[data-thread="whole"]')).toHaveTextContent("Give me a hint");
   });
 
   it("calls a mark without a finding not flagged, and leads to reporting it", async () => {

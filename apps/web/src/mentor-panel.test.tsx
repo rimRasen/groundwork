@@ -295,7 +295,7 @@ describe("hints", () => {
     const question = said("What would the reader think?", { level: 1 });
     const level1 = thread("one", { level: 1, nextLevel: 2, messages: [flag, question] });
     answers["PUT /threads/one/level"] = () => json(viewOf([level1, two()]));
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     await waitFor(() => expect(conversation("one")).toHaveTextContent("What would the reader"));
     expect(bodies.at(-1)).toEqual({ level: 1 });
     expect(news()).toBe("“Thx” in the message: What would the reader think?");
@@ -338,6 +338,7 @@ describe("hints", () => {
     const names = buttons.map((button) => button.textContent);
     expect(names).toEqual(expect.arrayContaining(["Think it through", "Show me an example"]));
     expect(names).not.toContain("Another hint");
+    expect(names).not.toContain("Give me a hint");
     // Neither looks like the better choice, and nobody else learns of it.
     const [think, example] = ["Think it through", "Show me an example"].map((name) =>
       inside("one").getByRole("button", { name }),
@@ -392,7 +393,7 @@ describe("hints", () => {
     answers["PUT /threads/one/level"] = refuse(409, "thread_closed");
     const closed = thread("one", { state: "closed", outcome: "fine_as_it_is" });
     checked = viewOf([two(), closed]);
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     expect(await inside("one").findByRole("alert")).toHaveTextContent(
       "has changed in the meantime",
     );
@@ -569,7 +570,7 @@ describe("typing back", () => {
     const messages = [said("Take another look at one."), said("Who reads it?", { level: 1 })];
     const next = thread("one", { level: 1, nextLevel: 2, messages });
     answers["PUT /threads/one/level"] = () => json(viewOf([next, two()], running));
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     expect(await inside("one").findByText("Who reads it?")).toBeVisible();
     poll.release(viewOf([one(), two()], running));
     await wait();
@@ -591,7 +592,7 @@ it("keeps the help readable after submitting", async () => {
   if (!mark) throw new Error("no mark");
   await user.click(mark);
   expect(unfolded()).toEqual(["one"]);
-  expect(inside("one").getByRole("button", { name: "Another hint" })).toBeVisible();
+  expect(inside("one").getByRole("button", { name: "Give me a hint" })).toBeVisible();
   expect(inside("one").queryByLabelText("Your reply")).toBeNull();
 });
 

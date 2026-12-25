@@ -735,6 +735,7 @@
       "replyShort": "Type a reply",
       "send": "Send",
       "typing": "The mentor is typing…",
+      "firstHint": "Give me a hint",
       "hint": "Another hint",
       "example": "Show me a worked example",
       "firstTime": {

@@ -44,8 +44,8 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 - **Numbers connect** a conversation with its marks. One rule in two cells has one number.
 - **Where you are** is a quiet line: Flag · Question · Section · Example.
 - **Always there**, below a dotted line: "Short on time: show me the fix" and "I think this is wrong". Also on waiting conversations.
-- **The next step says what it is.** "Another hint" for levels 1 and 2, "Show me a worked example" for level 3, so nobody sees the answer by accident.
-- **The first time a rule comes up** (D-030), two equal buttons take the place of "Another hint": "Think it through" and "Show me an example", under one sentence that says that no manager or admin sees the choice.
+- **The next step says what it is.** "Give me a hint" while there was none, then "Another hint", "Show me a worked example" for level 3, so nobody sees the answer by accident.
+- **The first time a rule comes up** (D-030), two equal buttons take the place of "Give me a hint": "Think it through" and "Show me an example", under one sentence that says that no manager or admin sees the choice.
 - **After the worked example** the panel says that the work still has to be changed and checked again, as long as the place is as it was.
 - **After a new version of a workpaper** nobody knows which cells are different, so a conversation says that it was in the version before, not that the junior changed that place.
 - **On a phone** choosing a mark doesn't move the page, because somebody may be typing. "Go to conversation 2" in the bar that stays in sight leads there.

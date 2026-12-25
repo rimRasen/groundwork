@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/error-text";
 import { cn } from "@/lib/utils";
-import { outcomeOf, type Thread } from "./conversations";
+import { hintButton, outcomeOf, type Thread } from "./conversations";
 import { StandardText } from "./standard-text";
 import type { Check, CheckView } from "./use-check";
 import { useKeptText } from "./use-kept-text";
@@ -217,7 +217,7 @@ export function Conversation(props: Props) {
               </>
             ) : (
               <StepButton isBusy={step.isPending} onClick={() => goTo(nextLevel)}>
-                {t(nextLevel === 3 ? "work.mentor.example" : "work.mentor.hint")}
+                {t(hintButton(level, nextLevel, "work.mentor.example"))}
               </StepButton>
             )}
             {isOpen && thread.kind === "question" && (

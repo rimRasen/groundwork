@@ -24,6 +24,12 @@ export function standingOf(thread: Thread | undefined): Standing {
   return state === "waiting" ? "waits" : "asks";
 }
 
+/** What the button to the next hint says, by its key. The first one can't be "another". */
+export function hintButton<Last extends string>(level: number, next: number, last: Last) {
+  if (next === 3) return last;
+  return level === 0 ? "work.mentor.firstHint" : "work.mentor.hint";
+}
+
 /** How a mark is drawn, beside what it marks. */
 export type Look = {
   /** The conversation's number. */

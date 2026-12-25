@@ -46,7 +46,7 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   const thx = "“Thx” in the message";
   await unfold(page, thx);
   // The first time this rule comes up for this person, the question is one of two choices.
-  const think = { name: /^(Another hint|Think it through)$/ };
+  const think = { name: /^(Give me a hint|Think it through)$/ };
   await conversation(page, thx).getByRole("button", think).click();
   await expect(conversation(page, thx).locator("[aria-current=step]")).toHaveText("Question");
   await conversation(page, thx).getByLabel("Your reply").fill("Is it too short?");
@@ -164,7 +164,7 @@ test("on a phone: from a mark to its conversation, the example, and submitting",
   const subject = "“Bank statements” in the subject";
   await unfold(page, subject);
   const next = conversation(page, subject).getByRole("button", {
-    name: /^(Another hint|Think it through)$/,
+    name: /^(Give me a hint|Think it through)$/,
   });
   await expect(next).toBeVisible();
   const colour = (element: Element) => getComputedStyle(element).color;

@@ -11,6 +11,7 @@ import { amount } from "@/dates";
 import { goToShown } from "../marking/marked-work";
 import { nameOf, partName } from "../marking/places";
 import { Section, Steps } from "../work/conversation";
+import { hintButton } from "../work/conversations";
 import {
   type Exercise,
   type Problem,
@@ -206,7 +207,7 @@ function Missed({ problem, reviewId, step }: MissedProps) {
           aria-disabled={step.isPending}
           onClick={() => take(nextLevel)}
         >
-          {t(nextLevel === 3 ? "exercises.result.next" : "work.mentor.hint")}
+          {t(hintButton(level ?? 0, nextLevel, "exercises.result.next"))}
         </Button>
       )}
       <Solution problem={problem} />

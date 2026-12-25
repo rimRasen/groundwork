@@ -272,7 +272,7 @@ describe("the result", () => {
     expect(missed.getByText("Take another look at the first paragraph.")).toBeInTheDocument();
     await user.click(missed.getByRole("button", { name: "Go to this place" }));
     expect(document.activeElement).toHaveTextContent(NORTHGATE);
-    await user.click(missed.getByRole("button", { name: "Another hint" }));
+    await user.click(missed.getByRole("button", { name: "Give me a hint" }));
     expect(await missed.findByText("Who else reads this?")).toBeInTheDocument();
     expect(requests).toEqual([[path, { level: 1 }]]);
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
@@ -289,7 +289,7 @@ describe("the result", () => {
     answers["PUT /draft-reviews/review/problems/p/level"] = () =>
       Response.json(finished("send", [], [{ ...before, level: 1, nextLevel: 2, messages }]));
     const user = await open(finished("send", [], [before]));
-    await user.click(screen.getByRole("button", { name: "Another hint" }));
+    await user.click(screen.getByRole("button", { name: "Give me a hint" }));
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
   });
 
