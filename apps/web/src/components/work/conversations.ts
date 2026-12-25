@@ -2,7 +2,7 @@
  * What the page makes of the conversations with the mentor (M5.6). Pure. The API decides what
  * is said and when; this only says how a conversation and its marks look.
  */
-import type { CheckView, Finding } from "./use-check";
+import type { CheckView } from "./use-check";
 
 export type Thread = CheckView["threads"][number];
 /** Where a check found the problem. */

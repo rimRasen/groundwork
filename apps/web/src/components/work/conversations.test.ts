@@ -26,14 +26,6 @@ const said = (id: string, minute: number, author: "mentor" | "junior" = "mentor"
   text: id,
   createdAt: new Date(2026, 11, 8, 10, minute).toISOString(),
 });
-const finding = (id: string, threadId: string): Finding => ({
-  id,
-  threadId,
-  kind: "problem",
-  location: "email.body",
-  span: null,
-  quote: null,
-});
 const view = (threads: Thread[], findings: Finding[] = [], checkId = "check") =>
   ({ checkId, status: "done", threads, findings }) as unknown as CheckView;
 
