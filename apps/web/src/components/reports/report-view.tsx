@@ -68,7 +68,7 @@ export function ReportView({ report, firm }: Props) {
       )}
       {part("strengths", <Named section="strengths" statements={strengths} />)}
       {part("needs_support", <Named section="needs_support" statements={needsSupport} />)}
-      <Questions questions={report.questions} name={name} />
+      <Questions questions={report.questions} name={name} isFinal={report.state === "final"} />
       <Note title={t("reports.how.title")}>
         <p>{t("reports.how.scored")}</p>
         <p>{t("progress.how.range")}</p>

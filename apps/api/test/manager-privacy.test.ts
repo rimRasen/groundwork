@@ -173,6 +173,9 @@ const calls = (): Record<string, Call[]> => {
     "POST /team/juniors/:id/reports": one(`/team/juniors/${firm.ids.junior}/reports`, 201, PERIOD),
     "GET /reports": one("/reports", 200),
     "GET /reports/:id": one(`/reports/${sharedReport}`, 200),
+    // Shared, so it stays.
+    "DELETE /reports/:id": one(`/reports/${sharedReport}`, 409),
+    "PUT /reports/:id/done": one(`/reports/${sharedReport}/done`, 403, { done: true }),
     "POST /reports/:id/share": one(`/reports/${sharedReport}/share`, 409),
     "PUT /reports/:id/comments": one(`/reports/${sharedReport}/comments`, 403, { comments: [] }),
     "POST /reports/:id/finalize": one(`/reports/${sharedReport}/finalize`, 409),

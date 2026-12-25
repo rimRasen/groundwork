@@ -34,7 +34,9 @@ const JUNIOR_ONLY: PgTable[] = [
   s.sharedExamples,
   s.missedProblems,
 ];
-const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports, s.numberQuestions];
+const SHARED_WITH_MANAGER: PgTable[] = [
+  ...[s.skillSnapshots, s.readinessReports, s.numberQuestions, s.deletedDrafts],
+];
 
 const visible = async (tx: Tx, f: Seeded, userId: string, tables: PgTable[]) => {
   const seen: Record<string, number> = {};
@@ -75,7 +77,7 @@ describe("a junior's own work", () => {
       await dispute(tx, f);
       expectAll(
         await visible(tx, f, f.people.junior, [
-          ...[...JUNIOR_ONLY, s.skillSnapshots, s.viewLog, s.numberQuestions],
+          ...[...JUNIOR_ONLY, s.skillSnapshots, s.viewLog, s.numberQuestions, s.deletedDrafts],
         ]),
         true,
       );

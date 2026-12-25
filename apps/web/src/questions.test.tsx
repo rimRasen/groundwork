@@ -61,7 +61,13 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     };
     return Response.json(view);
   }
-  if (path === "/reports/r1") return Response.json({ ...report, questions });
+  if (path === "/reports/r1") {
+    const asked = questions.map((one) => ({
+      ...{ ...one, askedOn: "2026-12-04" },
+      holdsUntil: one.answer ? null : new Date(Date.now() + 86_400_000).toISOString(),
+    }));
+    return Response.json({ ...report, questions: asked });
+  }
   if (path === "/me/number-questions") {
     questions = [ASKED];
     return Response.json({ id: "q1" }, { status: 201 });
@@ -99,7 +105,7 @@ beforeEach(() => {
     skills: [{ ...numbers(TONE), hardForMany: false }],
     ...{ strengths: [], needsSupport: [], comments: [{ section: "skills", text: "Fine." }] },
     ...{ createdAt: "2026-12-02T10:00:00.000Z", sharedAt: "2026-12-03T10:00:00.000Z" },
-    finalizedAt: null,
+    ...{ doneAt: "2026-12-05T10:00:00.000Z", finalizedAt: null },
   };
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
@@ -132,7 +138,9 @@ describe("the manager and the junior", () => {
     expect(answered).toHaveTextContent(/^Professional tone, November 2026Half of these/);
     expect(answered).toHaveTextContent("Answer from Maya OkaforI see. Let us talk.");
     expect(waiting).toHaveTextContent("September to November 2026");
-    expect(waiting).toHaveTextContent(/Not answered yet\. Until a manager answers, no report/);
+    expect(waiting).toHaveTextContent(
+      /Not answered yet\. Until a manager answers, it holds back a report about these months, for up to 10 working days/,
+    );
     expect(orphan).toHaveTextContent("Answer from a manager who no longer has an account");
   });
 });

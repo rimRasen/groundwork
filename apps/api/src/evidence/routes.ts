@@ -22,11 +22,14 @@ import { myProgress } from "./progress.js";
 import {
   commentOnReport,
   createReport,
+  deleteDraft,
   finalizeReport,
+  IsDone,
   listReports,
   ReportComments,
   ReportPeriod,
   readReport,
+  setDone,
   shareReport,
 } from "./reports.js";
 import { myViews, WhichViews } from "./view-log.js";
@@ -80,16 +83,22 @@ export function reportRoutes(db: Database, auth: Auth) {
   const either = signedIn(auth, "manager", "junior");
   return new Hono<SignedIn>()
     .get("/reports", either, query(z.object({ junior: z.string().optional() })), async (c) =>
-      c.json({ reports: await listReports(db, c.var.person, c.req.valid("query").junior) }),
+      c.json(await listReports(db, c.var.person, c.req.valid("query").junior)),
     )
     .get("/reports/:id", either, async (c) =>
       c.json(await readReport(db, c.var.person, c.req.param("id"))),
+    )
+    .delete("/reports/:id", manager, async (c) =>
+      c.json(await deleteDraft(db, c.var.person, c.req.param("id"))),
     )
     .post("/reports/:id/share", manager, async (c) =>
       c.json(await shareReport(db, c.var.person, c.req.param("id"))),
     )
     .put("/reports/:id/comments", junior, body(ReportComments), async (c) =>
       c.json(await commentOnReport(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
+    )
+    .put("/reports/:id/done", junior, body(IsDone), async (c) =>
+      c.json(await setDone(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
     .post("/reports/:id/finalize", manager, async (c) =>
       c.json(await finalizeReport(db, c.var.person, c.req.param("id"))),

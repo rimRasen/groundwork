@@ -19,7 +19,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Progress](screens/junior-progress.html) | junior | M6.4, M6.7 | `GET /me/progress`, `GET /me/less-help`, `GET` and `POST /practice` |
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
-| [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `POST /reports/:id/finalize` |
+| [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET` and `DELETE /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `PUT /reports/:id/done`, `POST /reports/:id/finalize` |
 | [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
 | Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
 | Missed problems (not drawn) | admin; the junior and a manager report from the work's page and the junior's page | M8.4 | [missed-problems.md](api/missed-problems.md) |
@@ -137,10 +137,13 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 - **Order:** state, what must be known before the numbers, all skills, strengths, needs support, how to read it, what it can't tell. A comment stands at the part it is about.
 - **No chart and no folded text**, so paper has everything. The months are one link away.
 - **Before each step** a dialog says what happens, who reads what, and that there is no way back. Groundwork sends no message, and the dialog says that too.
-- **Without a comment** the manager sees from when the report can become final, and why. The junior sees the same moment, and that a saved comment makes it possible at once.
+- **When it can become final** (D-030): the manager sees whether the junior is done, and otherwise from when it is possible. The junior sees the same moment: "Your comments are saved. The report stays open until you press "I'm done", or until …". The button is quiet, says that pressing it is up to them, and is off while comments aren't saved. After the 7 days it isn't offered any more. Nothing says that somebody waits.
+- **A question without an answer** says when it was asked and until when it holds the report back; on a final report, that it wasn't answered.
+- **"These skills are about how work is written up. They say nothing about judgment, understanding the client, or working with others."** is on every report, on screen and on paper.
 - **Two tabs:** a refused step says why and shows the newest report. Nothing becomes final that the manager hasn't seen, and an older tab doesn't replace newer comments without asking. Text that came too late can still be copied.
 - **On paper:** no navigation, "Draft" or "Not final" in a box, and the state and the moment the numbers were read on every sheet (browsers that can't do that show them on the first one).
-- **Making a draft** is on the page "Reports". It says that a draft can't be deleted, and when there already is a report for these months.
+- **Making a draft** is on the page "Reports". It says what stays of a deleted draft, and when there already is a report for these months.
+- **Deleting a draft** is offered to the manager who wrote it, below "Share". What stays is a line under "Reports", which both read in the same words.
 
 ## How numbers are shown
 

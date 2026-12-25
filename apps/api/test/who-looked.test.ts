@@ -1,6 +1,6 @@
 /**
  * Who opened a junior's data, and questions about a number (M7.7): what is logged and what
- * isn't, who reads it, and that a report with an unanswered question can't become final,
+ * isn't, who reads it, and how long an unanswered question holds a report back (D-030),
  * through the API and by asking the database directly.
  */
 import { addMonths, lastFinishedMonth } from "@groundwork/core";
@@ -10,7 +10,7 @@ import type { Person } from "../src/auth/auth.js";
 import type { Database } from "../src/db/client.js";
 import { asPerson, type Transaction } from "../src/db/request.js";
 import * as s from "../src/db/schema.js";
-import { askAboutNumber } from "../src/evidence/asking.js";
+import { answerQuestion, askAboutNumber } from "../src/evidence/asking.js";
 import { finalizeReport } from "../src/evidence/reports.js";
 import { createTestFirm, type Who } from "./firm.js";
 
@@ -91,13 +91,22 @@ const comment = async (id: string) =>
   );
 const finalize = (id: string, who: Who = "manager") =>
   firm.call(who, "POST", `/reports/${id}/finalize`);
-/** Nothing but a question can stand in the way of this one. */
+/**
+ * Nothing but a question can stand in the way of this one: the 7 days are over. The junior
+ * hasn't said that they are done, because later questions wouldn't count then.
+ */
 async function commented(period = PERIOD) {
   const id = await draft(period);
   await share(id);
   await comment(id);
+  await db
+    .update(s.readinessReports)
+    .set({ sharedAt: sql`now() - interval '8 days'` })
+    .where(eq(s.readinessReports.id, id));
   return id;
 }
+const done = async (id: string, isDone = true) =>
+  json(await firm.call("junior", "PUT", `/reports/${id}/done`, { done: isDone }));
 
 const TEXT = "Two of these four were about a client's own template.";
 const ask = (over: object = {}, who: Who = "junior") =>
@@ -114,6 +123,9 @@ type Question = {
   to: string;
   text: string;
   answer: { text: string; by: { name: string } | null } | null;
+  /** On a report only. */
+  askedOn?: string;
+  holdsUntil?: string | null;
 };
 const questionsOn = async (path: string, who: Who = "junior") =>
   (await json<{ questions: Question[] }>(await get(who, path))).questions;
@@ -133,6 +145,17 @@ async function directly(who: Who, fn: (tx: Transaction) => Promise<unknown>) {
     return (error as { cause: Error }).cause.message;
   }
   return undefined;
+}
+/** The second starts while the first is done but not stored. Its answer, or its error's code. */
+type Step = (on: Database) => Promise<unknown>;
+async function atOnce(first?: Step, second?: Step) {
+  let other: Promise<unknown> | undefined;
+  await firm.main.db.transaction(async (tx) => {
+    await first?.(tx as unknown as Database);
+    other = second?.(firm.main.db).catch((error: { code: string }) => error.code);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  });
+  return other;
 }
 const both = (manager: Who) => ({ managerId: firm.ids[manager], juniorId: firm.ids.junior });
 const assign = (manager: Who) => firm.call("admin", "POST", "/admin/assignments", both(manager));
@@ -504,13 +527,9 @@ describe("a report with an unanswered question", () => {
       ];
       const isQuestionFirst = order === "the question first";
       const [first, second] = isQuestionFirst ? steps : steps.reverse();
-      let other: Promise<unknown> | undefined;
-      await firm.main.db.transaction(async (tx) => {
-        await first?.(tx as unknown as Database);
-        other = second?.(firm.main.db).catch((error: { code: string }) => error.code);
-        await new Promise((resolve) => setTimeout(resolve, 300));
-      });
-      expect(await other).toBe(isQuestionFirst ? "unanswered_question" : "report_final");
+      expect(await atOnce(first, second)).toBe(
+        isQuestionFirst ? "unanswered_question" : "report_final",
+      );
       expect(await questionsOn(`/reports/${report}`)).toHaveLength(isQuestionFirst ? 1 : 0);
     },
   );
@@ -532,6 +551,189 @@ describe("a report with an unanswered question", () => {
       await new Promise((resolve) => setTimeout(resolve, 300));
     });
     expect(await other).toMatch(/question .* not been answered/);
+  });
+});
+
+/** As if it had been asked then. */
+const askedAt = (id: string, moment: Date | string) =>
+  db
+    .update(s.numberQuestions)
+    .set({ createdAt: moment instanceof Date ? moment : sql`now() - ${moment}::interval` })
+    .where(eq(s.numberQuestions.id, id));
+const DAY = 24 * 60 * 60 * 1000;
+/** Counted day by day, to compare with the database's arithmetic. */
+function endOfTenWorkingDays(asked: Date) {
+  const day = new Date(asked.toISOString().slice(0, 10));
+  for (let left = 10; left > 0; ) {
+    day.setTime(day.getTime() + DAY);
+    if (day.getUTCDay() !== 0 && day.getUTCDay() !== 6) left--;
+  }
+  return new Date(day.getTime() + DAY);
+}
+/** Midnight, so that no test runs at the end of the ten days. */
+const longAgo = (days: number) => new Date(Date.parse(TODAY()) - days * DAY);
+
+describe("ten working days (D-030)", () => {
+  it("are Monday to Friday, in UTC, up to the end of the tenth", async () => {
+    // Two weeks from the last days of a year, at both ends of the day.
+    const moments = Array.from({ length: 14 }, (_, i) => Date.UTC(2026, 11, 21 + i)).flatMap(
+      (day) => [new Date(day), new Date(day + DAY - 1)],
+    );
+    for (const zone of ["UTC", "Pacific/Auckland", "America/Los_Angeles"]) {
+      await db.transaction(async (tx) => {
+        await tx.execute(sql`select set_config('TimeZone', ${zone}, true)`);
+        for (const asked of moments) {
+          const [row] = await tx.execute<{ at: string }>(
+            sql`select extract(epoch from
+              app_question_holds_until(${asked.toISOString()}::timestamptz))::text as at`,
+          );
+          expect(new Date(Number(row?.at) * 1000), `${asked.toISOString()} ${zone}`).toEqual(
+            endOfTenWorkingDays(asked),
+          );
+        }
+      });
+    }
+    // Asked on Thursday 24 December: up to and with Thursday 7 January. On a Saturday or a
+    // Sunday: from Monday on.
+    const until = (day: string) => endOfTenWorkingDays(new Date(day)).toISOString().slice(0, 10);
+    expect(until("2026-12-24")).toBe("2027-01-08");
+    expect([until("2026-12-26"), until("2026-12-27")]).toEqual(["2027-01-09", "2027-01-09"]);
+  });
+
+  it("hold a report back, and then it says that nobody answered", async () => {
+    const report = await commented();
+    const id = await asked({ month: undefined, reportId: report });
+    await askedAt(id, longAgo(11));
+    // Eleven days have at most nine working days.
+    await refused(await finalize(report), 409, "unanswered_question");
+    const [held] = await questionsOn(`/reports/${report}`);
+    expect(held).toMatchObject({
+      askedOn: longAgo(11).toISOString().slice(0, 10),
+      holdsUntil: endOfTenWorkingDays(longAgo(11)).toISOString(),
+    });
+    await askedAt(id, longAgo(15));
+    await json(await finalize(report));
+    const before = await (await get("junior", `/reports/${report}`)).text();
+    expect(await (await get("manager", `/reports/${report}`)).text()).toBe(before);
+    expect(await questionsOn(`/reports/${report}`)).toMatchObject([
+      {
+        ...{ id, text: TEXT, answer: null, holdsUntil: null },
+        askedOn: longAgo(15).toISOString().slice(0, 10),
+      },
+    ]);
+    // It can still be answered, where both read it. The final report stays as it was.
+    await json(await reply(id));
+    expect((await questionsOn("/me/manager-view"))[0]?.answer).toMatchObject({
+      by: { name: "manager" },
+    });
+    expect(await (await get("junior", `/reports/${report}`)).text()).toBe(before);
+  });
+
+  it("aren't started again by a new report about the same months", async () => {
+    const id = await asked();
+    await askedAt(id, longAgo(15));
+    const report = await commented();
+    await json(await finalize(report));
+    expect(await questionsOn(`/reports/${report}`)).toMatchObject([{ id, answer: null }]);
+  });
+
+  it("count for each question by itself", async () => {
+    const report = await commented();
+    await askedAt(await asked(), longAgo(15));
+    const later = await asked({ month: FROM });
+    await refused(await finalize(report), 409, "unanswered_question");
+    await json(await reply(later));
+    await json(await finalize(report));
+    const answers = (await questionsOn(`/reports/${report}`)).map((one) => one.answer?.text);
+    expect(answers).toEqual([undefined, "I agree, I had not seen that."]);
+  });
+
+  it("are the same in the database, which also wants the question in the report", async () => {
+    const report = await commented();
+    const id = await asked();
+    const final = (over: object) =>
+      directly("manager", (tx) =>
+        tx
+          .update(s.readinessReports)
+          .set({
+            state: "final",
+            content: { skills: [], strengths: [], needsSupport: [], ...over },
+          })
+          .where(eq(s.readinessReports.id, report)),
+      );
+    const whole = { questions: [id], unanswered: [id] };
+    await askedAt(id, longAgo(11));
+    expect(await final(whole)).toMatch(/question .* not been answered/);
+    await askedAt(id, longAgo(15));
+    for (const over of [
+      ...[{}, { questions: [id] }, { unanswered: [id] }, { questions: [id], unanswered: [] }],
+      ...[
+        { questions: [id], unanswered: id },
+        { questions: [id], unanswered: [id, NOBODY] },
+      ],
+    ]) {
+      expect(await final(over), JSON.stringify(over)).toMatch(/name its unanswered questions/);
+    }
+    expect(await final(whole)).toBeUndefined();
+  });
+
+  it.each(["the answer first", "the report first"])(
+    "at the same moment as an answer, %s: the report says what was so",
+    async (order) => {
+      const report = await commented();
+      const id = await asked();
+      await askedAt(id, longAgo(15));
+      const steps = [
+        (on: Database) => answerQuestion(on, personOf("manager"), id, { text: "Yes." }),
+        (on: Database) => finalizeReport(on, personOf("manager"), report),
+      ];
+      const isAnswerFirst = order === "the answer first";
+      const [first, second] = isAnswerFirst ? steps : steps.reverse();
+      expect(await atOnce(first, second)).toEqual(
+        isAnswerFirst ? { state: "final" } : { answered: true },
+      );
+      const [question] = await questionsOn(`/reports/${report}`);
+      expect(question?.answer?.text).toBe(isAnswerFirst ? "Yes." : undefined);
+    },
+  );
+});
+
+describe("a question and “I'm done” (D-030)", () => {
+  it("asked before it still holds the report back", async () => {
+    const report = await commented();
+    const id = await asked();
+    await done(report);
+    await refused(await finalize(report), 409, "unanswered_question");
+    await json(await reply(id));
+    await json(await finalize(report));
+  });
+
+  it("asked after it doesn't, but is in the report", async () => {
+    const report = await commented();
+    await done(report);
+    const id = await asked({ month: undefined, reportId: report });
+    expect(await questionsOn(`/reports/${report}`, "manager")).toMatchObject([
+      { id, askedOn: TODAY(), holdsUntil: null },
+    ]);
+    await json(await finalize(report));
+    expect(await questionsOn(`/reports/${report}`)).toMatchObject([{ id, answer: null }]);
+  });
+
+  it("holds it back again when the junior takes it back", async () => {
+    const report = await commented();
+    await done(report);
+    await asked();
+    await done(report, false);
+    expect((await questionsOn(`/reports/${report}`))[0]?.holdsUntil).not.toBeNull();
+    await refused(await finalize(report), 409, "unanswered_question");
+  });
+
+  it("is about that report only: another one is still held back", async () => {
+    const report = await commented();
+    await done(report);
+    await asked();
+    await refused(await finalize(await commented()), 409, "unanswered_question");
+    await json(await finalize(report));
   });
 });
 
@@ -560,6 +762,7 @@ describe("a final report", () => {
       .from(s.readinessReports)
       .where(eq(s.readinessReports.id, report));
     const { questions: _, ...content } = (row?.content ?? {}) as { questions?: unknown };
+    delete (content as { unanswered?: unknown }).unanswered;
     const { id: _id, ...rest } = row as typeof s.readinessReports.$inferSelect;
     const [old] = await db
       .insert(s.readinessReports)

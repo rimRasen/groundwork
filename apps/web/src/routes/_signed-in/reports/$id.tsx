@@ -70,7 +70,7 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
             {report.state !== "final" && (
               <AnswerQuestions questions={report.questions} name={junior.name} />
             )}
-            <NextStep report={report} />
+            <NextStep report={report} me={person.user.id} />
             <p className="max-w-3xl text-sm text-muted-foreground">
               {t("seenBy.tell.report", { name: junior.name })}
             </p>
@@ -82,6 +82,7 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
               months={monthsText(t, report)}
               about={{ reportId: report.id }}
               isOver={report.state === "final"}
+              isDone={report.doneAt !== null}
             />
             <MyComments report={report} />
             <SeenBy report={report.id} />
