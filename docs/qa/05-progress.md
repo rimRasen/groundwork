@@ -12,4 +12,4 @@ Simulated firm. About 5 minutes.
 | 6 | Same person: check the email from [script 2](02-junior-email.md) | "You get less help here", how many problems aren't marked, "Show me everything" |
 | 7 | "Submit" twice | Nothing is submitted yet. "Show me everything first" or "Submit anyway" |
 
-**Run on 25 December 2026:** all as expected; numbers differ with the day the firm was made. A long page: known issue 7.
+**Run on 25 December 2026:** all as expected; numbers differ with the day the firm was made. A long page.

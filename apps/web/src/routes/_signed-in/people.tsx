@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AS_CARDS } from "@/components/as-cards";
 import { PageTitle } from "@/components/page-title";
 import { AddPerson } from "@/components/people/add-person";
 import { DeletePerson } from "@/components/people/delete-person";
@@ -24,9 +25,6 @@ export const Route = createFileRoute("/_signed-in/people")({
   beforeLoad: ({ context }) => onlyFor(context.person, "admin"),
   component: PeoplePage,
 });
-
-/** On a phone the table scrolls sideways; the name stays, to show whose buttons these are. */
-const NAME_COLUMN = "max-sm:sticky max-sm:left-0 max-sm:bg-background max-sm:whitespace-normal";
 
 function PeoplePage() {
   const { t } = useTranslation();
@@ -69,10 +67,10 @@ function PeoplePage() {
       )}
       {!people && !error && <p>{t("people.loading")}</p>}
       {people && (
-        <Table>
-          <TableHeader>
+        <Table className={AS_CARDS.table}>
+          <TableHeader className={AS_CARDS.header}>
             <TableRow>
-              <TableHead className={NAME_COLUMN}>{t("people.name")}</TableHead>
+              <TableHead>{t("people.name")}</TableHead>
               <TableHead>{t("people.email")}</TableHead>
               <TableHead>{t("people.role")}</TableHead>
               <TableHead>{t("people.managers.heading")}</TableHead>
@@ -81,26 +79,30 @@ function PeoplePage() {
               </TableHead>
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody className={AS_CARDS.body}>
             {people.map((person) => (
-              <TableRow key={person.id}>
-                <TableHead scope="row" className={NAME_COLUMN}>
+              <TableRow key={person.id} className={AS_CARDS.row}>
+                <TableHead scope="row" className={AS_CARDS.title}>
                   {person.name}
                 </TableHead>
-                <TableCell>{person.email}</TableCell>
-                <TableCell>{t(`roles.${person.role}`)}</TableCell>
-                <TableCell>
+                <TableCell className={AS_CARDS.cell} data-label={t("people.email")}>
+                  {person.email}
+                </TableCell>
+                <TableCell className={AS_CARDS.cell} data-label={t("people.role")}>
+                  {t(`roles.${person.role}`)}
+                </TableCell>
+                <TableCell className={AS_CARDS.cell} data-label={t("people.managers.heading")}>
                   {person.role === "junior" ? (
                     <Managers junior={person} managers={managers} onDone={onDone} />
                   ) : (
                     t("people.managers.none")
                   )}
                 </TableCell>
-                <TableCell>
+                <TableCell className={AS_CARDS.buttons}>
                   {person.id === me.user.id ? (
                     <span className="text-muted-foreground">{t("people.you")}</span>
                   ) : (
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <ResetPassword person={person} onDone={onDone} />
                       <DeletePerson person={person} onDone={onDone} />
                     </div>

@@ -21,7 +21,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /me/waiting`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET` and `DELETE /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `PUT /reports/:id/done`, `POST /reports/:id/finalize` |
-| [Playbook](screens/playbook.html) | admin | M3.4 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
+| [Playbook](screens/playbook.html) | admin; managers read it | M3.4, M9.3 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
 | Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
 | Missed problems (not drawn) | admin; the junior and a manager report from the work's page and the junior's page | M8.4 | [missed-problems.md](api/missed-problems.md) |
 | Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
@@ -58,6 +58,22 @@ One quiet line under the title of the page a person opens first. Without news it
 
 - **Where a file is asked for,** a link downloads the firm's empty workpaper template. It has labels only, no example. It is a file of the web app (`apps/web/public`), written by `build:template`.
 - **"Delete this draft"** stands below the buttons until the first check starts. After that there is a result that counts, so the work stays.
+- **A file with another reference** than the workpaper it would replace is refused once, with both references. "Replace it anyway" sends it again.
+
+## Finding work, and small screens (M9.3)
+
+- **"My work" with more than 10 pieces** has a search (title, engagement, client) and a choice of state and engagement. It all happens in the browser. The choice stays in the browser tab and not in the address, because it can name a client. A shorter list has none of it.
+- **"People" and "Rule health"** are tables where they fit. Below 1024 pixels each row is a card, with its headings and buttons in sight. It is the same table, also for a screen reader.
+
+## The result of a check (M9.3)
+
+- **Order:** the work, the result, then "Did Groundwork miss something?".
+- **After submitting** it is about the past: "1 place was still marked when you submitted it."
+
+## The playbook (M9.3)
+
+- **Managers read it,** without the switches, "Edit" and the numbers of "Rule health".
+- **Juniors have no page for it.** A rule's example is what the mentor shows as the last hint. They read the sections through the mentor.
 
 ## The mentor panel
 
@@ -155,7 +171,8 @@ The real page (M6.4) explains step 8: fixing a problem doesn't remove it from th
 
 ## The team page (M7.2)
 
-- **Order:** the rules that are hard for everyone, what the table can't tell, then the table. Juniors stand in the order of their names, and nothing sorts or adds up.
+- **One line first,** the same on a junior's page and on "What my manager sees": the numbers don't rank anyone, few checks say little, "No clear change yet" doesn't mean that nobody learned, and no number says why. All other explanations are behind "How to read this" (M9.3).
+- **Order:** that line, the rules that are hard for everyone, the table, what the numbers can't tell. Juniors stand in the order of their names, and nothing sorts or adds up.
 - **Four kinds of cell**, different in words and shape: numbers (a box), "3 checks, too few for a rate" (a dashed box), "No checks" (no box), "Not recorded" (hatched).
 - **Six small months** in each cell, on a scale from 0% to 100%, with likely ranges. Slow progress shows there while the trend still says "No clear change yet". An empty month doesn't say why; the junior's page does.
 - **On a phone** the table shows one junior at a time, chosen from a list. On a wider screen a large team scrolls sideways and the skills stay in view.

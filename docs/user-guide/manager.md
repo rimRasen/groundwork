@@ -2,7 +2,7 @@
 
 [All guides](../USER_GUIDE.md) · Words in **bold** are on the screen exactly like that.
 
-Your pages: **Team** and **Reports**. You see only the juniors that an admin assigned to you.
+Your pages: **Team**, **Playbook** and **Reports**. You see only the juniors that an admin assigned to you.
 
 ## What you see, and what you don't
 You see finished months: per skill, how many checks of first drafts found a problem, and the trend. You also see work that a junior chose to share.
@@ -14,6 +14,7 @@ Everything you see about a junior, they see too, except the draft of a report. T
 ## See how the team is doing
 **Team** shows the last finished month; **Month** goes back to earlier ones.
 
+- **How to read this** opens the explanations: what counts, what a trend compares, and what the small charts show.
 - **Hard for everyone: is the standard clear?** names rules that at least half of the firm's juniors find hard. Ask first whether the rule and the training are clear. It never says who.
 - The table has a column for each junior, in alphabetical order. It isn't a ranking: juniors get different work.
 - Choose a label such as **Developing** to read what it means, and a name to open that junior's page.
@@ -28,6 +29,9 @@ Choose their name in **Team**. The page has the same numbers with larger charts,
 Read **What these numbers can't tell** before you talk about them. The numbers don't say why something happened, and one month isn't a verdict.
 
 *Who sees it:* the junior reads the same page under **What my manager sees**, and that you opened it.
+
+## Read the firm's rules
+**Playbook** has the rules that work is checked against, with their examples and the section of the standard. Only an admin can change them. Juniors don't have this page, because its questions and examples are the mentor's hints.
 
 ## Answer a question about a number
 **Waiting for you** on **Team** says who asked. Follow the line, then **Answer**, and **Send the answer**. You can't change an answer afterwards, but the junior can ask again. A question can hold back a report about its months for up to 10 working days.

@@ -306,6 +306,7 @@ describe("who opened it", () => {
       "Maya Okafor, on 1 December 2025",
     ]);
     expect(seen.queryByRole("button")).toBeNull();
+    await userEvent.click(seen.getByText("What is in this list"));
     expect(seen.getByText(/^Not in this list: the page about the whole team/)).toBeVisible();
   });
 

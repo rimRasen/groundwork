@@ -18,4 +18,4 @@ Sign in as `priya@quillmont.example`. About 5 minutes.
 | 12 | In Tess's window go to another page, then sign in with the old and with the new password | "Your session has ended." The old one is refused, the new one leads to "Choose your own password" |
 | 13 | "Change password" at the top | "Your password was changed. You are signed out everywhere else." |
 
-**Run on 25 December 2026:** all as expected. Steps 8 to 13 are new since own passwords (D-031) and were run on the merged code. The first page asked for the "Current password"; it now says "Password from your admin". At phone width the buttons in "People" are off to the right (known issue 14).
+**Run on 25 December 2026:** all as expected. Steps 8 to 13 are new since own passwords (D-031) and were run on the merged code. The first page asked for the "Current password"; it now says "Password from your admin". At phone width the buttons in "People" were off to the right; now each person is a card there, and so is each rule in step 7 (`narrow-tables.spec.ts`).

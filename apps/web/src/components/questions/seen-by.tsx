@@ -1,6 +1,7 @@
 /** Who opened the junior's page, or one report about them, and on which days (M7.7). */
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Folded } from "@/components/folded";
 import { LoadError } from "@/components/load-error";
 import { Note } from "@/components/note";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,12 @@ export function SeenBy({ report }: { report?: string }) {
   );
   const views = data?.pages.flatMap((page) => page.views);
   const what = report === undefined ? "page" : "report";
+  const about = (
+    <>
+      <p className="text-muted-foreground">{t("seenBy.how")}</p>
+      <p className="text-muted-foreground">{t(`seenBy.${what}.not`)}</p>
+    </>
+  );
   return (
     <Note title={t(`seenBy.${what}.title`)}>
       {views?.length === 0 && <p>{t(`seenBy.${what}.nobody`)}</p>}
@@ -41,8 +48,7 @@ export function SeenBy({ report }: { report?: string }) {
           {t("seenBy.more")}
         </Button>
       )}
-      <p className="text-muted-foreground">{t("seenBy.how")}</p>
-      <p className="text-muted-foreground">{t(`seenBy.${what}.not`)}</p>
+      {report === undefined ? <Folded title={t("seenBy.about")}>{about}</Folded> : about}
     </Note>
   );
 }

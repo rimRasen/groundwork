@@ -144,7 +144,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (path === "/work-items" && method === "GET") {
     const listed = items.map(({ content, ...rest }) => ({
       ...rest,
-      engagement: "TWB-FY26",
+      engagement: rest.id.startsWith("ngl") ? "NGL-FY26" : "TWB-FY26",
       title: content && ("subject" in content ? content.subject : content.header.title),
     }));
     return json({ items: listed });
@@ -277,6 +277,80 @@ describe("my work", () => {
       emailWith({ to: { type: "client", client: "TWB", name: "" }, subject: "", body: "" }),
     );
     expect(await screen.findByLabelText("To")).toHaveDisplayValue("Someone at Tidewater");
+  });
+});
+
+describe("finding something in a long list", () => {
+  const many = () => [
+    ...Array.from({ length: 9 }, (_, i) => item({ id: `m${i}`, state: "checked" })),
+    item({ id: "ngl1", content: emailWith({ subject: "Freight invoices" }) }),
+    item({ id: "ngl2", state: "submitted", content: emailWith({ subject: "Fuel cards" }) }),
+    item({ id: "mail", state: "submitted", content: emailWith({ subject: "Oven invoices" }) }),
+    item({ id: "old", state: "closed", content: null }),
+  ];
+  const titles = () =>
+    screen.queryAllByRole("rowheader").map((row) => within(row).getByRole("link").textContent);
+  const search = () => screen.findByRole("searchbox", { name: "Search" });
+
+  it("isn't offered while the list is short", async () => {
+    items = many().slice(0, 10);
+    open("/work");
+    await screen.findAllByRole("row");
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.queryByLabelText("State")).toBeNull();
+  });
+
+  it("goes by words of the title, state and engagement, together", async () => {
+    items = many();
+    open("/work");
+    await user.type(await search(), "INVOICES");
+    expect(titles()).toEqual(["Freight invoices", "Oven invoices"]);
+    expect(screen.getByText("2 of 13 shown.")).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("State"), "Submitted");
+    expect(titles()).toEqual(["Oven invoices"]);
+    await user.selectOptions(screen.getByLabelText("Engagement"), "NGL-FY26 · Northgate");
+    expect(titles()).toEqual([]);
+    expect(screen.getByText(/Nothing here matches\.$/)).toBeVisible();
+    await user.click(await button("Show everything"));
+    expect(titles()).toHaveLength(13);
+    expect(await search()).toHaveValue("");
+    expect(await search()).toHaveFocus();
+    // Every word counts, in any order, also those of the engagement and its client.
+    await user.type(await search(), "northgate fuel");
+    expect(titles()).toEqual(["Fuel cards"]);
+  });
+
+  it("keeps the choice on the way to a piece of work and back, if it still makes sense", async () => {
+    items = many();
+    const { router, unmount } = open("/work");
+    await user.type(await search(), "invoices");
+    await user.selectOptions(screen.getByLabelText("State"), "Submitted");
+    await user.click(screen.getByRole("link", { name: "Oven invoices" }));
+    await heading("Oven invoices");
+    await user.click(screen.getByRole("link", { name: "Back to my work" }));
+    await heading("My work");
+    expect(await search()).toHaveValue("invoices");
+    expect(screen.getByLabelText("State")).toHaveDisplayValue("Submitted");
+    expect(titles()).toEqual(["Oven invoices"]);
+    // It can name a client, so it isn't in the address.
+    expect(router.state.location.href).toBe("/work");
+    unmount();
+    // Something that another version of the app left there is as good as nothing.
+    for (const key of Object.keys(sessionStorage)) sessionStorage.setItem(key, '{"state":"x"}');
+    open("/work");
+    await search();
+    expect(titles()).toHaveLength(13);
+  });
+
+  it("isn't narrowed by an old choice once the list is short", async () => {
+    items = many();
+    const { unmount } = open("/work");
+    await user.type(await search(), "nothing like it");
+    unmount();
+    items = many().slice(0, 3);
+    open("/work");
+    await screen.findAllByRole("row");
+    expect(titles()).toHaveLength(3);
   });
 });
 

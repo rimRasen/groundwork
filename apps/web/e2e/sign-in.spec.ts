@@ -20,7 +20,7 @@ const roles = [
   {
     who: "maya",
     label: "Maya Okafor · Manager",
-    pages: ["Team", "Reports"],
+    pages: ["Team", "Playbook", "Reports"],
     others: ["/people", "/work"],
   },
   {

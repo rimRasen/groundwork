@@ -20,8 +20,10 @@ export const NAVIGATION = {
     { to: "/manager-view", label: "nav.managerView" },
     { to: "/reports", label: "nav.reports" },
   ],
+  // Not for juniors: a rule's examples are what the mentor shows as the last hint.
   manager: [
     { to: "/team", label: "nav.team" },
+    { to: "/playbook", label: "nav.playbook" },
     { to: "/reports", label: "nav.reports" },
   ],
   admin: [
