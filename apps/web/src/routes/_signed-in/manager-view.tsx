@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { Folded } from "@/components/folded";
 import { JumpTo } from "@/components/jump-to";
 import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
@@ -28,7 +29,9 @@ function ManagerViewPage() {
       <div className="grid gap-1">
         <PageTitle tab={t("nav.managerView")}>{t("nav.managerView")}</PageTitle>
         <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.same")}</p>
-        <p className="max-w-3xl text-sm text-muted-foreground">{t("managerView.team")}</p>
+        <Folded title={t("managerView.teamTitle")}>
+          <p>{t("managerView.team")}</p>
+        </Folded>
       </div>
       <SeenBy />
       <MyShared />

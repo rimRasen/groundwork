@@ -5,6 +5,7 @@
  */
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { HowToRead } from "@/components/folded";
 import { Note } from "@/components/note";
 import { monthAndYear } from "@/dates";
 import { MonthField, type Shown } from "../manager-view/month-of";
@@ -38,9 +39,7 @@ export function TeamView({ chosen, ...shown }: Props) {
           <h2 aria-live="polite" className="text-xl font-semibold">
             {t("team.name", { month })}
           </h2>
-          <p className="text-sm text-muted-foreground">
-            {t("team.about", { month })} {t("progress.measured")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("progress.measured")}</p>
         </div>
         <MonthField {...shown} />
       </div>
@@ -55,6 +54,22 @@ export function TeamView({ chosen, ...shown }: Props) {
           <p>{t("team.noNumbers.meaning")}</p>
           <SkillNames title={t("managerView.none.skills")} skills={skills} />
         </Note>
+      )}
+      {hasNumbers && (
+        <HowToRead>
+          <p>{t("team.about", { month })}</p>
+          <p>{t("team.grid.names")}</p>
+          <p>
+            {t("team.grid.chart")} {t("team.grid.open")}
+          </p>
+          <p>{t("managerView.how.trend")}</p>
+          <p>{t("managerView.how.firstDraft")}</p>
+          <p>{t("managerView.how.scored")}</p>
+          <p>{t("progress.how.range")}</p>
+          <p>{t("team.notRecorded.meaning")}</p>
+          <p>{t("team.hard.ask")}</p>
+          <p>{t("team.hard.scope", { month })}</p>
+        </HowToRead>
       )}
       {!hasNumbers && (
         <Note title={t("team.juniors")}>
@@ -76,24 +91,15 @@ export function TeamView({ chosen, ...shown }: Props) {
       )}
       <HardRules
         month={view.month}
+        isExplained={!hasNumbers}
         names={new Map(skills.map(({ skill }) => [skill.id, skill.name]))}
       />
       {hasNumbers && (
         <>
-          <Note title={t("team.grid.title", { month })}>
-            <p>{t("team.grid.compare")}</p>
-            <p>{t("managerView.how.trend")}</p>
-            <p className="text-muted-foreground">
-              {t("team.grid.chart")} {t("team.grid.open")}
-            </p>
-          </Note>
-          <SkillGrid team={view} chosen={chosen} />
-          <Note title={t("managerView.how.title")}>
-            <p>{t("managerView.how.firstDraft")}</p>
-            <p>{t("managerView.how.scored")}</p>
-            <p>{t("progress.how.range")}</p>
-            <p>{t("team.notRecorded.meaning")}</p>
-          </Note>
+          <div className="grid grid-cols-1 gap-2">
+            <h2 className="text-lg font-semibold">{t("team.grid.title", { month })}</h2>
+            <SkillGrid team={view} chosen={chosen} />
+          </div>
           <Note title={t("managerView.limits.title")}>
             <p>{t("managerView.limits.why")}</p>
             <p>{t("managerView.limits.chance")}</p>
