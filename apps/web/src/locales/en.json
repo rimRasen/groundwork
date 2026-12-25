@@ -632,7 +632,7 @@
     },
     "sentTo": {
       "check": "When you check or submit this, an AI service of {{company}} reads the whole text, with the names and amounts in it.",
-      "mentor": "What you write here goes to an AI service of {{company}}, with the words in your work that it is about."
+      "mentor": "What you write here goes to an AI service of {{company}}, with this conversation and the words in your work that it is about."
     },
     "submit": {
       "title": {

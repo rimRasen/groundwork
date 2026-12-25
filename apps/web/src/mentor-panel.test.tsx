@@ -252,14 +252,17 @@ describe("where the text goes", () => {
   const CHECKING =
     "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it.";
   const WRITING =
-    "What you write here goes to an AI service of Google, with the words in your work that it is about.";
+    "What you write here goes to an AI service of Google, with this conversation and the words in your work that it is about.";
 
   it("is said before the first check, and tied to its button", async () => {
     textGoesTo = ["Google"];
     await open();
-    expect(screen.getByText(CHECKING)).toBeVisible();
-    const button = screen.getByRole("button", { name: "Check my work" });
-    expect(button).toHaveAccessibleDescription(CHECKING);
+    // Beside "Check my work", and beside the buttons of the step before the first check.
+    expect(screen.getAllByText(CHECKING)).toHaveLength(2);
+    for (const name of ["Check my work", "I think it's clean"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toHaveAccessibleDescription(CHECKING);
+    }
   });
 
   it("is said where the junior writes to the mentor, once", async () => {

@@ -60,7 +60,7 @@ Most lists are short (one firm, one junior) and come whole. Lists that only grow
 |---|---|---|---|---|
 | `POST /auth/sign-in/email` | anyone | built | `{ email, password }` | 200 `{}` and the cookie; 401 for a wrong email or password, without saying which; in production 429 after 3 tries in 10 seconds |
 | `POST /auth/sign-out` | signed in | built | `{}` | 200 |
-| `GET /me` | signed in | built | | `{ user: { id, name, email }, organization: { id, name }, role }`, role `junior`, `manager` or `admin` |
+| `GET /me` | signed in | built | | `{ user: { id, name, email }, organization: { id, name }, role, textGoesTo }`, role `junior`, `manager` or `admin`. `textGoesTo`: the other companies whose AI reads people's work, such as `["Google"]`; empty unless answers are live |
 | `GET /health` | anyone | built | | `{ status, database }`; 503 when the database doesn't answer |
 
 No other endpoint of Better Auth is open (M10.2). With them people could rename themselves or read their session token.
