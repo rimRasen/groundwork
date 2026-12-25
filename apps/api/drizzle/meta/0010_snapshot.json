@@ -1,5 +1,5 @@
 {
-  "id": "181af0a4-51a5-4903-be7f-fe6433d142b3",
+  "id": "2c226ecf-9874-4c35-ba0e-e8c296357400",
   "prevId": "b33f0061-3d11-4a86-a441-291c1ae63465",
   "version": "7",
   "dialect": "postgresql",
@@ -128,129 +128,6 @@
           "to": ["public"],
           "using": "app_is_auth()",
           "withCheck": "app_is_auth()"
-        }
-      },
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.checker_examples": {
-      "name": "checker_examples",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "organization_id": {
-          "name": "organization_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rule_version_id": {
-          "name": "rule_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "work": {
-          "name": "work",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expected": {
-          "name": "expected",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rule_applied": {
-          "name": "rule_applied",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_by": {
-          "name": "created_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "checker_examples_rule_version_id_index": {
-          "name": "checker_examples_rule_version_id_index",
-          "columns": [
-            {
-              "expression": "rule_version_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "checker_examples_organization_id_organizations_id_fk": {
-          "name": "checker_examples_organization_id_organizations_id_fk",
-          "tableFrom": "checker_examples",
-          "tableTo": "organizations",
-          "columnsFrom": ["organization_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "checker_examples_rule_version_id_rule_versions_id_fk": {
-          "name": "checker_examples_rule_version_id_rule_versions_id_fk",
-          "tableFrom": "checker_examples",
-          "tableTo": "rule_versions",
-          "columnsFrom": ["rule_version_id"],
-          "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "checker_examples_created_by_users_id_fk": {
-          "name": "checker_examples_created_by_users_id_fk",
-          "tableFrom": "checker_examples",
-          "tableTo": "users",
-          "columnsFrom": ["created_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {
-        "admins_read": {
-          "name": "admins_read",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')"
-        },
-        "system_adds": {
-          "name": "system_adds",
-          "as": "PERMISSIVE",
-          "for": "ALL",
-          "to": ["public"],
-          "using": "(app_is_system() and organization_id = app_organization_id())",
-          "withCheck": "(app_is_system() and organization_id = app_organization_id())"
         }
       },
       "checkConstraints": {},
@@ -1772,8 +1649,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.missed_problems": {
-      "name": "missed_problems",
+    "public.number_questions": {
+      "name": "number_questions",
       "schema": "",
       "columns": {
         "id": {
@@ -1795,79 +1672,29 @@
           "primaryKey": false,
           "notNull": true
         },
-        "reported_by": {
-          "name": "reported_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "check_id": {
-          "name": "check_id",
+        "skill_id": {
+          "name": "skill_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "rule_id": {
-          "name": "rule_id",
-          "type": "uuid",
+        "period_start": {
+          "name": "period_start",
+          "type": "date",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
-        "location": {
-          "name": "location",
+        "period_end": {
+          "name": "period_end",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
-        },
-        "span": {
-          "name": "span",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "missed_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'open'"
-        },
-        "decided_rule_id": {
-          "name": "decided_rule_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "rule_version_id": {
-          "name": "rule_version_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "needed_rule": {
-          "name": "needed_rule",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_by": {
-          "name": "decided_by",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_at": {
-          "name": "decided_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "created_at": {
           "name": "created_at",
@@ -1875,14 +1702,32 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "answer": {
+          "name": "answer",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answered_by": {
+          "name": "answered_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answered_at": {
+          "name": "answered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
-        "missed_problems_check_id_index": {
-          "name": "missed_problems_check_id_index",
+        "number_questions_junior_id_index": {
+          "name": "number_questions_junior_id_index",
           "columns": [
             {
-              "expression": "check_id",
+              "expression": "junior_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1893,103 +1738,74 @@
           "method": "btree",
           "with": {}
         },
-        "missed_problems_organization_id_status_created_at_index": {
-          "name": "missed_problems_organization_id_status_created_at_index",
+        "one_open_question": {
+          "name": "one_open_question",
           "columns": [
             {
-              "expression": "organization_id",
+              "expression": "junior_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "status",
+              "expression": "skill_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             },
             {
-              "expression": "created_at",
+              "expression": "period_start",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "period_end",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
+          "where": "answered_at is null",
           "concurrently": false,
           "method": "btree",
           "with": {}
         }
       },
       "foreignKeys": {
-        "missed_problems_organization_id_organizations_id_fk": {
-          "name": "missed_problems_organization_id_organizations_id_fk",
-          "tableFrom": "missed_problems",
+        "number_questions_organization_id_organizations_id_fk": {
+          "name": "number_questions_organization_id_organizations_id_fk",
+          "tableFrom": "number_questions",
           "tableTo": "organizations",
           "columnsFrom": ["organization_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "missed_problems_junior_id_users_id_fk": {
-          "name": "missed_problems_junior_id_users_id_fk",
-          "tableFrom": "missed_problems",
+        "number_questions_junior_id_users_id_fk": {
+          "name": "number_questions_junior_id_users_id_fk",
+          "tableFrom": "number_questions",
           "tableTo": "users",
           "columnsFrom": ["junior_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "missed_problems_reported_by_users_id_fk": {
-          "name": "missed_problems_reported_by_users_id_fk",
-          "tableFrom": "missed_problems",
+        "number_questions_skill_id_skills_id_fk": {
+          "name": "number_questions_skill_id_skills_id_fk",
+          "tableFrom": "number_questions",
+          "tableTo": "skills",
+          "columnsFrom": ["skill_id"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "number_questions_answered_by_users_id_fk": {
+          "name": "number_questions_answered_by_users_id_fk",
+          "tableFrom": "number_questions",
           "tableTo": "users",
-          "columnsFrom": ["reported_by"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "missed_problems_check_id_checks_id_fk": {
-          "name": "missed_problems_check_id_checks_id_fk",
-          "tableFrom": "missed_problems",
-          "tableTo": "checks",
-          "columnsFrom": ["check_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "missed_problems_rule_id_rules_id_fk": {
-          "name": "missed_problems_rule_id_rules_id_fk",
-          "tableFrom": "missed_problems",
-          "tableTo": "rules",
-          "columnsFrom": ["rule_id"],
-          "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "missed_problems_decided_rule_id_rules_id_fk": {
-          "name": "missed_problems_decided_rule_id_rules_id_fk",
-          "tableFrom": "missed_problems",
-          "tableTo": "rules",
-          "columnsFrom": ["decided_rule_id"],
-          "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "missed_problems_rule_version_id_rule_versions_id_fk": {
-          "name": "missed_problems_rule_version_id_rule_versions_id_fk",
-          "tableFrom": "missed_problems",
-          "tableTo": "rule_versions",
-          "columnsFrom": ["rule_version_id"],
-          "columnsTo": ["id"],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "missed_problems_decided_by_users_id_fk": {
-          "name": "missed_problems_decided_by_users_id_fk",
-          "tableFrom": "missed_problems",
-          "tableTo": "users",
-          "columnsFrom": ["decided_by"],
+          "columnsFrom": ["answered_by"],
           "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
@@ -1998,48 +1814,41 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {
-        "junior_reads": {
-          "name": "junior_reads",
+        "junior_and_manager_read": {
+          "name": "junior_and_manager_read",
           "as": "PERMISSIVE",
           "for": "SELECT",
           "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id())"
+          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id))"
         },
-        "admins_read": {
-          "name": "admins_read",
-          "as": "PERMISSIVE",
-          "for": "SELECT",
-          "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and app_role() = 'admin')"
-        },
-        "readers_report": {
-          "name": "readers_report",
+        "junior_asks": {
+          "name": "junior_asks",
           "as": "PERMISSIVE",
           "for": "INSERT",
           "to": ["public"],
-          "withCheck": "organization_id = app_organization_id() and app_role() is not null and reported_by = app_user_id() and status = 'open'\n        and rule_version_id is null and decided_by is null\n        and app_may_report_missed(check_id, junior_id)"
+          "withCheck": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and app_role() = 'junior' and created_at = now()\n        and answer is null and answered_by is null and answered_at is null"
         },
-        "system_decides": {
-          "name": "system_decides",
+        "managers_answer_once": {
+          "name": "managers_answer_once",
           "as": "PERMISSIVE",
-          "for": "ALL",
+          "for": "UPDATE",
           "to": ["public"],
-          "using": "(app_is_system() and organization_id = app_organization_id())",
-          "withCheck": "(app_is_system() and organization_id = app_organization_id())"
+          "using": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and answered_at is null",
+          "withCheck": "organization_id = app_organization_id() and app_role() is not null and app_manages(junior_id) and answer is not null\n        and answered_by = app_user_id() and answered_at = now()"
         }
       },
       "checkConstraints": {
-        "missed_decided": {
-          "name": "missed_decided",
-          "value": "(status = 'open') = (decided_at is null)"
+        "question_has_months": {
+          "name": "question_has_months",
+          "value": "period_start <= period_end"
         },
-        "missed_has_rule": {
-          "name": "missed_has_rule",
-          "value": "(status in ('example_added', 'found_now')) = (decided_rule_id is not null)"
+        "question_has_text": {
+          "name": "question_has_text",
+          "value": "btrim(text) <> ''"
         },
-        "missed_needs_rule": {
-          "name": "missed_needs_rule",
-          "value": "(status = 'rule_needed') = (needed_rule is not null)"
+        "answer_is_whole": {
+          "name": "answer_is_whole",
+          "value": "(answer is null) = (answered_at is null) and (answer is null or btrim(answer) <> '')\n        and (answered_by is null or answer is not null)"
         }
       },
       "isRLSEnabled": false
@@ -3578,19 +3387,19 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {
-        "junior_and_viewer_read": {
-          "name": "junior_and_viewer_read",
+        "junior_reads": {
+          "name": "junior_reads",
           "as": "PERMISSIVE",
           "for": "SELECT",
           "to": ["public"],
-          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) or (organization_id = app_organization_id() and app_role() is not null and viewer_id = app_user_id())"
+          "using": "(organization_id = app_organization_id() and app_role() is not null and junior_id = app_user_id()) and (report_id is null\n        or exists (select 1 from readiness_reports r where r.id = report_id))"
         },
         "viewer_adds": {
           "name": "viewer_adds",
           "as": "PERMISSIVE",
           "for": "INSERT",
           "to": ["public"],
-          "withCheck": "organization_id = app_organization_id() and app_role() is not null and viewer_id = app_user_id() and app_manages(junior_id)"
+          "withCheck": "organization_id = app_organization_id() and app_role() is not null and viewer_id = app_user_id() and app_manages(junior_id)\n        and viewed_at = now() and (viewed = 'report') = (report_id is not null)\n        and (report_id is null or exists (select 1 from readiness_reports r\n          where r.id = report_id and r.junior_id = view_log.junior_id))"
         }
       },
       "checkConstraints": {},
@@ -3924,11 +3733,6 @@
       "name": "message_source",
       "schema": "public",
       "values": ["template", "generated", "typed"]
-    },
-    "public.missed_status": {
-      "name": "missed_status",
-      "schema": "public",
-      "values": ["open", "rejected", "example_added", "found_now", "rule_needed"]
     },
     "public.outcome": {
       "name": "outcome",

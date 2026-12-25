@@ -1085,6 +1085,7 @@
       "waiting": "You can make this report final once {{name}} has commented, or without a comment from {{moment}} on.",
       "waitingWhy": "{{name}} has 7 days after sharing to read the report and to answer.",
       "noComment": "{{name}} hasn't commented. More than 7 days have passed since the report was shared, so you can make it final without a comment. It will say that there is none.",
+      "question": "{{name}} questions a number in these months. You can make this report final once that is answered.",
       "commented": "{{name}} has commented, so you can make this report final. Read the comments first: they are part of it."
     },
     "share": {
@@ -1124,6 +1125,59 @@
     },
     "madeBy": "Made by {{manager}} on {{date}}. {{firm}}.",
     "madeByNobody": "Made on {{date}} by a manager who no longer has an account. {{firm}}."
+  },
+  "questions": {
+    "title": "Questions from {{name}} about these numbers",
+    "about": "{{skill}}, {{months}}",
+    "answerBy": "Answer from {{name}}",
+    "answerByNobody": "Answer from a manager who no longer has an account",
+    "waiting": "Not answered yet. Until a manager answers, no report about these months can become final.",
+    "tooLong": "Use up to 1,000 characters.",
+    "ask": {
+      "title": "Question a number",
+      "what": "If a number looks wrong or needs explaining, ask about it. A manager has to answer before a report about these months can become final.",
+      "open": "Question a number",
+      "dialog": "Question a number of {{months}}",
+      "who": "All your managers can read your question, and one of them answers it. Groundwork doesn't send them a message, so tell them yourself if it is urgent.",
+      "skill": "Skill",
+      "text": "Your question",
+      "textAbout": "Say what you see differently or want explained. Leave out clients and other people.",
+      "stays": "You can't change or delete a question afterwards. A report about these months that becomes final has the question and the answer in it.",
+      "submit": "Ask",
+      "done": "Asked. Your managers can read your question now.",
+      "tooLate": "The report became final in the meantime, so your question wasn't asked. You can still ask about a month under “What my manager sees”. Your question was: “{{text}}”"
+    },
+    "reply": {
+      "title": "Waiting for your answer",
+      "why": "{{name}} questions a number. Until it is answered, no report about these months can become final.",
+      "open": "Answer",
+      "openNamed": "Answer the question about {{skill}}, {{months}}",
+      "who": "{{name}} and all their managers can read your answer.",
+      "text": "Your answer",
+      "once": "You can't change an answer afterwards. {{name}} can ask again.",
+      "submit": "Send the answer",
+      "done": "Answered. {{name}} can read it now."
+    }
+  },
+  "seenBy": {
+    "line": "{{name}}, on {{day}}",
+    "lineNobody": "A manager who no longer has an account, on {{day}}",
+    "more": "Show earlier days",
+    "how": "There is one line for each manager and day, however often they opened it. Days are in UTC. Your manager can't change this list and doesn't see it.",
+    "page": {
+      "title": "Who opened this page",
+      "nobody": "No manager has opened the page about you since Groundwork began to keep this list.",
+      "not": "Not in this list: the page about the whole team, the list of reports, and choosing the months for a new report. An opened report is on the page of that report."
+    },
+    "report": {
+      "title": "Who opened this report",
+      "nobody": "No manager has opened this report since Groundwork began to keep this list.",
+      "not": "Openings from before the report was shared with you are here too. Not in this list: the list of reports, and copies that were printed or saved."
+    },
+    "tell": {
+      "page": "{{name}} can see that you opened this page, and on which day.",
+      "report": "{{name}} can see that you opened this report, and on which day. For a draft, that is once it is shared."
+    }
   },
   "errorPage": {
     "title": "This page couldn't open"
@@ -1166,6 +1220,10 @@
     "report_not_a_draft": "This report was shared already, perhaps from another tab. You see the newest version now.",
     "report_final": "This report is final already, so nothing was changed. You see the newest version now.",
     "waiting_for_comment": "This report can't be made final yet: a comment was taken back, or the 7 days aren't over. You see the newest version now.",
+    "unanswered_question": "This report can't be made final yet: a question about one of its months has no answer. You see the newest version now.",
+    "already_asked": "You have asked about this skill in these months already, and it isn't answered yet.",
+    "already_answered": "This question was answered in the meantime, so your answer wasn't sent. You see the newest version now.",
+    "question_not_found": "This question isn't open to you any more. Reload the page.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
     "already_decided": "Another admin has decided about this in the meantime, and that counts. You find it under “Decided”.",

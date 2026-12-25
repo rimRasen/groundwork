@@ -25,7 +25,12 @@ export const readReport = (id: string): Promise<Report> =>
   answer(api.reports[":id"].$get({ param: { id } }));
 
 export const reportQuery = (id: string) =>
-  queryOptions({ queryKey: ["report", id], queryFn: () => readReport(id) });
+  queryOptions({
+    queryKey: ["report", id],
+    queryFn: () => readReport(id),
+    // The junior sees when a manager opened it (M7.7). A computer back online isn't that.
+    refetchOnReconnect: false,
+  });
 
 export const readReportAgain = (queryClient: QueryClient, id: string) =>
   Promise.all([
@@ -41,6 +46,7 @@ export const finalFrom = ({ sharedAt }: Report) =>
 /** The report isn't any more what the page shows, so that has to be read again. */
 const OUTDATED = [
   ...["report_not_a_draft", "report_final", "waiting_for_comment", "report_not_found"],
+  "unanswered_question",
 ];
 export const isOutdated = (error: unknown): error is ApiError =>
   error instanceof ApiError && OUTDATED.includes(error.code);

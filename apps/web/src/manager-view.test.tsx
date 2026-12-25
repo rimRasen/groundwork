@@ -127,6 +127,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     }));
     return Response.json({ examples });
   }
+  if (path === "/me/views") return Response.json({ views: [], next: null });
   if (path.startsWith("/me/shared-examples/") && method === "DELETE") {
     mine = mine.filter(({ id }) => !path.endsWith(id));
     return Response.json({ deleted: true });

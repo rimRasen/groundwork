@@ -260,9 +260,16 @@ export async function seed(tx: Tx) {
       })
       .returning(),
   );
-  await tx
-    .insert(s.viewLog)
-    .values({ ...mine, viewerId: people.manager, viewed: "report", reportId: report.id });
+  await tx.insert(s.viewLog).values([
+    { ...mine, viewerId: people.manager, viewed: "report", reportId: report.id },
+    { ...mine, viewerId: people.manager, viewed: "junior_page" },
+  ]);
+  await tx.insert(s.numberQuestions).values({
+    ...mine,
+    skillId: skill.id,
+    ...{ periodStart: "2026-12-01", periodEnd: "2026-12-31", text: "Why so many?" },
+    ...{ answer: "Let us look.", answeredBy: people.manager, answeredAt: new Date() },
+  });
 
   return {
     ...{

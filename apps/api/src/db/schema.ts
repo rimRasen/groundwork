@@ -829,7 +829,11 @@ export const readinessReports = pgTable(
   ],
 );
 
-/** Who looked at a junior's data (M7.7). No update or delete policy: rows can't be changed. */
+/**
+ * Who opened a junior's page or a report about them (M7.7). Only the junior reads it. Rows
+ * can't be changed or deleted: there is no policy for it, and migration `who_looked` takes
+ * the right away from the app's role.
+ */
 export const viewLog = pgTable(
   "view_log",
   {
@@ -841,15 +845,75 @@ export const viewLog = pgTable(
     reportId: uuid().references(() => readinessReports.id, { onDelete: "cascade" }),
     viewedAt: createdAt(),
   },
+  // Both ask `readiness_reports` as the person themselves: a junior learns that a draft was
+  // opened once they can read it, and a manager can only log a report they can read.
   (t) => [
     index().on(t.juniorId, t.viewedAt),
     read(
-      "junior_and_viewer_read",
-      sql`${isOwner} or (${inOrganization} and viewer_id = app_user_id())`,
+      "junior_reads",
+      sql`${isOwner} and (report_id is null
+        or exists (select 1 from readiness_reports r where r.id = report_id))`,
     ),
     pgPolicy("viewer_adds", {
       for: "insert",
-      withCheck: sql`${inOrganization} and viewer_id = app_user_id() and app_manages(junior_id)`,
+      withCheck: sql`${inOrganization} and viewer_id = app_user_id() and app_manages(junior_id)
+        and viewed_at = now() and (viewed = 'report') = (report_id is not null)
+        and (report_id is null or exists (select 1 from readiness_reports r
+          where r.id = report_id and r.junior_id = view_log.junior_id))`,
+    }),
+  ],
+);
+
+/**
+ * A junior's question about a skill's number in some months, and a manager's answer (M7.7).
+ * No report that covers one of these months becomes final before the answer (trigger
+ * `readiness_report_steps`). The app's role can write the answer, once, and nothing else.
+ */
+export const numberQuestions = pgTable(
+  "number_questions",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    skillId: uuid()
+      .notNull()
+      .references(() => skills.id),
+    /** Whole months, like a report's: one of the manager's page, or all of a report. */
+    periodStart: date().notNull(),
+    periodEnd: date().notNull(),
+    text: text().notNull(),
+    createdAt: createdAt(),
+    answer: text(),
+    answeredBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    answeredAt: at(),
+  },
+  (t) => [
+    index().on(t.juniorId),
+    /** Pressing twice asks once. */
+    uniqueIndex("one_open_question")
+      .on(t.juniorId, t.skillId, t.periodStart, t.periodEnd)
+      .where(sql`answered_at is null`),
+    check("question_has_months", sql`period_start <= period_end`),
+    check("question_has_text", sql`btrim(text) <> ''`),
+    check(
+      "answer_is_whole",
+      sql`(answer is null) = (answered_at is null) and (answer is null or btrim(answer) <> '')
+        and (answered_by is null or answer is not null)`,
+    ),
+    read(
+      "junior_and_manager_read",
+      sql`${isOwner} or (${inOrganization} and app_manages(junior_id))`,
+    ),
+    pgPolicy("junior_asks", {
+      for: "insert",
+      withCheck: sql`${isOwner} and app_role() = 'junior' and created_at = now()
+        and answer is null and answered_by is null and answered_at is null`,
+    }),
+    pgPolicy("managers_answer_once", {
+      for: "update",
+      using: sql`${inOrganization} and app_manages(junior_id) and answered_at is null`,
+      withCheck: sql`${inOrganization} and app_manages(junior_id) and answer is not null
+        and answered_by = app_user_id() and answered_at = now()`,
     }),
   ],
 );
@@ -918,4 +982,6 @@ export const NOT_WORK_TEXT = [
   "readiness_reports.content",
   "readiness_reports.junior_comment",
   "readiness_reports.comments",
+  "number_questions.text",
+  "number_questions.answer",
 ];

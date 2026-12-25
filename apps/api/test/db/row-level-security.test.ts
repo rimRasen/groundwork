@@ -31,7 +31,7 @@ const JUNIOR_ONLY: PgTable[] = [
   s.sharedExamples,
   s.missedProblems,
 ];
-const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports];
+const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports, s.numberQuestions];
 
 const visible = async (tx: Tx, f: Seeded, userId: string, tables: PgTable[]) => {
   const seen: Record<string, number> = {};
@@ -71,7 +71,9 @@ describe("a junior's own work", () => {
       const f = await seed(tx);
       await dispute(tx, f);
       expectAll(
-        await visible(tx, f, f.people.junior, [...JUNIOR_ONLY, s.skillSnapshots, s.viewLog]),
+        await visible(tx, f, f.people.junior, [
+          ...[...JUNIOR_ONLY, s.skillSnapshots, s.viewLog, s.numberQuestions],
+        ]),
         true,
       );
     }));
@@ -302,11 +304,15 @@ describe("what managers see", () => {
       const f = await seed(tx);
       const manager = { userId: f.people.manager, organizationId: f.org.id };
       const entry = { organizationId: f.org.id, juniorId: f.people.junior, viewed: "junior_page" };
-      await as(tx, manager, async () => {
-        await tx.insert(s.viewLog).values({ ...entry, viewerId: f.people.manager } as never);
-        expect((await tx.update(s.viewLog).set({ viewed: "report" }).returning()).length).toBe(0);
-        expect((await tx.delete(s.viewLog).returning()).length).toBe(0);
-      });
+      await as(tx, manager, () =>
+        tx.insert(s.viewLog).values({ ...entry, viewerId: f.people.manager } as never),
+      );
+      for (const change of [
+        (inner: Tx) => inner.update(s.viewLog).set({ viewed: "report" }),
+        (inner: Tx) => inner.delete(s.viewLog),
+      ]) {
+        expect(await refused(tx, manager, change)).toMatch(/permission denied/);
+      }
       expect(
         await refused(tx, manager, (inner) =>
           inner.insert(s.viewLog).values({ ...entry, viewerId: f.people.otherManager } as never),
