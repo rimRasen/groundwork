@@ -17,6 +17,7 @@ import {
   ruleVersions,
   workItemRevisions,
 } from "../db/schema.js";
+import { heldBack, stepsByRule } from "../fading/less-help.js";
 import { spottedRules } from "../self-review/self-review.js";
 import { type Level, nextLevel } from "./hints.js";
 
@@ -88,6 +89,7 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
     .where(eq(opportunities.checkId, check.checkId));
   const hasResult = new Set(results.map((result) => result.ruleId));
   const spotted = await spottedRules(tx, check.workItemId);
+  const steps = await stepsByRule(tx, check.workItemId);
 
   return rows.map(({ enabled, ...row }) => {
     const ofRule = found.filter((finding) => finding.ruleId === row.ruleId);
@@ -100,24 +102,29 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
         .sort(byPlace)
         .map((place) => ({ ...place, location: place.location as Location }));
     const places = placesIn(newest);
-    return {
-      ...row,
-      level: row.level as Level,
+    const about = {
       messages: messages.filter((message) => message.threadId === row.id),
-      places,
-      /** Where the check before that one found it. Empty if it was the first. */
-      placesBefore: placesIn(earlier),
       /** Of the one finding that was disputed, which may be from an earlier check. */
       dispute: ofRule.find((finding) => finding.dispute)?.dispute ?? null,
       unsure: places.every((place) => place.kind === "question"),
+      /** The junior had marked it before the first check. */
+      spotted: spotted.has(row.ruleId),
+    };
+    return {
+      ...row,
+      ...about,
+      level: row.level as Level,
+      places,
+      /** Where the check before that one found it. Empty if it was the first. */
+      placesBefore: placesIn(earlier),
       /** The check found the problem. */
       found: places[0]?.checkId === check.checkId,
       /** The rule was switched off, so the check didn't look at it. */
       isOff: !enabled && !hasResult.has(row.ruleId),
       /** The check has no result for the rule, and may still get one. */
       pending: !hasResult.has(row.ruleId) && check.status !== "done",
-      /** The junior had marked it before the first check. */
-      spotted: spotted.has(row.ruleId),
+      /** The junior doesn't get to know of it, or only that it is there (M6.7). */
+      heldBack: heldBack({ ...row, ...about }, steps.get(row.ruleId)),
     };
   });
 }

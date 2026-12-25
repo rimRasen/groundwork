@@ -14,6 +14,12 @@ export const lastingQuery = queryOptions({
   queryFn: () => answer(api.me.lasting.$get()),
 });
 
+/** Where new work gives less help (M6.7). The junior's alone too. */
+export const lessHelpQuery = queryOptions({
+  queryKey: ["less-help"],
+  queryFn: () => answer(api.me["less-help"].$get()),
+});
+
 /** Whether there is any month to draw. */
 export const hasMonths = ({ months }: Estimate) => months.some(({ rate }) => rate !== null);
 

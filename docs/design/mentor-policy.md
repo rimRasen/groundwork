@@ -57,7 +57,7 @@ Not a leak: naming the place, the reader, a possible effect, or the section. "Wh
 - **Only on "Check my work" and on submit.** Never while typing.
 - **One conversation per rule**, even if the problem is in several places. All places are highlighted together. Bad: three conversations about three abbreviations.
 - **At most three open conversations at once**, the most severe first, then what the junior didn't spot themselves before the first check (M5.8), then in the order of the text. The others wait, and the junior sees how many. Bad: eleven red marks on a first email.
-- **Highlights show for all findings** from the start. Only the conversations are limited.
+- **Highlights show for all findings** from the start. Only the conversations are limited. The exception is help that fades (M6.7, [fading.md](fading.md)): in a skill the junior is reliable at, a problem that isn't critical is only counted, or not mentioned until submit, unless they ask to see everything.
 - **After a change**, the next check decides. Fixed: "That works now." and the conversation closes. Not fixed: the same level again, once, and then the junior can take the next step.
 
 ## One question, then help
