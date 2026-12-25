@@ -139,5 +139,10 @@ pg-boss keeps its tables in the schema `pgboss`. The migrate step creates and up
 ## Signing in (M3.1)
 `sessions`, `accounts` (password hashes) and `verifications` belong to a person, not an organization, so they have no `organization_id`. Only the sign-in connection can read them. An ordinary query, whoever runs it, sees no rows. That connection can also read `users`, `members` and `organizations`, to find out who signed in and with which role.
 
+**`accounts.own_password_at`** (D-031) says when the person chose their password. Empty means that an admin set it, and until the person chooses their own the API refuses everything else.
+- Changing the password sets it in the same `UPDATE`. An admin's new first password empties it and deletes the person's `sessions` in one transaction, which acts as the sign-in connection for these two statements only.
+- People from before the column stay empty, so they choose at their next request.
+- Demo and simulated people count as having chosen, because their password is public on purpose. `pnpm demo` and `pnpm seed people` also mark those who were there before, in both firms, by their exact addresses and only while the demo password still fits. The simulated history isn't written again for this.
+
 ## Not here yet
 - Uploaded files: not kept (M3.6). An uploaded workpaper is stored as its parsed content in the revision, so there is no second copy of the text to delete. Reviewers: M16 (D-021).

@@ -7,6 +7,7 @@ import { AddPerson } from "@/components/people/add-person";
 import { DeletePerson } from "@/components/people/delete-person";
 import { Managers } from "@/components/people/managers";
 import { peopleQuery } from "@/components/people/people";
+import { ResetPassword } from "@/components/people/reset-password";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -99,7 +100,10 @@ function PeoplePage() {
                   {person.id === me.user.id ? (
                     <span className="text-muted-foreground">{t("people.you")}</span>
                   ) : (
-                    <DeletePerson person={person} onDone={onDone} />
+                    <div className="flex gap-2">
+                      <ResetPassword person={person} onDone={onDone} />
+                      <DeletePerson person={person} onDone={onDone} />
+                    </div>
                   )}
                 </TableCell>
               </TableRow>

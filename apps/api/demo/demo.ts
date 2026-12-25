@@ -9,6 +9,7 @@ import { existsSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { acceptDemoPasswords } from "../scripts/demo-people.js";
 import { ConfigError } from "../src/config.js";
 import { createDatabase } from "../src/db/client.js";
 import { runMigrations } from "../src/db/migrate.js";
@@ -83,6 +84,7 @@ async function main() {
         ...{ say, sleep, isPortTaken, isDockerRunning },
         probe: () => probeDatabase(ownerUrl, appUrl),
         migrate: () => runMigrations(ownerUrl, appUrl),
+        acceptPasswords: () => acceptDemoPasswords(owner.db),
         hasFirm: () => hasFirm(owner.db),
         seedFirm: () => seed("firm"),
         sampleEmail: () => sampleEmailState(owner.db),

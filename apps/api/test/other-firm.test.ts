@@ -175,8 +175,10 @@ type Call = {
   /** The whole firm may use what is named here, so only another firm is refused. */
   firmWide?: true;
 };
-/** Holds nobody's data, or is about signing in (people.test.ts). */
-const OPEN = ["GET /health", "POST /auth/sign-in/email", "POST /auth/sign-out"];
+/** Holds nobody's data, or is about signing in (people.test.ts, own-password.test.ts). */
+const OPEN = [
+  ...["GET /health", "POST /auth/sign-in/email", "POST /auth/sign-out", "POST /me/password"],
+];
 
 /** Calls that name somebody else's things. */
 const naming = (x: Ids): Record<string, Call[]> => {
@@ -237,6 +239,9 @@ const naming = (x: Ids): Record<string, Call[]> => {
       ...{ enabled: false, version: 1 },
     }),
     "DELETE /admin/users/:id": admin(`/admin/users/${x.junior}`),
+    "PUT /admin/users/:id/password": admin(`/admin/users/${x.junior}/password`, {
+      password: "correct-horse-battery",
+    }),
     "POST /admin/assignments": admin(
       "/admin/assignments",
       { managerId: x.manager, juniorId: x.junior },

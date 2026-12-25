@@ -238,6 +238,9 @@ export const accounts = pgTable(
     scope: text(),
     /** The password hash. */
     password: text(),
+    /** When the person chose this password themselves (D-031). Empty: an admin set it, so
+     * until they choose their own the API answers nothing else. */
+    ownPasswordAt: at(),
     createdAt: createdAt(),
     updatedAt: createdAt(),
   },

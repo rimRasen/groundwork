@@ -20,6 +20,8 @@ export type Steps = {
   isDockerRunning: () => Promise<boolean>;
   sleep: (ms: number) => Promise<unknown>;
   migrate: () => Promise<void>;
+  /** For firms from before people chose their own password. Returns for how many people. */
+  acceptPasswords: () => Promise<number>;
   hasFirm: () => Promise<boolean>;
   seedFirm: () => Promise<void>;
   sampleEmail: () => Promise<SampleEmail>;
@@ -42,6 +44,9 @@ export async function prepare(steps: Steps, plan: Plan): Promise<{ hasSampleEmai
 
   say("Database: applying migrations.");
   await steps.migrate();
+  if ((await steps.acceptPasswords()) > 0) {
+    say("Demo people: they keep the demo password and need not choose their own.");
+  }
 
   if (await steps.hasFirm()) {
     say("Demo firm: already there, left as it is. `pnpm seed firm` adds what is new in data/firm.");

@@ -15,7 +15,7 @@ Part of [responsible-use.md](../responsible-use.md). Each claim was compared wit
 | Ending an assignment ends access | `endAssignment` in `src/people/people.ts`; `manager-visibility.test.ts` |
 | A draft report is hidden from the junior, a deleted one leaves a line | `readinessReports` in `src/db/schema.ts`, `drizzle/0014_report_rules.sql`; `readiness-reports.test.ts` |
 | Practice is the junior's only | `draftReviews` in `src/db/schema.ts`; `db/row-level-security.test.ts` |
-| An admin sets the password, and nobody can change it | `insertPerson` in `src/people/people.ts`; `src/app.ts` opens only sign-in and sign-out |
+| People choose their own password before anything else opens; an admin can set a new first one | `signedIn` in `src/http.ts`, `setFirstPassword` in `src/people/people.ts`; `own-password.test.ts` (added and run with D-031) |
 
 ## What the AI sees
 

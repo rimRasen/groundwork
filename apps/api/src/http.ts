@@ -3,17 +3,35 @@ import type { MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { validator } from "hono/validator";
 import type { z } from "zod";
-import type { Auth, Person } from "./auth/auth.js";
+import type { Auth, SignedInPerson } from "./auth/auth.js";
 import type { Role } from "./db/schema.js";
 import { AppError } from "./errors.js";
 
-export type SignedIn = { Variables: { person: Person } };
+export type SignedIn = { Variables: { person: SignedInPerson } };
 
-/** Lets only signed-in people through, and only these roles when any are named. */
+async function whoAsks(auth: Auth, headers: Headers): Promise<SignedInPerson> {
+  const person = await auth.whoIs(headers);
+  if (!person) throw new AppError("not_signed_in", 401);
+  return person;
+}
+
+/** For the few routes that also answer somebody who has yet to choose a password (D-031). */
+export function signedInAtAll(auth: Auth): MiddlewareHandler<SignedIn> {
+  return async (c, next) => {
+    c.set("person", await whoAsks(auth, c.req.raw.headers));
+    await next();
+  };
+}
+
+/**
+ * Lets only signed-in people through who chose their own password, and only these roles when
+ * any are named.
+ */
 export function signedIn(auth: Auth, ...roles: Role[]): MiddlewareHandler<SignedIn> {
   return async (c, next) => {
-    const person = await auth.whoIs(c.req.raw.headers);
-    if (!person) throw new AppError("not_signed_in", 401);
+    const person = await whoAsks(auth, c.req.raw.headers);
+    // Whoever set the password knows it, so this may not be the person at all.
+    if (person.mustChoosePassword) throw new AppError("password_change_required", 403);
     if (roles.length > 0 && !roles.includes(person.role)) throw new AppError("forbidden", 403);
     c.set("person", person);
     await next();

@@ -81,7 +81,7 @@ test("an admin adds a junior, assigns and removes a manager, and deletes the jun
   await page.getByRole("button", { name: "Add a person" }).click();
   await page.getByLabel("Name").fill(name);
   await page.getByLabel("Email").fill(`${name.replaceAll(" ", ".")}@quillmont.example`);
-  await page.getByLabel("First password").fill(DEMO_PASSWORD);
+  await page.getByRole("dialog").getByLabel("First password").fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText(`${name} was added.`)).toBeFocused();
 

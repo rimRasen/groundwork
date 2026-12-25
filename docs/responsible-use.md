@@ -11,7 +11,7 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 
 - No model writes anything for a manager. But one judges some rules, which count in the numbers once they are scored.
 - The manager side would, in my reading, be **high-risk AI** in the EU. The coaching alone probably not.
-- **It isn't ready for real people.** The biggest gap: an admin knows every person's first password, which nobody can change.
+- **It isn't ready for real people.** The biggest gap: nothing records what an admin opens, or that they set a new first password for somebody.
 
 ## Who sees what
 
@@ -26,7 +26,7 @@ What Groundwork does with people's data, who decides, what is kept, and how that
 
 Limits of this table:
 - Whoever runs the server and its database can read everything.
-- The admin who adds a person sets their password, and there is no page to change it. That admin could sign in as them.
+- People choose their own password at the first sign-in (D-031), and an admin doesn't know it. But an admin can set a new first password and sign in with it as that person. The person notices, because their own password no longer works; Groundwork doesn't record it.
 - Managers see counts, never which mistake. Below 5 checks they get only the number of checks, and no total from which the rest follows. A label or a corrected month can still hint at it.
 
 ## What the AI sees
@@ -119,7 +119,7 @@ Annex III point 4(b) lists AI meant "to monitor and evaluate the performance and
 
 1. Use the paid service, sign the provider's data processing terms, and check transfers. Check that client contracts allow it.
 2. Show juniors the whole notice before first use. The app names only the provider.
-3. Let people set their own password. Log what admins open.
+3. Log what admins open, and when they set a new first password.
 4. Do an impact assessment, choose a legal basis, and involve employee representatives.
 5. Set limits for numbers, reports, sessions and logs. Build an export.
 6. Record which model judged what, and measure its errors, also between groups (such as second-language writers).

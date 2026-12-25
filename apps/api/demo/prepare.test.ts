@@ -17,6 +17,7 @@ function fake(changes: Partial<Steps> = {}, probes: Probe[] = []) {
     isDockerRunning: async () => true,
     sleep: async () => {},
     migrate: step("migrate"),
+    acceptPasswords: async () => 0,
     hasFirm: async () => false,
     seedFirm: step("firm"),
     sampleEmail: async () => "used",
@@ -48,6 +49,14 @@ describe("preparing the demo", () => {
     expect(text()).toContain("Prepared email: already there.");
     expect(text()).toContain("Simulated firm: already there, left as it is.");
     expect(text()).toContain("--rebuild-history");
+  });
+
+  it("lets people from before keep the demo password, without writing anything again", async () => {
+    const { steps, done, text } = fake(complete);
+    const acceptPasswords = async () => done.push("passwords");
+    await prepare({ ...steps, acceptPasswords }, PLAN);
+    expect(done).toEqual(["migrate", "passwords"]);
+    expect(text()).toContain("Demo people: they keep the demo password");
   });
 
   it("adds the prepared email again once somebody used it", async () => {
