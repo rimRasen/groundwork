@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { lastFinishedMonth, parsePlaybookYaml, type Rule } from "@groundwork/core";
 import { eq, getTableColumns, getTableName, inArray, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
@@ -156,6 +156,8 @@ beforeAll(async () => {
   theirs = await setUpWork();
   for (const [name, id] of Object.entries(theirs)) if (!id) throw new Error(`no ${name}`);
 }, 60_000);
+/** Each test calls most of the routes, one after the other. */
+vi.setConfig({ testTimeout: 60_000 });
 afterAll(async () => {
   await firm.tearDown();
   await strangers.tearDown();

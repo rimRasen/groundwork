@@ -66,10 +66,11 @@ export const query = <T>(schema: z.ZodType<T>) =>
 export const form = <T>(schema: z.ZodType<T>) => validator("form", (value) => check(schema, value));
 
 /** Refuses a large request before it is read into memory. */
-export const maxSize = (bytes: number, code = "file_too_large") =>
+export const maxSize = (bytes: number) =>
   bodyLimit({
     maxSize: bytes,
-    onError: () => {
-      throw new AppError(code, 413);
+    onError: (c) => {
+      const isUpload = c.req.header("content-type")?.startsWith("multipart/form-data");
+      throw new AppError(isUpload ? "file_too_large" : "request_too_large", 413);
     },
   });

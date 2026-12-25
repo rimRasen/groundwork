@@ -50,7 +50,7 @@ export function createApp(deps: AppDeps) {
   const app = new Hono<SignedIn>();
   app.use(answerHeaders);
   app.use(fromOurPages(deps.webOrigin));
-  app.use(maxSize(MAX_REQUEST_BYTES, "request_too_large"));
+  app.use(maxSize(MAX_REQUEST_BYTES));
   const routes = app
     .get("/health", async (c) => {
       if (await deps.checkDatabase()) {

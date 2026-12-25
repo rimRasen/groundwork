@@ -45,7 +45,7 @@ The endpoints are in these parts. The rules below apply to all of them.
 | 403 | `forbidden` | signed in with the wrong role |
 | 403 | `wrong_origin` | a change asked for by a page of another site or port |
 | 404 | `not_found` | no such path |
-| 413 | `request_too_large` | more than 3 MB |
+| 413 | `request_too_large` | more than 3 MB; `file_too_large` for an upload |
 | 422 | `invalid_input` | wrong input; `fields` names it by its path, and is empty when the body isn't readable JSON or form data |
 | 500 | `internal_error` | our fault |
 
