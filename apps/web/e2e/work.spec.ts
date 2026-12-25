@@ -13,7 +13,7 @@ async function signIn(page: Page, who = "omar") {
 }
 async function startEmail(page: Page, engagement = "TWB-FY26 · Tidewater Bakeries Ltd") {
   await page.getByRole("button", { name: "Write an email" }).click();
-  await page.getByLabel("Engagement").selectOption(engagement);
+  await page.getByRole("dialog").getByLabel("Engagement").selectOption(engagement);
   await page.getByRole("button", { name: "Start writing" }).click();
   await expect(page.getByLabel("Message")).toBeVisible();
 }
@@ -43,7 +43,10 @@ test("a junior writes an email and uploads a workpaper, reloads, and both are st
 
   await page.getByRole("link", { name: "Back to my work" }).click();
   await page.getByRole("button", { name: "Upload a workpaper" }).click();
-  await page.getByLabel("Engagement").selectOption("TWB-FY26 · Tidewater Bakeries Ltd");
+  await page
+    .getByRole("dialog")
+    .getByLabel("Engagement")
+    .selectOption("TWB-FY26 · Tidewater Bakeries Ltd");
   await page.getByLabel(/^File/).setInputFiles({
     name: "notes.xlsx",
     mimeType: "application/octet-stream",
