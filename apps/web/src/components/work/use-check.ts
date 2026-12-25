@@ -66,7 +66,7 @@ type Options = {
   item: { id: string; state: ItemState; revision: number };
   /** Saves what isn't saved, and makes sure that the stored work is the one on the page.
    * Throws if that didn't work: then nothing is checked. */
-  prepare: () => Promise<Prepared>;
+  prepare: (action: "check" | "submit") => Promise<Prepared>;
   /** The answer is here, and will be on the page in a moment. */
   onAnswer?: (checkId: string) => void;
   /** After the answer: the work has another state now. */
@@ -113,7 +113,7 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
 
   /** The first check takes along what the junior marked, whichever button starts it. */
   async function send(action: "check" | "submit", instead?: Instead, evenIfHeldBack = false) {
-    const { updatedAt, marks } = await prepare();
+    const { updatedAt, marks } = await prepare(action);
     const looksClean = instead === "clean";
     const hasLooked = isFirst && instead !== "skip" && (looksClean || marks.length > 0);
     const selfReview = { updatedAt, looksClean, marks: looksClean ? [] : marks };

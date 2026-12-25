@@ -194,28 +194,39 @@ export function isSameReference(now: string, uploaded: string) {
   return !a || !b || a === b;
 }
 
+export type ReplaceOptions = {
+  evenIfOtherReference?: boolean | undefined;
+  updatedAt?: string | undefined;
+};
+
 /**
  * Uploading the file again: a new revision once the last one was checked. A sheet with another
  * reference is probably another workpaper, so it is refused unless `evenIfOtherReference` says
- * that the junior means it.
+ * that the junior means it. With `updatedAt`, the version this one follows on (M3.9), nothing
+ * that was changed elsewhere is overwritten. The same sheet again overwrites nothing: it can be
+ * one whose answer got lost.
  */
 export function replaceWorkpaper(
   db: Database,
   junior: Person,
   id: string,
   content: WorkpaperContent,
-  { evenIfOtherReference = false }: { evenIfOtherReference?: boolean | undefined } = {},
+  { evenIfOtherReference = false, updatedAt }: ReplaceOptions = {},
 ) {
   return asPerson(db, junior, async (tx) => {
     const item = await lockDraft(tx, id);
     if (item.type !== "workpaper") throw new AppError("not_a_workpaper", 409);
     const stored = (await currentRevision(tx, id)).content as WorkpaperContent;
+    const isNewest = !updatedAt || item.updatedAt.getTime() === Date.parse(updatedAt);
+    if (!isNewest && !isDeepStrictEqual(stored, content)) {
+      throw new AppError("changed_elsewhere", 409);
+    }
     const references = { now: stored.header.reference, uploaded: content.header.reference };
     if (!evenIfOtherReference && !isSameReference(references.now, references.uploaded)) {
       throw new AppError("other_reference", 409, undefined, { references });
     }
-    await touch(tx, id);
-    return { revision: await saveContent(tx, item, content) };
+    const version = await touch(tx, id);
+    return { revision: await saveContent(tx, item, content), updatedAt: version };
   });
 }
 

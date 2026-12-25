@@ -596,6 +596,33 @@
       "done": "This is the new version.",
       "anyway": "Replace it anyway"
     },
+    "follow": {
+      "offer": "Follow this file: take each version I save",
+      "about": "You then choose the file once. Groundwork reads this one file each time you save it, while its page is open here. It never changes the file, and it stops when you close this tab or sign out.",
+      "on": "Groundwork follows {{name}} and reads it each time you save it. Last version taken: {{when}}.",
+      "readOnly": "Read-only: change it in your spreadsheet and save it. Nothing is checked until you press “Check my work”.",
+      "stop": "Stop following",
+      "take": "Take the new version",
+      "trouble": {
+        "waits": "You saved a newer version. It comes in as soon as you have finished what you are doing here.",
+        "marks": "You saved a newer version. If you take it, the marks you made go away, because they belong to the version you see here.",
+        "missing": "The file isn't there any more. Was it moved, renamed or deleted? The version you see here stays. If the file comes back, Groundwork goes on.",
+        "unreadable": "The file can't be read at the moment. Another program may be using it. The version you see here stays, and Groundwork keeps trying.",
+        "unreachable": "Groundwork isn't answering, so your last save isn't here yet. The page keeps trying.",
+        "refused": "Your last save wasn't taken: {{reason}} The version you see here stays. Save the file again when it is fixed.",
+        "other": "The file now says {{uploaded}}, but this work is {{now}}, so nothing was replaced. Is it another workpaper? Then stop following, and upload it under “My work”."
+      },
+      "reasons": {
+        "file_too_large": "The file is larger than 2 MB.",
+        "not_an_xlsx_file": "Groundwork can't read it as an Excel file (.xlsx)."
+      },
+      "ended": {
+        "stopped": "Groundwork doesn't follow {{name}} any more.",
+        "locked": "Groundwork doesn't follow {{name}} any more, because this work can't be changed now.",
+        "elsewhere": "This work was changed somewhere else, for example in another tab. So Groundwork doesn't follow {{name}} any more, and has replaced nothing. If your file is the right one, upload it again.",
+        "notAllowed": "Your browser doesn't let Groundwork read {{name}} any more. To go on, upload the file again."
+      }
+    },
     "file": {
       "label": "File (.xlsx, up to 2 MB)",
       "template": "Download the empty workpaper template",
@@ -687,7 +714,8 @@
     },
     "sentTo": {
       "check": "When you check or submit this, an AI service of {{company}} reads the whole text, with the names and amounts in it.",
-      "mentor": "What you write here goes to an AI service of {{company}}, with this conversation and the words in your work that it is about."
+      "mentor": "What you write here goes to an AI service of {{company}}, with this conversation and the words in your work that it is about.",
+      "follow": "Each version goes to Groundwork, like an upload. An AI service of {{company}} reads it only when you check or submit."
     },
     "submit": {
       "title": {
@@ -1566,6 +1594,8 @@
     "checked_work_stays": "This was checked in the meantime, so it can't be deleted any more. Reload the page to see the result.",
     "already_submitted": "This was submitted, so it can't be changed any more.",
     "not_saved": "Your latest changes aren't saved, so nothing was checked or submitted.",
+    "newest_save_missing": "Your last save isn't here, so nothing was checked or submitted. The line about your file says why. To go on with the version you see here, stop following the file.",
+    "newer_save_waits": "You saved a newer version of your file, so nothing was submitted. Close this window to let it in, look at it here, then submit.",
     "changed_elsewhere": "This was changed somewhere else, so nothing was checked or submitted. You see the newest version now. Look at it, then try again.",
     "work_item_closed": "This is closed, so it can't be changed any more.",
     "thread_not_found": "This conversation has changed in the meantime. You see the newest version now.",

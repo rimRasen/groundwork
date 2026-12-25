@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SAVE_AFTER_MS } from "./components/work/autosave";
+import { followedFiles, LOOK_EVERY_MS } from "./components/work/follow-file";
 import { ASK_AGAIN_MS, type CheckView, type Finding } from "./components/work/use-check";
 import type { EmailContent, ItemState, WorkpaperContent } from "./components/work/work-items";
 import { createApp } from "./router";
@@ -61,6 +62,8 @@ let items: Item[];
 let instead: Record<string, () => Response>;
 let requests: string[];
 let lastForm: FormData | undefined;
+/** Every upload, also one that was refused. */
+let forms: FormData[];
 /** The newest check, and what the next one will be. */
 let checked: CheckView | undefined;
 let nextCheck: CheckView;
@@ -114,6 +117,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const path = String(input).replace(/^\/api/, "");
   const method = init?.method ?? "GET";
   requests.push(`${method} ${path}`);
+  if (init?.body instanceof FormData) forms.push(init.body);
   const other = instead[`${method} ${path}`];
   if (other) return other();
   if (path === "/auth/sign-in/email") signedIn = true;
@@ -211,6 +215,7 @@ beforeEach(() => {
   instead = {};
   requests = [];
   lastForm = undefined;
+  forms = [];
   checked = undefined;
   nextCheck = checkOf([]);
   sessionStorage.clear();
@@ -724,6 +729,227 @@ describe("a new version with another reference", () => {
     expect(await button("Upload")).toBeDisabled();
     await user.click(await button("Cancel"));
     expect(requests.filter((one) => one === PUT)).toHaveLength(2);
+  });
+});
+
+describe("following the file of a workpaper", () => {
+  const PUT = "PUT /work-items/paper/workpaper";
+  const whole = (text: string) => `PK\x03\x04${text}PK\x05\x06${"\0".repeat(18)}`;
+  let saved: File;
+  let clock = 0;
+  const save = (text: string) => {
+    saved = new File([whole(text)], "c2.xlsx", { lastModified: ++clock });
+  };
+  const line = () => screen.findByText(/^Groundwork follows c2\.xlsx/);
+  const puts = () => requests.filter((one) => one === PUT).length;
+  /** The next version that the pretend API stores. */
+  const arrives = (title: string, part: Partial<Item> = {}) => {
+    instead[PUT] = () => {
+      const updatedAt = later(items[0]?.updatedAt ?? "");
+      const content = { ...sheet, header: { ...sheet.header, title } };
+      items = [paper({ content, updatedAt, ...part })];
+      return json({ revision: items[0]?.revision, updatedAt });
+    };
+  };
+  const look = () => wait(LOOK_EVERY_MS);
+
+  /** Uploads a version from a file that was dropped on the field, and follows it. */
+  async function follow(part: Partial<Item> = {}) {
+    items = [paper(part)];
+    save("one");
+    const opened = open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    await user.click(await screen.findByLabelText(/^Follow this file/));
+    const field = screen.getByLabelText(/^File/);
+    const handle = { kind: "file", name: "c2.xlsx", getFile: async () => saved };
+    fireEvent.drop(field, {
+      dataTransfer: { items: [{ getAsFileSystemHandle: async () => handle }] },
+    });
+    await act(async () => fireEvent.change(field, { target: { files: [saved] } }));
+    arrives("Bank", part);
+    await user.click(await button("Upload"));
+    await line();
+    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    expect(puts()).toBe(1);
+    return opened;
+  }
+  beforeEach(() => vi.stubGlobal("showOpenFilePicker", vi.fn()));
+  afterEach(() => followedFiles.forgetAll());
+
+  it("is offered only where the browser can do it", async () => {
+    vi.stubGlobal("showOpenFilePicker", undefined);
+    items = [paper()];
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    await screen.findByLabelText(/^File/);
+    expect(screen.queryByText(/[Ff]ollow/)).toBeNull();
+  });
+
+  it("isn't done unless the junior asks for it", async () => {
+    items = [paper()];
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    expect(await screen.findByLabelText(/^Follow this file/)).not.toBeChecked();
+    await user.upload(screen.getByLabelText(/^File/), new File(["x"], "c2.xlsx"));
+    await user.click(await button("Upload"));
+    await screen.findByText("This is the new version.");
+    expect(screen.queryByText(/[Ff]ollow/)).toBeNull();
+    expect(window).toHaveProperty("showOpenFilePicker");
+    expect(
+      vi.mocked((window as never as { showOpenFilePicker: () => void }).showOpenFilePicker),
+    ).not.toHaveBeenCalled();
+  });
+
+  it("says where the text goes, as everywhere else", async () => {
+    instead["GET /me"] = () =>
+      json({
+        ...{ user: { id: "jo", name: "Jo", email: "jo@firm.test" }, role: "junior" },
+        ...{ organization: { id: "firm", name: "Firm" }, textGoesTo: ["Google"] },
+      });
+    items = [paper()];
+    open("/work/paper");
+    await user.click(await button("Upload a new version"));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.queryByText(/AI service/)).toBeNull();
+    await user.click(dialog.getByLabelText(/^Follow this file/));
+    expect(dialog.getByText(/AI service of Google reads it only when you check/)).toBeVisible();
+  });
+
+  it("shows each save, says when it came, and checks nothing", async () => {
+    await follow();
+    expect(await line()).toHaveTextContent(/Last version taken: Today, 10:0\d\.$/);
+    expect(screen.getByText(/^Read-only: .* save it\. Nothing is checked until/)).toBeVisible();
+    arrives("Bank, fixed");
+    save("two");
+    await look();
+    await heading("C-2 Bank, fixed");
+    expect(puts()).toBe(2);
+    // The version that the upload made: this one follows on it.
+    expect(forms[1]?.get("updatedAt")).toBe(new Date(2026, 11, 8, 9, 14, 0, 1).toISOString());
+    expect(requests.some((one) => /POST .*(check|submit)/.test(one))).toBe(false);
+  });
+
+  it("keeps half a reply, and waits while it is being typed", async () => {
+    const thread = {
+      ...{ id: "thread", state: "open", level: 0, nextLevel: 1, kind: "problem", outcome: null },
+      ...{ messages: [], places: [], section: null, rule: null, dispute: null, pending: false },
+      ...{ heldBack: null, exampleFirst: false },
+    } as unknown as CheckView["threads"][number];
+    checked = checkOf([finding({ location: "workpaper", span: null })], { threads: [thread] });
+    await follow({ state: "checked" });
+    const reply = await screen.findByLabelText("Your reply");
+    await user.type(reply, "Because the");
+    arrives("Bank, fixed", { state: "draft", revision: 2 });
+    save("two");
+    await look();
+    expect(await screen.findByText(/^You saved a newer version\. It comes in/)).toBeVisible();
+    expect(puts()).toBe(1);
+    act(() => reply.blur());
+    await look();
+    await heading("C-2 Bank, fixed");
+    expect(screen.getByLabelText("Your reply")).toHaveValue("Because the");
+  });
+
+  it("waits while a dialog is open, and submits nothing the junior hasn't seen", async () => {
+    await follow();
+    await user.click(await button("Submit"));
+    const dialog = await screen.findByRole("dialog");
+    arrives("Bank, fixed");
+    save("two");
+    await look();
+    expect(puts()).toBe(1);
+    await user.click(within(dialog).getByRole("button", { name: "Submit" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      /Close this window to let it in/,
+    );
+    expect(requests).not.toContain("POST /work-items/paper/submit");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    await look();
+    await heading("C-2 Bank, fixed");
+  });
+
+  it("checks the newest save, not the one before", async () => {
+    await follow();
+    arrives("Bank, fixed");
+    save("two");
+    await user.click(await button("Check my work"));
+    await heading("C-2 Bank, fixed");
+    await waitFor(() => expect(requests).toContain("POST /work-items/paper/check"));
+    expect(requests.indexOf("POST /work-items/paper/check")).toBeGreaterThan(
+      requests.lastIndexOf(PUT),
+    );
+  });
+
+  it("says in one line what is wrong with a save, and what stays", async () => {
+    await follow();
+    instead[PUT] = refuse(422, "not_the_template", {
+      issues: [{ cell: "C10", problem: "number_expected" }],
+    });
+    save("broken");
+    await look();
+    expect(
+      await screen.findByText(/^Your last save wasn't taken: C10 should be a number\. The version/),
+    ).toBeVisible();
+    await user.click(await button("Check my work"));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/Your last save isn't here/);
+    expect(requests).not.toContain("POST /work-items/paper/check");
+    await user.click(await button("Stop following"));
+    expect(screen.getByText("Groundwork doesn't follow c2.xlsx any more.")).toBeVisible();
+    await user.click(await button("Check my work"));
+    await waitFor(() => expect(requests).toContain("POST /work-items/paper/check"));
+  });
+
+  it("asks before a sheet with another reference replaces this one", async () => {
+    await follow();
+    instead[PUT] = refuse(409, "other_reference", { references: { now: "C-2", uploaded: "E-1" } });
+    save("other");
+    await look();
+    expect(await screen.findByText(/^The file now says E-1, but this work is C-2/)).toBeVisible();
+    arrives("Payables");
+    await user.click(await button("Replace it anyway"));
+    await heading("C-2 Payables");
+    expect(forms.map((form) => form.get("evenIfOtherReference"))).toEqual([null, null, "true"]);
+  });
+
+  it("stops when the work was changed elsewhere, and shows what is stored", async () => {
+    await follow();
+    instead[PUT] = refuse(409, "changed_elsewhere");
+    const updatedAt = new Date(2026, 11, 8, 11).toISOString();
+    items = [
+      paper({ updatedAt, content: { ...sheet, header: { ...sheet.header, title: "Other" } } }),
+    ];
+    save("two");
+    await look();
+    await heading("C-2 Other");
+    expect(screen.getByText(/changed somewhere else, for example in another tab/)).toBeVisible();
+    save("three");
+    await look();
+    expect(puts()).toBe(2);
+  });
+
+  it("goes on after a visit to another page, and ends with signing out", async () => {
+    const { router } = await follow();
+    await act(() => router.navigate({ to: "/work" }));
+    save("two");
+    await look();
+    expect(puts()).toBe(1);
+    arrives("Bank, fixed");
+    await act(() => router.navigate({ to: "/work/$id", params: { id: "paper" } }));
+    await heading("C-2 Bank, fixed");
+    expect(await line()).toBeVisible();
+    await user.click(await button("Sign out"));
+    await button("Sign in");
+    expect(followedFiles.get(followedFiles.key("jo", "paper"))).toBeUndefined();
+  });
+
+  it("ends when the work is submitted", async () => {
+    await follow();
+    await user.click(await button("Submit"));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Submit" }));
+    expect(
+      await screen.findByText(/any more, because this work can't be changed now/),
+    ).toBeVisible();
   });
 });
 

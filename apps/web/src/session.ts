@@ -6,6 +6,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 import type { InferResponseType } from "hono/client";
 import { API_BASE_URL, ApiError, answer, api } from "./api";
+import { followedFiles } from "./components/work/follow-file";
 
 export type Person = InferResponseType<typeof api.me.$get>;
 export type Role = Person["role"];
@@ -103,4 +104,5 @@ export async function signIn(credentials: { email: string; password: string }) {
 export async function signOut() {
   const res = await post("/auth/sign-out", {});
   if (!res.ok) throw new ApiError("sign_out_failed");
+  followedFiles.forgetAll();
 }

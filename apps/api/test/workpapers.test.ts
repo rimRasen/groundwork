@@ -39,7 +39,13 @@ const send = (id: string, fields: Record<string, string | Buffer>, who: Who = "j
 /** With the junior's word that another reference is meant: the labelled files all differ. */
 const replace = (id: string, name: string, who: Who = "junior") =>
   send(id, { file: labelled(name), evenIfOtherReference: "true" }, who);
-type Item = { type: string; revision: number; aiAssisted: boolean; content: WorkpaperContent };
+type Item = {
+  type: string;
+  revision: number;
+  aiAssisted: boolean;
+  updatedAt: string;
+  content: WorkpaperContent;
+};
 const read = async (id: string) =>
   (await (await firm.call("junior", "GET", `/work-items/${id}`)).json()) as Item;
 
@@ -63,14 +69,20 @@ describe("uploading a workpaper", () => {
 
   it("makes a new revision when it is uploaded again after a check", async () => {
     const id = await newId();
-    expect(await (await replace(id, "W02")).json()).toEqual({ revision: 1 });
+    expect(await (await replace(id, "W02")).json()).toEqual({
+      revision: 1,
+      updatedAt: expect.any(String),
+    });
     const person = {
       user: { id: firm.ids.junior, name: "junior", email: "" },
       organization: { id: firm.organizationId, name: "" },
       role: "junior" as const,
     };
     await startCheck(firm.main.db, person, id, "check");
-    expect(await (await replace(id, "W03")).json()).toEqual({ revision: 2 });
+    expect(await (await replace(id, "W03")).json()).toEqual({
+      revision: 2,
+      updatedAt: expect.any(String),
+    });
     expect((await read(id)).revision).toBe(2);
   });
 
@@ -88,6 +100,30 @@ describe("uploading a workpaper", () => {
     expect((await replace(id, "W03")).status).toBe(200);
     expect((await read(id)).content.header.reference).toBe("D-2");
     expect((await send(id, { file: labelled("W03") })).status).toBe(200);
+  });
+
+  it("never overwrites a change from elsewhere when it is told which version it follows on", async () => {
+    const id = await newId();
+    const { updatedAt } = await read(id);
+    const follow = (name: string, version: string) =>
+      send(id, { file: labelled(name), evenIfOtherReference: "true", updatedAt: version });
+    const first = await follow("W03", updatedAt);
+    expect(first.status).toBe(200);
+    const next = (await first.json()) as { updatedAt: string };
+    expect(next.updatedAt).toBe((await read(id)).updatedAt);
+    // The same sheet, because its answer got lost, overwrites nothing.
+    expect((await follow("W03", updatedAt)).status).toBe(200);
+
+    await replace(id, "W01");
+    const late = await follow("W03", next.updatedAt);
+    expect(late.status).toBe(409);
+    expect(await late.json()).toEqual({ error: { code: "changed_elsewhere" } });
+    const kept = await read(id);
+    expect(kept.content.header.reference).not.toBe("D-2");
+    expect((await follow("W03", kept.updatedAt)).status).toBe(200);
+    expect((await follow("W03", "yesterday")).status).toBe(422);
+    // Nobody asked for a check.
+    expect((await firm.call("junior", "GET", `/work-items/${id}/check`)).status).toBe(404);
   });
 
   it.each([

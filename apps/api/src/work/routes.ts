@@ -56,7 +56,12 @@ const NewWorkpaper = z.object({
   aiAssisted: z.stringbool().optional(),
 });
 /** `evenIfOtherReference`: the junior was told that the file has another reference. */
-const WorkpaperChange = z.object({ file, evenIfOtherReference: z.stringbool().optional() });
+const WorkpaperChange = z.object({
+  file,
+  evenIfOtherReference: z.stringbool().optional(),
+  /** The version this one follows on. A file somebody just chose replaces any version. */
+  updatedAt: z.iso.datetime().optional(),
+});
 const read = async (upload: File) => readWorkpaper(new Uint8Array(await upload.arrayBuffer()));
 
 export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: Background) {

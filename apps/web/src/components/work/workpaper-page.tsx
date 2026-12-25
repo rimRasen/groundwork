@@ -1,4 +1,5 @@
-/** One workpaper: the uploaded sheet to read, and a button to upload it again. */
+/** One workpaper: the uploaded sheet to read, and ways to bring a new version of it: uploading
+ * it again, or following the file (M3.9). */
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,12 +9,14 @@ import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { listOf } from "@/dates";
 import type { FoundPlace } from "./conversations";
+import { FollowLine } from "./follow-line";
 import { ItemFrame } from "./item-frame";
 import { markedCells } from "./marked-cells";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
 import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
+import { isInTheMiddle, useFollowing } from "./use-following";
 import { useLookFirst } from "./use-look-first";
 import {
   isLocked,
@@ -38,6 +41,7 @@ export function WorkpaperPage({
   const [replaced, setReplaced] = useState<object>();
   const sheet = useRef<HTMLDivElement>(null);
   const notice = useRef<HTMLParagraphElement>(null);
+  const followLine = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (replaced) notice.current?.focus();
   }, [replaced]);
@@ -54,17 +58,41 @@ export function WorkpaperPage({
   const check = useCheck({
     item,
     // The stored sheet is checked, so it has to be the one on the page.
-    prepare: async () => {
-      const { updatedAt } = item;
-      const prepared = { updatedAt, marks: look.marksIn({ type: "workpaper", content }) };
-      if (isLocked(item.state)) return prepared;
+    prepare: async (action) => {
+      const preparedOf = (updatedAt: string, content: WorkpaperContent) => ({
+        updatedAt,
+        marks: look.marksIn({ type: "workpaper", content }),
+      });
+      if (isLocked(item.state)) return preparedOf(item.updatedAt, content);
+      // A file that is followed can have been saved a moment ago.
+      const version = (await following?.settle(action)) ?? item.updatedAt;
       const stored = await readItem(item.id);
-      if (stored.updatedAt === updatedAt) return prepared;
+      if (stored.updatedAt === version && stored.type === "workpaper" && stored.content) {
+        return preparedOf(version, stored.content);
+      }
       queryClient.setQueryData(queryKey, stored);
       throw new ApiError("changed_elsewhere");
     },
     onAnswer: look.clear,
     onChecked: readAgain,
+  });
+  const { following, isOn } = useFollowing({
+    ...{ personId, item },
+    hold: () => {
+      // They belong to the sheet on the page, so a new version would take them away.
+      if (check.isFirst && look.marks.length > 0) return "marks";
+      const isRunning = check.isChecking || check.view?.status === "running";
+      return isRunning || look.isMarking || isInTheMiddle() ? "busy" : undefined;
+    },
+    readAgain: async () => {
+      const wasInSheet = sheet.current?.contains(document.activeElement);
+      await readAgain();
+      // The marks are gone, and the focus with them.
+      if (!wasInSheet) return;
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) followLine.current?.focus();
+      });
+    },
   });
   // A new version is another sheet: nobody checked it yet, so nothing in it is marked.
   const isOld = item.state === "draft" || check.view?.revision !== item.revision;
@@ -128,8 +156,11 @@ export function WorkpaperPage({
           {t("work.newVersion.done")}
         </p>
       )}
+      {following && <FollowLine ref={followLine} following={following} />}
       {!isLocked(item.state) && (
-        <p className="text-sm text-muted-foreground">{t("work.sheet.readOnly")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(isOn ? "work.follow.readOnly" : "work.sheet.readOnly")}
+        </p>
       )}
       <div ref={sheet} className="min-w-0">
         {check.isFirst && look.isMarking ? (
