@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ManagerView } from "./components/manager-view/queries";
 import type { Estimate, Month } from "./components/progress/sentences";
-import type { Listed, Report, Statement } from "./components/reports/queries";
+import type { DeletedDraft, Listed, Report, Statement } from "./components/reports/queries";
 import { createApp } from "./router";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -64,6 +64,7 @@ let role: Who;
 /** The API's own state. */
 let report: Report;
 let listed: Listed[];
+let deletedDrafts: DeletedDraft[];
 let view: ManagerView;
 let hasChecks: boolean;
 let views: { viewer: { id: string; name: string } | null; day: string }[];
@@ -78,7 +79,7 @@ const withNotes = (): Report => {
   const none = state !== "draft" && comments.length === 0;
   const always = [
     ...(["measured_before_groundworks_help", "other_tools_may_have_been_used"] as const),
-    "people_decide" as const,
+    ...(["people_decide", "only_about_written_work"] as const),
   ];
   return { ...report, notes: [...always, ...(none ? ["junior_has_not_commented" as const] : [])] };
 };
@@ -102,12 +103,24 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return Response.json({ months: view.months, hasChecks });
   if (path === "/team/juniors/tom/months") return Response.json({ months: [], hasChecks: false });
   if (path === "/me/views?report=r1") return Response.json({ views, next: null });
-  if (path === "/reports") return Response.json({ reports: listed });
+  if (path === "/reports") return Response.json({ reports: listed, deletedDrafts });
   if (path.startsWith("/reports?junior=")) {
     const id = path.split("=")[1];
-    return Response.json({ reports: listed.filter(({ junior }) => junior.id === id) });
+    const isAbout = ({ junior }: Listed | DeletedDraft) => junior.id === id;
+    const deleted = deletedDrafts.filter(isAbout);
+    return Response.json({ reports: listed.filter(isAbout), deletedDrafts: deleted });
   }
   if (path === "/team/juniors/lena/reports") return Response.json({ id: "r1" }, { status: 201 });
+  if (path === "/reports/r1" && method === "DELETE") {
+    const { junior, from, to } = report;
+    deletedDrafts = [{ id: "d1", junior, from, to, deletedAt: "2026-02-03T10:00:00.000Z" }];
+    return Response.json({ deleted: true });
+  }
+  if (path === "/reports/r1/done") {
+    if (report.state === "final") return refuse(409, "report_final");
+    report = { ...report, doneAt: body.done ? new Date().toISOString() : null };
+    return Response.json({ done: body.done });
+  }
   if (path === "/reports/r1") {
     const hidden = role === "junior" && report.state === "draft";
     return hidden ? refuse(404, "report_not_found") : Response.json(withNotes());
@@ -125,7 +138,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   }
   if (path === "/reports/r1/finalize") {
     if (report.state === "final") return refuse(409, "report_final");
-    if (report.state !== "commented" && !isOld()) return refuse(409, "waiting_for_comment");
+    if (!report.doneAt && !isOld()) return refuse(409, "waiting_for_junior");
     report = { ...report, state: "final", finalizedAt: new Date().toISOString() };
     return Response.json({ state: "final" });
   }
@@ -172,9 +185,10 @@ beforeEach(() => {
       }),
     ],
     ...{ strengths: [BY_LEVEL, BY_CHANGE], needsSupport: [SUPPORT], comments: [], questions: [] },
-    ...{ createdAt: "2026-02-02T10:00:00.000Z", sharedAt: null, finalizedAt: null },
+    ...{ createdAt: "2026-02-02T10:00:00.000Z", sharedAt: null, doneAt: null, finalizedAt: null },
   };
   listed = [];
+  deletedDrafts = [];
   view = {
     junior: { id: "lena", name: "Lena Fischer" },
     ...{ month: "2026-01", months: ["2026-01", "2025-12", "2025-11"] },
@@ -211,6 +225,11 @@ describe("a report", () => {
     expect(notes.getByText(/^People make the decision/)).toBeVisible();
     expect(notes.getByText(/^The numbers come from first drafts/)).toBeVisible();
     expect(notes.getByText(/^Other tools may have been used/)).toBeVisible();
+    expect(
+      notes.getByText(
+        "These skills are about how work is written up. They say nothing about judgment, understanding the client, or working with others.",
+      ),
+    ).toBeVisible();
     expect(notes.queryByText(/has not commented/)).toBeNull();
     for (const line of notes.getAllByRole("listitem")) {
       expect(line.className).not.toMatch(/muted|text-xs/);
@@ -360,10 +379,105 @@ describe("the manager's steps", () => {
     open("manager");
     const from = new Date(Date.parse(sharedAt) + 7 * DAY);
     const day = from.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-    const line = await screen.findByText(/^You can make this report final once/);
+    const line = await screen.findByText(/^Lena Fischer hasn't said yet that they are done/);
     expect(line).toHaveTextContent(day);
     expect(screen.getByText(/has 7 days after sharing/)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
+  });
+
+  it("isn't final after a comment alone, but once the junior is done", async () => {
+    inState("commented", { comments: [COMMENT] });
+    open("manager");
+    await screen.findByText(/^Lena Fischer hasn't said yet that they are done/);
+    expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
+    // Nobody presses it for them.
+    expect(screen.queryByRole("button", { name: /done/ })).toBeNull();
+    cleanup();
+    inState("commented", { comments: [COMMENT], doneAt: ago(0) });
+    open("manager");
+    expect(await screen.findByText(/^Lena Fischer has said that they are done/)).toBeVisible();
+    expect(screen.getByText(/Read Lena Fischer's comments first/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Make final" })).toBeVisible();
+  });
+
+  const question = (over: Partial<Report["questions"][number]> = {}) => ({
+    ...{ id: "q1", skill: TONE, from: "2026-01", to: "2026-01", text: "Why?", answer: null },
+    ...{ askedOn: "2026-02-04", holdsUntil: ago(-3), ...over },
+  });
+
+  it("waits for a question up to its date, and then goes on without an answer", async () => {
+    inState("commented", { comments: [COMMENT], doneAt: ago(1), questions: [question()] });
+    open("manager");
+    const line = await screen.findByText(/^Lena Fischer questions a number in these months/);
+    const until = new Date(ago(-3)).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    expect(line).toHaveTextContent(until);
+    expect(screen.getByText(/^Asked on 4 February 2026, not answered yet\. Without/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
+    cleanup();
+    report = { ...report, questions: [question({ holdsUntil: ago(1) })] };
+    open("manager");
+    await userEvent.click(await screen.findByRole("button", { name: "Make final" }));
+    expect(screen.getByText(/The 10 working days are over/)).toBeInTheDocument();
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(/^A question has no answer\. The final report says so/)).toBeVisible();
+  });
+
+  it("doesn't wait for a question that was asked after the junior was done", async () => {
+    const questions = [question({ holdsUntil: null })];
+    inState("commented", { comments: [COMMENT], doneAt: ago(1), questions });
+    open("manager");
+    expect(await screen.findByRole("button", { name: "Make final" })).toBeVisible();
+    expect(screen.getByText(/It was asked after Lena Fischer was done/)).toBeVisible();
+    cleanup();
+    inState("final", { doneAt: ago(1), finalizedAt: ago(0), questions });
+    open("junior");
+    expect(
+      await screen.findByText(
+        "Asked on 4 February 2026, not answered by the time this report became final.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("deleting a draft says that a line stays, and ends where that line is", async () => {
+    report = { ...report, manager: { id: "me", name: "manager" } };
+    const router = open("manager");
+    const name = "Delete this draft";
+    await userEvent.click(await screen.findByRole("button", { name }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText(/^One line stays under “Reports”, which Lena Fischer/)).toBeVisible();
+    expect(sent("DELETE")).toEqual([]);
+    await userEvent.click(dialog.getByRole("button", { name }));
+    const deleted = await region("Deleted drafts");
+    expect(deleted.getByRole("listitem")).toHaveTextContent(
+      `Lena Fischer: a draft for ${PERIOD} was deleted on 3 February 2026. It was never shared.`,
+    );
+    expect(router.state.location.pathname).toBe("/reports");
+    expect(sent("DELETE")).toHaveLength(1);
+  });
+
+  it("offers to delete a draft to the manager who wrote it, and nothing that was shared", async () => {
+    open("manager");
+    await screen.findByRole("button", { name: "Share with Lena Fischer" });
+    expect(screen.queryByRole("button", { name: /^Delete/ })).toBeNull();
+    cleanup();
+    inState("shared", { manager: { id: "me", name: "manager" } });
+    open("manager");
+    await region("Next step");
+    expect(screen.queryByRole("button", { name: /^Delete/ })).toBeNull();
+  });
+
+  it("can't delete what was shared in another tab", async () => {
+    report = { ...report, manager: { id: "me", name: "manager" } };
+    open("manager");
+    const name = "Delete this draft";
+    await userEvent.click(await screen.findByRole("button", { name }));
+    instead["DELETE /reports/r1"] = () => {
+      inState("shared");
+      return refuse(409, "report_not_a_draft");
+    };
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
+    expect(await screen.findByText(/was shared already/)).toHaveFocus();
+    expect(screen.queryByRole("button", { name })).toBeNull();
   });
 
   it("offers the step at the moment the 7 days are over", async () => {
@@ -371,7 +485,7 @@ describe("the manager's steps", () => {
     try {
       inState("shared", { sharedAt: new Date(Date.now() - 7 * DAY + 60_000).toISOString() });
       open("manager");
-      await screen.findByText(/^You can make this report final once/);
+      await screen.findByText(/^Lena Fischer hasn't said yet/);
       await act(() => vi.advanceTimersByTimeAsync(61_000));
       expect(await screen.findByRole("button", { name: "Make final" })).toBeVisible();
     } finally {
@@ -392,7 +506,7 @@ describe("the manager's steps", () => {
   });
 
   it("doesn't freeze a comment that the manager hasn't seen", async () => {
-    inState("commented", { comments: [COMMENT] });
+    inState("commented", { comments: [COMMENT], doneAt: ago(0) });
     open("manager");
     await userEvent.click(await screen.findByRole("button", { name: "Make final" }));
     report = { ...report, comments: [{ ...COMMENT, text: "I see this differently." }] };
@@ -406,15 +520,15 @@ describe("the manager's steps", () => {
   it.each([
     ["share", "draft", "Share with Lena Fischer", "report_not_a_draft", /was shared already/],
     ["finalize", "commented", "Make final", "report_final", /is final already/],
-    ["finalize", "commented", "Make final", "waiting_for_comment", /can't be made final yet/],
+    ["finalize", "commented", "Make final", "waiting_for_junior", /can't be made final yet/],
   ] as const)("%s from %s refused elsewhere: %s, %s", async (step, state, name, code, text) => {
-    inState(state, { comments: state === "draft" ? [] : [COMMENT] });
+    inState(state, state === "draft" ? {} : { comments: [COMMENT], doneAt: ago(0) });
     open("manager");
     await userEvent.click(await screen.findByRole("button", { name }));
     instead[`POST /reports/r1/${step}`] = () => {
       const next = { report_not_a_draft: "shared", report_final: "final" } as const;
-      inState(code === "waiting_for_comment" ? "shared" : next[code], {
-        ...{ comments: [], finalizedAt: ago(0) },
+      inState(code === "waiting_for_junior" ? "shared" : next[code], {
+        ...{ comments: [], doneAt: null, finalizedAt: ago(0) },
       });
       return refuse(409, code);
     };
@@ -453,7 +567,7 @@ describe("the junior's comments", () => {
     open("junior");
     const mine = await region("Your comments");
     expect(mine.getByText(/You don't have to/)).toBeVisible();
-    expect(mine.getByText(/until a manager makes the report final/)).toBeVisible();
+    expect(mine.getByText(/^The report stays open until/)).toBeVisible();
     expect(mine.getByText(/exactly as you wrote them/)).toBeVisible();
     expect(screen.queryByRole("button", { name: /final|share/i })).toBeNull();
   });
@@ -473,6 +587,67 @@ describe("the junior's comments", () => {
     await save();
     expect(await screen.findByText(/There is no comment from you/)).toHaveFocus();
     expect(sent("PUT")[1]?.body).toEqual({ comments: [] });
+  });
+
+  it("don't end the junior's time, which the page says without pushing", async () => {
+    const sharedAt = ago(2);
+    inState("shared", { sharedAt });
+    open("junior");
+    const mine = await region("Your comments");
+    const day = new Date(Date.parse(sharedAt) + 7 * DAY);
+    const until = day.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    expect(mine.getByText(/^The report stays open until you press “I'm done”/)).toHaveTextContent(
+      until,
+    );
+    expect(mine.getByText(/Pressing it is up to you/)).toBeVisible();
+    expect(screen.queryByText(/waiting for you|please|reminder/i)).toBeNull();
+    await userEvent.type(await box("Strengths"), "Mine");
+    // What isn't saved wouldn't be in the report.
+    expect(mine.getByRole("button", { name: "I'm done" })).toBeDisabled();
+    await save();
+    expect(
+      await screen.findByText(/^Your comments are saved\. The report stays open until you press/),
+    ).toHaveTextContent(until);
+    expect(sent("PUT")).toHaveLength(1);
+  });
+
+  it("“I'm done” can be said without a comment, and taken back", async () => {
+    inState("shared");
+    open("junior");
+    await userEvent.click(await screen.findByRole("button", { name: "I'm done" }));
+    expect(await screen.findByText(/^You have said that you are done/)).toHaveFocus();
+    expect(screen.getByText(/a question doesn't hold this report back any more/)).toBeVisible();
+    // The boxes stay open until the report is final.
+    expect(await box("Strengths")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Take “I'm done” back" }));
+    expect(await screen.findByText(/^Taken back/)).toHaveFocus();
+    expect(screen.getByRole("button", { name: "I'm done" })).toBeEnabled();
+    expect(sent("PUT").map(({ path, body }) => [path, body])).toEqual([
+      ["/reports/r1/done", { done: true }],
+      ["/reports/r1/done", { done: false }],
+    ]);
+  });
+
+  it("“I'm done” that is taken back too late says so", async () => {
+    inState("commented", { comments: [COMMENT], doneAt: ago(0) });
+    open("junior");
+    const name = "Take “I'm done” back";
+    await screen.findByRole("button", { name });
+    inState("final", { finalizedAt: ago(0) });
+    await userEvent.click(screen.getByRole("button", { name }));
+    expect(await screen.findByText(/is final already/)).toHaveFocus();
+    expect(screen.queryByRole("button", { name })).toBeNull();
+  });
+
+  it("“I'm done” isn't asked for once the 7 days are over", async () => {
+    inState("shared", { sharedAt: ago(8) });
+    open("junior");
+    expect(await screen.findByText(/They can do that at any time now/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /done/ })).toBeNull();
+    cleanup();
+    inState("shared", { sharedAt: ago(8), doneAt: ago(7) });
+    open("junior");
+    expect(await screen.findByText(/taking it back doesn't keep the report open/)).toBeVisible();
   });
 
   it("can't be too long", async () => {
@@ -554,6 +729,21 @@ describe("the list", () => {
     expect(router.state.location.search).toEqual({});
   });
 
+  it("names deleted drafts, in the same words for both", async () => {
+    const { junior, from, to } = report;
+    deletedDrafts = [{ id: "d1", junior, from, to, deletedAt: "2026-02-03T10:00:00.000Z" }];
+    const drawn = async (who: Who) => {
+      open(who, "/reports");
+      const section = await screen.findByRole("region", { name: "Deleted drafts" });
+      const html = section.outerHTML.replace(/_r_\w+_/g, "id");
+      cleanup();
+      return html;
+    };
+    const html = await drawn("junior");
+    expect(html).toContain("It was never shared.");
+    expect(await drawn("manager")).toBe(html);
+  });
+
   it("explains itself to a junior, who can't make a report", async () => {
     open("junior", "/reports");
     expect(await screen.findByText(/^No report has been shared with you/)).toBeVisible();
@@ -569,12 +759,12 @@ describe("the list", () => {
       return { router, dialog };
     };
 
-    it("says first who sees it and that it can't be deleted", async () => {
+    it("says first who sees it and what stays of a deleted one", async () => {
       const { router, dialog } = await start();
       expect(await dialog.findByText(/^Only Lena Fischer's managers can see/)).toBeVisible();
       // Lena is told when her page is opened, and this isn't that (M7.7).
       expect(requests.map(({ path }) => path)).not.toContain("/team/juniors/lena");
-      expect(dialog.getByText(/^A draft can't be deleted/)).toBeVisible();
+      expect(dialog.getByText(/You can delete it as long as nobody has shared it/)).toBeVisible();
       expect(dialog.getByLabelText("From")).toHaveDisplayValue("November 2025");
       expect(dialog.getByLabelText("To")).toHaveDisplayValue("January 2026");
       await userEvent.selectOptions(dialog.getByLabelText("From"), "December 2025");

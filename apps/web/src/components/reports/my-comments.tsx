@@ -1,6 +1,7 @@
 /**
- * The junior's comments on a report, a box for each part (M7.6). The API replaces all of them
- * at once, so before saving this looks whether another tab changed them in the meantime.
+ * The junior's comments on a report, a box for each part (M7.6), and "I'm done" (D-030). The
+ * API replaces all comments at once, so before saving this looks whether another tab changed
+ * them in the meantime. Nothing here says that somebody waits for the junior.
  */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useEffect, useState } from "react";
@@ -9,11 +10,11 @@ import { answer, api } from "@/api";
 import { Note } from "@/components/note";
 import { TextAreaField } from "@/components/text-area-field";
 import { Button } from "@/components/ui/button";
+import { useIsPast } from "@/components/use-is-past";
 import { useNews } from "@/components/use-news";
 import { useUnsavedChanges } from "@/components/use-unsaved-changes";
-import { dateAndTime } from "@/dates";
+import { dateAndTime, fullDate } from "@/dates";
 import { errorText } from "@/error-text";
-import { useIsPast } from "./next-step";
 import {
   finalFrom,
   isOutdated,
@@ -77,6 +78,31 @@ export function MyComments({ report }: { report: Report }) {
     },
   });
 
+  const { doneAt } = report;
+  const isDone = doneAt !== null;
+  const sayDone = useMutation({
+    mutationFn: async (done: boolean) => {
+      try {
+        await answer(api.reports[":id"].done.$put({ param: { id: report.id }, json: { done } }));
+        return t(done ? "reports.done.said" : "reports.done.takenBack");
+      } catch (error) {
+        if (isOutdated(error)) return errorText(t, error);
+        throw error;
+      }
+    },
+    onSuccess: onDone,
+  });
+  const moment = dateAndTime(freeFrom);
+  const openUntil = () => {
+    if (doneAt) {
+      const said = t("reports.done.since", { date: fullDate(doneAt) });
+      return isOver ? `${said} ${t("reports.done.over")}` : said;
+    }
+    if (isOver) return t("reports.comments.untilNow");
+    const isSaved = report.comments.length > 0 && !isChanged;
+    return t(isSaved ? "reports.comments.savedUntil" : "reports.comments.until", { moment });
+  };
+
   const isFinal = report.state === "final";
   if (isFinal && !news && !isChanged) return null;
   const excess = (section: Section) => texts[section].trim().length - LONGEST;
@@ -91,11 +117,7 @@ export function MyComments({ report }: { report: Report }) {
         <>
           <p>{t("reports.comments.what")}</p>
           <p>{t("reports.comments.who")}</p>
-          <p>
-            {isOver
-              ? t("reports.comments.untilNow")
-              : t("reports.comments.until", { moment: dateAndTime(freeFrom) })}
-          </p>
+          <p>{openUntil()}</p>
           <p>{t("reports.comments.final")}</p>
           <form onSubmit={onSubmit} className="mt-2 grid gap-4">
             {SECTIONS.map((section) => (
@@ -131,6 +153,26 @@ export function MyComments({ report }: { report: Report }) {
               {t("reports.comments.save")}
             </Button>
           </form>
+          {(isDone || !isOver) && (
+            <div className="mt-2 grid gap-2">
+              {!isDone && <p>{t("reports.done.what")}</p>}
+              {!isDone && isChanged && <p>{t("reports.done.saveFirst")}</p>}
+              {sayDone.error && (
+                <p role="alert" className="text-destructive">
+                  {errorText(t, sayDone.error)}
+                </p>
+              )}
+              <Button
+                variant="outline"
+                className="w-fit"
+                // What isn't saved wouldn't be in the report.
+                disabled={sayDone.isPending || save.isPending || (!isDone && isChanged)}
+                onClick={() => sayDone.mutate(!isDone)}
+              >
+                {t(isDone ? "reports.done.takeBack" : "reports.done.say")}
+              </Button>
+            </div>
+          )}
         </>
       )}
       {news}

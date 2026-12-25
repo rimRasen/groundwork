@@ -1161,11 +1161,34 @@
     }
   },
   "reports": {
+    "deleted": {
+      "title": "Deleted drafts",
+      "about": "A manager deleted these drafts before anyone shared them. The junior and their managers read the same line here, and nothing else is left of a draft.",
+      "one": "{{name}}: a draft for {{period}} was deleted on {{date}}. It was never shared."
+    },
+    "delete": {
+      "open": "Delete this draft",
+      "title": "Delete this draft?",
+      "about": "{{name}} has never seen it. Its numbers stay where they come from: on the page about {{name}}.",
+      "forever": "You can't undo this.",
+      "trace": "One line stays under “Reports”, which {{name}} and their managers can read: which months the draft covered, when it was deleted, and that it was never shared.",
+      "done": "Deleted."
+    },
+    "done": {
+      "say": "I'm done",
+      "takeBack": "Take “I'm done” back",
+      "what": "“I'm done” means that you don't need the rest of this time. Pressing it is up to you, and you can take it back until the report is final. A question you ask afterwards doesn't hold the report back, but is still in it.",
+      "saveFirst": "Your comments have changes that aren't saved. Save them first.",
+      "since": "You said on {{date}} that you are done. A manager can make the report final now, unless a question you asked before still holds it back. Until then you can change your comments, or take “I'm done” back.",
+      "over": "The 7 days are over as well, so taking it back doesn't keep the report open.",
+      "said": "You have said that you are done. Your managers can see that in the report's next steps.",
+      "takenBack": "Taken back. Your managers don't see “done” any more."
+    },
     "loading": "Loading the reports…",
     "about": {
       "manager": "A readiness report brings together a junior's finished months for a decision that people make, for example at the end of an internship. The junior reads the same report and can comment on it before it becomes final.",
       "junior": "A readiness report brings together your finished months for a decision that people make, for example at the end of an internship. You read exactly what your manager reads, and you can comment on it before it becomes final.",
-      "sharing": "A report is here once your manager has shared it. Before that they may have a draft, made from the months under “What my manager sees”. Groundwork doesn't send a message about a new report."
+      "sharing": "A report is here once your manager has shared it. Before that they may have a draft, made from the months under “What my manager sees”. If they delete a draft, a line here says so. Groundwork doesn't send a message about a new report."
     },
     "list": "All reports",
     "listAbout": "Reports about {{name}}",
@@ -1194,7 +1217,7 @@
       "noMonths": "No finished month is recorded for {{name}} yet, so there is nothing to report on.",
       "noNumbers": "No check has counted for {{name}} in the last six finished months. For those months, a report would have no numbers. That says nothing about how much or how well {{name}} worked.",
       "private": "Only {{name}}'s managers can see the draft. {{name}} sees it when one of them shares it, which is a step of its own.",
-      "forever": "A draft can't be deleted, and its months can't be changed. It can stay a draft.",
+      "forever": "The months of a draft can't be changed. You can delete it as long as nobody has shared it. One line then stays that {{name}} can read too: which months it covered and when you deleted it.",
       "live": "Until the report is final, its numbers follow corrections of these months.",
       "same": {
         "draft": "There is already a draft for these months. It opens instead of a new one.",
@@ -1226,6 +1249,7 @@
     "notes": {
       "title": "Before you read the numbers",
       "people_decide": "People make the decision that this report is for. It shows evidence about skills. It has no score and gives no recommendation.",
+      "only_about_written_work": "These skills are about how work is written up. They say nothing about judgment, understanding the client, or working with others.",
       "measured_before_groundworks_help": "The numbers come from first drafts, before Groundwork's help. What was fixed or learned afterwards on the same piece of work isn't in them.",
       "other_tools_may_have_been_used": "Other tools may have been used for the work. So the numbers can't show what was done without help.",
       "junior_has_not_commented": "{{name}} has not commented on this report. That doesn't mean that they agree with it."
@@ -1269,18 +1293,21 @@
     "next": {
       "title": "Next step",
       "draft": "Read the draft first. {{name}} can read and comment on it once you share it.",
-      "waiting": "You can make this report final once {{name}} has commented, or without a comment from {{moment}} on.",
-      "waitingWhy": "{{name}} has 7 days after sharing to read the report and to answer.",
-      "noComment": "{{name}} hasn't commented. More than 7 days have passed since the report was shared, so you can make it final without a comment. It will say that there is none.",
-      "question": "{{name}} questions a number in these months. You can make this report final once that is answered.",
-      "commented": "{{name}} has commented, so you can make this report final. Read the comments first: they are part of it."
+      "waiting": "{{name}} hasn't said yet that they are done. You can make this report final once they do, or from {{moment}} on.",
+      "waitingWhy": "{{name}} has 7 days after sharing to read the report and to answer. A saved comment doesn't end that time.",
+      "done": "{{name}} has said that they are done with this report.",
+      "over": "More than 7 days have passed since the report was shared.",
+      "noComment": "{{name}} hasn't commented. You can make the report final without a comment. It will say that there is none.",
+      "question": "{{name}} questions a number in these months. You can make this report final once that is answered. Without an answer it can become final from {{moment}} on, and says then that there was none.",
+      "unanswered": "A question has no answer. You can still answer it. Otherwise the final report says when it was asked, and that nobody had answered.",
+      "commented": "You can make this report final. Read {{name}}'s comments first: they are part of it."
     },
     "share": {
       "open": "Share with {{name}}",
       "title": "Share this report with {{name}}?",
       "about": "From then on {{name}} can read the whole report, exactly as you see it, and can comment on each part.",
       "forever": "You can't take this back, and a shared report can't be deleted.",
-      "then": "It can become final once {{name}} has commented, or 7 days after sharing without a comment.",
+      "then": "It can become final once {{name}} says that they are done, or 7 days after sharing. A comment alone doesn't end that time.",
       "tell": "Groundwork doesn't send a message, so tell {{name}} yourself.",
       "done": "Shared. {{name}} can read the report now."
     },
@@ -1291,6 +1318,7 @@
       "forever": "You can't undo this, and a final report can't be deleted.",
       "who": "{{name}} and their managers can go on reading and printing it. Nobody else can open it in Groundwork.",
       "noComment": "{{name}} hasn't commented. The final report says so, and that this doesn't mean agreement.",
+      "unanswered": "A question has no answer. The final report says so, and when it was asked.",
       "done": "This report is final now.",
       "changed": "Nothing was made final, because the report has changed since you opened it. You see the newest version now. Read it, then try again."
     },
@@ -1298,8 +1326,9 @@
       "title": "Your comments",
       "what": "You can add what the numbers don't show: what kind of work it was, what was unclear, or what you see differently. You don't have to. Without a comment the report says that this doesn't mean you agree.",
       "who": "All your managers can read a comment as soon as you save it. Groundwork doesn't send them a message.",
-      "until": "You can change or remove your comments until a manager makes the report final. They can do that as soon as you have saved a comment, so save it when it is ready. Without a comment, they can do it from {{moment}} on.",
-      "untilNow": "You can change or remove your comments until a manager makes the report final. They can do that at any time now, with or without a comment, because more than 7 days have passed since the report was shared.",
+      "until": "The report stays open until you press “I'm done”, or until {{moment}}. A saved comment doesn't end that time.",
+      "savedUntil": "Your comments are saved. The report stays open until you press “I'm done”, or until {{moment}}.",
+      "untilNow": "You can change or remove your comments until a manager makes the report final. They can do that at any time now, because more than 7 days have passed since the report was shared.",
       "final": "The final report has your comments exactly as you wrote them, also when it is printed. It can be passed on, so leave out clients and other people.",
       "on": "On “{{section}}”",
       "tooLong_one": "This is {{count}} character too long. A comment can have 2,000.",
@@ -1318,25 +1347,30 @@
     "about": "{{skill}}, {{months}}",
     "answerBy": "Answer from {{name}}",
     "answerByNobody": "Answer from a manager who no longer has an account",
-    "waiting": "Not answered yet. Until a manager answers, no report about these months can become final.",
+    "waiting": "Not answered yet. Until a manager answers, it holds back a report about these months, for up to 10 working days after it was asked.",
+    "waitingUntil": "Asked on {{date}}, not answered yet. Without an answer, it holds this report back until {{moment}}.",
+    "waitingOver": "Asked on {{date}}, not answered yet. The 10 working days are over, so it doesn't hold this report back any more.",
+    "waitingAfterDone": "Asked on {{date}}, not answered yet. It was asked after {{name}} was done, so it doesn't hold this report back.",
+    "neverAnswered": "Asked on {{date}}, not answered by the time this report became final.",
     "tooLong": "Use up to 1,000 characters.",
     "ask": {
       "title": "Question a number",
-      "what": "If a number looks wrong or needs explaining, ask about it. A manager has to answer before a report about these months can become final.",
+      "what": "If a number looks wrong or needs explaining, ask about it. Until a manager answers, a report about these months can't become final, for up to 10 working days. After that, it says that there was no answer.",
+      "whatDone": "If a number looks wrong or needs explaining, you can still ask about it. You said that you are done, so a question doesn't hold this report back any more. It is still in it, with the answer if there is one.",
       "open": "Question a number",
       "dialog": "Question a number of {{months}}",
       "who": "All your managers can read your question, and one of them answers it. Groundwork doesn't send them a message, so tell them yourself if it is urgent.",
       "skill": "Skill",
       "text": "Your question",
       "textAbout": "Say what you see differently or want explained. Leave out clients and other people.",
-      "stays": "You can't change or delete a question afterwards. A report about these months that becomes final has the question and the answer in it.",
+      "stays": "You can't change or delete a question afterwards. A report about these months that becomes final has the question in it, and the answer if there is one.",
       "submit": "Ask",
       "done": "Asked. Your managers can read your question now.",
       "tooLate": "The report became final in the meantime, so your question wasn't asked. You can still ask about a month under “What my manager sees”. Your question was: “{{text}}”"
     },
     "reply": {
       "title": "Waiting for your answer",
-      "why": "{{name}} questions a number. Until it is answered, no report about these months can become final.",
+      "why": "{{name}} questions a number. Until it is answered, it can hold back a report about these months, for up to 10 working days after it was asked. A report that becomes final without an answer says so.",
       "open": "Answer",
       "openNamed": "Answer the question about {{skill}}, {{months}}",
       "who": "{{name}} and all their managers can read your answer.",
@@ -1406,8 +1440,9 @@
     "report_not_found": "This report isn't open to you any more, or the address is wrong.",
     "report_not_a_draft": "This report was shared already, perhaps from another tab. You see the newest version now.",
     "report_final": "This report is final already, so nothing was changed. You see the newest version now.",
-    "waiting_for_comment": "This report can't be made final yet: a comment was taken back, or the 7 days aren't over. You see the newest version now.",
-    "unanswered_question": "This report can't be made final yet: a question about one of its months has no answer. You see the newest version now.",
+    "waiting_for_junior": "This report can't be made final yet: “I'm done” was taken back, or the 7 days aren't over. You see the newest version now.",
+    "not_your_draft": "Only the manager who wrote this draft can delete it.",
+    "unanswered_question": "This report can't be made final yet: a question about one of its months still waits for an answer. You see the newest version now.",
     "already_asked": "You have asked about this skill in these months already, and it isn't answered yet.",
     "already_answered": "This question was answered in the meantime, so your answer wasn't sent. You see the newest version now.",
     "question_not_found": "This question isn't open to you any more. Reload the page.",
