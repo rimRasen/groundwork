@@ -16,6 +16,7 @@ export function monthsText(t: TFunction, { from, to }: { from: string; to: strin
 
 /** From the first to the second half of the report's months. */
 export function sayChange(t: TFunction, { before, now }: NonNullable<Statement["change"]>) {
+  if (!before || !now) return t("reports.changeLeftOut");
   return t("reports.change", {
     ...{ before: before.problems, beforeChecks: before.opportunities },
     ...{ beforeMonths: monthsText(t, before), beforeRate: rateOf(before) },

@@ -12,6 +12,8 @@ import {
   lastFinishedMonth,
   type Month,
   monthOf,
+  tellablePeriods,
+  tellNumbers,
   type WorkpaperContent,
   wholeMonths,
 } from "@groundwork/core";
@@ -66,7 +68,8 @@ export const monthsIn = (rows: Snapshot[]): Month[] =>
   [...new Set(rows.map((row) => row.month))].sort().reverse();
 
 /**
- * One junior's skills in a month, from their frozen counts. Only skills with a row for that
+ * One junior's skills in a month, from their frozen counts, before anything is left out for
+ * managers. Only skills with a row for that
  * month, so "nothing happened" (zeros) and "not frozen" (no skill) stay different.
  *
  * The name of the trend is the frozen one. The two periods behind it aren't stored, so they
@@ -94,6 +97,37 @@ export function skillsIn(month: Month, rows: Snapshot[]): Estimate[] {
       };
     });
 }
+
+/**
+ * An estimate as managers read it, and the junior where they see what managers see: without
+ * the numbers of problems that rest on fewer than 5 checks, and without the totals that would
+ * give one away (`tellablePeriods`). The number of checks, the label and the trend's name stay.
+ */
+export function toldEstimate(
+  { trend, months, ...estimate }: Estimate,
+  period: { from: Month; to: Month },
+  isTellable: ReturnType<typeof tellablePeriods>,
+) {
+  const periodOf = (one: Estimate["trend"]["now"]) => (one && isTellable(one) ? one : null);
+  return {
+    ...tellNumbers(estimate, isTellable(period)),
+    trend: { label: trend.label, now: periodOf(trend.now), before: periodOf(trend.before) },
+    months: months.map((one) =>
+      tellNumbers(one, isTellable({ from: one.month, to: one.month })),
+    ),
+  };
+}
+export type ToldEstimate = ReturnType<typeof toldEstimate>;
+
+/** `skillsIn` for a manager. Takes all rows of the junior, because the totals depend on them. */
+const toldSkillsIn = (month: Month, rows: Snapshot[]): ToldEstimate[] =>
+  skillsIn(month, rows).map((one) =>
+    toldEstimate(
+      one,
+      { from: month, to: month },
+      tellablePeriods(rows.filter((row) => row.skill.id === one.skill.id)),
+    ),
+  );
 
 /** The juniors assigned to this manager now. */
 function assignedJuniors(tx: Transaction, manager: Person, juniorId?: string) {
@@ -129,7 +163,7 @@ export function teamOverview(db: Database, manager: Person, chosen?: Month, now 
       months: monthsIn(rows),
       juniors: juniors.map((junior) => ({
         ...junior,
-        skills: skillsIn(
+        skills: toldSkillsIn(
           month,
           rows.filter((row) => row.juniorId === junior.id),
         ),
@@ -166,7 +200,7 @@ async function managerView(
     junior,
     month,
     months: monthsIn(rows),
-    skills: skillsIn(month, rows),
+    skills: toldSkillsIn(month, rows),
     sharedExamples: await readSharedExamples(tx, junior.id),
     // Those about this month, and every one that waits for an answer: nothing else tells a
     // manager that there is one.

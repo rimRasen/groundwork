@@ -12,6 +12,7 @@ export * from "./skills/judgment.js";
 export * from "./skills/lasting.js";
 export * from "./skills/periods.js";
 export * from "./skills/readiness.js";
+export * from "./skills/small-counts.js";
 export * from "./text.js";
 export * from "./work/email.js";
 export * from "./work/workpaper.js";

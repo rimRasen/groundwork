@@ -1032,7 +1032,7 @@
       "slipping": "Slipping: up from {{rate}}% in {{period}}.",
       "unclear": "No clear change yet.",
       "unknown": "Trend: not enough evidence yet.",
-      "recorded": "{{label}}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name."
+      "recorded": "{{label}}: this is how it was recorded with this month's numbers. There is no earlier rate to name, because a month behind it has fewer than 5 checks, or because the monthly counts shown here don't lead to it exactly."
     },
     "months": "{{from}} to {{to}}",
     "measured": "Measured before Groundwork's help. Other tools may have been used.",
@@ -1045,6 +1045,8 @@
       "tooFew_zero": "No checks",
       "tooFew_one": "{{count}} check, too few for a rate",
       "tooFew_other": "{{count}} checks, too few for a rate",
+      "leftOut_one": "{{count}} check. How many found a problem isn't shown, because that would say how a month with fewer than 5 checks went",
+      "leftOut_other": "{{count}} checks. How many found a problem isn't shown, because that would say how a month with fewer than 5 checks went",
       "notRecorded": "Not recorded"
     },
     "trendHeading": "Trend",
@@ -1169,7 +1171,7 @@
     "how": {
       "title": "How to read these numbers",
       "firstDraft": "The rate counts what the first check of each piece of work found. Fixing a problem afterwards doesn't change it, and is part of learning.",
-      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in that month. A skill that isn't listed wasn't in the playbook when the month was recorded.",
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. With fewer, only the number of checks is shown. “No checks” means that none counted in that month. A skill that isn't listed wasn't in the playbook when the month was recorded.",
       "trend": "A trend compares this month with the one before, three months with the three before, or both, depending on how many checks there are. It says “Improving” or “Slipping” only when the evidence is clear. “No clear change yet” doesn't mean that nothing is being learned: slow, steady progress often doesn't show here, least of all in the first six months."
     },
     "limits": {
@@ -1317,11 +1319,12 @@
       }
     },
     "change": "{{before}} of {{beforeChecks}} checks found a problem in {{beforeMonths}} ({{beforeRate}}%), and {{now}} of {{nowChecks}} in {{nowMonths}} ({{nowRate}}%).",
+    "changeLeftOut": "The rates behind this aren't shown, because they would say how a month with fewer than 5 checks went.",
     "hardForMany": "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person.",
     "comment": "{{name}}'s comment on this part",
     "how": {
       "title": "How to read these numbers",
-      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in these months."
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. For a month with fewer, only the number of checks is shown, also where the other months would say how that one went. “No checks” means that none counted in these months."
     },
     "next": {
       "title": "Next step",

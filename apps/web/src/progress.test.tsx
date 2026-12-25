@@ -4,9 +4,12 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Estimate, LastingRule, Month, Progress } from "./components/progress/sentences";
+import type { LastingRule, Progress } from "./components/progress/sentences";
 import type { CheckView } from "./components/work/use-check";
 import { createApp } from "./router";
+
+type Estimate = Progress["skills"][number];
+type Month = Estimate["months"][number];
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 const month = (name: string, opportunities = 0, numbers: Partial<Month> = {}): Month => ({
