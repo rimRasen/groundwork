@@ -151,17 +151,25 @@ function Missed({ problem, reviewId, step }: MissedProps) {
   const { id, level, nextLevel, messages, section, places } = problem;
   const box = useRef<HTMLDivElement>(null);
   const hasPlace = places.some(({ span }) => span);
+  // The newest words get the focus once they are on the page: the button can be gone, and they
+  // are what was asked for.
+  const said = messages.length + (problem.solution ? 1 : 0);
+  const saidWhenAsked = useRef<number>(undefined);
+  useEffect(() => {
+    if (saidWhenAsked.current === undefined || said <= saidWhenAsked.current) return;
+    saidWhenAsked.current = undefined;
+    const all = box.current?.querySelectorAll<HTMLElement>("[data-message]");
+    [...(all ?? [])].at(-1)?.focus();
+  }, [said]);
   const take = (next: 1 | 2 | 3) => {
     if (step.isPending) return;
+    saidWhenAsked.current = said;
     step.mutate(
       () => answer(levels.$put({ param: { id: reviewId, problemId: id }, json: { level: next } })),
       {
-        // The newest words get the focus: the button can be gone, and they are what was asked for.
-        onSuccess: () =>
-          requestAnimationFrame(() => {
-            const said = box.current?.querySelectorAll<HTMLElement>("[data-message]");
-            [...(said ?? [])].at(-1)?.focus();
-          }),
+        onError: () => {
+          saidWhenAsked.current = undefined;
+        },
       },
     );
   };
