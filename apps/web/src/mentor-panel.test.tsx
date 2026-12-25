@@ -363,6 +363,27 @@ describe("closing", () => {
   });
 });
 
+describe("what an admin decided", () => {
+  it("is told also when the conversation is closed and folded: the junior was right", async () => {
+    const closed = { state: "closed", outcome: "disputed_upheld", nextLevel: null } as const;
+    await open(viewOf([two(), thread("one", { ...closed, dispute: "upheld" })]));
+    expect(inside("one").getByText("You were right")).toBeVisible();
+    expect(inside("one").getByText(/agrees with you.*You don't need to change it/)).toBeVisible();
+  });
+
+  it("says that asking was fine, and lets the junior go on: the rule applies", async () => {
+    const messages = [said("Take another look at one."), said("The rule applies. Let's go on.")];
+    await open(viewOf([thread("one", { dispute: "rejected", level: 1, nextLevel: 2, messages })]));
+    expect(inside("one").getByText("Answered")).toBeVisible();
+    // The mentor says it, so the page doesn't say it too, except while it is folded.
+    expect(inside("one").getByText("The rule applies. Let's go on.")).toBeVisible();
+    expect(inside("one").queryByText(/It was fine to ask/)).toBeNull();
+    expect(inside("one").getByRole("button", { name: /^Short on time/ })).toBeVisible();
+    // One dispute per conversation.
+    expect(inside("one").queryByRole("button", { name: "I think this is wrong" })).toBeNull();
+  });
+});
+
 describe("typing back", () => {
   const POST = "POST /threads/one/messages";
   const box = () => inside("one").getByLabelText<HTMLInputElement>("Your reply");

@@ -34,6 +34,8 @@ type Props = {
   /** False keeps the send button off. */
   ready?: boolean;
   onOpen?: () => void;
+  /** Closed without sending. */
+  onClose?: () => void;
   /** Answers with a message that says what was done. */
   send: (form: FormData) => Promise<string>;
   /** Called when it worked and the dialog is gone. It decides where the focus goes. */
@@ -70,6 +72,8 @@ export function FormDialog(props: Props) {
       message.current = undefined;
       reset();
       props.onOpen?.();
+    } else {
+      props.onClose?.();
     }
     setOpen(next);
   };

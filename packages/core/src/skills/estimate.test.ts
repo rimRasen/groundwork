@@ -11,6 +11,7 @@ import {
   labelOf,
   rangeOf,
   rateOf,
+  trendStart,
 } from "./estimate.js";
 import { wholeMonths } from "./periods.js";
 
@@ -244,9 +245,9 @@ describe("an estimate", () => {
     ]);
   });
 
-  it("compares months when both have 20 checks", () => {
-    const days = [on("2026-06-01", 0, 50), on("2026-10-31", 10, 20), on("2026-11-01", 3, 20)];
-    expect(trendIn(days)).toEqual({
+  it("compares only months with less than six months of history", () => {
+    const days = [on("2026-07-01", 0, 50), on("2026-10-31", 10, 20), on("2026-11-01", 3, 20)];
+    expect(trendIn(days, "2026-07")).toEqual({
       label: "improving",
       now: { from: "2026-11", to: "2026-11", ...of(3, 20), rate: 0.15 },
       before: { from: "2026-10", to: "2026-10", ...of(10, 20), rate: 0.5 },
@@ -266,6 +267,100 @@ describe("an estimate", () => {
       label: "improving",
       now: { from: "2026-09", to: "2026-11", ...of(1, 40), rate: 1 / 40 },
       before: { from: "2026-06", to: "2026-08", ...of(15, 20), rate: 0.75 },
+    });
+  });
+
+  describe("with 20 checks in both months and six months of history (D-028)", () => {
+    const firstMonths = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
+    const inMonths = (n: number, problems: number[]) =>
+      problems.map((k, i) => on(`${firstMonths[i]}-15`, k, n));
+    const quarters = [{ from: "2026-09" }, { from: "2026-06" }];
+    const months = [{ from: "2026-11" }, { from: "2026-10" }];
+
+    it.each([
+      ["slow learning that no single month shows", [10, 9, 8, 6, 4, 4], "improving", quarters],
+      ["a sudden slip that three months don't show", [4, 3, 4, 3, 2, 12], "slipping", months],
+      ["both the same way: the longer periods", [14, 14, 14, 12, 14, 2], "improving", quarters],
+      [
+        "both, against each other: nothing is clear",
+        [18, 18, 18, 2, 1, 12],
+        "no_clear_change",
+        quarters,
+      ],
+      ["neither", [6, 7, 6, 7, 6, 7], "no_clear_change", quarters],
+    ] as const)("%s", (_, problems, label, [now, before]) => {
+      expect(trendIn(inMonths(20, [...problems]))).toMatchObject({ label, now, before });
+    });
+
+    it("needs more certainty of each, because chance gets two tries", () => {
+      // 95% certain, but not 97.5%: enough alone, not enough as one of two.
+      const [before, now] = [of(9, 20), of(3, 20)];
+      expect(compare(before, now)).toBe("improving");
+      const days = inMonths(20, [6, 6, 6, 6, 9, 3]);
+      expect(trendIn(days, "2026-07").label).toBe("improving");
+      expect(trendIn(days, "2026-06").label).toBe("no_clear_change");
+    });
+
+    it("has only the months to go by when the three months before are empty", () => {
+      const days = [on("2026-10-15", 9, 20), on("2026-11-15", 3, 20)];
+      expect(trendIn(days)).toMatchObject({ label: "improving", now: months[0] });
+      expect(trendStart(days, "2026-11", "2026-01")).toBe("2026-10");
+    });
+
+    it("knows how far back it looked, also when the months gave the name", () => {
+      const days = inMonths(20, [4, 3, 4, 3, 2, 12]);
+      expect(trendStart(days, "2026-11", "2026-06")).toBe("2026-06");
+      expect(trendStart(days, "2026-11", "2026-07")).toBe("2026-10");
+    });
+
+    /** The chance of each label with 20 checks a month. The rarest outcomes, together a few
+     * percent, are left out and count as if they were like the others. */
+    function chancesOf(rates: number[]) {
+      const binomial = (rate: number) => {
+        let all = [1];
+        for (let i = 0; i < 20; i++) {
+          all = [...all, 0].map((x, k) => x * (1 - rate) + (all[k - 1] ?? 0) * rate);
+        }
+        return all;
+      };
+      const months = rates.map(binomial);
+      const total = { improving: 0, slipping: 0 } as Record<string, number>;
+      let seen = 0;
+      const sums = months.slice(0, 3).reduce((a, b) => {
+        const sum = Array<number>(a.length + b.length - 1).fill(0);
+        for (const [i, x] of a.entries()) {
+          for (const [j, y] of b.entries()) sum[i + j] = (sum[i + j] as number) + x * y;
+        }
+        return sum;
+      });
+      const [c, b, a] = months.slice(3) as [number[], number[], number[]];
+      for (const [i, w] of sums.entries()) {
+        for (const [j, x] of c.entries()) {
+          for (const [k, y] of b.entries()) {
+            for (const [l, z] of a.entries()) {
+              const chance = w * x * y * z;
+              if (chance < 2e-5) continue;
+              seen += chance;
+              const days = [
+                ...[on("2026-06-15", i, 60), on("2026-09-15", j, 20)],
+                ...[on("2026-10-15", k, 20), on("2026-11-15", l, 20)],
+              ];
+              const { label } = trendIn(days, "2026-06");
+              total[label] = (total[label] ?? 0) + chance;
+            }
+          }
+        }
+      }
+      expect(seen).toBeGreaterThan(0.85);
+      const { improving = 0, slipping = 0 } = total;
+      return { improving: improving / seen, slipping: slipping / seen };
+    }
+
+    it("finds a steady learner and a sudden slip, and seldom a change that isn't there", () => {
+      expect(chancesOf([0.45, 0.41, 0.37, 0.33, 0.29, 0.25]).improving).toBeGreaterThan(0.2);
+      expect(chancesOf([0.15, 0.15, 0.15, 0.15, 0.15, 0.4]).slipping).toBeGreaterThan(0.35);
+      const same = chancesOf([0.35, 0.35, 0.35, 0.35, 0.35, 0.35]);
+      expect(same.improving + same.slipping).toBeLessThan(0.06);
     });
   });
 

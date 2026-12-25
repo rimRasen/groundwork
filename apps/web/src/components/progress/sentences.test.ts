@@ -1,7 +1,15 @@
 /** Word for word as in "What each number says" of docs/design/skill-model.md. */
 import { describe, expect, it } from "vitest";
 import i18n from "@/i18n";
-import { type Estimate, explainCoaching, explainEstimate, sayNumbers } from "./sentences";
+import {
+  type Estimate,
+  explainCoaching,
+  explainEstimate,
+  explainFinishedMonth,
+  explainLasting,
+  sayMonth,
+  sayNumbers,
+} from "./sentences";
 
 const MEASURED = "Measured before Groundwork's help. Other tools may have been used.";
 const NO_TREND: Estimate["trend"] = { label: "no_clear_change", now: null, before: null };
@@ -80,6 +88,18 @@ describe("explainEstimate", () => {
     expect(trend("not_enough_evidence", null)).toBe("Trend: not enough evidence yet.");
   });
 
+  it.each([
+    ["improving", "Improving"],
+    ["slipping", "Slipping"],
+  ] as const)(
+    "doesn't call a trend unclear when only its periods are missing: %s",
+    (label, name) => {
+      expect(trend(label, null)).toBe(
+        `${name}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name.`,
+      );
+    },
+  );
+
   it("rounds a half up", () => {
     const [rate] = explain({ problems: 29, opportunities: 200, rate: 0.145 }).sentences;
     expect(rate).toContain("(15%)");
@@ -97,6 +117,21 @@ describe("explainCoaching", () => {
   });
 });
 
+describe("explainLasting", () => {
+  it("has the counts before and since, with the days", () => {
+    const one = {
+      rule: { id: "COMM-DIS-01", title: "Draft figures carry the draft disclaimer" },
+      ...{ since: "2026-10-12", latest: "2026-12-03" },
+      before: { opportunities: 10, problems: 4 },
+      after: { opportunities: 12, problems: 0 },
+    };
+    expect(explainLasting(i18n.t, one)).toEqual([
+      "Before your latest problem with it: 4 of 10 first drafts had one.",
+      "Since that was coached on 12 October: none of 12, the latest on 3 December.",
+    ]);
+  });
+});
+
 describe("sayNumbers", () => {
   const november = { opportunities: 20, problems: 3, range: { low: 0.0599, high: 0.3239 } };
   it.each([
@@ -105,4 +140,50 @@ describe("sayNumbers", () => {
     [{ opportunities: 1, problems: 0, range: null }, "1 check, too few for a rate"],
     [{ opportunities: 0, problems: 0, range: null }, "No checks"],
   ])("%o", (numbers, text) => expect(sayNumbers(i18n.t, numbers)).toBe(text));
+});
+
+describe("a finished month", () => {
+  const month = (over: Partial<Estimate>) =>
+    explainFinishedMonth(i18n.t, {
+      skill: { id: "comm.tone", area: "Communication", name: "Professional tone" },
+      ...{ opportunities: 0, problems: 0, rate: null, range: null, months: [] },
+      ...{ label: "not_enough_evidence", trend: { ...NO_TREND, label: "not_enough_evidence" } },
+      ...over,
+    });
+
+  it("is over, so its few checks aren't called the ones so far", () => {
+    expect(month({}).sentences).toEqual(["No checks"]);
+    expect(month({ opportunities: 3 }).sentences).toEqual(["3 checks, too few for a rate"]);
+  });
+
+  it("still names a trend that rests on three months", () => {
+    const [before, now] = [
+      period("2026-06", "2026-08", 10, 20),
+      period("2026-09", "2026-11", 3, 20),
+    ];
+    const said = month({ opportunities: 3, trend: { label: "improving", before, now } });
+    expect(said.sentences).toEqual([
+      "3 checks, too few for a rate",
+      "Improving: down from 50% in June to August.",
+    ]);
+  });
+
+  it("with a rate says what the live number says", () => {
+    const over: Partial<Estimate> = {
+      ...{ opportunities: 20, problems: 3, rate: 0.15, range: { low: 0.0599, high: 0.3239 } },
+      ...{ label: "early_signal", trend: NO_TREND },
+    };
+    const { skill } = { skill: { id: "a", area: "b", name: "Professional tone" } };
+    expect(month({ ...over, skill })).toEqual(explain({ ...over, skill }));
+  });
+});
+
+describe("sayMonth", () => {
+  const none = { month: "2026-06", opportunities: 0, problems: 0, rate: null, range: null };
+  it("tells a month without checks from one that was never recorded", () => {
+    expect(sayMonth(i18n.t, none, ["2026-06"])).toBe("No checks");
+    expect(sayMonth(i18n.t, none, ["2026-07"])).toBe("Not recorded");
+    // The live page has no recorded months.
+    expect(sayMonth(i18n.t, none)).toBe("No checks");
+  });
 });

@@ -12,7 +12,7 @@ import {
   monthOf,
   wholeMonths,
 } from "@groundwork/core";
-import { and, asc, eq, gte, min, sql } from "drizzle-orm";
+import { and, asc, eq, gte, min } from "drizzle-orm";
 import { asSystem, type CanTransact, type Transaction } from "../db/request.js";
 import {
   evidenceEvents,
@@ -23,7 +23,7 @@ import {
   skills,
 } from "../db/schema.js";
 import { logError } from "../errors.js";
-import { estimateSkills } from "./progress.js";
+import { estimateMonth, estimateSkills } from "./progress.js";
 
 /** The table keeps a month as its first day. */
 const firstDay = (month: Month) => wholeMonths(month).from;
@@ -32,12 +32,14 @@ const firstDay = (month: Month) => wholeMonths(month).from;
  * Freezes the finished months that aren't yet, back to when each junior started, or only
  * `month`. There is no limit to looking back: evidence is kept as long as the account, so a
  * month missed long ago can still be filled in, and a limit would leave a hole for good.
- * Safe to run at any time, any number of times. `now` is passed in for the tests.
+ * Safe to run at any time, any number of times. `now` is passed in for the tests. With
+ * `organizationId` only that organization's: for the simulated one (M6.6).
  */
 export async function runSnapshots(
   db: CanTransact,
   now: Date,
   month?: Month,
+  organizationId?: string,
 ): Promise<{ written: number }> {
   const last = lastFinishedMonth(now);
   if (month !== undefined) {
@@ -47,7 +49,10 @@ export async function runSnapshots(
     if (month > last) throw new Error(`${month} is not over yet`);
   }
   const all = await asSystem(db, null, (tx) =>
-    tx.select({ id: organizations.id }).from(organizations),
+    tx
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(organizationId === undefined ? undefined : eq(organizations.id, organizationId)),
   );
   let written = 0;
   let failed = 0;
@@ -72,7 +77,8 @@ export async function runSnapshots(
 /**
  * Whoever writes a junior's snapshots waits here for whoever is doing so already. Two runs
  * then can't write the same month, and a dispute can't be decided between a run's reading
- * and writing. Null when they are no longer a member.
+ * and writing. A manager who makes a report final waits here too (`app_lock_junior`). Null
+ * when they are no longer a member.
  */
 async function lockMember(tx: Transaction, juniorId: string) {
   const [member] = await tx
@@ -142,12 +148,11 @@ export async function recalculateSnapshots(
 ): Promise<void> {
   const { juniorId, skillId } = corrected;
   const month = monthOf(dayOf(corrected.occurredAt));
-  // Without a membership their reports can't be read, so nothing may be changed either.
+  // Without a membership there is nothing to wait at, so nothing may be changed either.
   if (!(await lockMember(tx, juniorId))) return;
   const written = await tx
-    .select({ id: skillSnapshots.id, month: skillSnapshots.month, key: skills.key })
+    .select({ id: skillSnapshots.id, month: skillSnapshots.month })
     .from(skillSnapshots)
-    .innerJoin(skills, eq(skills.id, skillSnapshots.skillId))
     .where(
       and(
         eq(skillSnapshots.juniorId, juniorId),
@@ -164,38 +169,26 @@ export async function recalculateSnapshots(
   };
   if (isFinal(month)) return;
 
-  for (const { id, key, month: day } of written) {
+  for (const { id, month: day } of written) {
     const at = monthOf(day);
     if (isFinal(at)) continue;
-    const all = await estimateSkills(tx, juniorId, wholeMonths(at), at);
-    const now = all.find(({ skill }) => skill.id === key);
-    if (!now) continue;
-    const { opportunities, problems, trend } = now;
+    const now = await estimateMonth(tx, juniorId, skillId, at);
+    const { opportunities, problems, trend, trendStart } = now;
     if (at === month) {
       await tx
         .update(skillSnapshots)
         .set({ opportunities, problems, trend: trend.label })
         .where(eq(skillSnapshots.id, id));
-    } else if (trend.now && trend.before && trend.before.from <= month) {
+    } else if (trend.label !== "not_enough_evidence" && trendStart <= month) {
       await tx.update(skillSnapshots).set({ trend: trend.label }).where(eq(skillSnapshots.id, id));
     }
   }
 }
 
-/**
- * The periods of the junior's final reports. No policy lets a job read reports, but the
- * junior reads their own once shared, so this one query is made as the junior too.
- */
-async function finalReports(tx: Transaction, juniorId: string) {
-  const setUser = (id: string) => tx.execute(sql`select set_config('app.user_id', ${id}, true)`);
-  const [before] = await tx.execute<{ id: string | null }>(
-    sql`select current_setting('app.user_id', true) as id`,
-  );
-  await setUser(juniorId);
-  const found = await tx
+/** The periods of the junior's final reports, the only ones a job can read. */
+function finalReports(tx: Transaction, juniorId: string) {
+  return tx
     .select({ periodStart: readinessReports.periodStart, periodEnd: readinessReports.periodEnd })
     .from(readinessReports)
     .where(and(eq(readinessReports.juniorId, juniorId), eq(readinessReports.state, "final")));
-  await setUser(before?.id ?? "");
-  return found;
 }

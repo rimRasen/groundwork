@@ -70,7 +70,13 @@ export const viewedThing = pgEnum("viewed_thing", ["junior_page", "report"]);
 
 const id = () => uuid().primaryKey().defaultRandom();
 const at = () => timestamp({ withTimezone: true });
-const createdAt = () => at().notNull().defaultNow();
+/** The insert says `now()` itself instead of leaving it to the column's default, which is the
+ * same moment. Only so can the simulation write its history on its own clock (M6.6). */
+const createdAt = () =>
+  at()
+    .notNull()
+    .defaultNow()
+    .$defaultFn(() => sql`now()`);
 const organizationId = () =>
   uuid()
     .notNull()
@@ -653,6 +659,27 @@ export const skillSnapshots = pgTable(
   ],
 );
 
+/**
+ * Work a junior chose to show (M7.1). Holds only the choice and their note: the work itself
+ * stays in its revision, so there is no second copy. Managers can't read this table. They
+ * get the submitted version through `app_shared_examples()`, which returns nothing around it.
+ */
+export const sharedExamples = pgTable(
+  "shared_examples",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    workItemId: uuid()
+      .notNull()
+      .unique()
+      .references(() => workItems.id, { onDelete: "cascade" }),
+    note: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.juniorId), juniorOnly()],
+);
+
 // --- Reports and transparency --------------------------------------------------------------
 
 export const readinessReports = pgTable(
@@ -665,16 +692,45 @@ export const readinessReports = pgTable(
     periodStart: date().notNull(),
     periodEnd: date().notNull(),
     state: reportState().notNull().default("draft"),
-    /** Skill numbers and rule-based statements. Never a score or a recommendation (D-016). */
+    /**
+     * Skill numbers and rule-based statements, frozen when the report becomes final; `{}`
+     * until then. Never a score or a recommendation (D-016).
+     */
     content: jsonb().notNull(),
+    /** Not used: comments are per section. The policies and the trigger keep it empty. */
     juniorComment: text(),
+    /** The junior's words, `[{ section, text }]`. */
+    comments: jsonb().notNull().default([]),
     createdAt: createdAt(),
+    /** Set by the database, like `finalizedAt`: the waiting time counts from here. */
+    sharedAt: at(),
     finalizedAt: at(),
   },
+  // What may change in which state is decided by the trigger `readiness_report_steps`
+  // (migration readiness_reports). There is no delete policy: a report goes with the junior.
   (t) => [
     index().on(t.juniorId),
-    write("manager_writes", sql`${inOrganization} and app_manages(junior_id)`),
+    read("managers_read", sql`${inOrganization} and app_manages(junior_id)`),
+    pgPolicy("managers_add_drafts", {
+      for: "insert",
+      withCheck: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
+        and state = 'draft' and period_start <= period_end and content = '{}'::jsonb
+        and comments = '[]'::jsonb and junior_comment is null
+        and shared_at is null and finalized_at is null`,
+    }),
+    pgPolicy("managers_share_and_finalize", {
+      for: "update",
+      using: sql`${inOrganization} and app_manages(junior_id) and state <> 'final'`,
+      withCheck: sql`${inOrganization} and app_manages(junior_id)`,
+    }),
     read("junior_reads_shared", sql`${isOwner} and state <> 'draft'`),
+    pgPolicy("junior_comments", {
+      for: "update",
+      using: sql`${isOwner} and state in ('shared', 'commented')`,
+      withCheck: sql`${isOwner} and state in ('shared', 'commented')`,
+    }),
+    /** An upheld dispute leaves the months of a final report alone (D-024). */
+    read("jobs_read_final", sql`${system} and state = 'final'`),
   ],
 );
 
@@ -715,6 +771,7 @@ export const WORK_TEXT_COLUMNS: { table: PgTable; name: string }[] = [
   { table: findings, name: "quote" },
   { table: mentorMessages, name: "body" },
   { table: disputes, name: "reason" },
+  { table: sharedExamples, name: "note" },
 ];
 
 export const NOT_WORK_TEXT = [
@@ -758,4 +815,5 @@ export const NOT_WORK_TEXT = [
   "findings.span",
   "readiness_reports.content",
   "readiness_reports.junior_comment",
+  "readiness_reports.comments",
 ];

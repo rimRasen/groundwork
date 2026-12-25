@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
+import { Sharing } from "@/components/manager-view/sharing";
 import { listOf } from "@/dates";
 import { ItemFrame } from "./item-frame";
 import { markedCells } from "./marked-cells";
@@ -110,6 +111,9 @@ export function WorkpaperPage({
         <Sheet content={content} marks={marks} onChoose={conversations.chooseMark} />
       </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
+      {item.submittedAt && (
+        <Sharing workItemId={item.id} work={{ type: "workpaper", title, content, note: "" }} />
+      )}
     </ItemFrame>
   );
 }

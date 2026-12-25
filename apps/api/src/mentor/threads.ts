@@ -13,6 +13,7 @@ import {
   mentorMessages,
   mentorThreads,
   opportunities,
+  rules,
   ruleVersions,
   workItemRevisions,
 } from "../db/schema.js";
@@ -30,9 +31,11 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
   const rows = await tx
     .select({
       id: mentorThreads.id,
+      juniorId: mentorThreads.juniorId,
       ruleId: mentorThreads.ruleId,
       ruleVersionId: mentorThreads.ruleVersionId,
       rule: ruleVersions.content,
+      enabled: rules.enabled,
       state: mentorThreads.state,
       level: mentorThreads.level,
       outcome: mentorThreads.outcome,
@@ -40,6 +43,7 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
     })
     .from(mentorThreads)
     .innerJoin(ruleVersions, eq(ruleVersions.id, mentorThreads.ruleVersionId))
+    .innerJoin(rules, eq(rules.id, mentorThreads.ruleId))
     .where(eq(mentorThreads.workItemId, check.workItemId));
   if (rows.length === 0) return [];
 
@@ -83,7 +87,7 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
     .where(eq(opportunities.checkId, check.checkId));
   const hasResult = new Set(results.map((result) => result.ruleId));
 
-  return rows.map((row) => {
+  return rows.map(({ enabled, ...row }) => {
     const ofRule = found.filter((finding) => finding.ruleId === row.ruleId);
     // The places of the last check that found the problem: a newer one may still be busy.
     const newest = ofRule[0]?.checkId;
@@ -106,6 +110,8 @@ export async function loadThreads(tx: Transaction, check: SeenFrom) {
       unsure: places.every((place) => place.kind === "question"),
       /** The check found the problem. */
       found: places[0]?.checkId === check.checkId,
+      /** The rule was switched off, so the check didn't look at it. */
+      isOff: !enabled && !hasResult.has(row.ruleId),
       /** The check has no result for the rule, and may still get one. */
       pending: !hasResult.has(row.ruleId) && check.status !== "done",
     };

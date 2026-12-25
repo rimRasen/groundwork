@@ -13,6 +13,8 @@ import {
   type Month,
   monthOf,
   type SkillNumbers,
+  trendStart,
+  wholeMonths,
 } from "@groundwork/core";
 import { and, asc, between, eq, inArray, sql } from "drizzle-orm";
 import type { Person } from "../auth/auth.js";
@@ -32,8 +34,34 @@ const counts = {
   problems: sql<number>`(count(*) filter (where ${evidenceEvents.result} = 'error'))::int`,
 };
 /** Coached but not scored events are in no number at all (D-019). */
-const isScored = inArray(evidenceEvents.status, ["counted", "corrected"]);
+export const isScored = inArray(evidenceEvents.status, ["counted", "corrected"]);
 const firstDrafts = and(eq(evidenceEvents.kind, "first_draft"), isScored);
+
+/** The junior's first drafts per skill and day, and the month of the first one of all. */
+async function readFirstDrafts(tx: Transaction, juniorId: string) {
+  const days = await tx
+    .select({ skill: evidenceEvents.skillId, day, ...counts })
+    .from(evidenceEvents)
+    .where(and(eq(evidenceEvents.juniorId, juniorId), firstDrafts))
+    .groupBy(evidenceEvents.skillId, sql`2`)
+    .orderBy(sql`2`);
+  return { days, since: days[0] ? monthOf(days[0].day) : null };
+}
+
+/** One skill's numbers for a finished month, and the first month its trend depends on. */
+export async function estimateMonth(
+  tx: Transaction,
+  juniorId: string,
+  skillId: string,
+  month: Month,
+) {
+  const { days, since } = await readFirstDrafts(tx, juniorId);
+  const own = days.filter((one) => one.skill === skillId);
+  return {
+    ...estimate(own, wholeMonths(month), month, since),
+    trendStart: trendStart(own, month, since),
+  };
+}
 
 /**
  * One estimate for every skill of the organization, also without evidence. `month` is the
@@ -50,13 +78,7 @@ export async function estimateSkills(
     .select({ uuid: skills.id, id: skills.key, area: skills.area, name: skills.name })
     .from(skills)
     .orderBy(asc(skills.key));
-  const days = await tx
-    .select({ skill: evidenceEvents.skillId, day, ...counts })
-    .from(evidenceEvents)
-    .where(and(eq(evidenceEvents.juniorId, juniorId), firstDrafts))
-    .groupBy(evidenceEvents.skillId, sql`2`)
-    .orderBy(sql`2`);
-  const since = days[0] ? monthOf(days[0].day) : null;
+  const { days, since } = await readFirstDrafts(tx, juniorId);
   return all.map(({ uuid, ...skill }) => ({
     skill,
     ...estimate(
@@ -98,7 +120,8 @@ export function myProgress(db: Database, junior: Person, now = new Date()) {
 /**
  * The rules most juniors of the organization struggle with, and how many had enough checks
  * to say so. Nothing in the answer is about one of them. Needs a transaction that acts as
- * the system: a person reads nobody else's events. How a request gets there is for M7.1.
+ * the system: a person reads nobody else's events. A request asks the database function
+ * `app_hard_for_everyone` instead, which a test compares with this one.
  */
 export async function rulesHardForEveryone(tx: Transaction, window: Days) {
   const perJunior = await tx

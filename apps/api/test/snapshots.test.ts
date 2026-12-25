@@ -475,6 +475,25 @@ describe("the trend of later months after an upheld dispute", () => {
       expect(at(after, month)).toBe(at(before, month));
     }
   });
+
+  it("follows a month that was looked at, though the periods shown are later ones", async () => {
+    // Three months say "improving" and October to November says "slipping", so nothing is
+    // clear. Without the disputed problems of June only the slip is left, and its periods
+    // don't include June.
+    await joined("junior", "2026-06-01T09:00:00Z");
+    await add("2026-06", 11, 5);
+    const ids: string[] = [];
+    for (let i = 0; i < 9; i++) ids.push(await disputed("2026-06"));
+    await add("2026-07", 20, 10);
+    await add("2026-08", 20, 10);
+    await add("2026-09", 20, 4);
+    await add("2026-10", 20, 2);
+    await add("2026-11", 20, 13);
+    await run();
+    expect((await rows("junior", tone)).at(-1)).toBe("2026-11 comm.tone 13/20 no_clear_change");
+    await correctAll(ids);
+    expect((await rows("junior", tone)).at(-1)).toBe("2026-11 comm.tone 13/20 slipping");
+  });
 });
 
 describe("who can read and write snapshots", () => {

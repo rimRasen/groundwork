@@ -4,7 +4,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Estimate, Month, Progress } from "./components/progress/sentences";
+import type { Estimate, LastingRule, Month, Progress } from "./components/progress/sentences";
 import { createApp } from "./router";
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
@@ -40,6 +40,7 @@ const SIGNOFFS = empty("wp.signoffs", "Workpaper documentation", "Sign-offs");
 
 let role: "junior" | "manager" | "admin";
 let progress: Progress;
+let lasting: LastingRule[];
 let respond: () => Response | Promise<Response>;
 
 async function pretendApi(input: RequestInfo | URL): Promise<Response> {
@@ -49,6 +50,7 @@ async function pretendApi(input: RequestInfo | URL): Promise<Response> {
     return Response.json({ user, organization: { id: "firm", name: "Firm" }, role });
   }
   if (path === "/me/progress") return respond();
+  if (path === "/me/lasting") return Response.json({ lasting });
   return Response.json({ error: { code: "not_found" } }, { status: 404 });
 }
 
@@ -71,6 +73,7 @@ beforeEach(() => {
     skills: [DISCLAIMERS, TONE, SIGNOFFS],
     coaching: { fixedYourself: 2, closed: 3 },
   };
+  lasting = [];
   respond = () => Response.json(progress);
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
@@ -217,13 +220,51 @@ describe("the page", () => {
     expect(how.getByText(/a skill can show fewer checks/)).toBeVisible();
   });
 
-  it("says what a manager gets and never gets, and that there is no such page yet", async () => {
+  it("says what a manager gets and never gets, and links to it", async () => {
     open();
     const managers = await region("What your manager sees");
     expect(managers.getByText(/^Not this page/)).toBeVisible();
-    expect(managers.getByText(/isn't ready yet/)).toBeVisible();
     expect(managers.getByText(/^Never /)).toHaveTextContent(/single mistake.*hints.*Short on time/);
-    expect(managers.queryByRole("link")).toBeNull();
+    expect(managers.queryByText(/isn't ready yet/)).toBeNull();
+    const link = managers.getByRole("link", { name: "See what your manager sees" });
+    expect(link).toHaveAttribute("href", "/manager-view");
+  });
+});
+
+describe("what the junior has made stick", () => {
+  const TITLE = "What you've made stick";
+
+  it("names the rules with the evidence for each, and that only they see it", async () => {
+    lasting = [
+      {
+        rule: { id: "COMM-DIS-01", title: "Draft figures carry the draft disclaimer" },
+        ...{ since: "2026-10-12", latest: "2026-12-03" },
+        before: { opportunities: 10, problems: 4 },
+        after: { opportunities: 12, problems: 0 },
+      },
+    ];
+    open();
+    const stuck = await region(TITLE);
+    expect(stuck.getAllByRole("listitem")).toHaveLength(1);
+    expect(stuck.getByText("Draft figures carry the draft disclaimer")).toBeVisible();
+    expect(stuck.getByText(/4 of 10 first drafts had one/)).toBeVisible();
+    expect(stuck.getByText(/on 12 October: none of 12, the latest on 3 December/)).toBeVisible();
+    expect(stuck.getByText(/^Only you can see this/)).toBeVisible();
+    expect(stuck.queryByText(/No rule to name yet/)).toBeNull();
+  });
+
+  it("says quietly that there is none yet", async () => {
+    open();
+    const stuck = await region(TITLE);
+    expect(stuck.getByText(/^No rule to name yet/)).toBeVisible();
+    expect(stuck.queryByRole("list")).toBeNull();
+  });
+
+  it("isn't mentioned while nothing has counted at all", async () => {
+    progress.skills = [TONE, SIGNOFFS];
+    open();
+    await region("No numbers yet");
+    expect(screen.queryByRole("region", { name: TITLE })).toBeNull();
   });
 });
 

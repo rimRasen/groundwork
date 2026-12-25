@@ -22,6 +22,7 @@
     "team": "Team",
     "people": "People",
     "playbook": "Playbook",
+    "disputes": "Disputes",
     "who": "{{name}} · {{role}}",
     "signOut": "Sign out"
   },
@@ -112,10 +113,40 @@
     "notScoredAbout": "Juniors are coached on this rule, but it doesn't count in any rate until the check is shown to be reliable for this version.",
     "switch": {
       "label": "Rule is on",
+      "labelFor": "{{title}} is on",
       "onAbout": "New work is checked against this rule.",
       "offAbout": "New work isn't checked against this rule, and nothing is counted for it. Its history stays.",
       "turnedOn": "{{title}} is on.",
       "turnedOff": "{{title}} is off."
+    },
+    "health": {
+      "open": "See how each rule does",
+      "title": "Rule health",
+      "about": "A rule with many upheld disputes is wrong, not the juniors. Rewrite it, or switch it off until it is better.",
+      "loading": "Counting…",
+      "opportunities": "Used on",
+      "findings": "Found a problem in",
+      "disputes": "Disputed",
+      "upheld": "Upheld",
+      "falseAlarms": "Known false alarms",
+      "waiting_one": "{{count}} to decide",
+      "waiting_other": "{{count}} to decide",
+      "heldBack": "Fewer than 5 juniors",
+      "hard": "Hard for everyone in {{month}}",
+      "rate": {
+        "known": "{{upheld}} of {{findings}} ({{rate}}%), likely between {{low}}% and {{high}}%",
+        "tooFew_zero": "Nothing found yet",
+        "tooFew_one": "{{upheld}} of {{count}}, too few for a rate",
+        "tooFew_other": "{{upheld}} of {{count}}, too few for a rate",
+        "heldBack": "Not shown for fewer than 5 juniors"
+      },
+      "how": {
+        "title": "How to read this table",
+        "counts": "Each piece of work counts once per rule, however often it was checked. Counting starts again when an edit changes what the rule checks. A new title, severity, source or guiding question keeps the counts.",
+        "falseAlarms": "A false alarm is known only when a junior disputed it and an admin agreed. Others may have gone unnoticed, so the real share can be higher. A rate is shown from 5 pieces of work with a problem, with the range it is likely in.",
+        "heldBack": "When fewer than 5 juniors had a rule checked, how often it found something would say too much about one person. So that isn't shown. Disputes are, because you see each of them anyway.",
+        "off": "A rule that is off isn't checked in new work, and nothing is counted for it. Its history stays. Open conversations about it close at the next check of a changed text, without counting for or against anyone."
+      }
     },
     "details": "The rule in detail",
     "appliesWhen": "Applies when",
@@ -291,6 +322,56 @@
       "wp-conclusion": "The conclusion"
     }
   },
+  "disputes": {
+    "about": "Problems that Groundwork found and a junior thinks aren't any. You decide about the rule in this one case. Managers never see a dispute, nor what was decided.",
+    "who": "Groundwork doesn't tell you who asked. The work is shown as it was checked, so a signature or initials can still give it away. Judge the rule, not the person.",
+    "which": "Which disputes",
+    "queues": {
+      "open": "To decide",
+      "decided": "Decided",
+      "expired": "Never decided"
+    },
+    "expiredAbout": "The text of these was deleted 90 days after the work was closed, before anyone had decided. Nobody can judge them any more, so nothing changes: the finding still counts as it did, and the rule's false alarms don't include it.",
+    "loading": "Loading the disputes…",
+    "none": {
+      "open": "Nothing to decide at the moment.",
+      "decided": "Nothing has been decided yet.",
+      "expired": "None. Every dispute was decided in time, or still can be."
+    },
+    "more": "Show more",
+    "on": "Disputed on {{day}}",
+    "states": {
+      "upheld": "The junior was right",
+      "rejected": "The rule applied",
+      "expired": "Never decided"
+    },
+    "changed": "This rule has been changed since. You see the version this work was checked with.",
+    "now": "See the rule as it is now",
+    "wholeRule": "Read the whole rule",
+    "reason": "The junior says:",
+    "quote": "“{{reason}}”",
+    "noReason": "No reason was given.",
+    "places_one": "This rule found {{count}} place, marked below.",
+    "places_other": "This rule found {{count}} places, marked below. Your decision is about all of them.",
+    "unsure": "Groundwork asked the junior about it, because it was not sure.",
+    "textGone": "The text of this work has been deleted.",
+    "upheld": {
+      "open": "The junior is right",
+      "openFor": "The junior is right about: {{title}}",
+      "title": "This was not a problem?",
+      "about": "The conversation closes, and the junior reads that you agree. If the first check had found this too, it now counts as correct there, also in the numbers of its month unless a final report uses them. You can't change this later.",
+      "submit": "Yes, the junior is right",
+      "done": "Decided: the junior was right about “{{title}}”. It counts as a false alarm of the rule."
+    },
+    "rejected": {
+      "open": "The rule applies",
+      "openFor": "The rule applies here: {{title}}",
+      "title": "The rule applies here?",
+      "about": "The finding stays, and the conversation goes on where it stopped. The junior reads that an admin looked at it, not who. You can't change this later.",
+      "submit": "Yes, the rule applies",
+      "done": "Decided: the rule “{{title}}” applies there. The junior can go on."
+    }
+  },
   "work": {
     "write": "Write an email",
     "upload": "Upload a workpaper",
@@ -301,7 +382,7 @@
     "engagement": "Engagement",
     "state": "State",
     "changed": "Last changed",
-    "privacy": "Only you can see this list and what is in it. The text is deleted 90 days after an item is closed.",
+    "privacy": "Only you can see this list and what is in it, except submitted work that you choose to share. The text is deleted 90 days after an item is closed.",
     "kinds": {
       "email": "Email",
       "workpaper": "Workpaper"
@@ -417,6 +498,29 @@
       },
       "about": "It is checked one more time, and after that you can't change it any more."
     },
+    "share": {
+      "title": "Sharing",
+      "private": "Only you can see this work. If you are happy with it, you can show it to your manager.",
+      "open": "Share as an example",
+      "ask": "Share this with your manager?",
+      "about": "Whoever is your manager can read it for as long as you share it. You don't have to share anything.",
+      "note": "Why this one? (optional)",
+      "noteAbout": "Your manager reads this note too.",
+      "noteTooLong": "Use up to 1,000 characters.",
+      "preview": "What your manager will see",
+      "shown": "The text exactly as you submitted it, and your note. Problems that are still in it can be seen too, but Groundwork doesn't point them out.",
+      "notShown": "Not shown: earlier versions, what the check found, your conversations with the mentor, whether another AI tool helped you, or the day you submitted it.",
+      "ends": "It ends when you stop sharing, or when the text of this work is deleted, 90 days after it is closed. Your note is deleted with it. Sharing doesn't keep the text any longer.",
+      "submit": "Share with my manager",
+      "done": "Shared. Your manager can read it now.",
+      "shared": "Your manager can read this work and your note, until you stop sharing or its text is deleted.",
+      "yourNote": "Your note: “{{note}}”",
+      "stop": "Stop sharing",
+      "stopNamed": "Stop sharing “{{title}}”",
+      "stopAsk": "Stop sharing “{{title}}”?",
+      "stopAbout": "Your manager can't open it any more, and your note is deleted. Your work itself stays. Your manager may already have read it.",
+      "stopped": "No longer shared. Only you can see this work now."
+    },
     "mentor": {
       "title": "Mentor",
       "start": "Press “Check my work” when you want feedback.",
@@ -456,8 +560,12 @@
       "wrong": "I think this is wrong",
       "dispute": {
         "reason": "Why? You can leave this empty.",
-        "about": "An admin of your firm reads this, together with the text you checked. Your manager doesn't see it.",
+        "about": "An admin of your firm reads this, together with the text you checked. They aren't told who you are, but a signature in the text can show it. Your manager doesn't see any of this.",
         "send": "Send to an admin"
+      },
+      "decided": {
+        "upheld": "An admin looked at this and agrees with you: it isn't a problem. You don't need to change it. Thank you for saying so.",
+        "rejected": "An admin looked at this and thinks the rule does apply here. It was fine to ask, and asking never counts against you."
       },
       "section": {
         "name": "Section {{section}}",
@@ -468,6 +576,8 @@
       "tags": {
         "unsure": "Not sure",
         "admin": "With an admin",
+        "upheld": "You were right",
+        "rejected": "Answered",
         "fixed": "Fixed",
         "shown": "Example shown",
         "asItWas": "Submitted as it was",
@@ -570,7 +680,8 @@
       "improving": "Improving: down from {{rate}}% in {{period}}.",
       "slipping": "Slipping: up from {{rate}}% in {{period}}.",
       "unclear": "No clear change yet.",
-      "unknown": "Trend: not enough evidence yet."
+      "unknown": "Trend: not enough evidence yet.",
+      "recorded": "{{label}}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name."
     },
     "months": "{{from}} to {{to}}",
     "measured": "Measured before Groundwork's help. Other tools may have been used.",
@@ -582,7 +693,8 @@
       "rate": "{{problems}} of {{opportunities}} checks found a problem ({{rate}}%), likely between {{low}}% and {{high}}%",
       "tooFew_zero": "No checks",
       "tooFew_one": "{{count}} check, too few for a rate",
-      "tooFew_other": "{{count}} checks, too few for a rate"
+      "tooFew_other": "{{count}} checks, too few for a rate",
+      "notRecorded": "Not recorded"
     },
     "trendHeading": "Trend",
     "trendLabel": {
@@ -605,18 +717,26 @@
       "title": "Fixed by yourself",
       "about": "Only you can see this. It covers the same 90 days. “Short on time” and problems where you saw the worked example don't count as fixed by yourself."
     },
+    "lasting": {
+      "title": "What you've made stick",
+      "before": "Before your latest problem with it: {{problems}} of {{count}} first drafts had one.",
+      "after": "Since that was coached on {{since}}: none of {{count}}, the latest on {{latest}}.",
+      "about": "Only you can see this. It names up to three rules that you often broke in first drafts, were coached on, and haven't broken in a first draft since, for at least six weeks and often enough that chance is an unlikely reason. It doesn't show what the reason was.",
+      "none": "No rule to name yet. One appears here when you often broke it in first drafts, were coached on it, and then didn't break it in a first draft for at least six weeks. That takes time, so an empty list says nothing about your work. Only you can see this."
+    },
     "how": {
       "title": "How to read these numbers",
       "firstDraft": "Fixing a problem doesn't change the rate. It counts what the first check of each piece of work found, because the first draft shows the skill before Groundwork's help. What you learn while fixing shows in your next first drafts.",
       "scored": "Only checks whose rule has been shown to find problems reliably count here. So a skill can show fewer checks than your work has had.",
       "range": "The likely range shows how sure a number is. More checks make it narrower.",
-      "trend": "A trend compares finished months, so this month joins once it is over. It says “Improving” or “Slipping” only when the evidence is clear. “Slipping” is a hint where to look next."
+      "trend": "A trend compares finished months, so this month joins once it is over. It says “Improving” or “Slipping” only when the evidence is clear. “Slipping” is a hint where to look next. “No clear change yet” doesn't mean that you aren't learning: slow, steady progress often doesn't show here, least of all in the first six months."
     },
     "managers": {
       "title": "What your manager sees",
       "notThis": "Not this page. It is live, and only you can open it.",
-      "later": "Managers will get a page of their own, which isn't ready yet. It will show these skills for finished months only: the label, the checks and problems, the rate with its likely range, and the trend. You will see the same under “What my manager sees”.",
-      "never": "Never on it: a single mistake, a draft, your conversations with the mentor, how many hints you needed, “Short on time”, or a dispute."
+      "later": "Your manager has a page of their own about you. It shows these skills for finished months only: the label, the checks and problems, the rate with its likely range, and the trend. It also shows work you chose to share.",
+      "never": "Never on it: a single mistake that the check found, a draft, your conversations with the mentor, how many hints you needed, “Short on time”, or a dispute.",
+      "link": "See what your manager sees"
     },
     "none": {
       "title": "No numbers yet",
@@ -625,7 +745,247 @@
       "skills": "These skills will be here:"
     }
   },
-  "notBuiltYet": "This page isn't ready yet.",
+  "team": {
+    "loading": "Loading your team…",
+    "none": "No junior is assigned to you. Your firm's admin can change that.",
+    "name": "Team, {{month}}",
+    "about": "First drafts of {{month}}. Finished months only. Each junior sees the same numbers about themselves.",
+    "juniors": "Your juniors",
+    "hard": {
+      "title": "Hard for everyone: is the standard clear?",
+      "loading": "Loading the rules…",
+      "rule": "{{skill}}. At least half of the {{count}} juniors with enough checks had a problem more than half of the time.",
+      "ask": "When a rule is hard for most people, ask first whether it is clear as it is written, and whether the training covered it. Your firm's admin can change a rule in the playbook.",
+      "scope": "This looks at all juniors of the firm, not only your team, over the 90 days up to the end of {{month}}. It never says who.",
+      "none": "There is no rule to name for {{month}}. Either no rule was hard for at least half of the juniors, or fewer than 5 juniors had enough checks (3 for the same rule) to tell. This page can't say which."
+    },
+    "grid": {
+      "title": "Skills in {{month}}",
+      "compare": "Juniors get different work, so the same rate can mean different things. The names are in alphabetical order, and this table isn't a ranking.",
+      "chart": "The small charts show the rate of problems per month, for up to six months: the bottom line is 0%, the top line 100%, and a bar is the likely range. An empty month has no rate; the junior's page says why.",
+      "open": "Select a label to read what it means, and a name to open the junior's page.",
+      "skill": "Skill",
+      "junior": "Junior",
+      "counts": "{{problems}} of {{opportunities}} checks found a problem",
+      "of": ": {{skill}}, {{name}}"
+    },
+    "noNumbers": {
+      "title": "No numbers yet",
+      "why": "A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as a junior's. No check has counted for any of your juniors in the six months up to {{month}}.",
+      "meaning": "This says nothing about how much or how well they worked. Coaching works as usual in the meantime, and you can read what your juniors chose to share on their pages."
+    },
+    "notRecorded": {
+      "title": "Nothing recorded for {{month}}",
+      "about": "This doesn't mean that nothing was checked. A month's numbers are recorded in the first hours after it ends, and only from the month in which a junior started.",
+      "meaning": "“Not recorded” means that a junior has no numbers for this month, for example because they started later. It says nothing about their work."
+    }
+  },
+  "managerView": {
+    "loading": "Loading the numbers…",
+    "back": "Back to the team",
+    "notFound": "This page isn't here",
+    "notFoundAbout": "This junior has another manager now, or the address is wrong.",
+    "wrongMonth": "This month isn't over yet, so there are no numbers for it.",
+    "lastMonth": "Show the last finished month",
+    "same": "This is the page your manager opens about you, made from the same data. You both see everything in the frame below, word for word.",
+    "team": "Your manager also has a page about the whole team. It shows your labels, numbers, trends and months from this page next to those of the other juniors, and nothing more about you.",
+    "sharing": {
+      "title": "What you share",
+      "about": "Your manager can read this work until you stop sharing it or its text is deleted.",
+      "none": "You don't share any work. You can share something you submitted: open it under “My work”."
+    },
+    "name": "{{name}}, {{month}}",
+    "month": "Month",
+    "window": "First drafts of {{month}}. Finished months only.",
+    "none": {
+      "title": "No numbers yet",
+      "why": "A check counts here only once its rule has been shown to find problems reliably, so that the checker's mistakes don't count as {{name}}'s. No check has counted for {{name}} in the six months up to {{month}}.",
+      "meaning": "This says nothing about how much or how well {{name}} worked. Coaching works as usual in the meantime.",
+      "skills": "These skills will be here:"
+    },
+    "notRecorded": {
+      "title": "Nothing recorded for {{month}}",
+      "about": "This doesn't mean that nothing was checked. A month's numbers are recorded in the first hours after it ends, and only from the month in which {{name}} started."
+    },
+    "how": {
+      "title": "How to read these numbers",
+      "firstDraft": "The rate counts what the first check of each piece of work found. Fixing a problem afterwards doesn't change it, and is part of learning.",
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in that month. A skill that isn't listed wasn't in the playbook when the month was recorded.",
+      "trend": "A trend compares this month with the one before, three months with the three before, or both, depending on how many checks there are. It says “Improving” or “Slipping” only when the evidence is clear. “No clear change yet” doesn't mean that nothing is being learned: slow, steady progress often doesn't show here, least of all in the first six months."
+    },
+    "limits": {
+      "title": "What these numbers can't tell",
+      "why": "They don't say why. Harder work, an unfamiliar client or an unclear standard can raise a rate too. The person who did the work knows more.",
+      "compare": "They aren't made to compare people. Juniors get different work, so the same rate can mean different things.",
+      "chance": "With several skills on a page, a trend can now and then appear by chance. One month is something to talk about, not a verdict.",
+      "scope": "They cover only work that was checked in Groundwork.",
+      "never": "Never on this page: a single mistake that the check found, a draft, conversations with the mentor, how many hints were needed, “Short on time”, or a dispute."
+    },
+    "examples": {
+      "title": "Work that {{name}} chose to share",
+      "about": "Shared by choice, as it was submitted. It isn't a sample of all work.",
+      "none": "Nothing at the moment. Sharing is a choice, so this says nothing about the work.",
+      "note": "Note:",
+      "quote": "“{{note}}”",
+      "noNote": "No note.",
+      "read": {
+        "email": "Read the submitted email",
+        "workpaper": "Read the submitted workpaper"
+      }
+    }
+  },
+  "reports": {
+    "loading": "Loading the reports…",
+    "about": {
+      "manager": "A readiness report brings together a junior's finished months for a decision that people make, for example at the end of an internship. The junior reads the same report and can comment on it before it becomes final.",
+      "junior": "A readiness report brings together your finished months for a decision that people make, for example at the end of an internship. You read exactly what your manager reads, and you can comment on it before it becomes final.",
+      "sharing": "A report is here once your manager has shared it. Before that they may have a draft, made from the months under “What my manager sees”. Groundwork doesn't send a message about a new report."
+    },
+    "list": "All reports",
+    "listAbout": "Reports about {{name}}",
+    "all": "Show the reports about all juniors",
+    "none": {
+      "manager": "There is no report yet.",
+      "junior": "No report has been shared with you. That says nothing about your work."
+    },
+    "of": "{{name}}, {{period}}",
+    "made": "Made on {{date}}",
+    "from": "Readiness reports about {{name}}",
+    "state": {
+      "draft": "Draft",
+      "shared": "Shared",
+      "commented": "Commented",
+      "final": "Final"
+    },
+    "create": {
+      "open": "Make a report",
+      "title": "Make a draft of a report",
+      "about": "A report covers finished months, from the first to the last one you choose.",
+      "junior": "Junior",
+      "from": "From",
+      "to": "To",
+      "loading": "Loading the months…",
+      "noMonths": "No finished month is recorded for {{name}} yet, so there is nothing to report on.",
+      "noNumbers": "No check has counted for {{name}} in the last six finished months. For those months, a report would have no numbers. That says nothing about how much or how well {{name}} worked.",
+      "private": "Only {{name}}'s managers can see the draft. {{name}} sees it when one of them shares it, which is a step of its own.",
+      "forever": "A draft can't be deleted, and its months can't be changed. It can stay a draft.",
+      "live": "Until the report is final, its numbers follow corrections of these months.",
+      "same": {
+        "draft": "There is already a draft for these months. It opens instead of a new one.",
+        "other": "There is already a report for these months. You can make another one, and both stay."
+      },
+      "wrongMonth": "This month can't be chosen any more. Choose another one.",
+      "submit": "Make the draft"
+    },
+    "title": "Readiness report: {{name}}",
+    "back": "Back to all reports",
+    "opening": "Loading the report…",
+    "notFound": "This report isn't here",
+    "notFoundAbout": "The address is wrong, or the report isn't open to you. A junior can read a report once it is shared, and a manager only while the junior is theirs.",
+    "months": "See these numbers month by month",
+    "print": {
+      "button": "Print or save as PDF",
+      "read": "Printed from Groundwork. This is the report as it was on {{moment}}.",
+      "draft": "Draft: not shared with {{name}} and not final",
+      "notFinal": "Not final: numbers and comments can still change",
+      "page": "{{title}}, {{period}}. {{state}}, as on {{moment}}"
+    },
+    "status": {
+      "draft": "Only {{name}}'s managers can see this draft. {{name}} can't read it yet.",
+      "shared": "Shared with {{name}} on {{date}}. {{name}} and their managers read the same report.",
+      "commented": "Shared with {{name}} on {{date}}, who has commented. {{name}} and their managers read the same report.",
+      "final": "Final since {{date}}. Its numbers and comments don't change any more.",
+      "live": "Not final yet, so the numbers can still change. If a month is corrected, the new numbers are here at once, for {{name}} and their managers alike."
+    },
+    "notes": {
+      "title": "Before you read the numbers",
+      "people_decide": "People make the decision that this report is for. It shows evidence about skills. It has no score and gives no recommendation.",
+      "measured_before_groundworks_help": "The numbers come from first drafts, before Groundwork's help. What was fixed or learned afterwards on the same piece of work isn't in them.",
+      "other_tools_may_have_been_used": "Other tools may have been used for the work. So the numbers can't show what was done without help.",
+      "junior_has_not_commented": "{{name}} has not commented on this report. That doesn't mean that they agree with it."
+    },
+    "sections": {
+      "skills": "All skills in these months",
+      "strengths": "Strengths",
+      "needs_support": "Needs support"
+    },
+    "skills": {
+      "about": "The skills are in a fixed order, which isn't a ranking. “Not enough evidence yet” is neither good nor bad: too few checks counted to say anything.",
+      "trend": "Trend at the end of {{month}}",
+      "none": "No check has counted for {{name}} in these months, so there are no numbers. That says nothing about how much or how well {{name}} worked.",
+      "names": "These skills were looked at:"
+    },
+    "strengths": {
+      "about": "A fixed rule names a skill here, from the checks of these months alone.",
+      "none": "The rule names no skill here. That isn't a criticism: it needs at least 20 checks with very few problems, or a clear fall in the rate."
+    },
+    "needs_support": {
+      "about": "A fixed rule names a skill here, from the checks of these months alone. It is about the skill in this work, and doesn't say why.",
+      "none": "The rule names no skill here. That isn't a compliment: it needs enough checks for a likely range wholly above 30%, or a clear rise in the rate."
+    },
+    "why": {
+      "strengths": {
+        "level": "Named here because at most 1 in 10 of at least 20 checks found a problem, without a clear rise in the later months.",
+        "change": "Named here because the rate clearly fell from the earlier to the later months."
+      },
+      "needs_support": {
+        "level": "Named here because the whole likely range is above 30%.",
+        "change": "Named here because the rate clearly rose from the earlier to the later months."
+      }
+    },
+    "change": "{{before}} of {{beforeChecks}} checks found a problem in {{beforeMonths}} ({{beforeRate}}%), and {{now}} of {{nowChecks}} in {{nowMonths}} ({{nowRate}}%).",
+    "hardForMany": "At least half of the juniors with enough checks find a rule in this skill hard. That can be the standard or the training, and not the person.",
+    "comment": "{{name}}'s comment on this part",
+    "how": {
+      "title": "How to read these numbers",
+      "scored": "Only checks whose rule has been shown to find problems reliably count, and a rate is shown from 5 checks. “No checks” means that none counted in these months."
+    },
+    "next": {
+      "title": "Next step",
+      "draft": "Read the draft first. {{name}} can read and comment on it once you share it.",
+      "waiting": "You can make this report final once {{name}} has commented, or without a comment from {{moment}} on.",
+      "waitingWhy": "{{name}} has 7 days after sharing to read the report and to answer.",
+      "noComment": "{{name}} hasn't commented. More than 7 days have passed since the report was shared, so you can make it final without a comment. It will say that there is none.",
+      "commented": "{{name}} has commented, so you can make this report final. Read the comments first: they are part of it."
+    },
+    "share": {
+      "open": "Share with {{name}}",
+      "title": "Share this report with {{name}}?",
+      "about": "From then on {{name}} can read the whole report, exactly as you see it, and can comment on each part.",
+      "forever": "You can't take this back, and a shared report can't be deleted.",
+      "then": "It can become final once {{name}} has commented, or 7 days after sharing without a comment.",
+      "tell": "Groundwork doesn't send a message, so tell {{name}} yourself.",
+      "done": "Shared. {{name}} can read the report now."
+    },
+    "final": {
+      "open": "Make final",
+      "title": "Make this report final?",
+      "about": "Its numbers and comments then stay as they are now. {{name}} can't change a comment any more, and the numbers of these months aren't corrected any more.",
+      "forever": "You can't undo this, and a final report can't be deleted.",
+      "who": "{{name}} and their managers can go on reading and printing it. Nobody else can open it in Groundwork.",
+      "noComment": "{{name}} hasn't commented. The final report says so, and that this doesn't mean agreement.",
+      "done": "This report is final now.",
+      "changed": "Nothing was made final, because the report has changed since you opened it. You see the newest version now. Read it, then try again."
+    },
+    "comments": {
+      "title": "Your comments",
+      "what": "You can add what the numbers don't show: what kind of work it was, what was unclear, or what you see differently. You don't have to. Without a comment the report says that this doesn't mean you agree.",
+      "who": "All your managers can read a comment as soon as you save it. Groundwork doesn't send them a message.",
+      "until": "You can change or remove your comments until a manager makes the report final. They can do that as soon as you have saved a comment, so save it when it is ready. Without a comment, they can do it from {{moment}} on.",
+      "untilNow": "You can change or remove your comments until a manager makes the report final. They can do that at any time now, with or without a comment, because more than 7 days have passed since the report was shared.",
+      "final": "The final report has your comments exactly as you wrote them, also when it is printed. It can be passed on, so leave out clients and other people.",
+      "on": "On “{{section}}”",
+      "tooLong_one": "This is {{count}} character too long. A comment can have 2,000.",
+      "tooLong_other": "This is {{count}} characters too long. A comment can have 2,000.",
+      "save": "Save my comments",
+      "saved": "Saved. Your managers can read your comments now.",
+      "removed": "Saved. There is no comment from you in the report now.",
+      "changed": "Not saved yet: your comments were changed in another tab. The report above has the saved ones. Save again to replace them with what is in the boxes here.",
+      "lost": "The report became final before you saved this, so it isn't in the report. You can still copy it from here:"
+    },
+    "madeBy": "Made by {{manager}} on {{date}}. {{firm}}.",
+    "madeByNobody": "Made on {{date}} by a manager who no longer has an account. {{firm}}."
+  },
   "errorPage": {
     "title": "This page couldn't open"
   },
@@ -659,8 +1019,19 @@
     "not_a_question": "This conversation has changed in the meantime. You see the newest version now.",
     "section_not_found": "This section isn't stored in Groundwork. Look it up in your firm's standard.",
     "work_item_not_found": "This work was deleted, or it belongs to another account.",
+    "already_shared": "You already share this, perhaps from another tab. Reload the page to see it.",
+    "not_submitted": "Only submitted work can be shared.",
+    "text_cleared": "The text of this work has been deleted, so there is nothing left to share.",
+    "junior_not_found": "This junior has another manager now, or the address is wrong.",
+    "report_not_found": "This report isn't open to you any more, or the address is wrong.",
+    "report_not_a_draft": "This report was shared already, perhaps from another tab. You see the newest version now.",
+    "report_final": "This report is final already, so nothing was changed. You see the newest version now.",
+    "waiting_for_comment": "This report can't be made final yet: a comment was taken back, or the 7 days aren't over. You see the newest version now.",
     "rule_changed": "Someone else changed this rule in the meantime.",
     "rule_not_found": "This rule doesn't exist.",
+    "already_decided": "Another admin has decided about this in the meantime, and that counts. You find it under “Decided”.",
+    "dispute_expired": "The text of this work has been deleted in the meantime, so nobody can decide about it any more.",
+    "dispute_not_found": "This dispute isn't here any more. Reload the page.",
     "unreachable": "Groundwork isn't answering. Check your connection and try again.",
     "internal_error": "Something went wrong on our side. Try again."
   },

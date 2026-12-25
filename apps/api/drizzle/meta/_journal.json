@@ -50,6 +50,27 @@
       "when": 1798021530805,
       "tag": "0006_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798136134519,
+      "tag": "0007_manager_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798137227888,
+      "tag": "0008_readiness_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798138448887,
+      "tag": "0009_dispute_review",
+      "breakpoints": true
     }
   ]
 }
