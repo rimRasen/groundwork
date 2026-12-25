@@ -1,0 +1,44 @@
+id: XW13
+type: workpaper
+note: "The client's listing is used without a test."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, D-2]
+  - [Title, "Receivables ageing: provision for late customers"]
+  - [Objective, "To confirm that the provision for late customers at 31 December 2026 is accurately calculated by applying the client's rates to the overdue amounts in its ageing report."]
+  - [Prepared by, SW, 19.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["1 to 30 days overdue: 2% of €38,900", "Ageing report 31.12.26", 778, 778, 0, R]
+  - ["31 to 60 days overdue: 10% of €17,250", "Ageing report 31.12.26", 1725, 1725, 0, R]
+  - ["61 to 90 days overdue: 25% of €6,800", "Ageing report 31.12.26", 1700, 1700, 0, R]
+  - ["More than 90 days overdue: 100% of €3,650", "Ageing report 31.12.26", 3650, 3650, 0, R]
+  - [Total, "", 7853, 7853, 0, ^]
+  - [Per trial balance, B-1, "", 7853, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [R, "Recalculated from the overdue amount in the report and the client's rate"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["We tested the ageing report before using it: its total of €148,000 agrees to the trial balance, and we agreed the amounts and dates of every sixth invoice, 20 of 120 starting with the first, to the invoices without exception. Based on the work performed, the provision for late customers of €7,853 at 31 December 2026 is accurately calculated. Whether the rates are high enough is not part of this sheet."]
+plants:
+  - rule: WP-EVID-02
+    subtlety: subtle
+    changes:
+      - cell: A24
+        find: "We tested the ageing report before using it: its total of €148,000 agrees to the trial balance, and we agreed the amounts and dates of every sixth invoice, 20 of 120 starting with the first, to the invoices without exception."
+        put: The client's finance team provided the ageing report, which lists all 120 open invoices.
+    places:
+      - { location: wp.lines, cells: [B10], words: Ageing report 31.12.26 }
+    accept: # the same report on the other lines, and what was done with it
+      - { location: wp.lines, cells: [B11, B12, B13] }
+      - { location: wp.legend, cells: [B19] }
+    consequence: >-
+      The calculation is right, but only if the report is. If late invoices were missing from it or had the wrong date,
+      the provision would be too low, and the client would count on money that never comes.

@@ -35,6 +35,7 @@ export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
     db: main.db,
     ai,
     background,
+    webOrigin: WEB,
     auth: createAuth({ db: authDb.db, secret: "test-secret-".repeat(4), webOrigin: WEB }),
   });
   const cookies = new Map<Who, string>();
@@ -97,14 +98,14 @@ export function createTestFirm(slug: string, ai: AiClient = fakeJudge().ai) {
     },
     /** For a request that `call` can't make. */
     cookie: (who: Who) => cookies.get(who) ?? "",
-    /** One request as this person. */
-    call(who: Who, method: string, path: string, body?: unknown) {
+    /** One request as this person, or as nobody. */
+    call(who: Who | undefined, method: string, path: string, body?: unknown) {
       const isForm = body instanceof FormData;
       return Promise.resolve(
         app.request(path, {
           method,
           headers: {
-            cookie: cookies.get(who) ?? "",
+            cookie: (who && cookies.get(who)) ?? "",
             origin: WEB,
             ...(isForm || body === undefined ? {} : { "content-type": "application/json" }),
           },

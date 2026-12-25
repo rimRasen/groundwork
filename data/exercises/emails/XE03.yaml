@@ -40,8 +40,7 @@ plants:
     places:
       - { location: email.body }
     consequence: >-
-      The firm's disclaimer is agreed wording. If the bank relied on these amounts and they changed,
-      a softer version of the sentence would give the firm less protection than the real one.
+      The firm uses one agreed sentence. A softer version starts a discussion about what was meant.
   - rule: COMM-CONF-03
     subtlety: subtle
     changes:

@@ -1,0 +1,31 @@
+id: XW15
+type: workpaper
+note: "Nothing wrong: a test of completeness that starts outside the ledger, with one explained exception."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, F-1]
+  - [Title, "Trade payables: lead schedule"]
+  - [Objective, "To confirm that the amounts owed to suppliers at 31 December 2026 are complete by tracing every open item on the suppliers' statements to the purchase ledger."]
+  - [Prepared by, OH, 20.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Flour suppliers (3)", "Supplier statements 31.12.26, no. 1 to 3", 48700, 48700, 0, S]
+  - ["Dairy and egg suppliers (5)", "Supplier statements 31.12.26, no. 4 to 8", 27600, 28050, -450, X]
+  - ["Packaging suppliers (5)", "Supplier statements 31.12.26, no. 9 to 13", 12300, 12300, 0, S]
+  - ["Other suppliers (31)", "Supplier statements 31.12.26, no. 14 to 44", 7800, 7800, 0, S]
+  - [Total, "", 96400, 96850, -450, ^]
+  - [Per trial balance, B-1, "", 96400, "", T]
+  - [Unreconciled difference, "", "", -450]
+  - []
+  - [Tick mark legend]
+  - [S, "Traced every open item on the statements, which the suppliers sent directly to us, to the purchase ledger without exception"]
+  - [X, "Exception noted (see conclusion)"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["All 44 suppliers sent us their statements, and we traced every open item on them to the purchase ledger. One exception of €450: an invoice for eggs delivered on 30 December 2026 is on the statement of supplier no. 6, but the client entered it in January 2027. We agreed it to the goods received note. The amount is below the clearly trivial threshold in A-2, so no adjustment is proposed, and it is the whole unreconciled difference. Based on the work performed, the amounts owed to suppliers of €96,400 at 31 December 2026 are complete, apart from this €450."]
+plants: []

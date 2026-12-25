@@ -13,5 +13,6 @@ The other report here, `pnpm eval:coaching`, is about whether coached problems c
 
 - It replays saved answers. `LLM_MODE=record` asks for what is missing and keeps what is there, so an interrupted recording goes on where it stopped.
 - Each run has its own folder: `cassettes/<part>/run-<n>/`.
+- **Three rules are not measured:** WP-EVID-01, WP-EVID-02 and WP-CONC-04 (D-030) have no labelled items, so the evaluation leaves them out and says so. Nobody knows yet how often the checker is right about them.
 - **Don't look at the held-out answers.** The report on them has counts only, and nobody reads `cassettes/held-out/`: knowing which items went wrong would leak into later tuning.
 - After a prompt, rule or label changes, answers that no longer fit are reported as missing. Delete the old ones.

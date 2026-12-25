@@ -91,6 +91,6 @@ There is no endpoint that tells a manager about one mistake, that something just
 - **Who can see it:** the junior and their managers. The view log is for the junior alone; the manager's pages say that they are logged.
 - **What is logged:** each time a manager gets a junior's page or a report, in the transaction that reads it. If the entry can't be written, the manager gets an error and no page; if reading fails, there is no entry. Not logged: the team page, the list of reports, the months for a new report.
 - **What is shown:** one line for each manager and day (UTC). There is no count, because the web app also reads a page again when its tab gets the focus.
-- **A draft report's** openings are shown once it is shared: before that the junior doesn't know about it.
-- **A question about a report** is about all of its months. It holds back every report that covers one of them, also other ones. Either manager can answer, once; the junior can ask again.
-- **After a report is final** the months can still be questioned on the junior's page. That changes nothing in the final report, and holds back the next one.
+- **A draft report's** openings are shown once it is shared: before that the junior doesn't know about it. They go with a draft that is deleted.
+- **A question about a report** is about all of its months. It holds back every report that covers one of them, also other ones, for ten working days at most ([details](reports-and-admin.md#questions-without-an-answer)). Either manager can answer, once; the junior can ask again.
+- **After a report is final** the months can still be questioned on the junior's page. That changes nothing in the final report, and can hold back the next one.

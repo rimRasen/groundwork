@@ -80,7 +80,7 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   await expect(page.getByText(/1 problem that you didn't mark would still/)).toBeVisible();
   const found = region(page, "What you found");
   await expect(found).toContainText("Not the firm's wording");
-  await expect(found).toContainText("The firm's disclaimer is agreed wording.");
+  await expect(found).toContainText("The firm uses one agreed sentence.");
   await expect(region(page, "Marked, but no problem planted")).toContainText("Should be Ms Moore");
 
   const missed = region(page, "What you missed");

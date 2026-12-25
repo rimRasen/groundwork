@@ -634,3 +634,115 @@ rules:
     questions:
       - Which questions would a reviewer still have after reading this part?
       - What would a reader who skips the table believe about this balance?
+
+  # ── Evidence behind the conclusion (D-030) ────────────────────────────
+  # Not measured yet: there are no labelled examples, so nobody knows how often the model is
+  # right about these three, and they must stay unscored (D-019).
+  # Their questions wait for a person's review: docs/review/prepared-questions.md (D-023).
+
+  - id: WP-EVID-01
+    title: Tested items can be found again
+    statement: Where only some items were tested, the workpaper says which ones, how they were chosen and out of how many.
+    skill: wp.referencing
+    severity: major
+    source: { document: WPS, section: "3.5" }
+    applies_to: workpaper
+    applies_when:
+      when: []
+      judged: >-
+        Only some items of a balance were tested: the sheet speaks of a sample, of
+        selected or largest items, of items above an amount, or gives a number of items
+        that is not all of them.
+    check:
+      type: ai_judged
+      criterion: >-
+        A colleague could pull out the same items again. The sheet names the items
+        (names, numbers, dates) or a rule that finds them (all above €5,000, the four
+        largest, every tenth line), says how they were chosen, and says how many items
+        or which amount there is in all. A rule that finds the items also says how they
+        were chosen. All of this may stand in different places on the sheet, or in a
+        workpaper that the sheet names. The rule is followed when every item was tested
+        and when a part of the balance is openly left untested.
+      hints:
+        usual_mistakes:
+          - only "a sample" or "selected items"
+          - a number of items without saying which ones
+          - the items are named, but not how many there are in all
+    location: wp.lines
+    examples:
+      good: "All 9 invoices above €5,000 out of 212 in the December ledger (numbers in the source column) agree to signed delivery notes."
+      bad: Agreed a sample of invoices to signed delivery notes.
+
+  - id: WP-EVID-02
+    title: Client reports are tested before use
+    statement: When the work relies on a listing or report that the client prepared, the sheet says how its accuracy and completeness were tested, or where that was done.
+    skill: wp.referencing
+    severity: major
+    source: { document: WPS, section: "3.6" }
+    applies_to: workpaper
+    applies_when:
+      when: []
+      judged: >-
+        The work relies on a listing or report that the client prepared, such as an
+        ageing, a stock listing or a list of open items. The trial balance, the client's
+        ledgers, count sheets, the firm's own workpapers and documents from third parties
+        (bank statements, supplier invoices, confirmations) are not such reports.
+    check:
+      type: ai_judged
+      criterion: >-
+        The sheet says what was done to find out whether the report is complete and
+        right (for example: its total agrees to the trial balance, and entries were
+        agreed to their source documents), or it names the workpaper where that was done.
+        One sentence is enough, anywhere on the sheet. The rule is also followed when the
+        conclusion openly leaves out the part that comes from the report. As evidence,
+        quote the source reference that names the report.
+      hints:
+        usual_mistakes:
+          - only recalculating the figures in the report
+          - saying who provided the report or how many entries it has, as if that were a test
+          - agreeing the result to the trial balance, but not the report it was calculated from
+    location: wp.lines
+    examples:
+      good: >-
+        Source: Ageing report 31.12.26. Conclusion: The report's total agrees to the trial
+        balance, and we agreed the dates of 20 of its 120 invoices (every sixth) to the
+        invoices. Based on the work performed, the provision is accurately calculated.
+      bad: >-
+        Source: Ageing report 31.12.26. Conclusion: We recalculated the provision from the
+        client's ageing report. Based on the work performed, it is accurately calculated.
+
+  - id: WP-CONC-04
+    title: Conclusion goes no further than the work
+    statement: The conclusion covers only the amount and the assertion that the recorded work supports, and says so when part of the balance was not tested.
+    skill: wp.conclusions
+    severity: critical
+    source: { document: WPS, section: "6.4" }
+    applies_to: workpaper
+    applies_when: { when: [has_conclusion] }
+    check:
+      type: ai_judged
+      criterion: >-
+        Compare the conclusion with the work that the sheet records. It goes too far
+        when it concludes on a whole balance although only hand-picked items or some
+        parts were tested; when it concludes on an assertion that the test can't show
+        (agreeing entries from the client's ledger to documents shows that they exist,
+        not that none is missing); or when it relies on a call, a meeting or a document
+        without saying with whom or which one, and when. It does not go too far when
+        every line was tested, when items drawn at random or at a fixed interval stand
+        for the whole, when a line names the workpaper where that part was tested, or
+        when the conclusion says which part it leaves out. Vague wording, wrong figures,
+        exceptions that the conclusion doesn't mention and client reports that nobody
+        tested belong to other rules and don't violate this one.
+      hints:
+        usual_mistakes:
+          - the largest items were tested, and the whole balance is concluded on
+          - a test that starts from the ledger, and a conclusion that the balance is complete
+          - '"the client confirmed" without a name and a date'
+    location: wp.conclusion
+    examples:
+      good: >-
+        Based on the work performed, the four confirmed balances (€116,400 of trade
+        receivables of €148,000) exist. The remaining €31,600 is tested in D-2.
+      bad: >-
+        (Four customers with €116,400 were asked) Based on the work performed, trade
+        receivables of €148,000 exist.

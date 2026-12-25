@@ -1,0 +1,44 @@
+id: XW12
+type: workpaper
+note: "One figure was copied wrongly from the extract that stands on the same sheet."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, D-1]
+  - [Title, "Trade receivables: lead schedule"]
+  - [Objective, "To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing each customer group to the receivables ageing in D-2."]
+  - [Prepared by, CM, 18.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Hotels", "D-2", 56300, 56300, 0, W]
+  - ["Restaurants and cafés", "D-2", 41850, 41850, 0, W]
+  - ["Shops and markets", "D-2", 28600, 28600, 0, W]
+  - ["Events and catering", "D-2", 21250, 21250, 0, W]
+  - [Total, "", 148000, 148000, 0, ^]
+  - [Per trial balance, B-1, "", 148000, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [W, "Agreed to the group total in D-2, where the invoices behind it were tested"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["Extract of D-2, totals per customer group: hotels €56,300, restaurants and cafés €41,850, shops and markets €28,600, events and catering €21,250. All four lines were taken from this extract. Based on the work performed, trade receivables of €148,000 at 31 December 2026 are accurately recorded."]
+plants:
+  - rule: WP-ACC-01
+    subtlety: subtle
+    changes:
+      - { cell: C11, from: 41850, to: 48150 }
+      - { cell: D11, from: 41850, to: 48150 }
+    places:
+      - { location: wp.totals, cells: [C14] }
+      - { location: wp.totals, cells: [D14] }
+    accept: # the line with the wrong figure, and the extract that shows the right one
+      - { location: wp.lines, cells: [A11, C11, D11] }
+      - { location: wp.conclusion, cells: [A24] }
+    consequence: >-
+      The sheet shows €6,300 more for restaurants and cafés than its source, and its lines no longer add up to the total.
+      Whoever copies the line into a report for the client would tell it that its cafés owe money they don't.

@@ -1,0 +1,48 @@
+id: XW09
+type: workpaper
+note: "The largest items were tested, and the whole balance is concluded on."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, E-1]
+  - [Title, "Inventory: lead schedule"]
+  - [Objective, "To confirm that inventory at 31 December 2026 is accurately recorded by agreeing the prices of the most valuable purchased items to supplier invoices."]
+  - [Prepared by, AT, 14.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Ingredients: the 10 most valuable of 96 items", "Supplier invoices November and December 2026, items ranked in E-2", 34700, 34700, 0, P]
+  - ["Packaging: the 5 most valuable of 58 items", "Supplier invoices November and December 2026, items ranked in E-2", 15400, 15400, 0, P]
+  - ["All other ingredients and packaging", "E-2", 18100, 18100, 0, Q]
+  - ["Finished goods", "E-2", 25300, 25300, 0, Q]
+  - [Total, "", 93500, 93500, 0, ^]
+  - [Per trial balance, B-1, "", 93500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [P, "Agreed the price of each item to the latest supplier invoice and recalculated its value"]
+  - [Q, "Agreed the quantities to the count in E-2; the prices were not part of this test"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["The prices of all 15 selected items agree to supplier invoices. Based on the work performed, these items, €50,100 of inventory of €93,500 at 31 December 2026, are accurately recorded. For the remaining €43,400 we agreed only the quantities, so this sheet doesn't conclude on their value."]
+plants:
+  - rule: WP-CONC-04
+    subtlety: subtle
+    changes:
+      - cell: A25
+        find: "Based on the work performed, these items, €50,100 of inventory of €93,500 at 31 December 2026, are accurately recorded. For the remaining €43,400 we agreed only the quantities, so this sheet doesn't conclude on their value."
+        put: Based on the work performed, inventory of €93,500 at 31 December 2026 is accurately recorded.
+    places:
+      - location: wp.conclusion
+        cells: [A25]
+        words: Based on the work performed, inventory of €93,500 at 31 December 2026 is accurately recorded.
+    accept: # the lines whose prices nobody tested, and the mark that says so
+      - { location: wp.lines, cells: [A12, B12, C12, D12, E12, A13, B13, C13, D13, E13] }
+      - { location: wp.lines.tick, cells: [F12, F13] }
+      - { location: wp.legend, cells: [B20] }
+    consequence: >-
+      Nobody looked at the prices of €43,400 of inventory, and the sheet says that the whole balance is right.
+      If those prices were out of date, the client would publish a wrong profit and the firm would have no test to show.
