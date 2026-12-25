@@ -28,12 +28,18 @@ import {
 import { AppError, reasonOf } from "../errors.js";
 import { recordCoaching } from "../evidence/evidence.js";
 import { giveAllHelp } from "../fading/less-help.js";
-import { hint, type Level, nextLevel, type Topic } from "./hints.js";
+import { hint, type Level, nextLevel, opening, type Topic } from "./hints.js";
 import { changedAt, samePlace } from "./match.js";
 import type { MentorWork } from "./place.js";
 import { noAnswer, type Reply, type ReplyInput, replyToJunior } from "./reply.js";
 import type { Section } from "./section.js";
-import { byPriority, loadThreads, type SeenFrom, type Thread } from "./threads.js";
+import {
+  byPriority,
+  canStartWithExample,
+  loadThreads,
+  type SeenFrom,
+  type Thread,
+} from "./threads.js";
 import { replies } from "./words.js";
 
 export const MOST_OPEN = 3;
@@ -237,9 +243,14 @@ async function openNext(tx: Transaction, junior: Owner, check: SeenFrom) {
     .sort(byPriority)
     .slice(0, Math.max(0, free));
   for (const thread of next) {
-    await tx.update(mentorThreads).set({ state: "open" }).where(eq(mentorThreads.id, thread.id));
-    const flag = hint(0, await topicOf(tx, thread));
-    await say(tx, junior, thread, { ...flag, source: "template" });
+    const said = thread.messages.flatMap(({ author, text }) => (author === "mentor" ? text : []));
+    const start = opening(await topicOf(tx, thread), said);
+    const level = Math.max(thread.level, start.level);
+    await tx
+      .update(mentorThreads)
+      .set({ state: "open", level })
+      .where(eq(mentorThreads.id, thread.id));
+    await say(tx, junior, thread, { ...start, source: "template" });
   }
 }
 
@@ -302,12 +313,14 @@ export async function followDecision(
 
 // --- What the junior does ----------------------------------------------------------------
 
-/** Shows the next level. One that was already shown changes nothing. */
+/** Shows the next level, or the example at once where the junior may start with it. One that
+ * was already shown changes nothing. */
 export function showLevel(db: Database, junior: Person, id: string, level: 1 | 2 | 3) {
   return change(db, junior, id, async (tx, thread) => {
     if (level <= thread.level) return;
     refuseIf(thread, "waiting", "disputed");
-    if (level !== nextLevel(thread.level as 0 | 1 | 2, thread.rule)) {
+    const isExampleFirst = level === 3 && canStartWithExample(thread);
+    if (!isExampleFirst && level !== nextLevel(thread.level as 0 | 1 | 2, thread.rule)) {
       throw new AppError("level_not_next", 409);
     }
     const next = hint(level, await topicOf(tx, thread));
@@ -562,11 +575,12 @@ async function close(
 
 /** What the mentor's words are made from. */
 async function topicOf(tx: Transaction, thread: Thread): Promise<Topic> {
-  const { rule, places, unsure } = thread;
+  const { rule, places, unsure, isFirst } = thread;
   return {
     rule,
     places,
     unsure,
+    isFirst,
     work: await workOf(tx, places[0]?.revisionId),
     section: await sectionOf(tx, rule.source),
     question: await timesBefore(tx, thread),

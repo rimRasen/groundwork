@@ -38,6 +38,7 @@ const thread = (id: string, part: Partial<Thread> = {}): Thread => ({
   kind: "problem",
   level: 0,
   nextLevel: 1,
+  exampleFirst: false,
   pending: false,
   outcome: null,
   dispute: null,
@@ -281,6 +282,47 @@ describe("hints", () => {
     expect(marks()).toEqual(["Thx", "Hurry up"]);
     // The button is gone, so the focus went to the newest words.
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Here is one that works"));
+  });
+
+  it("offer the example beside the question when the rule comes up for the first time", async () => {
+    const first = thread("one", { exampleFirst: true });
+    await open(viewOf([first, two()]));
+    const buttons = inside("one").getAllByRole("button");
+    const names = buttons.map((button) => button.textContent);
+    expect(names).toEqual(expect.arrayContaining(["Think it through", "Show me an example"]));
+    expect(names).not.toContain("Another hint");
+    // Neither looks like the better choice, and nobody else learns of it.
+    const [think, example] = ["Think it through", "Show me an example"].map((name) =>
+      inside("one").getByRole("button", { name }),
+    );
+    expect(think?.className).toBe(example?.className);
+    expect(conversation("one")).toHaveTextContent("no manager or admin sees which one you choose");
+
+    const question = said("What would the reader think?", { level: 1 });
+    const level1 = thread("one", {
+      level: 1,
+      nextLevel: 2,
+      messages: [...first.messages, question],
+    });
+    answers["PUT /threads/one/level"] = () => json(viewOf([level1, two()]));
+    await press("one", "Think it through");
+    await waitFor(() => expect(conversation("one")).toHaveTextContent("What would the reader"));
+    expect(bodies.at(-1)).toEqual({ level: 1 });
+    expect(inside("one").getByRole("button", { name: "Another hint" })).toBeVisible();
+    expect(inside("one").queryByRole("button", { name: "Show me an example" })).toBeNull();
+  });
+
+  it("go straight to the example when that is what they choose", async () => {
+    const first = thread("one", { exampleFirst: true });
+    await open(viewOf([first, two()]));
+    const example = said("Here is one that works.", { level: 3 });
+    const level3 = thread("one", { level: 3, nextLevel: null, rule: RULE, state: "closed" });
+    Object.assign(level3, { outcome: "revealed", messages: [...first.messages, example] });
+    answers["PUT /threads/one/level"] = () => json(viewOf([two(), level3]));
+    await press("one", "Show me an example");
+    expect(await inside("one").findByText(`The rule: ${RULE.title}`)).toBeVisible();
+    expect(bodies.at(-1)).toEqual({ level: 3 });
+    expect(unfolded()).toEqual(["one"]);
   });
 
   it("say so when the problem at that place was changed, until the next check", async () => {

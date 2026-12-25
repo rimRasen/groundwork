@@ -67,7 +67,9 @@ afterAll(async () => {
 });
 
 let log: ReturnType<typeof vi.spyOn>;
-beforeEach(() => {
+beforeEach(async () => {
+  // Every test is a first encounter with each rule (D-030), whatever ran before it.
+  await db.delete(s.workItems).where(eq(s.workItems.organizationId, firm.organizationId));
   verdict = () => ({});
   answer = () => ({ kind: "wrong", reply: "That isn't what this is about." });
   asked.length = 0;
@@ -110,6 +112,7 @@ type Thread = {
   kind: string;
   level: number;
   nextLevel: number | null;
+  exampleFirst: boolean;
   pending: boolean;
   outcome: string | null;
   dispute: string | null;
@@ -306,7 +309,7 @@ describe("the ladder", () => {
       outcome: "revealed",
       level: 3,
       nextLevel: null,
-      rule: { id: "COMM-DIS-01", title, statement, goodExample: examples.good },
+      rule: { id: "COMM-DIS-01", title, statement, goodExample: examples.good.trim() },
     });
     expect(three.messages.map((m) => m.level)).toEqual([0, 1, 2, 3]);
     expect(texts(three).at(-1)).toContain(examples.good.trim());
@@ -341,9 +344,9 @@ describe("the ladder", () => {
   it("can't skip a level, and shows one that was shown before only once", async () => {
     const [{ id }] = (await check(await newId())).threads as [Thread];
     expect(await refusal(id, level(2))).toEqual([409, "level_not_next"]);
-    expect(await refusal(id, level(3))).toEqual([409, "level_not_next"]);
     const views = await Promise.all([act(id, level(1)), act(id, level(1)), act(id, level(1))]);
     for (const view of views) expect(threadIn(view, id).messages).toHaveLength(2);
+    expect(await refusal(id, level(3))).toEqual([409, "level_not_next"]);
     expect(threadIn(await act(id, level(1)), id)).toMatchObject({ level: 1, nextLevel: 2 });
     for (const wrong of [0, 4, 1.5, "2", null]) {
       const res = await send(id, ["PUT", "level", { level: wrong }]);
@@ -371,6 +374,122 @@ describe("the ladder", () => {
     const [after] = (await newest(id)).threads;
     expect(after).toMatchObject({ level: 3, state: "closed", outcome: "fixed_after_flag" });
     expect(after?.rule?.id).toBe("COMM-CONF-03");
+  });
+});
+
+describe("the first time a rule comes up", () => {
+  const FIRST = clean("Per C-2 there is a question.");
+  const NOWHERE = clean("The total is €4,200.");
+
+  it("lets the junior start with the example, which closes like any other", async () => {
+    const id = await newId(FIRST);
+    const [thread] = (await check(id)).threads as [Thread];
+    expect(thread).toMatchObject({ level: 0, nextLevel: 1, exampleFirst: true });
+    const view = await act(thread.id, level(3));
+    expect(view.threads).toMatchObject([
+      { state: "closed", level: 3, outcome: "revealed", exampleFirst: false },
+    ]);
+    expect(texts(view.threads[0] as Thread).at(-1)).toContain("references and words that only we");
+    expect(await act(thread.id, level(3))).toEqual(view);
+    const events = await db
+      .select({ kind: s.evidenceEvents.kind, outcome: s.evidenceEvents.outcome })
+      .from(s.evidenceEvents)
+      .where(eq(s.evidenceEvents.threadId, thread.id));
+    expect(events).toEqual([{ kind: "coaching", outcome: "revealed" }]);
+  });
+
+  it("ends the choice once they think it through, and the next time comes the question", async () => {
+    const { threadId } = await begin(FIRST);
+    expect(threadIn(await act(threadId, level(1)), threadId).exampleFirst).toBe(false);
+    expect(await refusal(threadId, level(3))).toEqual([409, "level_not_next"]);
+    const [second] = (await check(await newId(FIRST))).threads as [Thread];
+    expect(second).toMatchObject({ level: 0, nextLevel: 1, exampleFirst: false });
+    expect(await refusal(second.id, level(3))).toEqual([409, "level_not_next"]);
+  });
+
+  it("offers the choice before the question, also when there is no place to mark", async () => {
+    const first = await begin(NOWHERE);
+    const [thread] = (await newest(first.id)).threads as [Thread];
+    expect(thread).toMatchObject({ level: 0, nextLevel: 1, exampleFirst: true });
+    expect(texts(thread)).toEqual(["There's one thing here that we haven't talked about yet."]);
+    // The second time a flag would point at everything, so the question comes at once.
+    const second = await begin(NOWHERE);
+    const [next] = (await newest(second.id)).threads as [Thread];
+    expect(next).toMatchObject({ level: 1, nextLevel: 2, exampleFirst: false });
+    expect(texts(next)).toEqual([QUESTIONS["COMM-DIS-01"]?.[0]]);
+    const fixed = only(await revise(second.id, clean()));
+    expect(fixed).toMatchObject({ state: "closed", outcome: "fixed_after_question" });
+  });
+
+  it("stays the first when another conversation about the rule opens later", async () => {
+    // Six problems: "Thx" waits, and the mentor hasn't said anything about it.
+    const older = await newId();
+    const waiting = await threadOf(await check(older), "COMM-TONE-02");
+    expect(waiting).toMatchObject({ state: "waiting", exampleFirst: false });
+    const { id, threadId } = await begin(clean("Thx for the ledger."));
+    const isFirst = async () => threadIn(await newest(id), threadId).exampleFirst;
+    expect(await isFirst()).toBe(true);
+    // Now it gets its turn, as the second one about this rule.
+    const body = `Dear Ben,\nThe total is €4,200. ${DISCLAIMER}\n\nThx,\njunior`;
+    const view = await revise(older, email("[TWB-FY26] Ledger", body));
+    const opened = await threadOf(view, "COMM-TONE-02");
+    expect(opened).toMatchObject({ id: waiting.id, state: "open", exampleFirst: false });
+    expect(await isFirst()).toBe(true);
+    expect(threadIn(await check(id), threadId).exampleFirst).toBe(true);
+  });
+
+  it("is over for good, also when the earlier texts are cleared", async () => {
+    const { threadId } = await begin(FIRST);
+    await db
+      .update(s.mentorMessages)
+      .set({ body: null })
+      .where(eq(s.mentorMessages.threadId, threadId));
+    const [thread] = (await check(await newId(FIRST))).threads as [Thread];
+    expect(thread.exampleFirst).toBe(false);
+  });
+
+  it("isn't used up by work that was submitted without a word from the mentor", async () => {
+    await submit(await newId(FIRST));
+    const [thread] = (await check(await newId(FIRST))).threads as [Thread];
+    expect(thread.exampleFirst).toBe(true);
+  });
+
+  it("is each junior's own", async () => {
+    await begin(FIRST);
+    const item = { type: "email", engagement: "TWB-FY26", content: FIRST };
+    const res = await firm.call("otherJunior", "POST", "/work-items", item);
+    if (res.status !== 201) throw new Error(`no work for the other junior: ${res.status}`);
+    const { id } = (await res.json()) as { id: string };
+    const answered = await firm.call("otherJunior", "POST", `/work-items/${id}/check`);
+    const [thread] = (await answerOf(answered)).threads.filter((one) => one.nextLevel === 1);
+    expect(thread?.exampleFirst).toBe(true);
+  });
+
+  /** What M9.4 needs: which way a coached problem went, from the levels that are stored. */
+  it("leaves the way they chose in the stored messages, also without their text", async () => {
+    const ways: Record<string, string> = {};
+    const thought = await begin(FIRST, 3);
+    ways[thought.threadId] = "question first";
+    // Another rule, so that this is a first time too.
+    const shown = await begin(clean("Thx for the ledger."));
+    await act(shown.threadId, level(3));
+    ways[shown.threadId] = "example first";
+    const typed = await begin(FIRST);
+    answer = () => ({ kind: "asks_for_answer", reply: "" });
+    await act(typed.threadId, type("Just show me"));
+    ways[typed.threadId] = "asked for it";
+    const hurry = await begin(FIRST);
+    await act(hurry.threadId, SHORT);
+    ways[hurry.threadId] = "short on time";
+    const rows = await db.execute<{ id: string; way: string }>(sql`
+      select t.id, case
+        when t.outcome = 'short_on_time' then 'short on time'
+        when bool_or(m.level between 1 and 2) then 'question first'
+        when bool_or(m.author = 'junior') then 'asked for it'
+        when bool_or(m.level = 3) then 'example first' end as way
+      from mentor_threads t join mentor_messages m on m.thread_id = t.id
+      where t.organization_id = ${firm.organizationId} group by t.id`);
+    expect(Object.fromEntries(rows.map(({ id, way }) => [id, way]))).toEqual(ways);
   });
 });
 
@@ -744,7 +863,9 @@ describe("when the model changes its mind", () => {
         : {};
     const thread = only(await revise(id, clean("Be quick with the ledger.")));
     expect(thread.state).toBe("open");
-    expect(since(thread, 1)).toEqual([thread.messages[0]?.text]);
+    // That it isn't sure was said at the start, and isn't said again.
+    expect(thread.messages[0]?.text).toContain("Could you look at the first paragraph again?");
+    expect(since(thread, 1)).toEqual(["Could you look at the first paragraph again?"]);
   });
 });
 
@@ -842,14 +963,14 @@ describe("typing back", () => {
       {
         author: "mentor",
         level: 0,
-        source: "generated",
-        text: "That isn't what this is about.",
+        source: "template",
+        text: "That isn't it: this is about what a reader might do with what this email says. Want a question to think about?",
       },
     ]);
     expect(thread).toMatchObject({ state: "open", level: 0, nextLevel: 1 });
     // The model gets what was said before, and the new message only once.
     expect(asked).toHaveLength(1);
-    expect(asked[0]).toContain("Take another look at");
+    expect(asked[0]).toContain("that we haven't talked about yet.");
     expect(asked[0]?.split("Is it the greeting?")).toHaveLength(2);
   });
 
@@ -1162,7 +1283,7 @@ describe("what a conversation reveals", () => {
     expect(Object.keys(thread).sort()).toEqual(
       [
         ...["id", "state", "kind", "level", "nextLevel", "pending", "outcome", "dispute"],
-        ...["messages", "section", "rule"],
+        ...["exampleFirst", "messages", "section", "rule"],
       ].sort(),
     );
     expect(Object.keys(thread.messages[0] as Message).sort()).toEqual(
@@ -1243,7 +1364,7 @@ describe("short on time", () => {
     const { view } = await oneQuestion();
     const thread = only(await act(only(view).id, SHORT));
     expect(thread).toMatchObject({ state: "closed", outcome: "short_on_time", level: 3 });
-    expect(texts(thread).at(-1)).toMatch(/^I'm not sure about this one\./);
+    expect(texts(thread).at(-1)).toMatch(/^Would something like this work better\?/);
   });
 
   it("shows the fix of a disputed one, which stays disputed", async () => {

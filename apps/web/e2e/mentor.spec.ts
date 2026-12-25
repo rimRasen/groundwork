@@ -45,7 +45,9 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   // By hints: a question, an answer, the section, and then the junior's own change.
   const thx = "“Thx” in the message";
   await unfold(page, thx);
-  await conversation(page, thx).getByRole("button", { name: "Another hint" }).click();
+  // The first time this rule comes up for this person, the question is one of two choices.
+  const think = { name: /^(Another hint|Think it through)$/ };
+  await conversation(page, thx).getByRole("button", think).click();
   await expect(conversation(page, thx).locator("[aria-current=step]")).toHaveText("Question");
   await conversation(page, thx).getByLabel("Your reply").fill("Is it too short?");
   await page.keyboard.press("Enter");

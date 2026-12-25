@@ -42,7 +42,7 @@ const thread = (id: string): Thread => {
   const said = { id: text, author: "mentor", level: 0, source: "template", text } as const;
   return {
     ...{ id, state: "open", kind: "problem", level: 0, nextLevel: 1, pending: false },
-    ...{ outcome: null, dispute: null, section: null, rule: null },
+    ...{ outcome: null, dispute: null, section: null, rule: null, exampleFirst: false },
     messages: [{ ...said, createdAt: NOW.toISOString() }],
   };
 };

@@ -8,6 +8,7 @@ const thread = (part: Partial<Thread> = {}): Thread => ({
   kind: "problem",
   level: 0,
   nextLevel: 1,
+  exampleFirst: false,
   pending: false,
   outcome: null,
   dispute: null,

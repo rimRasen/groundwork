@@ -59,9 +59,9 @@ const reply = (kind: string, text = "Model's words.", change: Partial<ReplyInput
   replyToJunior(model({ kind, reply: text }).ai, input(change));
 
 describe("replying to the junior", () => {
-  it("shows the model's words for a right idea and a wrong answer, at the same level", async () => {
+  it("shows the model's own words for a right idea and a wrong answer, at the same level", async () => {
     for (const kind of ["right_idea", "wrong"]) {
-      expect(await reply(kind, " Fine words. ")).toEqual({
+      expect(await reply(kind, " Fine words. ", { typed: "There's no date" })).toEqual({
         kind,
         level: 1,
         text: "Fine words.",
@@ -85,7 +85,9 @@ describe("replying to the junior", () => {
     expect((await reply("doesnt_know", "", { level: 2 })).text).toMatch(
       /^No problem\. Here is one/,
     );
-    expect((await reply("doesnt_know", "", { unsure: true })).text).toMatch(/^I'm not sure/);
+    expect((await reply("doesnt_know", "", { unsure: true })).text).toBe(
+      "No problem. Could you read the second paragraph again together with section 2.2 of the Client Communication Standard?",
+    );
   });
 
   it("gives the worked example when they ask for the answer, from any level", async () => {
@@ -108,13 +110,14 @@ describe("replying to the junior", () => {
   });
 
   it("uses the kind's template when the reply is too long, empty or refused by a guard", async () => {
-    const wrong = "That isn't what this is about. Want the section to read?";
+    const wrong =
+      "That isn't it: this is about what the client can do with this email alone. Want the section to read?";
     for (const bad of ["One. Two. Three.", "", "  ", "a\nb", `${"long ".repeat(60)}.`]) {
       expect(await reply("wrong", bad)).toMatchObject({ text: wrong, source: "template" });
     }
     const { ai } = model({ kind: "right_idea", reply: "Yes, add a date." });
     const seen: string[] = [];
-    const guarded = await replyToJunior(ai, input(), (text) => {
+    const guarded = await replyToJunior(ai, input({ typed: "There's no date" }), (text) => {
       seen.push(text);
       return false;
     });
@@ -124,6 +127,36 @@ describe("replying to the junior", () => {
       text: "Yes, that's it. Change it and check again.",
       source: "template",
     });
+  });
+
+  it("says more than the stock phrases of the model's instructions", async () => {
+    const stock = "That isn't what this is about. Want the section to read?";
+    expect(await reply("wrong", stock)).toMatchObject({
+      text: expect.stringMatching(/^That isn't it: this is about what the client can do/),
+      source: "template",
+    });
+    const unsure = { unsure: true, typed: "They don't know the date" };
+    const could = "That could be it. If you agree, change it and check again.";
+    expect(await reply("right_idea", could, unsure)).toMatchObject({
+      text: "Yes, that's worth a change. Make it and check again.",
+      source: "template",
+    });
+    const own = { ...rule, id: "OWN-01" };
+    expect((await reply("wrong", stock, { rule: own })).text).toBe(stock);
+  });
+
+  it("doesn't confirm a fix when they named only the effect", async () => {
+    const typed = "They would be confused";
+    for (const text of ["Yes, that's it. Change it and check again.", "Yes, that's it!"]) {
+      expect(await reply("right_idea", text, { typed })).toMatchObject({
+        text: "Yes, that's the risk. Section 2.2 says how to prevent it.",
+        level: 1,
+        source: "template",
+      });
+    }
+    expect((await reply("right_idea", "", { typed, unsure: true })).text).toBe(
+      "That could happen. Section 2.2 says how to prevent it.",
+    );
   });
 
   it("offers the next step when the model can't answer or its answer is invalid", async () => {

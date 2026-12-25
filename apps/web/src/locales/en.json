@@ -698,6 +698,11 @@
       "typing": "The mentor is typing…",
       "hint": "Another hint",
       "example": "Show me a worked example",
+      "firstTime": {
+        "about": "This comes up for the first time. Start whichever way suits you: no manager or admin sees which one you choose.",
+        "think": "Think it through",
+        "example": "Show me an example"
+      },
       "fine": "It's fine as it is",
       "shortOnTime": "Short on time: show me the fix",
       "wrong": "I think this is wrong",

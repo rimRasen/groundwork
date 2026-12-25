@@ -62,6 +62,8 @@ export function Conversation(props: Props) {
     send.reset();
     step.mutate(request);
   };
+  const goTo = (level: 1 | 2 | 3) =>
+    take(() => answer(actions.level.$put({ param, json: { level } })));
   const say = (event: FormEvent) => {
     event.preventDefault();
     if (send.isPending || !reply.trim()) return;
@@ -188,29 +190,34 @@ export function Conversation(props: Props) {
         {send.isPending && t("work.mentor.typing")}
       </p>
       {isUnfolded && nextLevel && !isDisputing && (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="aria-disabled:opacity-50"
-            aria-disabled={step.isPending}
-            onClick={() =>
-              take(() => answer(actions.level.$put({ param, json: { level: nextLevel } })))
-            }
-          >
-            {t(nextLevel === 3 ? "work.mentor.example" : "work.mentor.hint")}
-          </Button>
-          {isOpen && thread.kind === "question" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="aria-disabled:opacity-50"
-              aria-disabled={step.isPending}
-              onClick={() => take(() => answer(actions["fine-as-it-is"].$post({ param })))}
-            >
-              {t("work.mentor.fine")}
-            </Button>
+        <div className="grid gap-2">
+          {thread.exampleFirst && (
+            <p className="text-muted-foreground">{t("work.mentor.firstTime.about")}</p>
           )}
+          <div className="flex flex-wrap gap-2">
+            {thread.exampleFirst ? (
+              <>
+                <StepButton isBusy={step.isPending} onClick={() => goTo(nextLevel)}>
+                  {t("work.mentor.firstTime.think")}
+                </StepButton>
+                <StepButton isBusy={step.isPending} onClick={() => goTo(3)}>
+                  {t("work.mentor.firstTime.example")}
+                </StepButton>
+              </>
+            ) : (
+              <StepButton isBusy={step.isPending} onClick={() => goTo(nextLevel)}>
+                {t(nextLevel === 3 ? "work.mentor.example" : "work.mentor.hint")}
+              </StepButton>
+            )}
+            {isOpen && thread.kind === "question" && (
+              <StepButton
+                isBusy={step.isPending}
+                onClick={() => take(() => answer(actions["fine-as-it-is"].$post({ param })))}
+              >
+                {t("work.mentor.fine")}
+              </StepButton>
+            )}
+          </div>
         </div>
       )}
 
@@ -256,6 +263,20 @@ export function Conversation(props: Props) {
     </li>
   );
 }
+
+type StepButtonProps = { isBusy: boolean; onClick: () => void; children: ReactNode };
+/** All ways to go on look the same, so none seems to be the better one. */
+const StepButton = ({ isBusy, onClick, children }: StepButtonProps) => (
+  <Button
+    variant="outline"
+    size="sm"
+    className="aria-disabled:opacity-50"
+    aria-disabled={isBusy}
+    onClick={onClick}
+  >
+    {children}
+  </Button>
+);
 
 type LinkButtonProps = { onClick: () => void; className?: string; children: ReactNode };
 /** Quiet, but always there. */

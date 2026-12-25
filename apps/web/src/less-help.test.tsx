@@ -35,7 +35,7 @@ const ALL = viewOf({
   threads: [
     {
       ...{ id: "t", state: "open", kind: "problem", level: 0, nextLevel: 1, pending: false },
-      ...{ outcome: null, dispute: null, section: null, rule: null },
+      ...{ outcome: null, dispute: null, section: null, rule: null, exampleFirst: false },
       messages: [
         ...[{ id: "m", author: "mentor", level: 0, source: "template" } as const].map((one) => ({
           ...{ ...one, text: "Take another look at the first line.", createdAt: AT },

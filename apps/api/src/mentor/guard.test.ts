@@ -130,7 +130,7 @@ describe("the leak guard", () => {
     expect(await replyToJunior(ai, input)).toMatchObject({
       kind: "wrong",
       source: "template",
-      text: expect.stringMatching(/^That isn't what this is about\. Want /),
+      text: expect.stringMatching(/^That isn't it: this is about .*\. Want /),
     });
     expect(warn.mock.calls).toEqual([
       ["mentor guard: telling_word (rule COMM-STR-02, level 0, wrong)"],

@@ -96,6 +96,7 @@ type Thread = {
   state: string;
   level: number;
   nextLevel: number | null;
+  exampleFirst: boolean;
   outcome: string | null;
   dispute: string | null;
   messages: { level: number; text: string }[];
@@ -580,6 +581,9 @@ describe("rejecting", () => {
     });
     expect(thread.nextLevel).toBe(next);
     expect(await events(id)).toEqual(["first_draft error counted"]);
+
+    // It is still the first time this rule comes up, so the choice is there as before.
+    expect(thread.exampleFirst).toBe(reached === 0);
 
     // Asking again changes nothing: one dispute per conversation.
     expect(threadIn(await dispute(threadId), threadId)).toEqual(thread);
