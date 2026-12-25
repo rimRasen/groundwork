@@ -98,6 +98,7 @@ export function ItemFrame(props: Props) {
           {coaching && (
             <CheckPanel
               kind={item.type}
+              state={item.state}
               check={coaching.check}
               found={coaching.conversations.listed}
               places={coaching.places}

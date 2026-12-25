@@ -834,8 +834,27 @@ describe("checking and submitting", () => {
     expect(await screen.findByText(/^Submitted 8 December/)).toBeVisible();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
-    expect(result()).toHaveTextContent("There is 1 thing");
+    // It can't be changed any more, so nothing asks the junior to look again.
+    expect(result()).toHaveTextContent("1 place was still marked when you submitted it.");
+    expect(screen.queryByText(/to look at again/)).toBeNull();
     expect(result()).toHaveFocus();
+  });
+
+  it.each([
+    ["submitted", "2 places were still marked when you submitted it."],
+    ["closed", "2 places were still marked when it was closed."],
+  ] as const)("says in the past tense what was marked once it is %s", async (state, text) => {
+    items = [item({ state })];
+    checked = checkOf([finding(), finding({ kind: "question", location: "email.subject" })]);
+    const { unmount } = open("/work/mail");
+    await waitFor(() => expect(result()).toHaveTextContent(text));
+    expect(result()).toHaveTextContent("1 of them had a question mark");
+    expect(result()).not.toHaveTextContent(/look at again|isn't sure/);
+    expect(screen.getByRole("list", { name: "Places that were still marked" })).toBeVisible();
+    unmount();
+    checked = checkOf([]);
+    open("/work/mail");
+    await waitFor(() => expect(result()).toHaveTextContent("Nothing was marked"));
   });
 
   it("says before submitting how many places are still marked", async () => {

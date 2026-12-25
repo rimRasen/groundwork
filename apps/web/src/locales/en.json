@@ -647,6 +647,21 @@
       "marked_other": "There are {{count}} things to look at again.",
       "unsure_one": "{{count}} of them has a question mark: Groundwork isn't sure about it.",
       "unsure_other": "{{count}} of them have a question mark: Groundwork isn't sure about them.",
+      "then": {
+        "submitted": {
+          "nothing": "Nothing was marked when you submitted it.",
+          "marked_one": "{{count}} place was still marked when you submitted it.",
+          "marked_other": "{{count}} places were still marked when you submitted it."
+        },
+        "closed": {
+          "nothing": "Nothing was marked when it was closed.",
+          "marked_one": "{{count}} place was still marked when it was closed.",
+          "marked_other": "{{count}} places were still marked when it was closed."
+        },
+        "unsure_one": "{{count}} of them had a question mark: Groundwork wasn't sure about it.",
+        "unsure_other": "{{count}} of them had a question mark: Groundwork wasn't sure about them.",
+        "places": "Places that were still marked"
+      },
       "gone_one": "{{count}} marked place has changed since the check.",
       "gone_other": "{{count}} marked places have changed since the check.",
       "places": {

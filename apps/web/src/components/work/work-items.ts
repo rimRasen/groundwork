@@ -12,7 +12,8 @@ export type ItemState = Item["state"];
 export type Engagement = InferResponseType<typeof api.engagements.$get, 200>["engagements"][number];
 
 /** Neither can be changed any more. */
-export const isLocked = (state: ItemState) => state === "submitted" || state === "closed";
+export const isLocked = (state: ItemState): state is "submitted" | "closed" =>
+  state === "submitted" || state === "closed";
 
 export const workItemsQuery = queryOptions({
   queryKey: ["work-items"],
