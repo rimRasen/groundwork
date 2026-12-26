@@ -3,6 +3,7 @@
  * database tests. Rows are inserted as the owner inside a transaction; `as` then switches
  * to the app role with a user and organization set, exactly like an API request.
  */
+import { OUR_SETTINGS } from "@groundwork/core";
 import { eq, sql } from "drizzle-orm";
 import { createDatabase, type Database } from "../../src/db/client.js";
 import * as s from "../../src/db/schema.js";
@@ -113,6 +114,10 @@ export async function seed(tx: Tx) {
   await tx
     .insert(s.firmStaff)
     .values({ organizationId, name: "Junior", initials: "JJ", userId: juniorId });
+  await tx.insert(s.sheetWords).values({
+    ...{ organizationId, ...OUR_SETTINGS },
+    ...{ changedBy: people.admin, changedAt: new Date() },
+  });
   const document = one(
     await tx
       .insert(s.playbookDocuments)
