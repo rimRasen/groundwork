@@ -20,10 +20,17 @@ vi.setConfig({ testTimeout: 30_000 });
 
 beforeAll(async () => {
   await firm.setUp();
-  await loadPlaybook(db, firm.organizationId, playbook, {
-    CCS: standard("client-communication-standard.md"),
-    WPS: standard("workpaper-standard.md"),
-  });
+  // A firm that uses every rule, also those that our own playbook has switched off.
+  const rules = playbook.rules.map((rule) => ({ ...rule, enabled: true }));
+  await loadPlaybook(
+    db,
+    firm.organizationId,
+    { ...playbook, rules },
+    {
+      CCS: standard("client-communication-standard.md"),
+      WPS: standard("workpaper-standard.md"),
+    },
+  );
 });
 afterAll(() => firm.tearDown());
 beforeEach(async () => {

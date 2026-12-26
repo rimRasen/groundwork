@@ -44,7 +44,9 @@ describe("loading a playbook", () => {
     const { rules, skills } = await list("junior");
     expect(rules.map((r) => r.id).sort()).toEqual(playbook.rules.map((r) => r.id).sort());
     expect(skills).toHaveLength(playbook.skills.length);
-    expect(rules.every((r) => r.version === 1 && r.enabled && !r.scored)).toBe(true);
+    expect(rules.every((r) => r.version === 1 && !r.scored)).toBe(true);
+    const off = rules.filter((r) => !r.enabled).map((r) => r.id);
+    expect(off).toEqual(["WP-CONC-04"]);
   });
 
   it("changes nothing the second time, and adds a version only for a changed rule", async () => {
