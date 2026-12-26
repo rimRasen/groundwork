@@ -1,0 +1,30 @@
+id: XW14
+type: workpaper
+note: "Nothing wrong: part of the balance was not tested, and the sheet says so."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, E-2]
+  - [Title, "Inventory count attendance"]
+  - [Objective, "To confirm that inventory in the dry store and the dispatch hall at 31 December 2026 exists by attending the count and repeating every tenth line of the count sheets."]
+  - [Prepared by, LF, 12.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Dry store for ingredients", "Count sheets 1 to 14", 46000, 46000, 0, ✓]
+  - ["Dispatch hall for finished goods", "Count sheets 15 to 21", 25300, 25300, 0, ✓]
+  - ["Packaging store (not attended)", "Count sheets 22 to 30", 22200, 22200, 0, N]
+  - [Total, "", 93500, 93500, 0, ^]
+  - [Per trial balance, B-1, "", 93500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [✓, "Attended the count, repeated every tenth line of the count sheets and agreed the sheets to the final stock listing"]
+  - [N, "Agreed the client's count sheets to the final stock listing; we did not attend this count"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["We attended the count in two of the three storage areas and repeated every tenth line of count sheets 1 to 21, 28 of 280 lines, which all agreed. Based on the work performed, inventory of €71,300 in the dry store and the dispatch hall at 31 December 2026 exists. The remaining €22,200 of the €93,500 is in the packaging store. We did not attend that count, so this sheet doesn't conclude on it."]
+plants: []

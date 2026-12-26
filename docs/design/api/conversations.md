@@ -12,9 +12,12 @@ Thread = {
   level: 0 | 1 | 2 | 3,              // the highest level shown
   nextLevel: 1 | 2 | 3 | null,       // 2 straight after 0 if the rule has no prepared question;
                                      // null while waiting or disputed, and after level 3
+  exampleFirst: boolean,             // the first time this rule comes up: 3 is allowed as well (D-030)
   pending: boolean,                  // this check has no result for its rule (yet)
   outcome, dispute,                  // dispute: null | "open" | "upheld" | "rejected"
   messages: [{ id, author, level, source, text, createdAt }],
+  places: [{ id, kind, location, span, quote }],  // where the last check that found the problem
+                                     // found it: findings, so also there once it is fixed
   section: { document, section } | null,
   rule: { id, title, statement, goodExample } | null
 }
@@ -26,12 +29,14 @@ Before level 3 nothing in any answer names the rule. These fields are **left out
 
 | | Waiting | 0 · Flag | 1 · Question | 2 · Pointer | 3 · Worked example |
 |---|---|---|---|---|---|
-| Findings: `kind`, `location`, `span`, `quote` (the junior's own words) | yes | yes | yes | yes | yes |
+| Findings and `places`: `kind`, `location`, `span`, `quote` (the junior's own words) | yes | yes | yes | yes | yes |
 | `messages` | none | flag | + prepared question, replies | + pointer | + worked example |
 | `section` | `null` | `null` | `null` | **yes** | yes |
 | `rule` | `null` | `null` | `null` | `null` | **yes** |
 
 **Never sent, at any level:** the finding's confidence, whether code or AI found it, and the rule's criterion, severity and skill. A finding has no field for a rule, so a log or a browser tool shows none either. The fields follow the level, not the state: a problem fixed at level 1 still doesn't show its rule.
+
+**`exampleFirst`** is true for an open conversation at level 0 that is the junior's first about its rule (`docs/design/mentor-policy.md`). It tells the junior that a rule is new to them, not which one. A conversation about something with no place to mark opens at level 1 instead of 0, unless it is the first.
 
 **`question` findings** have the same fields. The mentor's words are already phrased as a question, the web app marks them differently, and one action is added.
 
@@ -39,7 +44,7 @@ Before level 3 nothing in any answer names the rule. These fields are **left out
 
 | Endpoint | Status | Takes | Does |
 |---|---|---|---|
-| `PUT /threads/:id/level` | built | `{ level }`, which must be `nextLevel` | shows the next level. Level 3 closes it as `revealed` |
+| `PUT /threads/:id/level` | built | `{ level }`, which must be `nextLevel`, or 3 while `exampleFirst` | shows the next level. Level 3 closes it as `revealed` |
 | `POST /threads/:id/messages` | built | `{ text }`, 1 to 2,000 characters | stores it and answers with the mentor's reply, within about 5 seconds. "I don't know" goes one level up, asking for the answer goes to 3 |
 | `POST /threads/:id/fine-as-it-is` | built | | closes a `question` without a trace in any number: the outcome is `fine_as_it_is`, which never becomes an evidence event |
 | `POST /threads/:id/short-on-time` | built | | goes to level 3 and closes as `short_on_time` |

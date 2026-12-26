@@ -81,6 +81,20 @@ A finding refines this with a precise span (text offsets for emails, cell refere
 
 The file has no version numbers. When a playbook is loaded (M3.3) or a rule is edited (M3.4), the database compares each rule's content with its latest version and stores a new version if anything changed. Findings and opportunities keep the version they were made with, so editing a rule never rewrites history. Whether a version is scored or only coached is stored with it (D-019, `skill-model.md`); changing only the `questions` keeps it, because they don't change what is checked. A rule is never deleted, only switched off.
 
+## Rules that are not measured yet
+
+WP-EVID-01, WP-EVID-02 and WP-CONC-04 (D-030) ask whether the evidence supports the conclusion. They have **no labelled examples, so nobody knows how often the checker is right about them**, neither how much it misses nor how often it raises a false alarm. Until they are labelled and measured (`docs/eval/targets.md`):
+
+- they stay unscored, in the simulated firm too: their findings are questions and count in no skill number;
+- the evaluation leaves them out and says so;
+- `labelled-set.test.ts` names them, so a rule can't be without labels unnoticed.
+
+**WP-CONC-04 is switched off** (`enabled: false`, since 26 December 2026). On the practice half of the labelled workpapers the model flagged most of the conclusions it was asked about, also right ones, such as the cash balance that section 6.2 of the standard gives as its example. It did so before and after its criterion was reworded. Two things it needs before it can go on: labelled sheets, and a criterion or model that tells the cases apart. An admin can switch it on; its findings are then questions.
+
+What was read by hand for the other two (no measurement): WP-EVID-01 flagged 5 of 51 sheets; of three that were read, one was wrong. WP-EVID-02 flagged 25 of 51; the three that were read were right, because these sheets use client reports without saying how they were tested.
+
+Their usual mistakes stand in the check's `hints` (`usual_mistakes`), which the model gets with the criterion. Each workpaper check asks the model up to three questions more than before.
+
 ## Rules of thumb for writing rules
 
 1. One requirement per rule. "Header complete and objective meaningful" is two rules.

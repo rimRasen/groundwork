@@ -44,8 +44,13 @@ export function fakeJudge(
   return { ai, requests };
 }
 
-export const withoutDatabase: Pick<AppDeps, "db" | "auth" | "ai"> = {
+export const withoutDatabase: Pick<AppDeps, "db" | "auth" | "ai" | "webOrigin"> = {
   db: undefined as never,
-  auth: { handler: async () => new Response(null, { status: 404 }), whoIs: async () => undefined },
+  auth: {
+    handler: async () => new Response(null, { status: 404 }),
+    whoIs: async () => undefined,
+    changePassword: async () => [],
+  },
   ai: fakeJudge().ai,
+  webOrigin: "http://localhost:5173",
 };

@@ -3,7 +3,7 @@
  * database tests. Rows are inserted as the owner inside a transaction; `as` then switches
  * to the app role with a user and organization set, exactly like an API request.
  */
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { createDatabase, type Database } from "../../src/db/client.js";
 import * as s from "../../src/db/schema.js";
 import { testDatabaseOwnerUrl, testDatabaseUrl } from "../env.js";
@@ -89,6 +89,9 @@ export async function seed(tx: Tx) {
   };
   await signIn(people.junior);
   const organizationId = org.id;
+  await tx
+    .insert(s.passwordResets)
+    .values({ organizationId, userId: people.junior, adminId: people.admin });
   const juniorId = people.junior;
   const mine = { organizationId, juniorId };
 
@@ -173,6 +176,10 @@ export async function seed(tx: Tx) {
   await tx
     .insert(s.selfReviews)
     .values({ ...mine, workItemId: workItem.id, looksClean: false, marks: [{ quote: "secret" }] });
+  await tx.insert(s.lessHelp).values({
+    ...{ ...mine, workItemId: workItem.id, skillId: skill.id, ruleIds: [rule.id] },
+    ...{ step: 2, opportunities: 40, problems: 2 },
+  });
   const check = one(
     await tx
       .insert(s.checks)
@@ -260,6 +267,9 @@ export async function seed(tx: Tx) {
       })
       .returning(),
   );
+  // Nobody's hand writes this one: a trigger does when a manager deletes a draft.
+  const draft = { periodStart: "2026-07-01", periodEnd: "2026-09-30" };
+  await tx.insert(s.deletedDrafts).values({ ...mine, ...draft, deletedAt: new Date() });
   await tx.insert(s.viewLog).values([
     { ...mine, viewerId: people.manager, viewed: "report", reportId: report.id },
     { ...mine, viewerId: people.manager, viewed: "junior_page" },
@@ -270,6 +280,34 @@ export async function seed(tx: Tx) {
     ...{ periodStart: "2026-12-01", periodEnd: "2026-12-31", text: "Why so many?" },
     ...{ answer: "Let us look.", answeredBy: people.manager, answeredAt: new Date() },
   });
+
+  // A finished review of an AI draft, with a mark and a problem that was missed.
+  const draftReview = one(
+    await tx
+      .insert(s.draftReviews)
+      .values({ ...mine, exerciseId: "XE01", type: "email", attempt: 1, draftVersion: "v1" })
+      .returning(),
+  );
+  const ofReview = { ...mine, reviewId: draftReview.id };
+  await tx.insert(s.draftReviewMarks).values({
+    ...ofReview,
+    location: "email.body",
+    span: { start: 0, end: 4 },
+    quote: "Dear",
+    reason: "too formal",
+    certainty: "not_sure",
+    caught: [],
+  });
+  const draftProblem = one(
+    await tx
+      .insert(s.draftReviewProblems)
+      .values({ ...ofReview, rule: "COMM-CONF-02", caught: false, level: 0 })
+      .returning(),
+  );
+  await tx
+    .update(s.draftReviews)
+    .set({ decision: "send", finishedAt: new Date() })
+    .where(eq(s.draftReviews.id, draftReview.id));
 
   return {
     ...{
@@ -286,6 +324,7 @@ export async function seed(tx: Tx) {
       report,
     },
     ...{ missed, checkerExample },
+    ...{ draftReview, draftProblem },
   };
 }
 

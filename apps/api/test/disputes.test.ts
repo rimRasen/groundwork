@@ -96,6 +96,7 @@ type Thread = {
   state: string;
   level: number;
   nextLevel: number | null;
+  exampleFirst: boolean;
   outcome: string | null;
   dispute: string | null;
   messages: { level: number; text: string }[];
@@ -285,6 +286,36 @@ async function others(problems: boolean[]) {
 
 // -------------------------------------------------------------------------------------------------
 
+describe("what waits for the junior", () => {
+  const waiting = async (who: Who) =>
+    (await ok<{ waiting: unknown[] }>(await firm.call(who, "GET", "/me/waiting"))).waiting;
+
+  it.each([uphold, reject])("is an answer to their dispute, not which one", async (decideIt) => {
+    const { id, disputeId } = await disputed();
+    expect(await waiting("junior")).toEqual([]);
+    await decideIt(disputeId);
+    const line = { kind: "dispute_answered", count: 1, workItemId: id };
+    expect(await waiting("junior")).toEqual([line]);
+    // A manager never hears of it.
+    expect(await waiting("manager")).toEqual([]);
+    // Working on it again means that they were there.
+    await revise(id, email("Something else."));
+    expect(await waiting("junior")).toEqual([]);
+  });
+
+  it("goes away after a week, for submitted work too", async () => {
+    const { id, disputeId } = await disputed();
+    await run(id, "submit");
+    await reject(disputeId);
+    expect(await waiting("junior")).toHaveLength(1);
+    await db
+      .update(s.disputes)
+      .set({ decidedAt: sql`now() - interval '7 days 1 minute'` })
+      .where(eq(s.disputes.id, disputeId));
+    expect(await waiting("junior")).toEqual([]);
+  });
+});
+
 describe("the queue", () => {
   it("shows the rule, every place, the text and the reason, and nothing about whose it is", async () => {
     const { id, threadId, disputeId } = await disputed(TWO_PLACES, "Both are in the letter.");
@@ -426,7 +457,9 @@ describe("upholding", () => {
   it("closes the conversation for good, also when a later check finds it again", async () => {
     const { id, threadId, disputeId } = await disputed();
     await uphold(disputeId);
-    const closed = threadIn(await newest(id), threadId);
+    /** The places follow the newest check that found it. Nothing else may change. */
+    const talkIn = (view: View) => ({ ...threadIn(view, threadId), places: undefined });
+    const closed = talkIn(await newest(id));
     expect(closed).toMatchObject({
       state: "closed",
       outcome: "disputed_upheld",
@@ -436,8 +469,8 @@ describe("upholding", () => {
     expect(await stored(disputeId)).toMatchObject({
       ...{ status: "upheld", decidedBy: firm.ids.admin, decidedAt: expect.any(Date) },
     });
-    expect(threadIn(await revise(id, email(`${INTERNAL} And more.`)), threadId)).toEqual(closed);
-    expect(threadIn(await run(id, "submit"), threadId)).toEqual(closed);
+    expect(talkIn(await revise(id, email(`${INTERNAL} And more.`)))).toEqual(closed);
+    expect(talkIn(await run(id, "submit"))).toEqual(closed);
     expect(await events(id)).toEqual([
       ...["first_draft correct corrected", "coaching disputed_upheld counted"],
     ]);
@@ -469,16 +502,27 @@ describe("upholding", () => {
       .set({ occurredAt })
       .where(eq(s.evidenceEvents.workItemId, one.id));
     await runSnapshots(firm.main.db, new Date(), undefined, firm.organizationId);
+    // The month behind the manager's page, which doesn't send a number that rests on so few
+    // checks (manager-visibility.test.ts).
     const problems = async () => {
-      const path = `/team/juniors/${firm.ids.junior}`;
-      const { skills } = await ok<{ skills: Skill[] }>(await firm.call("manager", "GET", path));
-      return skills.find((skill) => skill.skill.id === ruleOf(RULE).skill)?.problems;
+      const [row] = await db
+        .select({ problems: s.skillSnapshots.problems })
+        .from(s.skillSnapshots)
+        .innerJoin(s.skills, eq(s.skills.id, s.skillSnapshots.skillId))
+        .where(
+          and(
+            eq(s.skillSnapshots.juniorId, firm.ids.junior),
+            eq(s.skillSnapshots.month, `${month}-01`),
+            eq(s.skills.key, ruleOf(RULE).skill),
+          ),
+        );
+      return row?.problems;
     };
     expect(await problems()).toBe(1);
     return { ...one, month, problems };
   }
 
-  it("corrects the month the manager sees", async () => {
+  it("corrects the month behind what the manager sees", async () => {
     const { disputeId, problems } = await lastMonth();
     await uphold(disputeId);
     expect(await problems()).toBe(0);
@@ -580,6 +624,9 @@ describe("rejecting", () => {
     });
     expect(thread.nextLevel).toBe(next);
     expect(await events(id)).toEqual(["first_draft error counted"]);
+
+    // It is still the first time this rule comes up, so the choice is there as before.
+    expect(thread.exampleFirst).toBe(reached === 0);
 
     // Asking again changes nothing: one dispute per conversation.
     expect(threadIn(await dispute(threadId), threadId)).toEqual(thread);

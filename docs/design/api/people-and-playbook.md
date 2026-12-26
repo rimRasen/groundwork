@@ -7,14 +7,15 @@ Part of [api.md](../api.md).
 | Endpoint | Status | Takes | Answers | Errors |
 |---|---|---|---|---|
 | `GET /admin/users` | built | | `{ users: [{ id, name, email, role, managerIds }] }`, by name | |
-| `POST /admin/users` | built | `{ name, email, password, role }`, password 12 to 128 characters | 201 `{ id }` | 409 `email_taken` |
+| `POST /admin/users` | built | `{ name, email, password, role }`, password 12 to 128 characters. The person must choose their own at the first sign-in (D-031) | 201 `{ id }` | 409 `email_taken` |
+| `PUT /admin/users/:id/password` | built | `{ password }`, a new first password for somebody who forgot theirs | `{ reset: true }`. All their sessions end, and they must choose their own again. They are told who did it and when: `GET /me/password-resets` ([api.md](../api.md)) | 404 `person_not_found`, 409 `cannot_reset_yourself` |
 | `POST /admin/assignments` | built | `{ managerId, juniorId }` | 201 `{ assigned: true }`, also when it already was | 422 `invalid_assignment`: not a manager and a junior of this firm |
 | `DELETE /admin/assignments/:managerId/:juniorId` | built | | `{ assigned: false }`, also when it already was | |
 | `DELETE /admin/users/:id` | built | | `{ deleted: true }`. Everything of theirs goes too | 404 `person_not_found`, 409 `cannot_delete_yourself` |
 
 Without the `DELETE` on assignments, a junior who changes manager stays visible to the old one.
 
-**Who can see it:** admins see names, email addresses and who manages whom. Never skills, coaching or work.
+**Who can see it:** admins see names, email addresses and who manages whom. Never skills, coaching or work, nor the list of somebody's password resets.
 
 ## Playbook
 
@@ -30,7 +31,11 @@ Without the `DELETE` on assignments, a junior who changes manager stays visible 
 
 - **Hard for everyone** looks at the 90 days up to the end of the month (`skill-model.md`). A rule with fewer than 5 juniors who had at least 3 checks is left out, so that nobody can be recognised.
 - **Switching** with a `version` is refused if there is a newer one, so numbers about an old version can't switch off its repair. A rule that is off closes its open conversations at the next check as `fine_as_it_is`, which counts nowhere.
-- `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`.
+- `RuleNow` is `{ id, enabled, version, scored, rule }`. Read `enabled` there: inside `rule` it is always `true`. For a junior it also has `reason`, and `rule` is shorter (below).
 - When a rule is refused, `fields` holds paths inside the rule: `check.params.pattern`.
 - `rule` may have `questions`, one or two (D-023). A refused one is named in `fields` as `questions.0`.
-- Juniors may read the whole playbook except `questions`, which are left out of their answers: a question shown at level 1 could be looked up to find its rule. The rest gives nothing away as long as no finding says which rule it is about, so the web app must never guess the rule from a place.
+- **What a junior gets of a rule (D-036):** `{ id, title, statement, skill, severity, source: { document, section }, applies_to }`, in the list, in a single rule and in every version of it. `reason` beside it says why the rule matters, in the mentor's words (`apps/api/src/mentor/reasons.ts`), or the general sentence for a rule without its own. It belongs to the rule, not to a version.
+  - **Not in the answer:** `questions`, `examples`, `check`, `applies_when` and `location`. The mentor shows the questions and the good example step by step, and a question could be looked up to find its rule.
+  - Fields are picked, not removed (`forJuniors` in `apps/api/src/playbook/playbook.ts`). A test fails for a new field of a rule until somebody decides on it.
+  - A version that changed only what is left out is still in the list. Nothing says what changed.
+- No finding says which rule it is about before level 3, so the web app must never guess the rule from a place.

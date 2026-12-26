@@ -8,10 +8,12 @@ const thread = (part: Partial<Thread> = {}): Thread => ({
   kind: "problem",
   level: 0,
   nextLevel: 1,
+  exampleFirst: false,
   pending: false,
   outcome: null,
   dispute: null,
   messages: [],
+  places: [],
   section: null,
   rule: null,
   ...part,
@@ -23,14 +25,6 @@ const said = (id: string, minute: number, author: "mentor" | "junior" = "mentor"
   source: "template" as const,
   text: id,
   createdAt: new Date(2026, 11, 8, 10, minute).toISOString(),
-});
-const finding = (id: string, threadId: string): Finding => ({
-  id,
-  threadId,
-  kind: "problem",
-  location: "email.body",
-  span: null,
-  quote: null,
 });
 const view = (threads: Thread[], findings: Finding[] = [], checkId = "check") =>
   ({ checkId, status: "done", threads, findings }) as unknown as CheckView;
@@ -96,14 +90,6 @@ describe("what is remembered from one answer to the next", () => {
     const waiting = thread({ id: "c", state: "waiting" });
     const { numbers } = lookBack(undefined, view([open, waiting, closed]));
     expect(["a", "b", "c"].map((id) => numbers.get(id))).toEqual([1, 2, 3]);
-  });
-
-  it("remembers where a problem was while a new check hasn't found it", () => {
-    const first = lookBack(undefined, view([thread()], [finding("1", "a")]));
-    const next = lookBack(first, view([thread({ pending: true })], [], "next"));
-    expect(next.places.get("a")?.map(({ id }) => id)).toEqual(["1"]);
-    const last = lookBack(next, view([thread()], [finding("2", "a")], "last"));
-    expect(last.places.get("a")?.map(({ id }) => id)).toEqual(["2"]);
   });
 
   it("names the mentor's new messages, never the junior's", () => {

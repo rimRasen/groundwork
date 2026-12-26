@@ -42,3 +42,4 @@ playwright-report/
 
 # SpannerCG code index: local to each machine
 /.spannercg/
+*.tsbuildinfo

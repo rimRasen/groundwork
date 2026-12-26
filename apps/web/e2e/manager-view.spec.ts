@@ -49,7 +49,7 @@ test.afterAll(() => firm.tearDown());
 /** The part both see, without the ids that React makes up. */
 async function sharedPart(page: Page, month: string) {
   const part = page.getByRole("region", { name: `junior, ${month}` });
-  await expect(part.getByText(/Someone at Tidewater Bakeries Ltd/)).toBeAttached();
+  await expect(part.getByText(/^Ben Clarke, Tidewater Bakeries Ltd$/)).toBeAttached();
   const html = await part.evaluate((element) => element.outerHTML);
   return html.replace(/_r_\w+_/g, "id");
 }

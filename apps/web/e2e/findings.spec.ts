@@ -23,7 +23,7 @@ async function check(page: Page, id: string) {
   if (email?.to.type !== "client") throw new Error(`no client email ${id}`);
   await page.goto("/work");
   await page.getByRole("button", { name: "Write an email" }).click();
-  const engagement = page.getByLabel("Engagement");
+  const engagement = page.getByRole("dialog").getByLabel("Engagement");
   const option = engagement.locator("option", { hasText: email.engagement });
   await engagement.selectOption(await option.textContent());
   await page.getByRole("button", { name: "Start writing" }).click();
@@ -168,4 +168,37 @@ test("a subject that is longer than its box takes its marks along", async ({ pag
       return Math.abs(box - layer);
     })
     .toBeLessThanOrEqual(1);
+});
+
+test("the numbers at marks in the subject aren't cut off, and the words stay in place", async ({
+  page,
+}) => {
+  await signIn(page);
+  await check(page, "E26");
+  await page.getByLabel("Subject").fill("thx for the statements, asap");
+  await page.getByRole("button", { name: "Check my work" }).click();
+  const layer = page.locator("[data-layer]").first();
+  await expect(layer.locator("[data-number]").first()).toBeAttached();
+  const { numbers, words, box } = await layer.evaluate((el) => {
+    const edge = el.getBoundingClientRect();
+    const input = el.parentElement?.querySelector("input")?.getBoundingClientRect() as DOMRect;
+    const all = [...el.querySelectorAll("[data-number]")];
+    const text = el.firstElementChild?.getBoundingClientRect() as DOMRect;
+    return {
+      numbers: all.map((mark) => {
+        const { top, left } = getComputedStyle(mark, "::before");
+        const at = mark.getClientRects()[0] as DOMRect;
+        return [
+          at.top + Number.parseFloat(top) - edge.top,
+          at.left + Number.parseFloat(left) - edge.left,
+        ];
+      }),
+      words: text.top + text.height / 2,
+      box: input.top + input.height / 2,
+    };
+  });
+  expect(numbers.length).toBeGreaterThan(0);
+  for (const room of numbers.flat()) expect(room).toBeGreaterThanOrEqual(0);
+  // The hidden copy still lies exactly behind what was typed.
+  expect(Math.abs(words - box)).toBeLessThan(1);
 });

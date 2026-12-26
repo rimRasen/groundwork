@@ -1,16 +1,19 @@
 /**
  * The mentor's answer to what the junior types (docs/design/mentor-policy.md, "When the
  * junior types back"). The model says what kind of answer it is and drafts a reply; code
- * decides what happens. Only a right idea and a wrong answer show the model's words. The
- * other kinds have a fixed result, so nothing typed into the box can change it.
+ * decides what happens. Only a right idea and a wrong answer show the model's words, and only
+ * if they are its own: a stock phrase from its instructions becomes the mentor's sentence for
+ * this rule (D-030). The other kinds have a fixed result, so nothing typed can change it.
  */
 import { z } from "zod";
 import type { AiClient } from "../ai/client.js";
 import { CassetteMissingError } from "../ai/record-replay.js";
 import { leakGuard } from "./guard.js";
 import { hint, type Level, nextLevel, type Topic } from "./hints.js";
+import { isFixed, namesTheChange } from "./leaks.js";
 import { namePlaces, sentences } from "./place.js";
 import { INSTRUCTIONS, replyPrompt } from "./prompt.js";
+import { reasons } from "./reasons.js";
 import type { Section } from "./section.js";
 import { replies as words } from "./words.js";
 
@@ -86,17 +89,18 @@ export async function replyToJunior(
   switch (kind) {
     case "right_idea":
     case "wrong": {
+      // Naming only the effect isn't the fix yet: "Yes, that's it" would end in a failed check.
+      const isHalfway = kind === "right_idea" && !namesTheChange(input);
       const text = answer.reply.trim();
-      if (isShort(text) && (await guard(text, input, kind, signal))) {
+      const isOwn = !isHalfway && isShort(text) && !isFixed(text, input);
+      if (isOwn && (await guard(text, input, kind, signal))) {
         return { kind, level: input.level, text, source: "generated" };
       }
-      const confirm = input.unsure ? words.rightIdeaUnsure : words.rightIdea;
-      const instead = kind === "right_idea" ? confirm : `${words.wrong} ${offer(input)}`;
+      const instead = kind === "wrong" ? isWrong(input) : isHalfway ? risk(input) : confirm(input);
       return { ...template(input, instead), kind };
     }
     case "doesnt_know":
-      // An uncertain finding has its own opening, and two would be one too many.
-      return { ...show(nextLevel(input.level, input.rule), input, !input.unsure), kind };
+      return { ...show(nextLevel(input.level, input.rule), input, true), kind };
     case "asks_for_answer":
       return { ...show(3, input), kind };
     case "off_topic":
@@ -112,6 +116,15 @@ export const noAnswer = (input: ReplyInput): Reply => ({
   ...template(input, `${words.cannotAnswer} ${offer(input)}`),
   kind: null,
 });
+
+const confirm = ({ unsure }: ReplyInput) => (unsure ? words.rightIdeaUnsure : words.rightIdea);
+const risk = ({ unsure, section }: ReplyInput) =>
+  (unsure ? words.riskUnsure : words.risk)(section.section);
+/** Says what it is about, in terms of the reader, so that a wrong guess teaches something. */
+function isWrong(input: ReplyInput): string {
+  const about = reasons[input.rule.id]?.about;
+  return `${about ? words.wrongAbout(about) : words.wrong} ${offer(input)}`;
+}
 
 const offer = ({ level, rule }: ReplyInput) => words.offer[nextLevel(level, rule)];
 

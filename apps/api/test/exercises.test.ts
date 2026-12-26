@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Problem, runRule } from "@groundwork/core";
+import { type Problem, ruleApplies, runRule } from "@groundwork/core";
 import { count, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAiClientFromSettings } from "../src/ai/client.js";
@@ -92,10 +92,11 @@ const overlap = (a: Problem, b: Problem) => {
 describe("the rules a model judges", () => {
   // Needs no answer: if the model quotes the planted words, they are found at their place.
   it("apply to every draft with such a problem, and the place can be found from its words", () => {
-    for (const { name, work, plants, judgedRules } of exerciseCases) {
+    for (const { name, work, plants } of exerciseCases) {
       for (const { rule: id, places } of plants.filter((plant) => isJudged(plant.rule))) {
-        const rule = judgedRules.find((judged) => judged.id === id);
-        expect(rule, `${name} ${id}`).toBeDefined();
+        // Also for a rule that is off: an admin can switch it on.
+        const rule = rules.get(id);
+        expect(rule && ruleApplies(rule, work), `${name} ${id}`).toBe(true);
         const [place] = places;
         if (!rule || !place) continue;
         expect(places, `${name} ${id}`).toHaveLength(1);
@@ -129,8 +130,8 @@ describe("the rules a model judges", () => {
 // --- Apart from real work ------------------------------------------------------------------
 
 /**
- * What this covers: no code of the app uses the drafts, so nothing can store them, and a whole
- * draft sent as work is refused. What it can't cover: a person typing a draft's text into a
+ * What this covers: only the code for reviewing drafts uses them, it has its own tables, and a
+ * whole draft sent as work is refused. What it can't cover: a person typing a draft's text into a
  * new email. That text is then theirs, like any other.
  */
 describe("drafts and real work", () => {
@@ -155,13 +156,83 @@ describe("drafts and real work", () => {
   );
   const isExerciseCode = (path: string) => path.startsWith("src/exercises/");
 
-  it("are not used by any code of the app", () => {
+  /** Reviewing the drafts (M15.2): the only part of the app that may use them. */
+  const isReviewCode = (path: string) => path.startsWith("src/draft-reviews/");
+
+  it("are used by the reviews of drafts only", () => {
     const users = code
       .filter(({ path, text }) => !isExerciseCode(path) && /exercises\/|exercise-cases/.test(text))
-      .map(({ path }) => path);
-    // M15.2 adds its own code here. It must not be code that writes work items, checks or
-    // evidence, or that a manager's page reads.
-    expect(users).toEqual(["scripts/record-exercises.ts"]);
+      .map(({ path }) => path)
+      .sort();
+    expect(users).toEqual([
+      "scripts/record-exercises.ts",
+      "src/draft-reviews/match.ts",
+      "src/draft-reviews/places.ts",
+      "src/draft-reviews/reviews.ts",
+      "src/draft-reviews/routes.ts",
+      "src/draft-reviews/view.ts",
+    ]);
+  });
+
+  it("have reviews in tables of their own, which no other code uses", () => {
+    const users = code
+      .filter(({ path, text }) => !isReviewCode(path) && /draft_?review/i.test(text))
+      .map(({ path }) => path)
+      .sort();
+    expect(users).toEqual(["src/app.ts", "src/db/schema.ts"]);
+    const app = code.find(({ path }) => path === "src/app.ts")?.text ?? "";
+    expect(app.match(/draft-?reviews?\w*/gi)).toHaveLength(3);
+  });
+
+  it("are reviewed by code that can't write work, checks, evidence or snapshots", () => {
+    const reviewCode = code.filter(({ path }) => isReviewCode(path));
+    const text = reviewCode.map((file) => file.text).join("\n");
+    const imports = [...text.matchAll(/from "(\.[^"]+)"/g)].map((match) => match[1] ?? "");
+    const allowed = [
+      ...["../auth/auth.js", "../db/client.js", "../db/request.js", "../db/schema.js"],
+      ...["../errors.js", "../exercises/exercises.js", "../exercises/plant.js", "../http.js"],
+      ...["../mentor/hints.js", "../mentor/place.js", "../mentor/words.js"],
+      "../playbook/playbook.js",
+    ];
+    // The numbers about reviewing (M15.3) read the junior's own evidence, with two names only.
+    const evidence = reviewCode.flatMap(({ path, text }) =>
+      [...text.matchAll(/import [^;]*"..\/evidence\/[^;]*;/g)].map(([line]) => [path, line]),
+    );
+    expect(evidence).toEqual([
+      [
+        "src/draft-reviews/judgment.ts",
+        'import { countOwnRules, LIVE_DAYS } from "../evidence/progress.js";',
+      ],
+    ]);
+    const outside = imports.filter(
+      (name) => name.startsWith("../") && name !== "../evidence/progress.js",
+    );
+    expect(outside.filter((name) => !allowed.includes(name))).toEqual([]);
+    // Of the schema, only their own tables and the playbook's names.
+    const fromSchema = [...text.matchAll(/import (?:type )?\{([^}]*)\} from "..\/db\/schema.js"/g)]
+      .flatMap((match) => (match[1] ?? "").split(","))
+      .map((name) => name.trim())
+      .filter(Boolean);
+    expect([...new Set(fromSchema)].sort()).toEqual([
+      ...["certainty", "draftDecision", "draftReviewMarks", "draftReviewProblems"],
+      ...["draftReviews", "playbookDocuments"],
+    ]);
+    // The answer is asked for in one file, twice: which drafts to offer, and after finishing.
+    const asking = reviewCode.filter((file) => file.text.includes("reveal()"));
+    expect(asking.map(({ path }) => path)).toEqual(["src/draft-reviews/reviews.ts"]);
+    expect(text.match(/\.reveal\(\)/g)).toHaveLength(2);
+  });
+
+  it("give numbers to the junior's own page only: no other code asks for them", () => {
+    const users = code
+      .filter(({ text }) => /\b(myJudgment|judgmentOf|spottingOf|countOwnRules)\b/.test(text))
+      .map(({ path }) => path)
+      .sort();
+    expect(users).toEqual([
+      "src/draft-reviews/judgment.ts",
+      "src/draft-reviews/routes.ts",
+      "src/evidence/progress.ts",
+    ]);
   });
 
   it("are made by code that can't reach the database", () => {

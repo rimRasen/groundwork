@@ -1,8 +1,8 @@
 /**
  * A junior questions a skill's number, and one of their managers answers (M7.7). A question
  * is about whole months: the one shown on the manager's page, or all of a report. Until it is
- * answered, no report that covers one of these months becomes final; `finalizeReport` and
- * the database both see to it.
+ * answered, and for ten working days at most (D-030), no report that covers one of these
+ * months becomes final; `finalizeReport` and the database both see to it.
  */
 import { monthOf, wholeMonths } from "@groundwork/core";
 import { and, eq, sql } from "drizzle-orm";
@@ -14,7 +14,7 @@ import { numberQuestions, skills } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { MonthText, readSnapshots } from "./manager-view.js";
 import { unanswered } from "./questions.js";
-import { requireReport } from "./reports.js";
+import { lockJunior, requireReport } from "./reports.js";
 
 const Text = z
   .string()
@@ -78,7 +78,10 @@ export function askAboutNumber(
   });
 }
 
-/** Once, by whichever manager is first. An answer can't be changed: the junior may ask again. */
+/**
+ * Once, by whichever manager is first. An answer can't be changed: the junior may ask again.
+ * It waits for a report that is being made final, which says whether there was an answer.
+ */
 export function answerQuestion(
   db: Database,
   person: Person,
@@ -88,9 +91,10 @@ export function answerQuestion(
   return asPerson(db, person, async (tx) => {
     const isThis = eq(numberQuestions.id, id);
     const [question] = z.uuid().safeParse(id).success
-      ? await tx.select({ id: numberQuestions.id }).from(numberQuestions).where(isThis)
+      ? await tx.select({ juniorId: numberQuestions.juniorId }).from(numberQuestions).where(isThis)
       : [];
-    if (!question) throw new AppError("question_not_found", 404);
+    if (!question || !(await lockJunior(tx, question.juniorId)))
+      throw new AppError("question_not_found", 404);
     const [answered] = await tx
       .update(numberQuestions)
       .set({ answer: text, answeredBy: person.user.id, answeredAt: sql`now()` })

@@ -63,7 +63,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const path = url.pathname;
   if (path === "/me") {
     const user = { id: "ada", name: "Ada", email: "ada@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role: "admin" });
+    return json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "admin",
+      textGoesTo: [],
+    });
   }
   if (path === "/playbook") return json({ documents: [], skills: [], rules: [] });
   if (path === "/admin/rules/health") return json({ month: "2026-11", rules });
@@ -122,6 +127,17 @@ describe("the dispute queue", () => {
     expect(marks).toEqual(["C-2", "B-1"]);
     expect(screen.getByText(/a signature or initials can still give it away/)).toBeVisible();
     expect(one.queryByText(/has been changed since/)).toBeNull();
+  });
+
+  it("shows HTML in someone's text as text", async () => {
+    const html = '<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>';
+    const content = { ...dispute().content, body: `${BODY}${html}` } as never;
+    queues.open = [dispute({ reason: html, content })];
+    open("/disputes");
+    const one = await card();
+    expect(one.getAllByText(html, { exact: false })).toHaveLength(2);
+    expect(document.querySelectorAll("article img, article script")).toHaveLength(0);
+    expect(window).not.toHaveProperty("hacked");
   });
 
   it("says when the rule is another one by now, and when nobody gave a reason", async () => {

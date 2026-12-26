@@ -10,9 +10,18 @@ import type { Auth } from "./auth/auth.js";
 import { type Background, createBackground } from "./background.js";
 import type { Database } from "./db/client.js";
 import { disputeRoutes } from "./disputes/routes.js";
+import { draftReviewRoutes } from "./draft-reviews/routes.js";
 import { AppError, type ErrorBody, logError } from "./errors.js";
 import { progressRoutes, reportRoutes, teamRoutes } from "./evidence/routes.js";
-import { body, type SignedIn, signedIn } from "./http.js";
+import {
+  answerHeaders,
+  body,
+  fromOurPages,
+  maxSize,
+  type SignedIn,
+  signedIn,
+  signedInAtAll,
+} from "./http.js";
 import { mentorRoutes } from "./mentor/routes.js";
 import { missedRoutes } from "./missed/routes.js";
 import {
@@ -21,8 +30,12 @@ import {
   assignJunior,
   deletePerson,
   endAssignment,
+  FirstPassword,
   listPeople,
+  myPasswordResets,
+  NewPassword,
   NewPerson,
+  setFirstPassword,
 } from "./people/people.js";
 import { playbookRoutes } from "./playbook/routes.js";
 import { workRoutes } from "./work/routes.js";
@@ -33,23 +46,59 @@ export type AppDeps = {
   db: Database;
   auth: Auth;
   ai: AiClient;
+  /** Where the web app is served. Pages of other sites can't change anything. */
+  webOrigin: string;
   /** Passed in by whoever has to wait for this work, such as the server when it stops. */
   background?: Background;
 };
+
+/** For every request. Above the 2 MB of an uploaded file, which has its own limit. */
+const MAX_REQUEST_BYTES = 3 * 1024 * 1024;
 
 export function createApp(deps: AppDeps) {
   const { db, auth, ai, background = createBackground() } = deps;
   const admin = signedIn(auth, "admin");
 
-  const app = new Hono<SignedIn>()
+  const app = new Hono<SignedIn>();
+  app.use(answerHeaders);
+  app.use(fromOurPages(deps.webOrigin));
+  app.use(maxSize(MAX_REQUEST_BYTES));
+  const routes = app
     .get("/health", async (c) => {
       if (await deps.checkDatabase()) {
         return c.json({ status: "ok" as const, database: "ok" as const }, 200);
       }
       return c.json({ status: "degraded" as const, database: "unreachable" as const }, 503);
     })
-    .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
-    .get("/me", signedIn(auth), (c) => c.json(c.var.person))
+    // Nothing else of the sign-in library: people change only their password, see below.
+    .post("/auth/sign-in/email", async (c) => {
+      const res = await auth.handler(c.req.raw);
+      if (!res.ok) return res;
+      // Its body repeats the session token, which scripts must not get. The cookie is enough.
+      for (const cookie of res.headers.getSetCookie()) {
+        c.header("Set-Cookie", cookie, { append: true });
+      }
+      return c.json({});
+    })
+    .post("/auth/sign-out", (c) => auth.handler(c.req.raw))
+    // With who gets the text of work (docs/responsible-use.md), so that every page can say it.
+    .get("/me", signedInAtAll(auth), (c) =>
+      c.json({ ...c.var.person, textGoesTo: [...(ai.textGoesTo ?? [])] }),
+    )
+    // Also before they chose their own password: that is when they need to know (D-032).
+    .get("/me/password-resets", signedInAtAll(auth), async (c) =>
+      c.json({ resets: await myPasswordResets(db, c.var.person) }),
+    )
+    .post("/me/password", signedInAtAll(auth), body(NewPassword), async (c) => {
+      const passwords = c.req.valid("json");
+      if (passwords.newPassword === passwords.currentPassword) {
+        throw new AppError("same_password", 422);
+      }
+      for (const cookie of await auth.changePassword(c.req.raw.headers, passwords)) {
+        c.header("Set-Cookie", cookie, { append: true });
+      }
+      return c.json({ changed: true as const });
+    })
     .get("/admin/users", admin, async (c) => c.json({ users: await listPeople(db, c.var.person) }))
     .post("/admin/users", admin, body(NewPerson), async (c) =>
       c.json(await addPerson(db, c.var.person, c.req.valid("json")), 201),
@@ -57,6 +106,10 @@ export function createApp(deps: AppDeps) {
     .delete("/admin/users/:id", admin, async (c) => {
       await deletePerson(db, c.var.person, c.req.param("id"));
       return c.json({ deleted: true as const });
+    })
+    .put("/admin/users/:id/password", admin, body(FirstPassword), async (c) => {
+      await setFirstPassword(db, c.var.person, c.req.param("id"), c.req.valid("json").password);
+      return c.json({ reset: true as const });
     })
     .post("/admin/assignments", admin, body(Assignment), async (c) => {
       await assignJunior(db, c.var.person, c.req.valid("json"));
@@ -73,7 +126,8 @@ export function createApp(deps: AppDeps) {
     .route("/", teamRoutes(db, auth))
     .route("/", reportRoutes(db, auth))
     .route("/", disputeRoutes(db, auth))
-    .route("/", missedRoutes(db, auth, ai));
+    .route("/", missedRoutes(db, auth, ai))
+    .route("/", draftReviewRoutes(db, auth));
 
   app.notFound((c) => c.json<ErrorBody>({ error: { code: "not_found" } }, 404));
 
@@ -89,7 +143,7 @@ export function createApp(deps: AppDeps) {
     return c.json<ErrorBody>({ error: { code: "internal_error" } }, 500);
   });
 
-  return app;
+  return routes;
 }
 
 export type AppType = ReturnType<typeof createApp>;

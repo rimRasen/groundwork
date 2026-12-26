@@ -7,13 +7,14 @@ import { readFileSync } from "node:fs";
 import { lastFinishedMonth, parsePlaybookYaml } from "@groundwork/core";
 import { eq, getTableName, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Person } from "../src/auth/auth.js";
 import { asPerson } from "../src/db/request.js";
 import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import { createTestFirm, type Who } from "./firm.js";
+import { makeReliable } from "./reliable.js";
 
 const firm = createTestFirm("manager-privacy");
 const { db } = firm.owner;
@@ -21,9 +22,12 @@ const read = (file: string) =>
   readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
 
 const REASON = "This reference belongs in the email.";
+const REVIEW_REASON = "Nobody greets a client like this.";
 type View = {
   threads: { id: string; state: string; outcome: string | null; dispute: string | null }[];
   findings: { id: string; threadId: string }[];
+  selfReview: object | null;
+  lessHelp: { step: number }[];
 };
 
 const viewIn = async (res: Response) => {
@@ -34,17 +38,20 @@ const asJunior = async (method: string, path: string, body?: unknown) =>
   viewIn(await firm.call("junior", method, path, body));
 
 /** An email with six problems, checked. */
-async function checkedEmail() {
+async function checkedEmail(marks?: object[]) {
   const content = {
     to: { type: "client", client: "TWB", name: "Ben Clarke" },
     subject: "Ledger",
     body: "Dear Ben,\nPer C-2 and B-1 the total is €4,200.\n\nThx,\njunior",
     attachments: [],
   };
-  const item = { type: "email", engagement: "TWB-FY26", content };
-  const res = await firm.call("junior", "POST", "/work-items", item);
+  const email = { type: "email", engagement: "TWB-FY26", content };
+  const res = await firm.call("junior", "POST", "/work-items", email);
   const { id } = (await res.json()) as { id: string };
-  await asJunior("POST", `/work-items/${id}/check`);
+  const item = await firm.call("junior", "GET", `/work-items/${id}`);
+  const { updatedAt } = (await item.json()) as { updatedAt: string };
+  const selfReview = marks && { updatedAt, looksClean: false, marks };
+  await asJunior("POST", `/work-items/${id}/check`, { selfReview });
   await firm.background.idle();
   return { id, view: await asJunior("GET", `/work-items/${id}/check`) };
 }
@@ -52,6 +59,8 @@ async function checkedEmail() {
 /** What the junior is going to use both buttons on. */
 let work: Awaited<ReturnType<typeof checkedEmail>>;
 let hurried: string;
+/** And a review of an AI draft with a mark, which they finish. */
+let reviewed: { id: string; marks: { id: string }[] };
 let disputed: string;
 /** The last finished month, and two reports about it: a draft, and one the junior can read. */
 const LAST = lastFinishedMonth(new Date());
@@ -108,13 +117,22 @@ beforeAll(async () => {
   const places = (id: string) => work.view.findings.filter((f) => f.threadId === id).length;
   disputed = work.view.threads.find((t) => places(t.id) === 2)?.id ?? "";
   if (disputed === hurried) hurried = second?.id ?? "";
+  const started = await firm.call("junior", "POST", "/exercises/XE01/reviews");
+  const { id } = (await started.json()) as { id: string };
+  const marked = await firm.call("junior", "POST", `/draft-reviews/${id}/marks`, {
+    place: { location: "email.body", span: { start: 0, end: 9 } },
+    reason: REVIEW_REASON,
+    certainty: "very_sure",
+  });
+  expect(marked.status).toBe(201);
+  reviewed = (await marked.json()) as typeof reviewed;
   await addReports();
 });
 afterAll(() => firm.tearDown());
 
 // --- Every route, as a manager would call it -----------------------------------------------
 
-type Call = { path: string; body?: unknown; status: number };
+type Call = { path: string; body?: unknown; status: number; withoutCookie?: true };
 /** Every route of the API: how a manager calls it for this junior and this work, and what
  * they get. A route that answers something must be listed with a call that really does. */
 const calls = (): Record<string, Call[]> => {
@@ -122,19 +140,27 @@ const calls = (): Record<string, Call[]> => {
     work.view.threads.map(({ id }) => ({ path: `/threads/${id}/${action}`, body, status: 403 }));
   const one = (path: string, status: number, body?: unknown): Call[] => [{ path, status, body }];
   const item = `/work-items/${work.id}`;
+  const review = `/draft-reviews/${reviewed.id}`;
+  const markId = reviewed.marks[0]?.id;
   return {
     "GET /health": one("/health", 200),
-    "GET /auth/*": [...one("/auth/get-session", 200), ...one("/auth/list-sessions", 200)],
     // Signing in reads people and passwords only; a success would answer a new token.
-    "POST /auth/*": one("/auth/sign-in/email", 401, {
+    "POST /auth/sign-in/email": one("/auth/sign-in/email", 401, {
       email: "manager@manager-privacy.test",
       password: "not-the-password",
     }),
+    // With their cookie it would end their session, and every later call would answer 401.
+    "POST /auth/sign-out": [{ path: "/auth/sign-out", status: 200, body: {}, withoutCookie: true }],
     "GET /me": one("/me", 200),
+    "GET /me/password-resets": one("/me/password-resets", 200),
+    "POST /me/password": one("/me/password", 422, {}),
     "GET /me/progress": one("/me/progress", 403),
     "GET /me/lasting": one("/me/lasting", 403),
+    "GET /me/less-help": one("/me/less-help", 403),
+    "GET /me/judgment": one("/me/judgment", 403),
     "GET /me/manager-view": one("/me/manager-view", 403),
     "GET /me/views": one("/me/views", 403),
+    "GET /me/waiting": one("/me/waiting", 200),
     "POST /me/number-questions": one("/me/number-questions", 403, {}),
     "GET /me/shared-examples": one("/me/shared-examples", 403),
     "POST /me/shared-examples": one("/me/shared-examples", 403, { workItemId: work.id, note: "" }),
@@ -150,6 +176,9 @@ const calls = (): Record<string, Call[]> => {
     "POST /team/juniors/:id/reports": one(`/team/juniors/${firm.ids.junior}/reports`, 201, PERIOD),
     "GET /reports": one("/reports", 200),
     "GET /reports/:id": one(`/reports/${sharedReport}`, 200),
+    // Shared, so it stays.
+    "DELETE /reports/:id": one(`/reports/${sharedReport}`, 409),
+    "PUT /reports/:id/done": one(`/reports/${sharedReport}/done`, 403, { done: true }),
     "POST /reports/:id/share": one(`/reports/${sharedReport}/share`, 409),
     "PUT /reports/:id/comments": one(`/reports/${sharedReport}/comments`, 403, { comments: [] }),
     "POST /reports/:id/finalize": one(`/reports/${sharedReport}/finalize`, 409),
@@ -161,6 +190,7 @@ const calls = (): Record<string, Call[]> => {
     "GET /admin/users": one("/admin/users", 403),
     "POST /admin/users": one("/admin/users", 403, {}),
     "DELETE /admin/users/:id": one(`/admin/users/${firm.ids.junior}`, 403),
+    "PUT /admin/users/:id/password": one(`/admin/users/${firm.ids.junior}/password`, 403, {}),
     "POST /admin/assignments": one("/admin/assignments", 403, {}),
     "DELETE /admin/assignments/:managerId/:juniorId": one(
       `/admin/assignments/${firm.ids.manager}/${firm.ids.junior}`,
@@ -197,24 +227,43 @@ const calls = (): Record<string, Call[]> => {
     "PUT /work-items/:id/workpaper": one(`${item}/workpaper`, 403, new FormData()),
     "GET /work-items/:id": one(item, 403),
     "PUT /work-items/:id": one(item, 403, {}),
+    "DELETE /work-items/:id": one(item, 403),
     "POST /work-items/:id/check": one(`${item}/check`, 403),
     "GET /work-items/:id/check": one(`${item}/check`, 403),
+    "POST /work-items/:id/show-everything": one(`${item}/show-everything`, 403),
     "POST /work-items/:id/submit": one(`${item}/submit`, 403),
     "PUT /threads/:id/level": thread("level", { level: 1 }),
     "POST /threads/:id/messages": thread("messages", { text: "Hm?" }),
     "POST /threads/:id/fine-as-it-is": thread("fine-as-it-is"),
     "POST /threads/:id/short-on-time": thread("short-on-time"),
     "POST /threads/:id/dispute": thread("dispute", {}),
+    "GET /exercises": one("/exercises", 403),
+    "GET /exercises/:id": one("/exercises/XE01", 403),
+    "POST /exercises/:id/reviews": one("/exercises/XE01/reviews", 403),
+    "POST /draft-reviews/:id/marks": one(`${review}/marks`, 403, {}),
+    "PUT /draft-reviews/:id/marks/:markId": one(`${review}/marks/${markId}`, 403, {}),
+    "DELETE /draft-reviews/:id/marks/:markId": one(`${review}/marks/${markId}`, 403),
+    "POST /draft-reviews/:id/finish": one(`${review}/finish`, 403, {}),
+    "PUT /draft-reviews/:id/problems/:problemId/level": one(
+      `${review}/problems/${markId}/level`,
+      403,
+      { level: 1 },
+    ),
   };
 };
-const routesOfApp = () => [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))].sort();
+/** "ALL /*" is what runs before every route (app.ts), and answers nothing itself. */
+const routesOfApp = () =>
+  [...new Set(firm.app.routes.map((r) => `${r.method} ${r.path}`))]
+    .filter((route) => route !== "ALL /*")
+    .sort();
 
 /** Status, headers and body of every call, by route and path. */
 async function everyAnswer(who: Who) {
   const answers: Record<string, unknown> = {};
   for (const [route, list] of Object.entries(calls())) {
-    for (const { path, body } of list) {
-      const res = await firm.call(who, route.split(" ")[0] as string, path, body);
+    for (const { path, body, withoutCookie } of list) {
+      const caller = withoutCookie ? undefined : who;
+      const res = await firm.call(caller, route.split(" ")[0] as string, path, body);
       const headers = Object.fromEntries(res.headers);
       answers[`${route} → ${path}`] = [res.status, headers, await res.text()];
     }
@@ -245,8 +294,9 @@ async function everyRow(who: "junior" | "manager" | "admin") {
   });
 }
 const COACHING = [
-  ...["work_items", "work_item_revisions", "self_reviews", "checks", "opportunities"],
+  ...["work_items", "work_item_revisions", "self_reviews", "less_help", "checks"],
   ...[
+    "opportunities",
     "findings",
     "mentor_threads",
     "mentor_messages",
@@ -256,14 +306,18 @@ const COACHING = [
     "missed_problems",
     "checker_examples",
   ],
+  ...["draft_reviews", "draft_review_marks", "draft_review_problems"],
 ];
+
+/** Each test calls every route a manager has, several times. */
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("what a manager can learn", () => {
   it("is tested for every route the app has", () => {
     expect(Object.keys(calls()).sort()).toEqual(routesOfApp());
   });
 
-  it("is the same before and after their junior used short on time and a dispute", async () => {
+  it("is the same before and after their junior used short on time, a dispute and an AI draft", async () => {
     const before = { answers: await everyAnswer("manager"), rows: await everyRow("manager") };
     const adminBefore = await everyRow("admin");
     const juniorBefore = await everyRow("junior");
@@ -279,12 +333,15 @@ describe("what a manager can learn", () => {
     const thread = (id: string) => view.threads.find((t) => t.id === id);
     expect(thread(hurried)).toMatchObject({ state: "closed", outcome: "short_on_time" });
     expect(thread(disputed)).toMatchObject({ state: "disputed", dispute: "open" });
+    const finish = `/draft-reviews/${reviewed.id}/finish`;
+    const finished = await firm.call("junior", "POST", finish, { decision: "send" });
+    expect(finished.status).toBe(200);
 
     const after = { answers: await everyAnswer("manager"), rows: await everyRow("manager") };
     expect(after).toEqual(before);
     // Without the paths this test called, which hold the ids.
     const said = JSON.stringify([Object.values(after.answers), after.rows]);
-    for (const word of [REASON, "short_on_time", hurried, disputed]) {
+    for (const word of [REASON, REVIEW_REASON, "short_on_time", hurried, disputed, reviewed.id]) {
       expect(said).not.toContain(word);
     }
     for (const table of COACHING) expect(after.rows[table], table).toEqual([]);
@@ -350,6 +407,8 @@ describe("what a manager can learn", () => {
         manager: [await everyAnswer("manager"), await everyRow("manager")],
         otherJunior: await everyAnswer("otherJunior"),
       });
+      // These calls start the other junior's own exercise, which only the first round changes.
+      await everyAnswer("otherJunior");
       const before = await seen();
       const change = { reason: REASON };
       const after = await asJunior("POST", `/threads/${twoPlaces?.id}/dispute`, change);
@@ -363,6 +422,62 @@ describe("what a manager can learn", () => {
       expect(await seen()).toEqual(before);
     },
   );
+
+  it("is the same after the junior looked for problems before the check, for an admin too", async () => {
+    const seen = async () => ({
+      manager: [await everyAnswer("manager"), await everyRow("manager")],
+      admin: await everyRow("admin"),
+    });
+    const before = await seen();
+    const greeting = "Dear Ben,";
+    const marks = [{ location: "email.body", span: { start: 0, end: greeting.length } }];
+    const { id, view } = await checkedEmail(marks);
+    expect(view.selfReview).toMatchObject({ marks: [{ quote: greeting }], result: { spotted: 0 } });
+    expect((await everyRow("junior")).self_reviews).toEqual([
+      expect.objectContaining({ workItemId: id, marks }),
+    ]);
+    expect(await seen()).toEqual(before);
+
+    // A dispute shows an admin the work, but not what the junior had marked in it.
+    const [thread] = view.threads;
+    await asJunior("POST", `/threads/${thread?.id}/dispute`, { reason: REASON });
+    const admin = await everyRow("admin");
+    expect(admin.disputes?.length).toBeGreaterThan(0);
+    expect(admin.self_reviews).toEqual([]);
+    const queue = await firm.call("admin", "GET", "/admin/disputes");
+    expect(await queue.text()).not.toMatch(/selfReview|looksClean|spotted/);
+    const { manager } = await seen();
+    expect(manager).toEqual(before.manager);
+  });
+
+  it("is the same when the junior gets less help, and when they ask for everything", async () => {
+    await makeReliable(firm, { "comm.structure": 2, "comm.tone": 3 });
+    const seen = async () => ({
+      manager: [await everyAnswer("manager"), await everyRow("manager")],
+      admin: await everyRow("admin"),
+    });
+    const before = await seen();
+    const { id, view } = await checkedEmail();
+    expect(view.lessHelp.map(({ step }) => step)).toEqual([2, 3]);
+    expect((await everyRow("junior")).less_help).toHaveLength(2);
+    expect(await seen()).toEqual(before);
+    const refused = await firm.call("junior", "POST", `/work-items/${id}/submit`);
+    expect(refused.status).toBe(409);
+    expect(await seen()).toEqual(before);
+
+    // A dispute shows an admin the work, but not that some of it was held back.
+    await asJunior("POST", `/threads/${view.threads[0]?.id}/dispute`, { reason: REASON });
+    expect((await everyRow("admin")).less_help).toEqual([]);
+    const queue = await firm.call("admin", "GET", "/admin/disputes");
+    expect(await queue.text()).not.toMatch(/lessHelp|heldBack|hidden|"step"/);
+    const disputed = await seen();
+    expect(disputed.manager).toEqual(before.manager);
+
+    const all = await asJunior("POST", `/work-items/${id}/show-everything`);
+    expect(all.findings.length).toBeGreaterThan(view.findings.length);
+    expect((await everyRow("junior")).less_help).toEqual([]);
+    expect(await seen()).toEqual(disputed);
+  });
 
   it("is the same after the junior reported a missed problem, and an admin decided", async () => {
     const { id } = await checkedEmail();

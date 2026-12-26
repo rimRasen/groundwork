@@ -2,7 +2,7 @@
  * The uploaded sheet, read-only. Every cell carries its address (`data-cell="B11"`), so the
  * cells of a finding can be marked, empty ones too.
  */
-import { createContext, type ReactNode, useContext } from "react";
+import { type ComponentProps, createContext, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Table,
@@ -25,10 +25,13 @@ const TABLE_HEADER_ROW = 9;
 
 type Kind = MarkedCells["kind"];
 type OnChoose = (findingIds: string[]) => void;
+/** What a cell gets besides its value: for a page that marks cells in its own way. */
+export type CellExtras = (cell: string) => ComponentProps<"td"> & { "data-number"?: string };
 /** The marks by the address of their cells. */
 const Marks = createContext<{
   at: ReadonlyMap<string, MarkedCells[]>;
   onChoose?: OnChoose | undefined;
+  extras?: CellExtras | undefined;
 }>({ at: new Map() });
 
 /** A problem has a solid border, a question a dashed one and a "?". */
@@ -37,9 +40,17 @@ const MARKED: Record<Kind, string> = {
   question: "bg-sky-50 outline-sky-700 outline-dashed",
 };
 
-type Props = { content: WorkpaperContent; marks?: MarkedCells[]; onChoose?: OnChoose };
+type Props = {
+  content: WorkpaperContent;
+  marks?: MarkedCells[];
+  onChoose?: OnChoose;
+  extras?: CellExtras;
+  /** For a sheet whose cells can be chosen with the arrow keys. */
+  role?: "grid";
+  label?: string;
+};
 
-export function Sheet({ content, marks = [], onChoose }: Props) {
+export function Sheet({ content, marks = [], onChoose, extras, role, label }: Props) {
   const { t } = useTranslation();
   const { header, signoff, lines, totals, trial_balance, unreconciled, legend, conclusion } =
     content;
@@ -55,8 +66,12 @@ export function Sheet({ content, marks = [], onChoose }: Props) {
     for (const cell of mark.cells) at.set(cell, [...(at.get(cell) ?? []), mark]);
   }
   return (
-    <Marks value={{ at, onChoose }}>
-      <Table aria-label={t("work.sheet.label")} className="min-w-[44rem] border">
+    <Marks value={{ at, onChoose, extras }}>
+      <Table
+        aria-label={label ?? t("work.sheet.label")}
+        className="min-w-[44rem] border"
+        {...(role && { role })}
+      >
         <TableHeader>
           <TableRow>
             <TableHead className={ROW_NUMBER}>
@@ -83,6 +98,7 @@ export function Sheet({ content, marks = [], onChoose }: Props) {
           />
           <Row
             row={TABLE_HEADER_ROW}
+            isHeading
             className="font-medium"
             values={[
               t("work.sheet.description"),
@@ -147,12 +163,14 @@ type RowProps = {
   values: Value[];
   /** The column that takes the rest of the row, for long text. */
   wide?: "A" | "B";
+  /** The template's own headings, which nobody fills in. */
+  isHeading?: boolean;
   className?: string;
 };
 
-function Row({ row, values, wide, className }: RowProps) {
+function Row({ row, values, wide, isHeading, className }: RowProps) {
   const { t } = useTranslation();
-  const { at, onChoose } = useContext(Marks);
+  const { at, onChoose, extras } = useContext(Marks);
   const last = wide ? COLUMNS.indexOf(wide) : COLUMNS.length - 1;
   return (
     <TableRow className={className}>
@@ -166,6 +184,11 @@ function Row({ row, values, wide, className }: RowProps) {
         const mark = here.find(({ kind }) => kind === "problem")?.kind ?? here[0]?.kind;
         const number = numbersOf(here);
         const choose = () => onChoose?.(here.map(({ id }) => id));
+        const {
+          className: extra,
+          children,
+          ...more
+        } = (!isHeading && extras?.(`${column}${row}`)) || {};
         return (
           <TableCell
             key={column}
@@ -181,6 +204,7 @@ function Row({ row, values, wide, className }: RowProps) {
               here.some(({ look }) => look?.isChosen) && "outline-3",
               number && `${NUMBER} before:top-0.5 before:right-0.5`,
               number && mark === "question" && "before:right-4.5",
+              extra,
             )}
             {...(mark ? { "data-kind": mark, tabIndex: -1, onClick: choose } : {})}
             {...(mark && {
@@ -189,8 +213,10 @@ function Row({ row, values, wide, className }: RowProps) {
               },
             })}
             {...(number && { "data-number": number })}
+            {...more}
           >
             {isNumber ? amount(value) : value}
+            {children}
             {mark && <span className="sr-only"> {t(`work.check.places.cell.${mark}`)}</span>}
             {mark === "question" && (
               <span

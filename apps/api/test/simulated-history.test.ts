@@ -68,18 +68,23 @@ afterAll(async () => {
 });
 
 describe("the simulated history", () => {
-  it("has exactly the first drafts that were planned, all of them counted", async () => {
+  it("has exactly the first drafts that were planned, and counts all but the unscored rules", async () => {
     const stored = await firstDrafts(history.organizationId);
     for (const { person, items } of history.juniors) {
       const summary = (all: { rule: string; broken: boolean }[]) =>
         all.map(({ rule, broken }) => `${rule} ${broken}`).sort();
+      const own = (status: string) =>
+        stored
+          .filter((one) => one.email === person.user.email && one.status === status)
+          .map((one) => ({ ...one, broken: one.result === "error" }));
       const planned = items.flatMap((item) => item.opportunities);
-      const own = stored.filter(({ email }) => email === person.user.email);
-      expect(summary(own.map((e) => ({ ...e, broken: e.result === "error" })))).toEqual(
-        summary(planned),
-      );
+      const unscored = items.flatMap((item) => item.unscored);
+      expect(summary(own("counted"))).toEqual(summary(planned));
+      expect(unscored.some(({ broken }) => broken)).toBe(true);
+      expect(summary(own("not_scored"))).toEqual(summary(unscored));
     }
-    expect(new Set(stored.map(({ status }) => status))).toEqual(new Set(["counted"]));
+    const statuses = new Set(stored.map(({ status }) => status));
+    expect(statuses).toEqual(new Set(["counted", "not_scored"]));
   });
 
   it("happened in the finished months, every step in its order", async () => {

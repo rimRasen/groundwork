@@ -1,6 +1,6 @@
 /**
  * The rules that were hard for everyone, as a question to the standard and the training
- * (M7.2). No link to the rule: the playbook's pages are the admin's.
+ * (M7.2). It names the rule, and only an admin can change it.
  */
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -13,9 +13,11 @@ type Props = {
   month: string;
   /** The skills' names by their id. */
   names: ReadonlyMap<string, string>;
+  /** False when the page explains these rules in its "How to read this". */
+  isExplained: boolean;
 };
 
-export function HardRules({ month, names }: Props) {
+export function HardRules({ month, names, isExplained }: Props) {
   const { t } = useTranslation();
   const { data, error, refetch } = useQuery(hardRulesQuery(month));
   const about = { month: monthAndYear(month) };
@@ -34,8 +36,12 @@ export function HardRules({ month, names }: Props) {
               </li>
             ))}
           </ul>
-          <p>{t("team.hard.ask")}</p>
-          <p className="text-muted-foreground">{t("team.hard.scope", about)}</p>
+          {isExplained && (
+            <>
+              <p>{t("team.hard.ask")}</p>
+              <p className="text-muted-foreground">{t("team.hard.scope", about)}</p>
+            </>
+          )}
         </>
       )}
     </Note>

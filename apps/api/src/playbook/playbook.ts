@@ -10,6 +10,7 @@ import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
 import { playbookDocuments, playbookSections, rules, ruleVersions, skills } from "../db/schema.js";
 import { AppError } from "../errors.js";
+import { whyItMatters } from "../mentor/hints.js";
 import { readStandard } from "../mentor/section.js";
 
 /** Whether a rule is on lives on the rule itself, so switching it isn't a new version. */
@@ -163,16 +164,34 @@ export function readStoredSection(db: Database, person: Person, key: string, sec
   });
 }
 
-/** A junior who could look up the question they were asked would find its rule. */
-function withoutQuestions(person: Person, rule: Rule): Rule {
-  if (person.role !== "junior") return rule;
-  const { questions: _, ...rest } = rule;
-  return rest;
+/**
+ * What a junior reads of a rule (D-036): what it asks for, never how it is checked, nor the
+ * questions and examples, which the mentor shows step by step. Fields are picked, not
+ * removed, so a new one stays out until somebody decides on it.
+ */
+function forJuniors({ id, title, statement, skill, severity, source, applies_to }: Rule) {
+  const { document, section } = source;
+  return { id, title, statement, skill, severity, source: { document, section }, applies_to };
 }
+type RuleForJuniors = ReturnType<typeof forJuniors>;
 
-const visible = (person: Person, { ruleId: _r, versionId: _v, ...latest }: Latest) => ({
-  ...latest,
-  rule: withoutQuestions(person, latest.rule),
+/** A rule as it is now. `enabled` counts here: inside of `rule` it is always true. */
+type RuleNow = Pick<Latest, "id" | "enabled" | "version" | "scored"> & { rule: Rule };
+type RuleNowForJuniors = Omit<RuleNow, "rule"> & { reason: string; rule: RuleForJuniors };
+type Version<R> = { version: number; scored: boolean; createdAt: Date; rule: R };
+type WithVersions =
+  | (RuleNow & { versions: Version<Rule>[] })
+  | (RuleNowForJuniors & { versions: Version<RuleForJuniors>[] });
+
+const isJunior = (person: Person) => person.role === "junior";
+
+const ruleNow = ({ id, enabled, version, scored, rule }: Latest): RuleNow => ({
+  ...{ id, enabled, version, scored, rule },
+});
+const ruleNowForJuniors = (latest: Latest): RuleNowForJuniors => ({
+  ...ruleNow(latest),
+  reason: whyItMatters(latest.rule),
+  rule: forJuniors(latest.rule),
 });
 
 export function readPlaybook(db: Database, person: Person) {
@@ -190,13 +209,16 @@ export function readPlaybook(db: Database, person: Person) {
       })
       .from(skills)
       .orderBy(asc(skills.key)),
-    rules: (await latestVersions(tx, person.organization.id)).map((rule) => visible(person, rule)),
+    rules: (await latestVersions(tx, person.organization.id)).map(
+      (latest): RuleNow | RuleNowForJuniors =>
+        isJunior(person) ? ruleNowForJuniors(latest) : ruleNow(latest),
+    ),
   }));
 }
 
 /** One rule with every version, newest first. */
 export function readRule(db: Database, person: Person, key: string) {
-  return asPerson(db, person, async (tx) => {
+  return asPerson(db, person, async (tx): Promise<WithVersions> => {
     const [latest] = await latestVersions(tx, person.organization.id, key);
     if (!latest) throw new AppError("rule_not_found", 404);
     const versions = await tx
@@ -209,9 +231,10 @@ export function readRule(db: Database, person: Person, key: string) {
       .from(ruleVersions)
       .where(eq(ruleVersions.ruleId, latest.ruleId))
       .orderBy(desc(ruleVersions.version));
+    if (!isJunior(person)) return { ...ruleNow(latest), versions };
     return {
-      ...visible(person, latest),
-      versions: versions.map((v) => ({ ...v, rule: withoutQuestions(person, v.rule) })),
+      ...ruleNowForJuniors(latest),
+      versions: versions.map((one) => ({ ...one, rule: forJuniors(one.rule) })),
     };
   });
 }

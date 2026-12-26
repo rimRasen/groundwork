@@ -24,6 +24,11 @@ const EnvSchema = z
 
 export type Config = z.infer<typeof EnvSchema>;
 
+/** Only this computer reaches a local API: its demo passwords are public. In production
+ * every address, for the proxy in front of it. */
+export const listensOn = ({ APP_ENV }: Config): { hostname?: string } =>
+  APP_ENV === "prod" ? {} : { hostname: "localhost" };
+
 export class ConfigError extends Error {
   override readonly name = "ConfigError";
 }

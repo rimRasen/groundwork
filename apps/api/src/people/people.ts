@@ -1,38 +1,73 @@
 /** People in an organization: adding, listing and deleting them, and who manages whom. */
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { Person } from "../auth/auth.js";
+import { PASSWORD_LENGTH, type Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
-import { accounts, managerAssignments, members, role, users } from "../db/schema.js";
+import {
+  accounts,
+  managerAssignments,
+  members,
+  passwordResets,
+  role,
+  sessions,
+  users,
+} from "../db/schema.js";
 import { AppError } from "../errors.js";
+
+const password = z.string().min(PASSWORD_LENGTH.min).max(PASSWORD_LENGTH.max);
 
 export const NewPerson = z.object({
   name: z.string().trim().min(1).max(120),
   email: z.email().trim().toLowerCase(),
-  password: z.string().min(12).max(128),
+  password,
   role: z.enum(role.enumValues),
 });
 export type NewPerson = z.infer<typeof NewPerson>;
 
+/** What an admin sets for somebody who forgot theirs. */
+export const FirstPassword = z.object({ password });
+/** What people send to choose their own. */
+export const NewPassword = z.object({
+  currentPassword: z.string().min(1).max(PASSWORD_LENGTH.max),
+  newPassword: password,
+});
+
 export const Assignment = z.object({ managerId: z.uuid(), juniorId: z.uuid() });
 export type Assignment = z.infer<typeof Assignment>;
 
-/** Adds the user, their membership and their password. Returns the new id. */
-export async function insertPerson(tx: Transaction, organizationId: string, person: NewPerson) {
+/** Password hashes and sessions are out of reach of every other query. */
+async function asSignIn<T>(tx: Transaction, fn: () => Promise<T>): Promise<T> {
+  await tx.execute(sql`select set_config('app.actor', 'auth', true)`);
+  const result = await fn();
+  await tx.execute(sql`select set_config('app.actor', '', true)`);
+  return result;
+}
+
+/**
+ * Adds the user, their membership and their password. Returns the new id. They must choose
+ * their own password (D-031), unless `ownPassword` says that this one counts as theirs.
+ */
+export async function insertPerson(
+  tx: Transaction,
+  organizationId: string,
+  person: NewPerson,
+  { ownPassword = false } = {},
+) {
   // Made here instead of by the database: the row can't be read back until the
   // membership exists, because nobody may see people outside their organization.
   const id = randomUUID();
   await tx.insert(users).values({ id, name: person.name, email: person.email });
   await tx.insert(members).values({ organizationId, userId: id, role: person.role });
   const password = await hashPassword(person.password);
-  await tx.execute(sql`select set_config('app.actor', 'auth', true)`);
-  await tx
-    .insert(accounts)
-    .values({ userId: id, accountId: id, providerId: "credential", password });
-  await tx.execute(sql`select set_config('app.actor', '', true)`);
+  await asSignIn(tx, () =>
+    tx.insert(accounts).values({
+      ...{ userId: id, accountId: id, providerId: "credential", password },
+      ownPasswordAt: ownPassword ? sql`now()` : null,
+    }),
+  );
   return id;
 }
 
@@ -70,6 +105,58 @@ export async function deletePerson(db: Database, admin: Person, userId: string) 
     const deleted = await tx.delete(users).where(eq(users.id, id)).returning({ id: users.id });
     if (deleted.length === 0) throw new AppError("person_not_found", 404);
   });
+}
+
+/**
+ * Gives somebody who forgot their password a new first one (D-031). All their sessions end,
+ * and at the next sign-in they must choose their own again. The person is told who did it and
+ * when (D-032): that is written in the same transaction, so there is no reset without it.
+ */
+export async function setFirstPassword(
+  db: Database,
+  admin: Person,
+  userId: string,
+  firstPassword: string,
+) {
+  const parsed = z.uuid().toLowerCase().safeParse(userId);
+  if (!parsed.success) throw new AppError("person_not_found", 404);
+  const id = parsed.data;
+  // Theirs is changed with the current one, or by another admin.
+  if (id === admin.user.id) throw new AppError("cannot_reset_yourself", 409);
+  const hash = await hashPassword(firstPassword);
+  await asPerson(db, admin, async (tx) => {
+    // The sign-in tables know no organization, so this decides whose password it may be.
+    const [member] = await tx
+      .select({ userId: members.userId })
+      .from(members)
+      .where(and(eq(members.userId, id), eq(members.organizationId, admin.organization.id)))
+      .for("update");
+    if (!member) throw new AppError("person_not_found", 404);
+    await tx.insert(passwordResets).values({
+      ...{ organizationId: admin.organization.id, userId: id, adminId: admin.user.id },
+    });
+    await asSignIn(tx, async () => {
+      await tx
+        .update(accounts)
+        .set({ password: hash, ownPasswordAt: null, updatedAt: sql`now()` })
+        .where(and(eq(accounts.userId, id), eq(accounts.providerId, "credential")));
+      await tx.delete(sessions).where(eq(sessions.userId, id));
+    });
+  });
+}
+
+/** Every time an admin set a new first password for this person, newest first (D-032). */
+export async function myPasswordResets(db: Database, person: Person) {
+  const rows = await asPerson(db, person, (tx) =>
+    tx
+      .select({ name: users.name, at: passwordResets.createdAt })
+      .from(passwordResets)
+      .leftJoin(users, eq(users.id, passwordResets.adminId))
+      .where(eq(passwordResets.userId, person.user.id))
+      .orderBy(desc(passwordResets.createdAt)),
+  );
+  // Without a name once the admin's account is deleted.
+  return rows.map(({ name, at }) => ({ admin: name === null ? null : { name }, at }));
 }
 
 export function listPeople(db: Database, admin: Person) {

@@ -15,7 +15,7 @@ import {
   type Playbook,
   type RuleHistory,
 } from "@groundwork/core";
-import { and, eq, like, ne, notLike, or, sql } from "drizzle-orm";
+import { and, eq, inArray, like, ne, notInArray, notLike, or, sql } from "drizzle-orm";
 import type { AiClient } from "../src/ai/client.js";
 import type { Person } from "../src/auth/auth.js";
 import { type CheckView, readNewestCheck } from "../src/checker/check-view.js";
@@ -34,7 +34,7 @@ import {
 } from "../src/db/schema.js";
 import { runSnapshots } from "../src/evidence/snapshots.js";
 import { loadRegister, type Register } from "../src/firm/register.js";
-import { sendMessage, showFix, showLevel } from "../src/mentor/conversations.js";
+import { sendMessage, showEverything, showFix, showLevel } from "../src/mentor/conversations.js";
 import { seedPeople } from "../src/people/seed.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import {
@@ -52,7 +52,7 @@ import {
   type SimulatedDatabase,
 } from "./clock.js";
 import { STUCK, scriptedAi } from "./judge.js";
-import { brokenRules, type Ending, type ItemPlan, planItems, shuffled } from "./plan.js";
+import { brokenRules, type Ending, type ItemPlan, planItems, shuffled, UNSCORED } from "./plan.js";
 import { PROFILES, type Profile } from "./profiles.js";
 import { randomFor } from "./random.js";
 import {
@@ -70,6 +70,11 @@ const ORGANIZATION = { name: "Simulated firm (not real people)", slug: SLUG };
 const MANAGER = { name: "Mara Lindt (simulated)", email: `manager@${DOMAIN}` };
 const ADMIN = { name: "Ada Brandt (simulated)", email: `admin@${DOMAIN}` };
 export const emailOf = ({ key }: Profile) => `${key}@${DOMAIN}`;
+/** Whose password is the public one. */
+export const SIMULATED = {
+  slug: SLUG,
+  emails: [ADMIN.email, MANAGER.email, ...PROFILES.map(emailOf)],
+};
 
 export type HistoryOptions = {
   ownerUrl: string;
@@ -238,7 +243,15 @@ async function createFirm(options: HistoryOptions): Promise<string> {
     await loadPlaybook(db, id, playbook, standards);
     // The playbook service has no way to do this yet, on purpose: a rule is scored once it
     // is measured. This firm's checker is the scripted one, which makes no mistakes.
-    await db.update(ruleVersions).set({ scored: true }).where(eq(ruleVersions.organizationId, id));
+    // The rules that nobody has measured stay unscored even so (D-030).
+    const measured = db
+      .select({ id: rules.id })
+      .from(rules)
+      .where(and(eq(rules.organizationId, id), notInArray(rules.key, [...UNSCORED])));
+    await db
+      .update(ruleVersions)
+      .set({ scored: true })
+      .where(inArray(ruleVersions.ruleId, measured));
     for (const profile of byStart) {
       await setTime(at(startOf(profile, now), 1, 8));
       const { name } = profile;
@@ -339,7 +352,8 @@ async function makeItem({ clock, ai, person, profile }: Desk, item: ItemPlan, st
     const view = await readNewestCheck(db, person, id);
     // runCheck logs what goes wrong and goes on, but a history with holes is of no use.
     if (view.status !== "done") throw new Error(`the check of ${item.key} ended ${view.status}`);
-    return view;
+    // They always ask for everything, so what they do about a problem is what was planned.
+    return view.lessHelp.length > 0 ? showEverything(db, person, id) : view;
   };
 
   const broken = brokenRules(item);

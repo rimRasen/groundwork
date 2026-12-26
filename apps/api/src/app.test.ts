@@ -22,6 +22,66 @@ describe("GET /health", () => {
   });
 });
 
+describe("a request from another site", () => {
+  const send = (method: string, origin?: string) =>
+    healthyApp().request("/no-such-route", { method, headers: origin ? { origin } : {} });
+
+  it("can't change anything, also from another port of this computer", async () => {
+    for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
+      for (const origin of ["https://evil.example", "http://localhost:3000", "null"]) {
+        const res = await send(method, origin);
+        expect(res.status, `${method} ${origin}`).toBe(403);
+        expect(await res.json()).toEqual({ error: { code: "wrong_origin" } });
+      }
+    }
+  });
+
+  it("is told apart from our own pages, and from programs, which send no origin", async () => {
+    expect((await send("POST", "http://localhost:5173")).status).toBe(404);
+    expect((await send("POST")).status).toBe(404);
+  });
+
+  it("gets no permission to read an answer", async () => {
+    const res = await healthyApp().request("/health", {
+      headers: { origin: "https://evil.example" },
+    });
+    expect([...res.headers.keys()].filter((name) => name.startsWith("access-control"))).toEqual([]);
+  });
+});
+
+describe("every answer", () => {
+  it("can't be framed, kept in a cache or read as another type, errors included", async () => {
+    for (const path of ["/health", "/no-such-route", "/me"]) {
+      const { headers } = await healthyApp().request(path);
+      expect(headers.get("x-frame-options"), path).toBe("DENY");
+      expect(headers.get("x-content-type-options"), path).toBe("nosniff");
+      expect(headers.get("referrer-policy"), path).toBe("no-referrer");
+      expect(headers.get("cache-control"), path).toBe("no-store");
+    }
+  });
+});
+
+describe("a very large request", () => {
+  const large = "x".repeat(3 * 1024 * 1024 + 1);
+  const refused = { error: { code: "request_too_large" } };
+
+  it("is refused by its stated length, before anything else", async () => {
+    const headers = { "content-length": String(large.length) };
+    const res = await healthyApp().request("/me", { method: "POST", headers, body: large });
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual(refused);
+  });
+
+  it("is refused while it is read when it doesn't state its length", async () => {
+    const app = healthyApp();
+    app.post("/read", async (c) => c.json(await c.req.json()));
+    const body = new Blob([large]).stream();
+    const res = await app.request("/read", { method: "POST", body, duplex: "half" } as RequestInit);
+    expect(res.status).toBe(413);
+    expect(await res.json()).toEqual(refused);
+  });
+});
+
 describe("error handling", () => {
   it("answers unknown routes with a not_found code", async () => {
     const res = await healthyApp().request("/no-such-route");

@@ -7,7 +7,7 @@ clean:
   - [Period end, 31.12.2026]
   - [Workpaper ref, E-2]
   - [Title, "Inventory count attendance"]
-  - [Objective, "To confirm that inventory at 31 December 2026 exists by attending the count in each storage area and repeating a sample of the counts."]
+  - [Objective, "To confirm that inventory at 31 December 2026 exists by attending the count in each storage area and repeating every tenth line of the count sheets."]
   - [Prepared by, LF, 11.01.2027]
   - [Reviewed by, TR, 14.01.2027]
   - []
@@ -20,12 +20,12 @@ clean:
   - [Unreconciled difference, "", "", 0]
   - []
   - [Tick mark legend]
-  - [✓, Repeated a sample of the counts and agreed the count sheets to the final stock listing]
+  - [✓, Repeated every tenth line of the count sheets and agreed the count sheets to the final stock listing]
   - [^, Footed (column total recalculated)]
   - [T, Agreed to the trial balance (B-1)]
   - []
   - [Conclusion]
-  - ["We attended the count in all three storage areas and repeated 40 counts, which all agreed to the count sheets. Based on the work performed, inventory of €93,500 at 31 December 2026 exists."]
+  - ["We attended the count in all three storage areas and repeated every tenth line of the count sheets, 40 of 400 lines, which all agreed. Based on the work performed, inventory of €93,500 at 31 December 2026 exists."]
 plants:
   - rule: WP-SIGN-02
     subtlety: subtle

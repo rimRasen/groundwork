@@ -12,9 +12,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { WaitingForYou } from "@/components/waiting";
+import { useNarrowList } from "@/components/work/narrow-list";
 import { NewEmail } from "@/components/work/new-email";
 import { NewWorkpaper } from "@/components/work/upload-workpaper";
-import { workItemsQuery } from "@/components/work/work-items";
+import { titleOf, workItemsQuery } from "@/components/work/work-items";
 import { whenChanged } from "@/dates";
 import { onlyFor } from "@/session";
 
@@ -32,6 +34,8 @@ function WorkPage() {
   const { t } = useTranslation();
   const navigate = Route.useNavigate();
   const { data: items, error, refetch } = useQuery(workItemsQuery);
+  const { person } = Route.useRouteContext();
+  const { shown, fields } = useNarrowList(items, person.user.id);
   const open = (id: string) => void navigate({ to: "/work/$id", params: { id } });
   return (
     <div className="grid gap-4">
@@ -42,10 +46,12 @@ function WorkPage() {
           <NewWorkpaper onDone={open} />
         </div>
       </div>
+      <WaitingForYou />
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!items && !error && <p>{t("work.loading")}</p>}
       {items?.length === 0 && <p>{t("work.empty")}</p>}
-      {items && items.length > 0 && (
+      {fields}
+      {shown && shown.length > 0 && (
         <Table>
           <TableHeader>
             <TableRow>
@@ -57,7 +63,7 @@ function WorkPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {items.map((item) => (
+            {shown.map((item) => (
               <TableRow key={item.id}>
                 <TableHead scope="row" className={TITLE_COLUMN}>
                   <Link
@@ -65,9 +71,7 @@ function WorkPage() {
                     params={{ id: item.id }}
                     className="underline underline-offset-4"
                   >
-                    {/* Only cleared work has no title at all. */}
-                    {item.title ||
-                      t(`work.untitled.${item.title === null ? "cleared" : item.type}`)}
+                    {titleOf(t, item)}
                   </Link>
                 </TableHead>
                 <TableCell>{t(`work.kinds.${item.type}`)}</TableCell>

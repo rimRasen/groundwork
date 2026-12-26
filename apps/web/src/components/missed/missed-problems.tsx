@@ -37,13 +37,19 @@ export function MissedProblems({ workItemId, work, check, isChecked }: Props) {
   );
   if (!view) return null;
   return (
-    <section aria-labelledby={id} className="grid justify-items-start gap-2 border-t pt-4 text-sm">
+    <section
+      tabIndex={-1}
+      aria-labelledby={id}
+      data-missed-problems
+      className="grid justify-items-start gap-2 border-t pt-4 text-sm outline-none"
+    >
       <h2 id={id} className="font-semibold">
         {t("missed.mine.title")}
       </h2>
       {news}
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       <p>{t("missed.mine.about")}</p>
+      {view.lessHelp.length > 0 && <p>{t("missed.mine.lessHelp")}</p>}
       {view.status === "done" && isChecked ? (
         <ReportMissed
           trigger={<Button variant="outline">{t("missed.report.open")}</Button>}
@@ -71,6 +77,13 @@ export function MissedProblems({ workItemId, work, check, isChecked }: Props) {
       )}
     </section>
   );
+}
+
+/** Leads here from another part of the page. */
+export function goToMissedProblems() {
+  const section = document.querySelector<HTMLElement>("[data-missed-problems]");
+  section?.focus();
+  section?.scrollIntoView?.({ block: "center" });
 }
 
 function OneReport({ report }: { report: Report }) {

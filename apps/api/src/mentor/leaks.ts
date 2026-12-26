@@ -8,6 +8,7 @@
  * - What stands elsewhere in the work isn't free. A missing figure is often two rows below.
  */
 import { namePlaces, sentences } from "./place.js";
+import { reasons } from "./reasons.js";
 import type { ReplyInput } from "./reply.js";
 import { COMMON, DISMISSALS, FIXES, MISSING, RELATED, stems, words } from "./vocabulary.js";
 import { hints, replies } from "./words.js";
@@ -23,10 +24,11 @@ export type LeakCheck =
 /** This many words in a row are a quotation, not a coincidence. */
 const WORDS_IN_A_ROW = 4;
 
-export function findLeak(reply: string, input: ReplyInput): LeakCheck | null {
+/** `fixedToo` also looks at the mentor's own sentences, to test new ones. */
+export function findLeak(reply: string, input: ReplyInput, fixedToo = false): LeakCheck | null {
   const facts = factsOf(input);
   for (const sentence of split(plain(reply))) {
-    if (facts.fixed.has(sentence.toLowerCase())) continue;
+    if (!fixedToo && facts.fixed.has(sentence.toLowerCase())) continue;
     // Each half of "X is fine, but Y" says something else.
     for (const clause of sentence.split(/[,;:]?\s+but\s+|;\s*|\s+[–—-]\s+/i)) {
       const leak = leakIn(clause, facts);
@@ -36,21 +38,30 @@ export function findLeak(reply: string, input: ReplyInput): LeakCheck | null {
   return null;
 }
 
-/** Only sentences of words.ts, which a person reviewed. */
+/** Only the mentor's fixed sentences for this finding. */
 export function isFixed(reply: string, input: ReplyInput): boolean {
   const fixed = fixedSentences(input, plain(namePlaces(input.places, input.work)));
   return split(plain(reply)).every((sentence) => fixed.has(sentence.toLowerCase()));
 }
 
+/**
+ * Whether the junior named what to change, and not only what can go wrong: they used one of the
+ * rule's own telling words, or said what to do. Without the related words, which are too wide
+ * for this: "someone could take it as the final number" says nothing of a draft yet.
+ */
+export function namesTheChange(input: ReplyInput): boolean {
+  const { check } = input.rule;
+  const { patterns } = textsIn(check.type === "ai_judged" ? check.hints : check.params);
+  const typed = plain(input.typed);
+  if ([...patterns, ...FIXES].some((pattern) => typed.search(pattern) >= 0)) return true;
+  const telling = tellingOf(input);
+  return [...stems(typed)].some((word) => telling.has(word) && !COMMON.has(word));
+}
+
 type Facts = ReturnType<typeof factsOf>;
 
-function factsOf(input: ReplyInput) {
-  const { rule, work, section, places } = input;
-  const place = plain(namePlaces(places, work));
-  const seen = [input.typed, ...input.conversation.map(({ text }) => text)].map(plain);
-  const marked = places.flatMap(({ quote }) => (quote ? [plain(quote)] : [])).join("\n");
-  const known = stems([...seen, place].join("\n"));
-
+/** The words that tell what the rule asks for. */
+function tellingOf({ rule, work }: ReplyInput): Set<string> {
   const { check, examples } = rule;
   const values = textsIn(check.type === "ai_judged" ? check.hints : check.params);
   const criterion = check.type === "ai_judged" ? check.criterion : "";
@@ -64,6 +75,19 @@ function factsOf(input: ReplyInput) {
   for (const word of new Set([...good, ...bad])) {
     if (good.has(word) !== bad.has(word) && !own.has(word)) telling.add(word);
   }
+  return telling;
+}
+
+function factsOf(input: ReplyInput) {
+  const { rule, work, section, places } = input;
+  const place = plain(namePlaces(places, work));
+  const seen = [input.typed, ...input.conversation.map(({ text }) => text)].map(plain);
+  const marked = places.flatMap(({ quote }) => (quote ? [plain(quote)] : [])).join("\n");
+  const known = stems([...seen, place].join("\n"));
+
+  const { check, examples } = rule;
+  const values = textsIn(check.type === "ai_judged" ? check.hints : check.params);
+  const telling = tellingOf(input);
   // Another word for the same thing tells as much, unless the junior already named the thing.
   const typed = stems(plain(input.typed));
   for (const { of, also } of RELATED) {
@@ -133,21 +157,28 @@ function repeats(text: string, facts: Facts): boolean {
   });
 }
 
-/** Every sentence of words.ts for this finding. A person reviewed them, so they always pass. */
+/** Every sentence of words.ts for this finding, which always pass. Not the rule's own reason
+ * from reasons.ts: that gives the fix away, and may only be said at level 3. */
 function fixedSentences({ rule, work, section }: ReplyInput, place: string): Set<string> {
-  const { offTopic, offer, ...others } = replies;
-  const { flag, pointer, example, unsure, why, tryNext } = hints;
+  const { offTopic, offer, risk, riskUnsure, wrongAbout, ...others } = replies;
+  const { flag, newHere, pointer, example, unsure, why, tryNext } = hints;
   const where = [section.section, section.document.name] as const;
+  const about = reasons[rule.id]?.about;
   const fixed = [
     ...Object.values(others),
     ...Object.values(offer),
     offTopic[work.type](place),
+    risk(section.section),
+    riskUnsure(section.section),
+    ...(about ? [wrongAbout(about)] : []),
     flag(place),
+    newHere,
     pointer(...where),
     example,
     unsure.opening,
+    unsure.fine,
     unsure.flag(place),
-    unsure.pointer(...where),
+    unsure.pointer(place, ...where),
     unsure.example,
     why[rule.applies_to],
     tryNext[rule.applies_to],

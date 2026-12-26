@@ -6,7 +6,9 @@ import {
   explainCoaching,
   explainEstimate,
   explainFinishedMonth,
+  explainJudgment,
   explainLasting,
+  type Judgment,
   sayMonth,
   sayNumbers,
 } from "./sentences";
@@ -95,7 +97,7 @@ describe("explainEstimate", () => {
     "doesn't call a trend unclear when only its periods are missing: %s",
     (label, name) => {
       expect(trend(label, null)).toBe(
-        `${name}: this is how it was recorded with this month's numbers. The monthly counts shown here don't lead to it exactly, so there is no earlier rate to name.`,
+        `${name}: this is how it was recorded with this month's numbers. There is no earlier rate to name, because a month behind it has fewer than 5 checks, or because the monthly counts shown here don't lead to it exactly.`,
       );
     },
   );
@@ -139,6 +141,12 @@ describe("sayNumbers", () => {
     [{ opportunities: 4, problems: 4, range: null }, "4 checks, too few for a rate"],
     [{ opportunities: 1, problems: 0, range: null }, "1 check, too few for a rate"],
     [{ opportunities: 0, problems: 0, range: null }, "No checks"],
+    // As managers get them: without what would say how one check went.
+    [{ opportunities: 1, problems: null, range: null }, "1 check, too few for a rate"],
+    [
+      { opportunities: 43, problems: null, range: null },
+      "43 checks. How many found a problem isn't shown, because that would say how a month with fewer than 5 checks went",
+    ],
   ])("%o", (numbers, text) => expect(sayNumbers(i18n.t, numbers)).toBe(text));
 });
 
@@ -185,5 +193,74 @@ describe("sayMonth", () => {
     expect(sayMonth(i18n.t, none, ["2026-07"])).toBe("Not recorded");
     // The live page has no recorded months.
     expect(sayMonth(i18n.t, none)).toBe("No checks");
+  });
+});
+
+describe("explainJudgment", () => {
+  /** Ranges as the API has them: null below 5. */
+  const share = (count: number, of: number, low = 0.1, high = 0.9): Judgment["found"] =>
+    of < 5
+      ? { count, of, rate: null, range: null }
+      : { count, of, rate: count / of, range: { low, high } };
+  const NOTHING = { sure: share(0, 0), lessSure: share(0, 0), sureIsRight: null };
+  const say = (part: Partial<Judgment>) =>
+    explainJudgment(i18n.t, {
+      ...{ drafts: 10, found: share(0, 0), falseAlarms: share(0, 1), tellsApart: null },
+      ...{ certainty: NOTHING, spotting: null, ...part },
+    });
+
+  it("a good reviewer", () => {
+    expect(
+      say({
+        found: share(8, 9, 0.631, 0.974),
+        falseAlarms: share(1, 10, 0.022, 0.354),
+        tellsApart: true,
+        certainty: { sure: share(8, 8, 0.747, 1), lessSure: share(0, 1), sureIsRight: null },
+        spotting: { rules: 3, ...share(3, 6, 0.2, 0.8) },
+      }),
+    ).toEqual([
+      "You found 8 of 9 planted problems (89%). Likely between 63% and 97%.",
+      "In 1 of 10 drafts you marked something where no problem was planted (10%). Likely between 2% and 35%.",
+      "Taken together: you find problems clearly more often than you mark something without need.",
+      "When you were very sure, 8 of 8 marks were at a planted problem (100%, likely between 75% and 100%).",
+      "In your own first drafts you follow 3 of the rules that were broken here. Of the 6 problems planted against them, you found 3 (50%, likely between 20% and 80%).",
+      "“Follow” means a problem in at most 1 of 10 checks over the last 90 days. Following a rule and noticing when a draft breaks it are two different skills.",
+    ]);
+  });
+
+  it("finding everything by marking everything isn't left to stand alone", () => {
+    const all = say({ found: share(10, 10), falseAlarms: share(10, 10), tellsApart: false });
+    expect(all[0]).toMatch(/^You found 10 of 10 planted problems/);
+    expect(all[1]).toMatch(/^In 10 of 10 drafts you marked something where no problem/);
+    expect(all[2]).toMatch(/^Taken together, the two don't show clearly yet /);
+  });
+
+  it("with little to go by gives counts and no rates", () => {
+    expect(say({})).toEqual([
+      "None of these drafts had a planted problem. A rate for what you find is shown from 5 problems.",
+      "In 0 of 1 draft you marked something where no problem was planted. A rate is shown from 5 drafts.",
+      "You haven't marked anything as “Very sure” so far. Whether being sure means being right is shown from 5 such marks.",
+    ]);
+    const some = say({
+      found: share(2, 3),
+      certainty: { ...NOTHING, sure: share(1, 1) },
+    });
+    expect(some[0]).toBe("You found 2 of 3 planted problems. A rate is shown from 5 problems.");
+    expect(some[2]).toMatch(/^You were very sure of 1 mark so far\. /);
+    expect(some.join(" ")).not.toContain("%");
+  });
+
+  it.each([
+    ["more_often", "Being very sure is a good sign with you: 9 of 20 such marks were"],
+    ["less_often", "When you are very sure, a second look is worth it: 9 of 20 such marks were"],
+    [
+      "no_clear_difference",
+      "Being very sure doesn't clearly go with being right more often yet: 9 of 20 such marks were",
+    ],
+  ] as const)("being sure and right %s, in one sentence", (sureIsRight, start) => {
+    const certainty = { sure: share(9, 20), lessSure: share(4, 10, 0.2, 0.6), sureIsRight };
+    expect(say({ certainty })[2]).toBe(
+      `${start} at a planted problem (45%, likely between 10% and 90%), against 4 of 10 when you were less sure (40%, likely between 20% and 60%).`,
+    );
   });
 });

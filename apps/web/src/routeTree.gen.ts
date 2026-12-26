@@ -10,14 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignedInRouteImport } from './routes/_signed-in'
+import { Route as FirstPasswordRouteImport } from './routes/first-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as StatusRouteImport } from './routes/status'
 import { Route as SignedInIndexRouteImport } from './routes/_signed-in/index'
 import { Route as SignedInDisputesRouteImport } from './routes/_signed-in/disputes'
 import { Route as SignedInManagerViewRouteImport } from './routes/_signed-in/manager-view'
 import { Route as SignedInMissedRouteImport } from './routes/_signed-in/missed'
+import { Route as SignedInPasswordRouteImport } from './routes/_signed-in/password'
 import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
+import { Route as SignedInExercisesIndexRouteImport } from './routes/_signed-in/exercises/index'
+import { Route as SignedInExercisesIdRouteImport } from './routes/_signed-in/exercises/$id'
 import { Route as SignedInPlaybookIndexRouteImport } from './routes/_signed-in/playbook/index'
 import { Route as SignedInPlaybookIdRouteImport } from './routes/_signed-in/playbook/$id'
 import { Route as SignedInPlaybookHealthRouteImport } from './routes/_signed-in/playbook/health'
@@ -30,6 +34,11 @@ import { Route as SignedInWorkIdRouteImport } from './routes/_signed-in/work/$id
 
 const SignedInRoute = SignedInRouteImport.update({
   id: '/_signed-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FirstPasswordRoute = FirstPasswordRouteImport.update({
+  id: '/first-password',
+  path: '/first-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -62,6 +71,11 @@ const SignedInMissedRoute = SignedInMissedRouteImport.update({
   path: '/missed',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInPasswordRoute = SignedInPasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
+  getParentRoute: () => SignedInRoute,
+} as any)
 const SignedInPeopleRoute = SignedInPeopleRouteImport.update({
   id: '/people',
   path: '/people',
@@ -70,6 +84,16 @@ const SignedInPeopleRoute = SignedInPeopleRouteImport.update({
 const SignedInProgressRoute = SignedInProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInExercisesIndexRoute = SignedInExercisesIndexRouteImport.update({
+  id: '/exercises/',
+  path: '/exercises/',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInExercisesIdRoute = SignedInExercisesIdRouteImport.update({
+  id: '/exercises/$id',
+  path: '/exercises/$id',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInPlaybookIndexRoute = SignedInPlaybookIndexRouteImport.update({
@@ -120,37 +144,45 @@ const SignedInWorkIdRoute = SignedInWorkIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInIndexRoute
+  '/first-password': typeof FirstPasswordRoute
   '/login': typeof LoginRoute
   '/status': typeof StatusRoute
   '/disputes': typeof SignedInDisputesRoute
   '/manager-view': typeof SignedInManagerViewRoute
   '/missed': typeof SignedInMissedRoute
+  '/password': typeof SignedInPasswordRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
+  '/exercises/$id': typeof SignedInExercisesIdRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
   '/playbook/health': typeof SignedInPlaybookHealthRoute
   '/reports/$id': typeof SignedInReportsIdRoute
   '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
+  '/exercises/': typeof SignedInExercisesIndexRoute
   '/playbook/': typeof SignedInPlaybookIndexRoute
   '/reports/': typeof SignedInReportsIndexRoute
   '/team/': typeof SignedInTeamIndexRoute
   '/work/': typeof SignedInWorkIndexRoute
 }
 export interface FileRoutesByTo {
+  '/first-password': typeof FirstPasswordRoute
   '/login': typeof LoginRoute
   '/status': typeof StatusRoute
   '/disputes': typeof SignedInDisputesRoute
   '/manager-view': typeof SignedInManagerViewRoute
   '/missed': typeof SignedInMissedRoute
+  '/password': typeof SignedInPasswordRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
   '/': typeof SignedInIndexRoute
+  '/exercises/$id': typeof SignedInExercisesIdRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
   '/playbook/health': typeof SignedInPlaybookHealthRoute
   '/reports/$id': typeof SignedInReportsIdRoute
   '/team/$id': typeof SignedInTeamIdRoute
   '/work/$id': typeof SignedInWorkIdRoute
+  '/exercises': typeof SignedInExercisesIndexRoute
   '/playbook': typeof SignedInPlaybookIndexRoute
   '/reports': typeof SignedInReportsIndexRoute
   '/team': typeof SignedInTeamIndexRoute
@@ -159,19 +191,23 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signed-in': typeof SignedInRouteWithChildren
+  '/first-password': typeof FirstPasswordRoute
   '/login': typeof LoginRoute
   '/status': typeof StatusRoute
   '/_signed-in/disputes': typeof SignedInDisputesRoute
   '/_signed-in/manager-view': typeof SignedInManagerViewRoute
   '/_signed-in/missed': typeof SignedInMissedRoute
+  '/_signed-in/password': typeof SignedInPasswordRoute
   '/_signed-in/people': typeof SignedInPeopleRoute
   '/_signed-in/progress': typeof SignedInProgressRoute
   '/_signed-in/': typeof SignedInIndexRoute
+  '/_signed-in/exercises/$id': typeof SignedInExercisesIdRoute
   '/_signed-in/playbook/$id': typeof SignedInPlaybookIdRoute
   '/_signed-in/playbook/health': typeof SignedInPlaybookHealthRoute
   '/_signed-in/reports/$id': typeof SignedInReportsIdRoute
   '/_signed-in/team/$id': typeof SignedInTeamIdRoute
   '/_signed-in/work/$id': typeof SignedInWorkIdRoute
+  '/_signed-in/exercises/': typeof SignedInExercisesIndexRoute
   '/_signed-in/playbook/': typeof SignedInPlaybookIndexRoute
   '/_signed-in/reports/': typeof SignedInReportsIndexRoute
   '/_signed-in/team/': typeof SignedInTeamIndexRoute
@@ -181,37 +217,45 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/first-password'
     | '/login'
     | '/status'
     | '/disputes'
     | '/manager-view'
     | '/missed'
+    | '/password'
     | '/people'
     | '/progress'
+    | '/exercises/$id'
     | '/playbook/$id'
     | '/playbook/health'
     | '/reports/$id'
     | '/team/$id'
     | '/work/$id'
+    | '/exercises/'
     | '/playbook/'
     | '/reports/'
     | '/team/'
     | '/work/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/first-password'
     | '/login'
     | '/status'
     | '/disputes'
     | '/manager-view'
     | '/missed'
+    | '/password'
     | '/people'
     | '/progress'
     | '/'
+    | '/exercises/$id'
     | '/playbook/$id'
     | '/playbook/health'
     | '/reports/$id'
     | '/team/$id'
     | '/work/$id'
+    | '/exercises'
     | '/playbook'
     | '/reports'
     | '/team'
@@ -219,19 +263,23 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_signed-in'
+    | '/first-password'
     | '/login'
     | '/status'
     | '/_signed-in/disputes'
     | '/_signed-in/manager-view'
     | '/_signed-in/missed'
+    | '/_signed-in/password'
     | '/_signed-in/people'
     | '/_signed-in/progress'
     | '/_signed-in/'
+    | '/_signed-in/exercises/$id'
     | '/_signed-in/playbook/$id'
     | '/_signed-in/playbook/health'
     | '/_signed-in/reports/$id'
     | '/_signed-in/team/$id'
     | '/_signed-in/work/$id'
+    | '/_signed-in/exercises/'
     | '/_signed-in/playbook/'
     | '/_signed-in/reports/'
     | '/_signed-in/team/'
@@ -240,6 +288,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   SignedInRoute: typeof SignedInRouteWithChildren
+  FirstPasswordRoute: typeof FirstPasswordRoute
   LoginRoute: typeof LoginRoute
   StatusRoute: typeof StatusRoute
 }
@@ -251,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SignedInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/first-password': {
+      id: '/first-password'
+      path: '/first-password'
+      fullPath: '/first-password'
+      preLoaderRoute: typeof FirstPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -295,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInMissedRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signed-in/password': {
+      id: '/_signed-in/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof SignedInPasswordRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signed-in/people': {
       id: '/_signed-in/people'
       path: '/people'
@@ -307,6 +370,20 @@ declare module '@tanstack/react-router' {
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof SignedInProgressRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/exercises/': {
+      id: '/_signed-in/exercises/'
+      path: '/exercises'
+      fullPath: '/exercises/'
+      preLoaderRoute: typeof SignedInExercisesIndexRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signed-in/exercises/$id': {
+      id: '/_signed-in/exercises/$id'
+      path: '/exercises/$id'
+      fullPath: '/exercises/$id'
+      preLoaderRoute: typeof SignedInExercisesIdRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signed-in/playbook/': {
@@ -379,14 +456,17 @@ interface SignedInRouteChildren {
   SignedInDisputesRoute: typeof SignedInDisputesRoute
   SignedInManagerViewRoute: typeof SignedInManagerViewRoute
   SignedInMissedRoute: typeof SignedInMissedRoute
+  SignedInPasswordRoute: typeof SignedInPasswordRoute
   SignedInPeopleRoute: typeof SignedInPeopleRoute
   SignedInProgressRoute: typeof SignedInProgressRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
+  SignedInExercisesIdRoute: typeof SignedInExercisesIdRoute
   SignedInPlaybookIdRoute: typeof SignedInPlaybookIdRoute
   SignedInPlaybookHealthRoute: typeof SignedInPlaybookHealthRoute
   SignedInReportsIdRoute: typeof SignedInReportsIdRoute
   SignedInTeamIdRoute: typeof SignedInTeamIdRoute
   SignedInWorkIdRoute: typeof SignedInWorkIdRoute
+  SignedInExercisesIndexRoute: typeof SignedInExercisesIndexRoute
   SignedInPlaybookIndexRoute: typeof SignedInPlaybookIndexRoute
   SignedInReportsIndexRoute: typeof SignedInReportsIndexRoute
   SignedInTeamIndexRoute: typeof SignedInTeamIndexRoute
@@ -397,14 +477,17 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInDisputesRoute: SignedInDisputesRoute,
   SignedInManagerViewRoute: SignedInManagerViewRoute,
   SignedInMissedRoute: SignedInMissedRoute,
+  SignedInPasswordRoute: SignedInPasswordRoute,
   SignedInPeopleRoute: SignedInPeopleRoute,
   SignedInProgressRoute: SignedInProgressRoute,
   SignedInIndexRoute: SignedInIndexRoute,
+  SignedInExercisesIdRoute: SignedInExercisesIdRoute,
   SignedInPlaybookIdRoute: SignedInPlaybookIdRoute,
   SignedInPlaybookHealthRoute: SignedInPlaybookHealthRoute,
   SignedInReportsIdRoute: SignedInReportsIdRoute,
   SignedInTeamIdRoute: SignedInTeamIdRoute,
   SignedInWorkIdRoute: SignedInWorkIdRoute,
+  SignedInExercisesIndexRoute: SignedInExercisesIndexRoute,
   SignedInPlaybookIndexRoute: SignedInPlaybookIndexRoute,
   SignedInReportsIndexRoute: SignedInReportsIndexRoute,
   SignedInTeamIndexRoute: SignedInTeamIndexRoute,
@@ -417,6 +500,7 @@ const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   SignedInRoute: SignedInRouteWithChildren,
+  FirstPasswordRoute: FirstPasswordRoute,
   LoginRoute: LoginRoute,
   StatusRoute: StatusRoute,
 }

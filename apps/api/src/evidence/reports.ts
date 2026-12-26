@@ -4,10 +4,12 @@
  * nothing in it comes from anywhere but `skill_snapshots`, the junior's own comments and, as
  * a yes or no for each skill, whether many juniors find a rule in it hard (D-029).
  *
- * draft (managers only) → shared → commented → final. Until it is final a report has no
- * numbers of its own: each reading takes them from the snapshots, so a month corrected after
- * an upheld dispute is right everywhere. Final freezes them (D-024). Which step is allowed,
- * and by whom, is enforced by the database as well (migration `readiness_reports`).
+ * draft (managers only) → shared → commented → final. It can become final once the junior says
+ * that they are done, or 7 days after sharing (D-030). Until then a report has no numbers of
+ * its own: each reading takes them from the snapshots, so a month corrected after an upheld
+ * dispute is right everywhere. Final freezes them (D-024). A draft can be deleted, which leaves
+ * a trace. Which step is allowed, and by whom, is enforced by the database as well (last
+ * changed by migration `report_rules`).
  */
 import {
   monthOf,
@@ -15,6 +17,9 @@ import {
   rangeOf,
   rateOf,
   readinessOf,
+  tellablePeriods,
+  tellChange,
+  tellNumbers,
   wholeMonths,
 } from "@groundwork/core";
 import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
@@ -23,11 +28,19 @@ import { z } from "zod";
 import type { Person } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { asPerson, type Transaction } from "../db/request.js";
-import { numberQuestions, readinessReports, users } from "../db/schema.js";
+import { deletedDrafts, numberQuestions, readinessReports, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
-import { MonthText, monthsIn, readSnapshots, skillsHardForMany, skillsIn } from "./manager-view.js";
+import {
+  MonthText,
+  monthsIn,
+  readSnapshots,
+  type Snapshot,
+  skillsHardForMany,
+  skillsIn,
+  toldEstimate,
+} from "./manager-view.js";
 import type { Estimate } from "./progress.js";
-import { about, type Question, readQuestions } from "./questions.js";
+import { about, type Question, readDatedQuestions } from "./questions.js";
 import { logView } from "./view-log.js";
 
 export const ReportPeriod = z.object({ from: MonthText, to: MonthText });
@@ -50,6 +63,7 @@ export const ReportComments = z.object({
     .refine((all) => new Set(all.map((one) => one.section)).size === all.length),
 });
 export type ReportComments = z.infer<typeof ReportComments>;
+export const IsDone = z.object({ done: z.boolean() });
 
 /**
  * Whether at least half of the juniors find a rule in this skill hard, so that a reader looks at the standard
@@ -64,6 +78,39 @@ type Content = {
   strengths: Statement[];
   needsSupport: Statement[];
 };
+
+/**
+ * The content as both read it: without the numbers of problems that rest on fewer than 5
+ * checks, and without the totals that would give one away (`tellablePeriods`). Final reports
+ * hold all counts, so this is done on every reading and never stored. Which months are small
+ * depends on all months of the junior, so that no two reports give one away together; for the
+ * months of this report, the counts in it decide. The label of a change's later months is
+ * calculated here too, so final reports from before D-033 have it as well.
+ */
+function toldContent(content: Content, rows: Snapshot[], { from, to }: ReportPeriod) {
+  const tellable = new Map(
+    content.skills.map(({ skill, months }) => {
+      const frozen = new Set(months.map((one) => one.month));
+      const others = rows.filter((row) => row.skill.id === skill.id && !frozen.has(row.month));
+      return [skill.id, tellablePeriods([...others, ...months])];
+    }),
+  );
+  const isTellable = (skill: Statement["skill"], period: ReportPeriod) =>
+    tellable.get(skill.id)?.(period) ?? false;
+  const statements = (all: Statement[]) =>
+    all.map(({ change, ...one }) => ({
+      ...tellNumbers(one, isTellable(one.skill, { from, to })),
+      change: change && tellChange(change, (period) => isTellable(one.skill, period)),
+    }));
+  return {
+    skills: content.skills.map((one) => ({
+      ...toldEstimate(one, { from, to }, (period) => isTellable(one.skill, period)),
+      hardForMany: one.hardForMany,
+    })),
+    strengths: statements(content.strengths),
+    needsSupport: statements(content.needsSupport),
+  };
+}
 
 /** What a final report froze. One from before D-029 doesn't have the field. */
 function frozenContent(stored: unknown): Content {
@@ -82,18 +129,17 @@ const NOTES = [
   "measured_before_groundworks_help",
   "other_tools_may_have_been_used",
   "people_decide",
+  "only_about_written_work",
 ] as const;
 type Note = (typeof NOTES)[number] | "junior_has_not_commented";
 
-/** The report's numbers, from the months as they are now. Skills are in the usual order. */
+/** The report's numbers, from the junior's months as they are now. Skills are in the usual order. */
 async function contentOf(
   tx: Transaction,
   { organization }: Person,
-  juniorId: string,
+  rows: Snapshot[],
   { from, to }: ReportPeriod,
-  now: Date,
 ): Promise<Content> {
-  const rows = await readSnapshots(tx, [juniorId], now);
   const hard = await skillsHardForMany(tx, organization.id, to);
   const content: Content = { skills: [], strengths: [], needsSupport: [] };
   // The trend is the one frozen for the last month, as on the junior's page.
@@ -148,33 +194,77 @@ const periodOf = (report: { periodStart: string; periodEnd: string }): ReportPer
   to: monthOf(report.periodEnd),
 });
 
+/** And of drafts that were deleted, what is left: the same for the junior and the managers. */
 export function listReports(db: Database, person: Person, juniorId?: string) {
   return asPerson(db, person, async (tx) => {
-    if (juniorId !== undefined && !isUuid(juniorId)) return [];
+    if (juniorId !== undefined && !isUuid(juniorId)) return { reports: [], deletedDrafts: [] };
     const found = await findReports(
       tx,
       juniorId === undefined ? undefined : eq(readinessReports.juniorId, juniorId),
     );
-    return found.map(({ report, junior }) => ({
-      ...{ id: report.id, junior, ...periodOf(report), state: report.state },
-      // Tells two reports about the same months apart.
-      createdAt: report.createdAt,
-    }));
+    const deleted = await tx
+      .select({ draft: deletedDrafts, junior: { id: users.id, name: users.name } })
+      .from(deletedDrafts)
+      .innerJoin(users, eq(users.id, deletedDrafts.juniorId))
+      .where(juniorId === undefined ? undefined : eq(deletedDrafts.juniorId, juniorId))
+      .orderBy(desc(deletedDrafts.deletedAt), desc(deletedDrafts.id));
+    return {
+      reports: found.map(({ report, junior }) => ({
+        ...{ id: report.id, junior, ...periodOf(report), state: report.state },
+        // Tells two reports about the same months apart.
+        createdAt: report.createdAt,
+      })),
+      deletedDrafts: deleted.map(({ draft, junior }) => ({
+        ...{ id: draft.id, junior, ...periodOf(draft), deletedAt: draft.deletedAt },
+      })),
+    };
+  });
+}
+
+/** A question as a report has it. The day is in UTC. */
+type AskedQuestion = Question & {
+  askedOn: string;
+  /**
+   * Up to when it holds this report back, also when that is over. Null when it doesn't: it has
+   * an answer, was asked after the junior was done, or the report is final.
+   */
+  holdsUntil: Date | null;
+};
+type Report = typeof readinessReports.$inferSelect;
+
+/** Questions about a month of a report that isn't final yet, and what they mean for it. */
+async function liveQuestions(tx: Transaction, report: Report) {
+  const found = await readDatedQuestions(tx, report.juniorId, about(periodOf(report)));
+  return found.map(({ question, askedAt, holdsUntil, isInTime }) => {
+    // The database compares the same two moments (`app_readiness_report_steps`).
+    const wasDone = report.doneAt !== null && askedAt > report.doneAt;
+    const canHold = question.answer === null && !wasDone;
+    return { question, askedAt, holdsUntil: canHold ? holdsUntil : null, isInTime };
   });
 }
 
 /**
- * Questions about a month of the report. Final has those it was made final with, by their
- * ids: a later question about the same month doesn't change it. A question and its answer
- * can't be changed themselves.
+ * Final has the questions it was made final with, by their ids: a later question about the
+ * same month doesn't change it, and neither does an answer that came later. A question and
+ * its answer can't be changed themselves.
  */
-function questionsOn(tx: Transaction, report: typeof readinessReports.$inferSelect) {
-  if (report.state !== "final") return readQuestions(tx, report.juniorId, about(periodOf(report)));
-  // One from before M7.7 doesn't have the field.
-  const { questions = [] } = report.content as { questions?: string[] };
-  return questions.length === 0
-    ? []
-    : readQuestions(tx, report.juniorId, inArray(numberQuestions.id, questions));
+async function questionsOn(tx: Transaction, report: Report): Promise<AskedQuestion[]> {
+  const dayOf = (moment: Date) => moment.toISOString().slice(0, 10);
+  if (report.state !== "final") {
+    return (await liveQuestions(tx, report)).map(({ question, askedAt, holdsUntil }) => ({
+      ...{ ...question, askedOn: dayOf(askedAt), holdsUntil },
+    }));
+  }
+  // One from before M7.7 doesn't have the first field, and before D-030 all had an answer.
+  type Frozen = { questions?: string[]; unanswered?: string[] };
+  const { questions = [], unanswered = [] } = report.content as Frozen;
+  if (questions.length === 0) return [];
+  const which = inArray(numberQuestions.id, questions);
+  return (await readDatedQuestions(tx, report.juniorId, which)).map(({ question, askedAt }) => ({
+    ...question,
+    ...(unanswered.includes(question.id) ? { answer: null } : {}),
+    ...{ askedOn: dayOf(askedAt), holdsUntil: null },
+  }));
 }
 
 /**
@@ -185,12 +275,13 @@ export function readReport(db: Database, person: Person, id: string, now = new D
   return asPerson(db, person, async (tx) => {
     const { report, junior, manager } = await findReport(tx, id);
     const period = periodOf(report);
-    const { skills, strengths, needsSupport } =
+    const rows = await readSnapshots(tx, [junior.id], now);
+    const content =
       report.state === "final"
         ? frozenContent(report.content)
-        : await contentOf(tx, person, junior.id, period, now);
+        : await contentOf(tx, person, rows, period);
     const comments = report.comments as ReportComments["comments"];
-    const questions: Question[] = await questionsOn(tx, report);
+    const questions = await questionsOn(tx, report);
     // Final without a comment only means that time passed, so the report says so itself.
     const notes: Note[] = [
       ...NOTES,
@@ -201,9 +292,10 @@ export function readReport(db: Database, person: Person, id: string, now = new D
     if (person.role === "manager") await logView(tx, person, junior.id, report.id);
     return {
       ...{ id: report.id, junior, manager, ...period, state: report.state },
-      ...{ notes, skills, strengths, needsSupport, comments, questions },
+      ...{ notes, ...toldContent(content, rows, period), comments, questions },
       createdAt: report.createdAt,
       sharedAt: report.sharedAt,
+      doneAt: report.doneAt,
       finalizedAt: report.finalizedAt,
     };
   });
@@ -213,7 +305,7 @@ export function readReport(db: Database, person: Person, id: string, now = new D
  * Whoever writes or uses a junior's months waits for the others who do (`lockMember` in
  * snapshots.ts takes the same lock). False when the junior isn't this manager's.
  */
-async function lockJunior(tx: Transaction, juniorId: string): Promise<boolean> {
+export async function lockJunior(tx: Transaction, juniorId: string): Promise<boolean> {
   const [row] = await tx.execute<{ locked: boolean }>(
     sql`select app_lock_junior(${juniorId}::uuid) as locked`,
   );
@@ -282,6 +374,28 @@ export function shareReport(db: Database, person: Person, id: string) {
 }
 
 /**
+ * Deletes a draft that was never shared, by the manager who wrote it (D-030). The database
+ * leaves its months and the day for both to read. Waits like the other steps, so that making
+ * the same draft again doesn't answer with one that is just going.
+ */
+export function deleteDraft(db: Database, person: Person, id: string) {
+  return asPerson(db, person, async (tx) => {
+    const { junior } = await findReport(tx, id);
+    if (!(await lockJunior(tx, junior.id))) throw notFound();
+    const { report } = await findReport(tx, id);
+    if (report.state !== "draft") throw new AppError("report_not_a_draft", 409);
+    if (report.managerId !== person.user.id) throw new AppError("not_your_draft", 403);
+    // Another manager can share it at this moment, so the condition is in the statement.
+    const [deleted] = await tx
+      .delete(readinessReports)
+      .where(and(eq(readinessReports.id, report.id), eq(readinessReports.state, "draft")))
+      .returning({ id: readinessReports.id });
+    if (!deleted) throw new AppError("report_not_a_draft", 409);
+    return { deleted: true as const };
+  });
+}
+
+/**
  * Replaces the junior's comments. With none left the report is "shared" again, because
  * "commented" would claim that they had said something.
  */
@@ -310,10 +424,40 @@ export function commentOnReport(
 }
 
 /**
+ * The junior says that they are done, or takes it back while the report isn't final (D-030).
+ * Saying it twice keeps the first moment, because it decides which questions still hold the
+ * report back. Takes the lock of `finalizeReport`, which reads both.
+ */
+export function setDone(
+  db: Database,
+  person: Person,
+  id: string,
+  { done }: z.infer<typeof IsDone>,
+) {
+  return asPerson(db, person, async (tx) => {
+    await tx.execute(sql`select app_lock_me()`);
+    const { report } = await findReport(tx, id);
+    const [changed] = await tx
+      .update(readinessReports)
+      .set({ doneAt: done ? sql`coalesce(${readinessReports.doneAt}, now())` : null })
+      .where(
+        and(
+          eq(readinessReports.id, report.id),
+          inArray(readinessReports.state, ["shared", "commented"]),
+        ),
+      )
+      .returning({ id: readinessReports.id });
+    if (!changed) throw new AppError("report_final", 409);
+    return { done };
+  });
+}
+
+/**
  * Freezes the numbers. The junior is locked before they are read, so a dispute about these
  * months is either decided already, and in them, or finds a final report and leaves the
- * months alone (D-024). In the same way a question is either seen here, and has to be
- * answered first, or finds a final report. The database checks for it as well.
+ * months alone (D-024). In the same way a question, an answer and "I'm done" are either seen
+ * here or find a final report. A question without an answer holds the report back for ten
+ * working days; after that the report says that it had none. The database checks all of it too.
  */
 export function finalizeReport(db: Database, person: Person, id: string, now = new Date()) {
   return asPerson(db, person, async (tx) => {
@@ -323,27 +467,30 @@ export function finalizeReport(db: Database, person: Person, id: string, now = n
     const { report } = await findReport(tx, id);
     if (report.state === "final") throw new AppError("report_final", 409);
     const period = periodOf(report);
-    const questions = await readQuestions(tx, junior.id, about(period));
-    if (questions.some((one) => one.answer === null)) {
+    const questions = await liveQuestions(tx, report);
+    if (questions.some((one) => one.holdsUntil !== null && one.isInTime)) {
       throw new AppError("unanswered_question", 409);
     }
     const content = {
-      ...(await contentOf(tx, person, junior.id, period, now)),
-      questions: questions.map((one) => one.id),
+      ...(await contentOf(tx, person, await readSnapshots(tx, [junior.id], now), period)),
+      questions: questions.map(({ question }) => question.id),
+      unanswered: questions
+        .filter(({ question }) => question.answer === null)
+        .map(({ question }) => question.id),
     };
-    // The junior may take a comment back at this moment, so the condition is in the update.
     const [final] = await tx
       .update(readinessReports)
       .set({ state: "final", content })
       .where(
         and(
           eq(readinessReports.id, report.id),
-          sql`(${readinessReports.state} = 'commented' or (${readinessReports.state} = 'shared'
-            and ${readinessReports.sharedAt} <= now() - interval '7 days'))`,
+          inArray(readinessReports.state, ["shared", "commented"]),
+          sql`(${readinessReports.doneAt} is not null
+            or ${readinessReports.sharedAt} <= now() - interval '7 days')`,
         ),
       )
       .returning({ id: readinessReports.id });
-    if (!final) throw new AppError("waiting_for_comment", 409);
+    if (!final) throw new AppError("waiting_for_junior", 409);
     return { state: "final" as const };
   });
 }

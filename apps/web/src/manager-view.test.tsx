@@ -14,7 +14,7 @@ import { createApp } from "./router";
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 const month = (name: string, opportunities = 0, numbers: Partial<Month> = {}): Month => ({
-  ...{ month: name, opportunities, problems: 0, rate: null, range: null },
+  ...{ month: name, opportunities, problems: null, rate: null, range: null },
   ...numbers,
 });
 const OCTOBER = month("2026-10", 20, {
@@ -24,11 +24,11 @@ const NOVEMBER = month("2026-11", 20, {
   ...{ problems: 3, rate: 0.15, range: { low: 0.0599, high: 0.3239 } },
 });
 const period = ({ month: name, opportunities, problems, rate }: Month) => ({
-  ...{ from: name, to: name, opportunities, problems, rate: rate ?? 0 },
+  ...{ from: name, to: name, opportunities, problems: problems ?? 0, rate: rate ?? 0 },
 });
 const empty = (id: string, area: string, name: string): Estimate => ({
   skill: { id, area, name },
-  ...{ opportunities: 0, problems: 0, rate: null, range: null, label: "not_enough_evidence" },
+  ...{ opportunities: 0, problems: null, rate: null, range: null, label: "not_enough_evidence" },
   trend: { label: "not_enough_evidence", now: null, before: null },
   months: NAMES.map((one) => month(one)),
 });
@@ -97,7 +97,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (other) return other();
   if (path === "/me") {
     const user = { id: "me", name: role, email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/engagements") {
     const engagements = [{ code: "TWB-FY26", client: "TWB", clientName: "Tidewater" }];
@@ -175,7 +180,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the manager and the junior", () => {
   const drawn = async (who: Who) => {
     open(who);
-    await screen.findByText("Ben Clarke (Someone at Tidewater)");
+    await screen.findByText("Ben Clarke, Tidewater");
     const html = (await shared()).outerHTML.replace(/_r_\w+_/g, "id");
     cleanup();
     return html;
@@ -191,6 +196,11 @@ describe("the manager and the junior", () => {
     open("junior");
     await screen.findByRole("heading", { level: 1, name: "What my manager sees" });
     expect(screen.getByText(/This is the page your manager opens about you/)).toBeVisible();
+    // The team page is one click away, not another paragraph before the numbers.
+    const team = screen.getByText(/^Your manager also has a page about the whole team/);
+    expect(team).not.toBeVisible();
+    await userEvent.click(screen.getByText("What else your manager sees"));
+    expect(team).toBeVisible();
   });
 });
 
@@ -233,6 +243,29 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     expect((await region("Sign-offs")).getByText("No checks")).toBeVisible();
     expect(screen.queryByText(/so far/)).toBeNull();
     expect(tone.queryByText(/%/)).toBeNull();
+  });
+
+  it("has one line before the numbers, with the explanations folded behind it", async () => {
+    open(who);
+    const shown = within(await shared());
+    const line = shown.getByText(/^These numbers don't rank anyone/);
+    expect(line).toBeVisible();
+    for (const what of [/different work/, /few checks/, /No clear change yet/, /why/]) {
+      expect(line).toHaveTextContent(what);
+    }
+    const [number] = shown.getAllByText(/^3 of 20 checks found a problem/);
+    expect(line.compareDocumentPosition(number as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const folded = [/^First drafts of November 2026/, /^The rate counts/, /^A trend compares/];
+    for (const text of folded) {
+      expect(shown.getByText(text)).not.toBeVisible();
+    }
+    await userEvent.click(shown.getByText("How to read this"));
+    for (const text of folded) {
+      expect(shown.getByText(text)).toBeVisible();
+    }
+    expect(shown.getAllByText(/^Measured before Groundwork's help/)[0]).toBeVisible();
   });
 
   it("says what the numbers can't tell", async () => {

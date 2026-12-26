@@ -1,6 +1,8 @@
 /** Reads an uploaded .xlsx workpaper (M3.6). The file itself is not kept. */
+import { type ChildProcess, fork } from "node:child_process";
+import { promisify } from "node:util";
+import { inflateRaw } from "node:zlib";
 import { type Cell, COLUMNS, parseWorkpaper, type WorkpaperContent } from "@groundwork/core";
-import ExcelJS from "exceljs";
 import { AppError } from "../errors.js";
 
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -8,67 +10,136 @@ export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_UNPACKED_BYTES = 30 * 1024 * 1024;
 const MAX_ROWS = 1000;
 const SHEET = "WP";
+/** What reading one file may use (M10.2). An ordinary workpaper takes well under a second. */
+const READING_LIMIT_MS = 10_000;
+const READING_LIMIT_MB = 256;
 
 export async function readWorkpaper(bytes: Uint8Array): Promise<WorkpaperContent> {
-  if (bytes.length > MAX_FILE_BYTES) throw new AppError("file_too_large", 413);
-  const unpacked = unpackedSize(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
-  if (unpacked === undefined) throw new AppError("not_an_xlsx_file", 422);
-  if (unpacked > MAX_UNPACKED_BYTES) throw new AppError("file_too_large", 413);
+  if (bytes.length > MAX_FILE_BYTES) throw tooLarge();
+  await checkUnpackedSize(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 
-  const workbook = new ExcelJS.Workbook();
-  try {
-    // A copy with its own ArrayBuffer: a Buffer may be a view on a shared one.
-    await workbook.xlsx.load(new Uint8Array(bytes).buffer);
-  } catch {
-    throw new AppError("not_an_xlsx_file", 422);
-  }
-  const sheet = workbook.getWorksheet(SHEET);
-  if (!sheet) {
+  const read = await readCells(bytes);
+  if ("problem" in read) {
+    if (read.problem === "unreadable") throw notAnXlsx();
     throw new AppError("not_the_template", 422, undefined, {
       issues: [{ problem: "sheet_missing", expected: SHEET }],
     });
   }
-  const rows = Math.min(sheet.rowCount, MAX_ROWS);
-  const cells = Array.from({ length: rows }, (_, r) =>
-    COLUMNS.map((_, c) => cellValue(sheet.getCell(r + 1, c + 1))),
-  );
-  const result = parseWorkpaper(cells);
+  const result = parseWorkpaper(read.cells);
   if (!result.ok) throw new AppError("not_the_template", 422, undefined, { issues: result.issues });
   return result.workpaper;
 }
 
-function cellValue(cell: ExcelJS.Cell): Cell {
-  // The other cells of a merged range repeat the first one's value.
-  if (cell.isMerged && cell.master.address !== cell.address) return null;
-  // A formula counts as its result, which Excel saves in the file.
-  const value = cell.formula ? cell.result : cell.value;
-  if (value === null || value === undefined) return null;
-  if (typeof value === "string" || typeof value === "number") return value;
-  if (typeof value === "boolean") return String(value);
-  if (value instanceof Date) return dayOf(value);
-  if ("richText" in value) return value.richText.map((part) => part.text).join("");
-  if ("text" in value) return String(value.text);
-  if ("error" in value) return String(value.error);
-  return null;
+const tooLarge = () => new AppError("file_too_large", 413);
+const notAnXlsx = () => new AppError("not_an_xlsx_file", 422);
+
+type Read = { cells: Cell[][] } | { problem: "unreadable" | "sheet_missing" };
+
+/**
+ * One process reads all files, one after the other, so their memory doesn't add up. It stays,
+ * because loading the library takes most of the time. A file that takes too much memory or
+ * time ends it (excel-worker.mjs), and the next file starts a new one. Not a thread: running
+ * out of memory in one can end the whole API.
+ */
+let reader: ChildProcess | undefined;
+let queue: Promise<unknown> = Promise.resolve();
+
+function readCells(bytes: Uint8Array): Promise<Read> {
+  const turn = queue.then(() => readNow(bytes));
+  queue = turn.catch(() => {});
+  return turn;
 }
 
-/** ExcelJS gives a date cell as midnight UTC. */
-function dayOf(date: Date): string {
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${two(date.getUTCDate())}.${two(date.getUTCMonth() + 1)}.${date.getUTCFullYear()}`;
+function startReader(): ChildProcess {
+  const child = fork(new URL("./excel-worker.mjs", import.meta.url), {
+    execArgv: [`--max-old-space-size=${READING_LIMIT_MB}`],
+    // It reads files of strangers, so it gets none of our settings and secrets.
+    env: process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {},
+    serialization: "advanced",
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+  });
+  // Without a listener an error would end the API.
+  child.on("error", () => {});
+  child.once("exit", () => {
+    if (reader === child) reader = undefined;
+  });
+  return child;
 }
 
-/** The unpacked size a zip file states in its index, or undefined if it isn't a zip. */
-function unpackedSize(file: Buffer): number | undefined {
-  const end = file.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
-  if (end < 0 || end + 22 > file.length) return undefined;
-  const entries = file.readUInt16LE(end + 10);
-  let at = file.readUInt32LE(end + 16);
-  let total = 0;
-  for (let i = 0; i < entries; i++) {
-    if (at + 46 > file.length || file.readUInt32LE(at) !== 0x02014b50) return undefined;
-    total += file.readUInt32LE(at + 24);
-    at += 46 + file.readUInt16LE(at + 28) + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
+/** A process that waits for the next file keeps the API from ending only while it reads. */
+function keepOpen(child: ChildProcess, isReading: boolean): void {
+  if (isReading) {
+    child.ref();
+    child.channel?.ref();
+  } else {
+    child.unref();
+    child.channel?.unref();
   }
-  return total;
+}
+
+async function readNow(bytes: Uint8Array): Promise<Read> {
+  reader ??= startReader();
+  const child = reader;
+  keepOpen(child, true);
+  let resolve: (read: Read) => void = () => {};
+  let reject: (error: Error) => void = () => {};
+  const promise = new Promise<Read>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  // Node ends with 1 when the program itself fails, and differently when memory runs out.
+  const stopped = (code: number | null) =>
+    reject(code === 0 || code === 1 ? new Error("the workpaper reader stopped") : tooLarge());
+  const timer = setTimeout(() => reject(tooLarge()), READING_LIMIT_MS);
+  child.once("message", resolve).once("error", reject).once("exit", stopped);
+  try {
+    child.send({ bytes, sheetName: SHEET, maxRows: MAX_ROWS, columns: COLUMNS.length });
+    return await promise;
+  } catch (error) {
+    if (reader === child) reader = undefined;
+    child.kill("SIGKILL");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    child.off("message", resolve).off("error", reject).off("exit", stopped);
+    keepOpen(child, false);
+  }
+}
+
+const inflate = promisify(inflateRaw);
+
+/**
+ * Unpacks every entry to measure it, because the sizes in the file can be wrong. Goes through
+ * the index the way the library does: until there is no further entry, whatever count is given.
+ */
+async function checkUnpackedSize(file: Buffer): Promise<void> {
+  const end = file.lastIndexOf(Buffer.from("PK\x05\x06", "latin1"));
+  if (end < 0 || end + 22 > file.length) throw notAnXlsx();
+  let at = file.readUInt32LE(end + 16);
+  let left = MAX_UNPACKED_BYTES;
+  let entries = 0;
+  while (at + 46 <= file.length && file.readUInt32LE(at) === 0x02014b50) {
+    left -= await unpackedSize(file, at, left);
+    if (left < 0) throw tooLarge();
+    at += 46 + file.readUInt16LE(at + 28) + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
+    entries++;
+  }
+  if (entries === 0) throw notAnXlsx();
+}
+
+/** The real size of the entry at this place in the index. Refuses it above `most`. */
+async function unpackedSize(file: Buffer, at: number, most: number): Promise<number> {
+  const size = file.readUInt32LE(at + 20);
+  const local = file.readUInt32LE(at + 42);
+  if (local + 30 > file.length) throw notAnXlsx();
+  const start = local + 30 + file.readUInt16LE(local + 26) + file.readUInt16LE(local + 28);
+  if (start + size > file.length) throw notAnXlsx();
+  const isPacked = file.readUInt16LE(at + 10) !== 0;
+  if (!isPacked || size === 0) return size;
+  try {
+    const packed = file.subarray(start, start + size);
+    return (await inflate(packed, { maxOutputLength: Math.max(most, 1) })).length;
+  } catch (error) {
+    throw (error as { code?: string }).code === "ERR_BUFFER_TOO_LARGE" ? tooLarge() : notAnXlsx();
+  }
 }

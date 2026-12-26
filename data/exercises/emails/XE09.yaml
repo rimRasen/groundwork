@@ -39,6 +39,12 @@ plants:
         put: ""
     places:
       - { location: email.body }
+    accept: # the amounts that need the disclaimer
+      - { location: email.body, words: "€11,200" }
+      - { location: email.body, words: "€7,900" }
+      - { location: email.body, words: "€6,100" }
+      - { location: email.body, words: "€2,400" }
+      - { location: email.body, words: "€16,400" }
     consequence: >-
       Nothing would tell the reader that these amounts can still change. If Ben forwarded the email to the
       bank, it could be taken as the auditors' figures for old stock.

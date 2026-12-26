@@ -10,7 +10,7 @@ import { createApp } from "./router";
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 const month = (name: string, opportunities = 0, numbers: Partial<Month> = {}): Month => ({
-  ...{ month: name, opportunities, problems: 0, rate: null, range: null },
+  ...{ month: name, opportunities, problems: null, rate: null, range: null },
   ...numbers,
 });
 const OCTOBER = month("2026-10", 20, {
@@ -20,11 +20,11 @@ const NOVEMBER = month("2026-11", 20, {
   ...{ problems: 3, rate: 0.15, range: { low: 0.0599, high: 0.3239 } },
 });
 const period = ({ month: name, opportunities, problems, rate }: Month) => ({
-  ...{ from: name, to: name, opportunities, problems, rate: rate ?? 0 },
+  ...{ from: name, to: name, opportunities, problems: problems ?? 0, rate: rate ?? 0 },
 });
 const empty = (id: string, area: string, name: string): Estimate => ({
   skill: { id, area, name },
-  ...{ opportunities: 0, problems: 0, rate: null, range: null, label: "not_enough_evidence" },
+  ...{ opportunities: 0, problems: null, rate: null, range: null, label: "not_enough_evidence" },
   trend: { label: "not_enough_evidence", now: null, before: null },
   months: NAMES.map((one) => month(one)),
 });
@@ -64,7 +64,12 @@ async function pretendApi(input: RequestInfo | URL): Promise<Response> {
   const about = { month: chosen ?? team.month };
   if (page === "/me") {
     const user = { id: "me", name: "Maya", email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role: "manager" });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role: "manager",
+      textGoesTo: [],
+    });
   }
   if (page === "/team/overview") return Response.json({ ...team, ...about });
   if (page === "/playbook/hard-for-everyone") return Response.json({ ...about, rules: hard });
@@ -179,13 +184,15 @@ describe("the table", () => {
     expect(explained).not.toBeVisible();
     expect(atAGlance).toBeVisible();
     expect(omar.queryByText(/Improving|Slipping/)).toBeNull();
-    // The meaning stands above the table, not behind something to unfold.
-    expect(screen.getByText(/“No clear change yet” doesn't mean/)).toBeVisible();
+    // What keeps a reader from misjudging it stands above the table, not only in the fold.
+    expect(screen.getByText(/^These numbers don't rank anyone/)).toHaveTextContent(
+      "“No clear change yet” doesn't mean that nobody learned",
+    );
   });
 
   it("still names a trend over three months when this month has too few checks", async () => {
     const lena = team.juniors[1] as TeamOverview["juniors"][number];
-    const few = { opportunities: 3, problems: 0, rate: null, range: null } as const;
+    const few = { opportunities: 3, problems: null, rate: null, range: null } as const;
     lena.skills = [{ ...DISCLAIMERS, ...few, label: "not_enough_evidence" }];
     open();
     const cellOf = await cell("Disclaimers and assurance", "Lena Fischer");
@@ -214,11 +221,37 @@ describe("the table", () => {
   });
 });
 
+describe("before the table", () => {
+  it("has one line, with the explanations folded behind it", async () => {
+    open();
+    const table = await grid();
+    const line = screen.getByText(/^These numbers don't rank anyone/);
+    expect(line).toBeVisible();
+    for (const what of [/different work/, /few checks/, /why/])
+      expect(line).toHaveTextContent(what);
+    expect(line.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const folded = [
+      ...[/^First drafts of November 2026/, /alphabetical order/, /^A trend compares/],
+      ...[/^The small charts/, /^The rate counts/, /^“Not recorded” means/, /^When a rule is hard/],
+    ];
+    for (const text of folded) {
+      expect(screen.getByText(text)).not.toBeVisible();
+    }
+    await userEvent.click(screen.getByText("How to read this"));
+    for (const text of folded) {
+      expect(screen.getByText(text)).toBeVisible();
+    }
+    // Still said beside the numbers, and below them.
+    expect(screen.getAllByText(/^Measured before Groundwork's help/)[0]).toBeVisible();
+    await region("What these numbers can't tell");
+  });
+});
+
 describe("it isn't a ranking", () => {
   it("says so, and has no total, average or score", async () => {
     open();
     await grid();
-    expect(screen.getByText(/^Juniors get different work/)).toBeVisible();
+    expect(screen.getByText(/^These numbers don't rank anyone: juniors get/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/average|total|score|overall|best|worst/i);
     expect(screen.queryByRole("button", { name: /sort/i })).toBeNull();
     expect(document.querySelector("[aria-sort]")).toBeNull();
@@ -291,9 +324,10 @@ describe("hard for everyone", () => {
     expect(await section.findByText("Greets by name")).toBeVisible();
     expect(section.getByText(/Professional tone/)).toBeVisible();
     expect(section.getByText(/at least half of the 6 juniors/i)).toBeVisible();
-    expect(section.getByText(/not only your team/)).toBeVisible();
-    // The playbook pages are the admin's, so a link would lead a manager nowhere.
-    expect(section.getByText(/Your firm's admin can change/)).toBeVisible();
+    // Whose numbers these are, and who can do something about it.
+    await userEvent.click(screen.getByText("How to read this"));
+    expect(screen.getByText(/not only your team/)).toBeVisible();
+    expect(screen.getByText(/Your firm's admin can change/)).toBeVisible();
     expect(section.queryByRole("link")).toBeNull();
     const heading = screen.getByRole("heading", { name: TITLE });
     expect(heading.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);

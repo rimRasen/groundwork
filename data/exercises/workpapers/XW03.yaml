@@ -8,7 +8,7 @@ clean:
   - [Workpaper ref, F-2]
   - [Title, "Search for unrecorded liabilities"]
   - [Objective, "To confirm that accruals and goods received not invoiced at 31 December 2026 are complete by comparing supplier invoices and payments of January 2027 with the amounts accrued."]
-  - [Prepared by, SW, 13.01.2027]
+  - [Prepared by, SW, 03.02.2027]
   - [Reviewed by]
   - []
   - [Description, Source ref, Per client, Per audit, Difference, Tick]
@@ -27,7 +27,7 @@ clean:
   - [T, Agreed to the trial balance (B-1)]
   - []
   - [Conclusion]
-  - ["We compared all supplier invoices and payments above €1,000 from 1 to 12 January 2027 with the amounts accrued and found no others that belong to 2026. Based on the work performed, accruals and goods received not invoiced of €23,100 at 31 December 2026 are complete."]
+  - ["We compared all 96 supplier invoices received in January 2027 and all supplier payments on the January bank statements with the amounts accrued and found no others that belong to 2026. Based on the work performed, accruals and goods received not invoiced of €23,100 at 31 December 2026 are complete."]
 plants:
   - rule: WP-ACC-01
     subtlety: obvious
@@ -44,6 +44,8 @@ plants:
       - { cell: B12, from: Supplier invoice of 06.01.27, to: "" }
     places:
       - { location: wp.lines, cells: [B12] }
+    accept: # "something is missing": the source
+      - { location: wp.lines }
     consequence: >-
       Nobody could repeat the test of the van repairs. If the client asked where €3,150 comes from,
       the firm would have no answer in its file.

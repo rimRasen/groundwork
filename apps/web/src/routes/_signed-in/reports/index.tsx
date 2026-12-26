@@ -7,7 +7,7 @@ import { Note } from "@/components/note";
 import { PageTitle } from "@/components/page-title";
 import { NewReport } from "@/components/reports/new-report";
 import { reportsQuery } from "@/components/reports/queries";
-import { ReportList } from "@/components/reports/report-list";
+import { DeletedDrafts, ReportList } from "@/components/reports/report-list";
 import { onlyFor } from "@/session";
 
 type Search = { junior?: string | undefined };
@@ -25,7 +25,8 @@ function ReportsPage() {
   const { person } = Route.useRouteContext();
   const isManager = person.role === "manager";
   const { junior } = Route.useSearch();
-  const { data: reports, error, refetch } = useQuery(reportsQuery(isManager ? junior : undefined));
+  const { data, error, refetch } = useQuery(reportsQuery(isManager ? junior : undefined));
+  const reports = data?.reports;
   const { data: juniors } = useQuery({ ...juniorsQuery, enabled: isManager });
   const name = juniors?.find(({ id }) => id === junior)?.name;
   return (
@@ -50,6 +51,7 @@ function ReportsPage() {
           </Link>
         )}
       </Note>
+      {data && <DeletedDrafts drafts={data.deletedDrafts} />}
     </div>
   );
 }

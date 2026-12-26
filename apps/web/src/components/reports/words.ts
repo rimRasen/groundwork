@@ -14,8 +14,20 @@ export function monthsText(t: TFunction, { from, to }: { from: string; to: strin
   });
 }
 
-/** From the first to the second half of the report's months. */
-export function sayChange(t: TFunction, { before, now }: NonNullable<Statement["change"]>) {
+/**
+ * From the first to the second half of the report's months. Where the change is the reason, the
+ * later months stand above this with their numbers, or have to be missed there (D-033).
+ */
+export function sayChange(
+  t: TFunction,
+  { reason, change }: { reason: Statement["reason"]; change: NonNullable<Statement["change"]> },
+) {
+  const { before, now } = change;
+  if (reason === "change" && !now) {
+    return `${t("reports.changeLeftOut")} ${t("reports.laterUnlabelled")}`;
+  }
+  if (reason === "change" && !before) return t("reports.earlierLeftOut");
+  if (!before || !now) return t("reports.changeLeftOut");
   return t("reports.change", {
     ...{ before: before.problems, beforeChecks: before.opportunities },
     ...{ beforeMonths: monthsText(t, before), beforeRate: rateOf(before) },

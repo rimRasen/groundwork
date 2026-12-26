@@ -38,7 +38,7 @@ export const isScored = inArray(evidenceEvents.status, ["counted", "corrected"])
 const firstDrafts = and(eq(evidenceEvents.kind, "first_draft"), isScored);
 
 /** The junior's first drafts per skill and day, and the month of the first one of all. */
-async function readFirstDrafts(tx: Transaction, juniorId: string) {
+export async function readFirstDrafts(tx: Transaction, juniorId: string) {
   const days = await tx
     .select({ skill: evidenceEvents.skillId, day, ...counts })
     .from(evidenceEvents)
@@ -46,6 +46,24 @@ async function readFirstDrafts(tx: Transaction, juniorId: string) {
     .groupBy(evidenceEvents.skillId, sql`2`)
     .orderBy(sql`2`);
   return { days, since: days[0] ? monthOf(days[0].day) : null };
+}
+
+/** The junior's own first drafts by rule. Only their numbers about AI drafts compare rules
+ * (M15.3), for the junior alone. */
+export async function countOwnRules(
+  tx: Transaction,
+  juniorId: string,
+  window: Days,
+): Promise<Map<string, Counts>> {
+  const all = await tx
+    .select({ rule: rules.key, ...counts })
+    .from(evidenceEvents)
+    .innerJoin(rules, eq(rules.id, evidenceEvents.ruleId))
+    .where(
+      and(eq(evidenceEvents.juniorId, juniorId), firstDrafts, between(day, window.from, window.to)),
+    )
+    .groupBy(rules.key);
+  return new Map(all.map(({ rule, ...own }) => [rule, own]));
 }
 
 /** One skill's numbers for a finished month, and the first month its trend depends on. */

@@ -68,7 +68,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   }
   if (path === "/me") {
     const user = { id: "me", name: "Me", email: "me@firm.test" };
-    return json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return json({ user, organization: { id: "firm", name: "Firm" }, role, textGoesTo: [] });
   }
   if (path === "/playbook") return json({ documents: [], skills: [], rules });
   if (path === "/engagements") return json({ engagements: [] });
@@ -86,6 +86,7 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     return json({
       ...{ id: "check", status: "done", revision: 2, trigger: "check", findings: [], threads: [] },
       ...{ pending: 0, skipped: [], checkedAt: "2026-12-07T10:00:00.000Z" },
+      lessHelp: [],
     });
   }
   if (path === "/work-items/mail/missed-problems") return json({ reports });

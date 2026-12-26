@@ -10,11 +10,18 @@ import type { api } from "../../api";
 import { monthName, utcDay } from "../../dates";
 
 export type Progress = InferResponseType<typeof api.me.progress.$get>;
-export type Estimate = Progress["skills"][number];
+/** As managers get it, where some numbers of problems are left out. The junior's own has all. */
+export type Estimate = InferResponseType<
+  (typeof api.me)["manager-view"]["$get"],
+  200
+>["skills"][number];
 export type LastingRule = InferResponseType<typeof api.me.lasting.$get>["lasting"][number];
+export type Judgment = InferResponseType<typeof api.me.judgment.$get>;
 export type Month = Estimate["months"][number];
 type Period = NonNullable<Estimate["trend"]["before"]>;
 
+/** From this many checks on there is a rate (`MIN_OPPORTUNITIES` in packages/core). */
+const FOR_A_RATE = 5;
 const percent = (fraction: number) => Math.round(fraction * 100);
 /** From the counts: 29 of 200 is 14.5%, but 0.145 * 100 is a little less. */
 export const rateOf = ({ problems, opportunities }: { problems: number; opportunities: number }) =>
@@ -32,9 +39,13 @@ export function sayNumbers(
   numbers: Pick<Estimate, "opportunities" | "problems" | "range">,
 ) {
   const { opportunities, problems, range } = numbers;
-  if (!range) return t("progress.short.tooFew", { count: opportunities });
+  // Enough checks, but with the number of problems a month of fewer than 5 could be calculated.
+  if (problems === null && opportunities >= FOR_A_RATE) {
+    return t("progress.short.leftOut", { count: opportunities });
+  }
+  if (!range || problems === null) return t("progress.short.tooFew", { count: opportunities });
   return t("progress.short.rate", {
-    ...{ problems, opportunities, rate: rateOf(numbers) },
+    ...{ problems, opportunities, rate: rateOf({ problems, opportunities }) },
     ...{ low: percent(range.low), high: percent(range.high) },
   });
 }
@@ -68,7 +79,7 @@ export const sayMonth = (t: TFunction, month: Month, recorded?: readonly string[
     ? t("progress.short.notRecorded")
     : sayNumbers(t, month);
 
-/** Whether a trend was named without the two periods it compares (`manager-view.ts`). */
+/** Whether a trend was named without the two periods it compares (`skillsIn`, `toldEstimate`). */
 export const isWithoutPeriods = ({ label, before, now }: Estimate["trend"]) =>
   (label === "improving" || label === "slipping") && !(before && now);
 
@@ -87,11 +98,11 @@ export function trendSentence(t: TFunction, trend: Estimate["trend"]) {
 export function explainEstimate(t: TFunction, estimate: Estimate) {
   const { label, range, opportunities, problems, skill, trend } = estimate;
   const name = t(`progress.label.${label}`);
-  if (label === "not_enough_evidence" || !range) {
+  if (label === "not_enough_evidence" || !range || problems === null) {
     return { label: name, sentences: [t("progress.tooFew", { count: opportunities })] };
   }
   const rate = t("progress.rate", {
-    ...{ problems, opportunities, skill: skill.name, rate: rateOf(estimate) },
+    ...{ problems, opportunities, skill: skill.name, rate: rateOf({ problems, opportunities }) },
     ...{ low: percent(range.low), high: percent(range.high) },
   });
   const isPair = label === "strong_or_developing" || label === "developing_or_needs_work";
@@ -134,3 +145,51 @@ export const explainLasting = (t: TFunction, { since, latest, before, after }: L
     ...{ since: utcDay(since), latest: utcDay(latest), count: after.opportunities },
   }),
 ];
+
+type Share = Judgment["found"];
+const shareWords = ({ count, of, range }: Share) => ({
+  ...{ part: count, count: of, rate: rateOf({ problems: count, opportunities: of }) },
+  ...(range && { low: percent(range.low), high: percent(range.high) }),
+});
+
+/** Whether being sure means being right (M15.3), in one sentence. */
+function sayCertainty(t: TFunction, { sure, lessSure, sureIsRight }: Judgment["certainty"]) {
+  if (!sure.range) return t("exercises.judgment.sureFew", { count: sure.of });
+  const words = {
+    sure: t("exercises.judgment.outOf", shareWords(sure)),
+    sureRate: t("exercises.judgment.likely", shareWords(sure)),
+  };
+  if (!sureIsRight) return t("exercises.judgment.sureOnly", words);
+  const key = {
+    ...({ more_often: "sureMore", less_often: "sureLess" } as const),
+    ...({ no_clear_difference: "sureUnclear" } as const),
+  }[sureIsRight];
+  return t(`exercises.judgment.${key}`, {
+    ...words,
+    less: t("exercises.judgment.outOf", shareWords(lessSure)),
+    lessRate: t("exercises.judgment.likely", shareWords(lessSure)),
+  });
+}
+
+/** How the junior judges AI drafts (M15.3). For them only. The first two belong together:
+ * either one alone would praise marking everything, or nothing. */
+export function explainJudgment(t: TFunction, judgment: Judgment): string[] {
+  const { found, falseAlarms, tellsApart, certainty, spotting } = judgment;
+  const say = (what: "found" | "falseAlarms", share: Share) =>
+    t(`exercises.judgment.${share.range ? what : (`${what}Few` as const)}`, shareWords(share));
+  return [
+    say("found", found),
+    say("falseAlarms", falseAlarms),
+    ...(tellsApart === null ? [] : [t(`exercises.judgment.${tellsApart ? "apart" : "notApart"}`)]),
+    sayCertainty(t, certainty),
+    ...(spotting
+      ? [
+          t("exercises.judgment.spotting", {
+            ...{ count: spotting.rules, planted: spotting.of, part: spotting.count },
+            rate: t("exercises.judgment.likely", shareWords(spotting)),
+          }),
+          t("exercises.judgment.spottingAbout"),
+        ]
+      : []),
+  ];
+}

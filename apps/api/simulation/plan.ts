@@ -20,6 +20,12 @@ const SEED = "groundwork-1";
 const EMAILS = [13, 17] as const;
 const WORKPAPERS = [8, 12] as const;
 
+/**
+ * Rules that aren't measured yet (D-030). They are coached and stay unscored here too, so no
+ * number may change because of them: they are planned apart, from random numbers of their own.
+ */
+export const UNSCORED: readonly string[] = ["WP-EVID-01", "WP-EVID-02", "WP-CONC-04"];
+
 /** How the junior deals with a problem once the mentor has flagged it. */
 export type Ending = "flag" | "question" | "pointer" | "reveal" | "shortOnTime" | "leave";
 
@@ -29,13 +35,15 @@ export type ItemPlan = {
   /** 0 is the junior's first month. */
   month: number;
   work: EmailPlan | WorkpaperPlan;
-  /** Every rule that applies to the first draft. */
+  /** Every scored rule that applies to the first draft. */
   opportunities: Opportunity[];
+  /** The same for the unscored rules: in no number. */
+  unscored: Opportunity[];
   endings: ReadonlyMap<string, Ending>;
 };
 
-export const brokenRules = ({ opportunities }: ItemPlan) =>
-  new Set(opportunities.filter((one) => one.broken).map((one) => one.rule));
+export const brokenRules = ({ opportunities, unscored }: ItemPlan) =>
+  new Set([...opportunities, ...unscored].filter((one) => one.broken).map((one) => one.rule));
 
 /** The items of a junior, in the order they are made. */
 export function planItems(playbook: Playbook, profile: Profile): ItemPlan[] {
@@ -59,15 +67,23 @@ function planItem(
   key: string,
 ): ItemPlan {
   const random = randomFor(key);
+  const apart = randomFor(`${key}/unscored`);
   const opportunities: Opportunity[] = [];
+  const unscored: Opportunity[] = [];
   /** Draws whether the first draft breaks the rule. Each draw is independent of the others. */
   const draw = (rule: Rule) => {
+    const isScored = !UNSCORED.includes(rule.id);
     const rate = trueRate(profile, rule, month);
-    const isBroken = random() < rate;
-    opportunities.push({ rule: rule.id, skill: rule.skill, rate, broken: isBroken });
+    const isBroken = (isScored ? random : apart)() < rate;
+    (isScored ? opportunities : unscored).push({
+      rule: rule.id,
+      skill: rule.skill,
+      rate,
+      broken: isBroken,
+    });
     return isBroken;
   };
-  const rules = playbook.rules.filter((rule) => rule.applies_to === type);
+  const rules = playbook.rules.filter((rule) => rule.enabled && rule.applies_to === type);
   const drawAll = (without: Record<string, boolean>) => {
     for (const rule of rules) if (!without[rule.id]) draw(rule);
   };
@@ -110,14 +126,14 @@ function planItem(
       "WP-CONC-02": isMissing,
       "WP-CONC-03": work.difference === null,
       "WP-REF-04": !work.refers,
+      // The simulated sheets say in the conclusion what was selected and which list was used.
+      ...Object.fromEntries(UNSCORED.map((rule) => [rule, isMissing])),
     });
   }
-  const endings = new Map(
-    opportunities
-      .filter((one) => one.broken)
-      .map(({ rule }) => [rule, endingOf(profile, random())] as const),
-  );
-  return { key, month, work, opportunities, endings };
+  const endingsOf = (all: Opportunity[], from: Random) =>
+    all.filter((one) => one.broken).map(({ rule }) => [rule, endingOf(profile, from())] as const);
+  const endings = new Map([...endingsOf(opportunities, random), ...endingsOf(unscored, apart)]);
+  return { key, month, work, opportunities, unscored, endings };
 }
 
 function endingOf({ coaching }: Profile, chance: number): Ending {

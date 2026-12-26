@@ -30,7 +30,11 @@ Words this project uses with a specific meaning.
 
 **First draft.** The work item as it was at its first check, before any coaching. The main signal of skill, but not proof of unaided work (D-020).
 
-**Hint ladder.** The four levels of mentor help: 0 flag, 1 guiding question, 2 pointer to the playbook, 3 reveal.
+**Hint ladder.** The four levels of mentor help: 0 flag, 1 guiding question, 2 pointer to the playbook, 3 worked example.
+
+**First encounter.** The first conversation a junior has with the mentor about a rule, in any of their work. Only then they can start with the example (D-030).
+
+**Example first, question first.** The two ways to start a first encounter: the worked example at once, or the guiding question. The junior chooses, and no manager or admin sees which.
 
 **Leak.** A mentor message below level 3 that gives away the fix. The leak guard checks every message for this.
 
@@ -48,9 +52,9 @@ Words this project uses with a specific meaning.
 
 **Snapshot.** A skill estimate frozen at the end of a month, so trends can be shown. Only an upheld dispute changes it.
 
-**Readiness report.** A report on a junior's skills for a hiring or end-of-internship decision. Evidence only, no score or recommendation; the junior can comment.
+**Readiness report.** A report on a junior's skills for a hiring or end-of-internship decision. Evidence only, no score or recommendation; the junior can comment. It can become final once the junior says "I'm done", or 7 days after it was shared.
 
-**Learning trial.** An optional small study comparing the mentor with auto-fix on an unaided final task (M9.4).
+**Learning trial.** An optional small study comparing ways of coaching (question first, example first, auto-fix) on an unaided final task (M9.4).
 
 **Labelled set.** Work items with known, agreed problems, used to measure the checker (M1.3).
 

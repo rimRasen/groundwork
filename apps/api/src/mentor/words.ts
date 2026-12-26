@@ -3,7 +3,7 @@
  * docs/design/mentor-policy.md. They live here and not in the web app's en.json because they
  * are content, not labels: the API stores each message in the conversation and sends it as
  * text, next to replies written by the model (docs/design/api/conversations.md). The
- * questions for level 1 come from the playbook.
+ * questions for level 1 come from the playbook, and what is said about one rule is in reasons.ts.
  */
 import type { WorkType } from "@groundwork/core";
 
@@ -44,17 +44,32 @@ export const places = {
 /** Levels 0, 2 and 3. `unsure` is the wording when the checker isn't certain: always asked. */
 export const hints = {
   flag: (place: string) => `Take another look at ${place}.`,
+  /** The first time a rule comes up, when there is no place to point at. */
+  newHere: "There's one thing here that we haven't talked about yet.",
   pointer: (section: string, document: string) =>
     `Section ${section} of the ${document} is about this.`,
   example: "Here is one that works:",
   unsure: {
+    /** Around the first message of a conversation, and never again in it. */
     opening: "I'm not sure about this one.",
+    /** Names the button. */
+    fine: "If you see it differently, “It's fine as it is” closes this.",
     flag: (place: string) => `Could you look at ${place} again?`,
-    pointer: (section: string, document: string) =>
-      `Could you compare it with section ${section} of the ${document}?`,
+    pointer: (place: string, section: string, document: string) =>
+      `Could you read ${place} again together with section ${section} of the ${document}?`,
     example: "Would something like this work better?",
   },
-  /** Why it matters. General, because rules don't have a reason of their own yet. */
+  /** The example is about another part of the accounts than the junior's work. */
+  otherArea: (area: string, shape: string | undefined, unsure: boolean) =>
+    `This one is about ${area}, but it is built the way yours ${unsure ? "could" : "should"} be${
+      shape ? `: ${shape}` : ""
+    }.`,
+  /** Followed by the rule's own `lookFor`. */
+  lookFor: {
+    email: (what: string) => `Next time you write to a client, look for ${what}`,
+    workpaper: (what: string) => `On your next workpaper, look for ${what}`,
+  } satisfies Record<WorkType, (what: string) => string>,
+  /** For a rule that has no reason of its own in reasons.ts, such as one an admin added. */
   why: {
     email:
       "Client emails get passed on, so each one has to hold up without you there to explain it.",
@@ -79,8 +94,16 @@ export const replies = {
   goOn: "Let's go on from here.",
   rightIdea: "Yes, that's it. Change it and check again.",
   /** For a finding the checker isn't certain about. */
-  rightIdeaUnsure: "That could be it. If you agree, change it and check again.",
+  rightIdeaUnsure: "Yes, that's worth a change. Make it and check again.",
+  /** They named what can go wrong, but not yet what to do about it. */
+  risk: (section: string) => `Yes, that's the risk. Section ${section} says how to prevent it.`,
+  riskUnsure: (section: string) => `That could happen. Section ${section} says how to prevent it.`,
+  /** Followed by what the rule's conversation is about (reasons.ts). */
+  wrongAbout: (about: string) => `That isn't it: this is about ${about}.`,
+  /** For a rule that has nothing in reasons.ts. */
   wrong: "That isn't what this is about.",
+  /** The model's instructions (prompt.ts) still offer it this sentence. It is replaced. */
+  oldRightIdeaUnsure: "That could be it. If you agree, change it and check again.",
   doesntKnow: "No problem.",
   cannotAnswer: "I can't answer that right now.",
   offTopic: {

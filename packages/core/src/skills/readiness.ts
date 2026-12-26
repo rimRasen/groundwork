@@ -88,3 +88,28 @@ export function readinessOf(unordered: readonly MonthCounts[]): {
     !CAN_NEED_WORK.includes(label);
   return answer(isStrong && change?.label !== "slipping" ? "strengths" : null);
 }
+
+/** The later months as a reader gets them (D-033). */
+export type LaterMonths = Period & { range: Range | null; label: SkillLabel };
+export type ToldChange = {
+  label: Change["label"];
+  before: Period | null;
+  now: LaterMonths | null;
+};
+
+/**
+ * A change as it may be told: a half is left out when its number of problems is. The later
+ * months come with the label that put the skill in its list, because the one of the whole
+ * period can say the opposite. The label and range follow from the numbers beside them, and go
+ * with them: a label without its numbers would narrow down how a small month went.
+ */
+export function tellChange(
+  { label, before, now }: Change,
+  isTold: (period: Period) => boolean,
+): ToldChange {
+  return {
+    label,
+    before: isTold(before) ? before : null,
+    now: isTold(now) ? { ...now, range: rangeOf(now), label: labelOf(now) } : null,
+  };
+}

@@ -75,6 +75,9 @@ export const trend = pgEnum("trend", [
   "not_enough_evidence",
 ]);
 export const reportState = pgEnum("report_state", ["draft", "shared", "commented", "final"]);
+/** What the junior would do with an AI's draft (M15.2). */
+export const draftDecision = pgEnum("draft_decision", ["send", "fix", "reject"]);
+export const certainty = pgEnum("certainty", ["not_sure", "fairly_sure", "very_sure"]);
 export const viewedThing = pgEnum("viewed_thing", ["junior_page", "report"]);
 
 // --- Building blocks -----------------------------------------------------------------
@@ -235,6 +238,9 @@ export const accounts = pgTable(
     scope: text(),
     /** The password hash. */
     password: text(),
+    /** When the person chose this password themselves (D-031). Empty: an admin set it, so
+     * until they choose their own the API answers nothing else. */
+    ownPasswordAt: at(),
     createdAt: createdAt(),
     updatedAt: createdAt(),
   },
@@ -252,6 +258,32 @@ export const verifications = pgTable(
     updatedAt: createdAt(),
   },
   (t) => [index().on(t.identifier), signInOnly()],
+);
+
+/**
+ * One row for each time an admin set a new first password for somebody (D-032). Only that
+ * person reads them. The app's role can't change or delete a row: migration 0016 takes the
+ * right away, whoever is signed in.
+ */
+export const passwordResets = pgTable(
+  "password_resets",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    userId: userId(),
+    /** Empty once the admin's account is deleted. */
+    adminId: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.userId, t.createdAt),
+    read("person_reads", sql`${inOrganization} and user_id = app_user_id()`),
+    pgPolicy("admins_add", {
+      for: "insert",
+      withCheck: sql`${isAdmin} and admin_id = app_user_id() and app_same_organization(user_id)
+        and created_at = now()`,
+    }),
+  ],
 );
 
 // --- The firm: what the deterministic checks look things up in -----------------------
@@ -455,6 +487,39 @@ export const selfReviews = pgTable(
     createdAt: createdAt(),
   },
   () => [juniorOnly()],
+);
+
+/**
+ * The skills in which a piece of work gives less help (M6.7), decided at its first check and
+ * kept, so that no reload and no later evidence changes what a check shows. Without a row a
+ * skill gets all help. The rows go when the junior asks for everything, and at submit.
+ */
+export const lessHelp = pgTable(
+  "less_help",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    workItemId: uuid()
+      .notNull()
+      .references(() => workItems.id, { onDelete: "cascade" }),
+    skillId: uuid()
+      .notNull()
+      .references(() => skills.id, { onDelete: "cascade" }),
+    /** 2: only how many problems. 3: nothing until submit. */
+    step: smallint().notNull(),
+    /** The evidence it followed from: what the junior reads as the reason. */
+    opportunities: integer().notNull(),
+    problems: integer().notNull(),
+    /** The rules it is about: neither critical nor unscored at that time. */
+    ruleIds: uuid().array().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique().on(t.workItemId, t.skillId),
+    check("less_help_step_2_or_3", sql`step in (2, 3)`),
+    juniorOnly(),
+  ],
 );
 
 export const checks = pgTable(
@@ -797,12 +862,15 @@ export const readinessReports = pgTable(
     /** The junior's words, `[{ section, text }]`. */
     comments: jsonb().notNull().default([]),
     createdAt: createdAt(),
-    /** Set by the database, like `finalizedAt`: the waiting time counts from here. */
+    /** Set by the database, like the two below: the waiting time counts from here. */
     sharedAt: at(),
+    /** When the junior said "I'm done" (D-030). Null again when they take it back. */
+    doneAt: at(),
     finalizedAt: at(),
   },
   // What may change in which state is decided by the trigger `readiness_report_steps`
-  // (migration readiness_reports). There is no delete policy: a report goes with the junior.
+  // (last changed by migration report_rules). A shared report can't be deleted by anyone: it
+  // goes with the junior. A deleted draft leaves a row in `deleted_drafts`, by a trigger.
   (t) => [
     index().on(t.juniorId),
     read("managers_read", sql`${inOrganization} and app_manages(junior_id)`),
@@ -811,7 +879,12 @@ export const readinessReports = pgTable(
       withCheck: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
         and state = 'draft' and period_start <= period_end and content = '{}'::jsonb
         and comments = '[]'::jsonb and junior_comment is null
-        and shared_at is null and finalized_at is null`,
+        and shared_at is null and done_at is null and finalized_at is null`,
+    }),
+    pgPolicy("managers_delete_own_drafts", {
+      for: "delete",
+      using: sql`${inOrganization} and app_manages(junior_id) and manager_id = app_user_id()
+        and state = 'draft'`,
     }),
     pgPolicy("managers_share_and_finalize", {
       for: "update",
@@ -826,6 +899,31 @@ export const readinessReports = pgTable(
     }),
     /** An upheld dispute leaves the months of a final report alone (D-024). */
     read("jobs_read_final", sql`${system} and state = 'final'`),
+  ],
+);
+
+/**
+ * That there was a draft which was never shared (D-030), so that nobody tries several periods
+ * unseen: its months and when it was deleted, for the junior and their managers. No numbers,
+ * no text and nobody's name. Only the trigger `keep_deleted_draft` adds rows; migration
+ * `report_rules` takes every other right from the app's role.
+ */
+export const deletedDrafts = pgTable(
+  "deleted_drafts",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    periodStart: date().notNull(),
+    periodEnd: date().notNull(),
+    deletedAt: at().notNull(),
+  },
+  (t) => [
+    index().on(t.juniorId),
+    read(
+      "junior_and_manager_read",
+      sql`${isOwner} or (${inOrganization} and app_manages(junior_id))`,
+    ),
   ],
 );
 
@@ -918,6 +1016,124 @@ export const numberQuestions = pgTable(
   ],
 );
 
+// --- Reviewing AI drafts (M15.2, D-027) ------------------------------------------------------
+
+/**
+ * Practice, apart from real work on purpose: no table above refers to these or the other way
+ * round, and not even background jobs can read them. Only the junior can.
+ *
+ * A finished review can't be changed or deleted, except with the account. These policies
+ * decide that, not the API: they apply to every query the app can make.
+ */
+const reviewIs = (state: SQL) =>
+  sql`exists (select 1 from draft_reviews r where r.id = review_id and ${state})`;
+const reviewIsOpen = reviewIs(sql`r.finished_at is null`);
+const reviewIsFinished = reviewIs(sql`r.finished_at is not null`);
+const draftReviewId = () =>
+  uuid()
+    .notNull()
+    .references(() => draftReviews.id, { onDelete: "cascade" });
+
+/** One time a junior reviews one AI draft of data/exercises. */
+export const draftReviews = pgTable(
+  "draft_reviews",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    /** The draft's id in data/exercises, "XE01". Drafts are files, not rows. */
+    exerciseId: text().notNull(),
+    type: workType().notNull(),
+    /** 1 is the first time. From 2 on, the junior has seen the answers before. */
+    attempt: integer().notNull(),
+    /** Which text it was: marks point into it, and a draft can be edited later. */
+    draftVersion: text().notNull(),
+    startedAt: createdAt(),
+    decision: draftDecision(),
+    finishedAt: at(),
+  },
+  (t) => [
+    unique().on(t.juniorId, t.exerciseId, t.attempt),
+    uniqueIndex("one_open_draft_review")
+      .on(t.juniorId, t.exerciseId)
+      .where(sql`finished_at is null`),
+    check("draft_review_attempt_from_1", sql`attempt >= 1`),
+    check("finished_has_decision", sql`(finished_at is null) = (decision is null)`),
+    read("owner_reads", isOwner),
+    pgPolicy("owner_starts", {
+      for: "insert",
+      withCheck: sql`${isOwner} and finished_at is null`,
+    }),
+    pgPolicy("owner_changes_open", {
+      for: "update",
+      using: sql`${isOwner} and finished_at is null`,
+      withCheck: isOwner,
+    }),
+    pgPolicy("owner_deletes_open", {
+      for: "delete",
+      using: sql`${isOwner} and finished_at is null`,
+    }),
+  ],
+);
+
+/** A place the junior marked, why, and how sure they were. */
+export const draftReviewMarks = pgTable(
+  "draft_review_marks",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    reviewId: draftReviewId(),
+    location: text().notNull(),
+    /** Empty when the junior says that something is missing there. */
+    span: jsonb().$type<{ start: number; end: number } | { cells: string[] }>(),
+    /** The draft's words at that place. */
+    quote: text(),
+    reason: text().notNull(),
+    certainty: certainty().notNull(),
+    /** The rules whose planted problem is at this place; none if it was fine. Null until the
+     * review is finished. */
+    caught: text().array(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("one_mark_per_place").on(t.reviewId, t.location, t.span).nullsNotDistinct(),
+    read("owner_reads", isOwner),
+    write("owner_writes_open", sql`${isOwner} and ${reviewIsOpen}`),
+  ],
+);
+
+/** A problem that was planted in the draft. Written when the review is finished, not before. */
+export const draftReviewProblems = pgTable(
+  "draft_review_problems",
+  {
+    id: id(),
+    organizationId: organizationId(),
+    juniorId: juniorId(),
+    reviewId: draftReviewId(),
+    /** The rule it breaks, "COMM-DIS-01". Each draft breaks a rule once at most. */
+    rule: text().notNull(),
+    caught: boolean().notNull(),
+    /** The highest hint level shown, 0 to 3 as in `mentor_threads`. Only for missed ones. A
+     * trigger lets nothing else change, and the level only go up (migration 0007). */
+    level: smallint(),
+  },
+  (t) => [
+    unique().on(t.reviewId, t.rule),
+    check("only_missed_has_level", sql`caught = (level is null)`),
+    check("hint_level_0_to_3", sql`level between 0 and 3`),
+    read("owner_reads", isOwner),
+    pgPolicy("owner_adds_open", {
+      for: "insert",
+      withCheck: sql`${isOwner} and ${reviewIsOpen}`,
+    }),
+    pgPolicy("owner_takes_hints", {
+      for: "update",
+      using: sql`${isOwner} and ${reviewIsFinished}`,
+    }),
+  ],
+);
+
 // --- Where a person's work text can be ------------------------------------------------------
 
 /**
@@ -984,4 +1200,12 @@ export const NOT_WORK_TEXT = [
   "readiness_reports.comments",
   "number_questions.text",
   "number_questions.answer",
+  // About the firm's teaching material, not about anyone's work. It goes with the account.
+  "draft_reviews.exercise_id",
+  "draft_reviews.draft_version",
+  "draft_review_marks.location",
+  "draft_review_marks.span",
+  "draft_review_marks.quote",
+  "draft_review_marks.reason",
+  "draft_review_problems.rule",
 ];

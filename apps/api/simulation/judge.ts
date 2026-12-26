@@ -8,7 +8,7 @@ import type { Playbook } from "@groundwork/core";
 import type { AiClient } from "../src/ai/client.js";
 import type { Verdict } from "../src/checker/judge.js";
 import type { AnswerKind } from "../src/mentor/reply.js";
-import { ASKS, VAGUE_OBJECTIVE, WRONG } from "./work.js";
+import { ASKS, SELECTS, USES_LIST, VAGUE_OBJECTIVE, WRONG } from "./work.js";
 
 /** What breaks each AI-judged rule. The match is what the judge quotes. */
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -22,9 +22,16 @@ const PROBLEMS: Record<string, RegExp> = {
   "WP-TICK-02": new RegExp(`(?<=✓: )${WRONG.legend}$`, "m"),
   "WP-CONC-02": broken(WRONG.conclusion),
   "WP-CONC-03": broken(WRONG.exception),
+  "WP-CONC-04": broken(WRONG.tooFar),
+  "WP-EVID-01": broken(WRONG.selection),
+  "WP-EVID-02": broken(WRONG.clientList),
 };
 /** Rules that the model has to say of whether they apply. */
-const APPLIES: Record<string, RegExp> = { "COMM-STR-02": broken(ASKS) };
+const APPLIES: Record<string, RegExp> = {
+  "COMM-STR-02": broken(ASKS),
+  "WP-EVID-01": broken(SELECTS),
+  "WP-EVID-02": broken(USES_LIST),
+};
 
 /** What a simulated junior types when they are stuck. */
 export const STUCK = "I don't know";

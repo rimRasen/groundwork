@@ -4,8 +4,12 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Estimate, LastingRule, Month, Progress } from "./components/progress/sentences";
+import type { LastingRule, Progress } from "./components/progress/sentences";
+import type { CheckView } from "./components/work/use-check";
 import { createApp } from "./router";
+
+type Estimate = Progress["skills"][number];
+type Month = Estimate["months"][number];
 
 const NAMES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 const month = (name: string, opportunities = 0, numbers: Partial<Month> = {}): Month => ({
@@ -41,16 +45,23 @@ const SIGNOFFS = empty("wp.signoffs", "Workpaper documentation", "Sign-offs");
 let role: "junior" | "manager" | "admin";
 let progress: Progress;
 let lasting: LastingRule[];
+let lessHelp: { skills: CheckView["lessHelp"] };
 let respond: () => Response | Promise<Response>;
 
 async function pretendApi(input: RequestInfo | URL): Promise<Response> {
   const path = String(input).replace(/^\/api/, "");
   if (path === "/me") {
     const user = { id: "lena", name: "Lena", email: "lena@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/me/progress") return respond();
   if (path === "/me/lasting") return Response.json({ lasting });
+  if (path === "/me/less-help") return Response.json(lessHelp);
   return Response.json({ error: { code: "not_found" } }, { status: 404 });
 }
 
@@ -74,6 +85,7 @@ beforeEach(() => {
     coaching: { fixedYourself: 2, closed: 3 },
   };
   lasting = [];
+  lessHelp = { skills: [] };
   respond = () => Response.json(progress);
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
@@ -265,6 +277,35 @@ describe("what the junior has made stick", () => {
     open();
     await region("No numbers yet");
     expect(screen.queryByRole("region", { name: TITLE })).toBeNull();
+  });
+});
+
+describe("how much help there is", () => {
+  const TITLE = "How much help you get";
+
+  it("names the skills with less, each with its step and the reason", async () => {
+    const skill = { id: "comm.tone", name: "Professional tone" };
+    const signoffs = { id: "wp.signoffs", name: "Sign-offs" };
+    lessHelp = {
+      skills: [
+        { skill, step: 3, opportunities: 60, problems: 1 },
+        { skill: signoffs, step: 2, opportunities: 25, problems: 0 },
+      ],
+    };
+    open();
+    const help = await region(TITLE);
+    expect(help.getAllByRole("listitem").map((one) => one.textContent)).toEqual([
+      "Professional tone: nothing until you submit. 1 of your 60 checks in the 90 days before found a problem.",
+      "Sign-offs: only how many problems there are. 0 of your 25 checks in the 90 days before found a problem.",
+    ]);
+    expect(help.getByText(/goes back to more help by itself.*Only you can see this/)).toBeVisible();
+  });
+
+  it("says that everything is marked for now", async () => {
+    open();
+    const help = await region(TITLE);
+    expect(help.getByText(/^For now, problems are marked in all skills/)).toBeVisible();
+    expect(help.queryByRole("list")).toBeNull();
   });
 });
 

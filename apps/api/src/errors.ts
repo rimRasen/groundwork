@@ -14,6 +14,8 @@ export type ErrorDetails = {
   issues?: FileIssue[];
   /** Which of the sender's words repeat someone's work, for copied_from_work. */
   repeated?: string[];
+  /** The workpaper reference stored now and the one in the file, for other_reference. */
+  references?: { now: string; uploaded: string };
 };
 export type FileIssue =
   | TemplateIssue

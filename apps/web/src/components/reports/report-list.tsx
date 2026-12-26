@@ -2,9 +2,10 @@
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { Note } from "@/components/note";
 import { Badge } from "@/components/ui/badge";
 import { fullDate } from "@/dates";
-import type { Listed } from "./queries";
+import type { DeletedDraft, Listed } from "./queries";
 import { monthsText } from "./words";
 
 export function ReportList({ reports }: { reports: readonly Listed[] }) {
@@ -36,5 +37,26 @@ function Item({ report }: { report: Listed }) {
         {t("reports.made", { date: fullDate(createdAt) })}
       </span>
     </li>
+  );
+}
+
+/** Drafts that were never shared (D-030). The junior and their managers read the same line. */
+export function DeletedDrafts({ drafts }: { drafts: readonly DeletedDraft[] }) {
+  const { t } = useTranslation();
+  if (drafts.length === 0) return null;
+  return (
+    <Note title={t("reports.deleted.title")}>
+      <p>{t("reports.deleted.about")}</p>
+      <ul className="grid divide-y border-y">
+        {drafts.map((draft) => (
+          <li key={draft.id} className="py-3">
+            {t("reports.deleted.one", {
+              ...{ name: draft.junior.name, period: monthsText(t, draft) },
+              date: fullDate(draft.deletedAt),
+            })}
+          </li>
+        ))}
+      </ul>
+    </Note>
   );
 }

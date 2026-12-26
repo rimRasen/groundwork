@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError, loadConfig } from "./config.js";
+import { ConfigError, listensOn, loadConfig } from "./config.js";
 
 const DATABASE_URL = "postgres://app:secret@localhost:5433/groundwork";
 
@@ -39,6 +39,15 @@ describe("loadConfig", () => {
   it("refuses an invalid value and names it", () => {
     expect(() => loadConfig({ API_PORT: "not-a-port", DATABASE_URL })).toThrow(ConfigError);
     expect(() => loadConfig({ API_PORT: "not-a-port", DATABASE_URL })).toThrow(/API_PORT/);
+  });
+
+  it("answers this computer only, except in production", () => {
+    const AUTH_SECRET = "a-long-secret-made-for-this-test-only";
+    expect(listensOn(loadConfig({ DATABASE_URL }))).toEqual({ hostname: "localhost" });
+    expect(listensOn(loadConfig({ APP_ENV: "test", DATABASE_URL }))).toEqual({
+      hostname: "localhost",
+    });
+    expect(listensOn(loadConfig({ APP_ENV: "prod", DATABASE_URL, AUTH_SECRET }))).toEqual({});
   });
 
   it("requires a PostgreSQL DATABASE_URL", () => {

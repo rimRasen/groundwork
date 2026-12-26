@@ -6,9 +6,16 @@
  * Everything answers a whole `CheckView`, and there is one copy of it here. Answers can cross:
  * see `take`.
  */
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  notifyManager,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { ApiError, answer, api } from "@/api";
+import type { Place } from "../marking/places";
 import { type ItemState, isLocked } from "./work-items";
 
 const item = api["work-items"][":id"];
@@ -29,12 +36,13 @@ const isReplyDue = ({ threads }: CheckView) =>
     return isAsked && Date.now() - Date.parse(last.createdAt) < REPLY_MS;
   });
 
+const readCheck = (id: string) => answer(item.check.$get({ param: { id } }));
 /** The newest check. Like the work itself, it is never read again behind the page's back. */
 const checkQuery = (id: string) =>
   queryOptions({
     queryKey: ["check", id],
     queryFn: () =>
-      answer(item.check.$get({ param: { id } })).catch((error) => {
+      readCheck(id).catch((error) => {
         if (error instanceof ApiError && error.code === "not_checked_yet") return null;
         throw error;
       }),
@@ -56,11 +64,16 @@ const NOT_AS_SHOWN = [
   "not_a_question",
 ];
 
+/** The stored work: its version, and what the junior has marked in it so far (M5.8). */
+export type Prepared = { updatedAt: string; marks: Place[] };
+/** Before the first check: compare nothing, or say that it looks clean. */
+export type Instead = "skip" | "clean";
+
 type Options = {
   item: { id: string; state: ItemState; revision: number };
   /** Saves what isn't saved, and makes sure that the stored work is the one on the page.
    * Throws if that didn't work: then nothing is checked. */
-  prepare: () => Promise<void>;
+  prepare: (action: "check" | "submit") => Promise<Prepared>;
   /** The answer is here, and will be on the page in a moment. */
   onAnswer?: (checkId: string) => void;
   /** After the answer: the work has another state now. */
@@ -76,6 +89,7 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
   const neverChecked = work.state === "draft" && work.revision === 1;
   const known = queryClient.getQueryData(queryKey) !== undefined;
   const newest = useQuery({ ...checkQuery(id), enabled: known || !neverChecked });
+  const isFirst = neverChecked && !newest.data;
 
   async function readNow() {
     await queryClient.cancelQueries({ queryKey });
@@ -92,31 +106,79 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     const view = await request();
     // One that is on its way was asked for before this happened.
     await queryClient.cancelQueries({ queryKey });
-    onView?.(view);
     const now = stored();
     if ((now?.dataUpdateCount ?? 0) === before) {
-      queryClient.setQueryData(queryKey, view);
+      notifyManager.batch(() => {
+        onView?.(view);
+        queryClient.setQueryData(queryKey, view);
+      });
       return view;
     }
+    onView?.(view);
     await readNow().catch(() => {
       if (view.startedAt >= (now?.data?.startedAt ?? "")) queryClient.setQueryData(queryKey, view);
     });
     return view;
   }
 
-  async function send(action: "check" | "submit") {
-    await prepare();
+  /**
+   * The page takes in another version of the work, which `show` puts on it. The check on the page
+   * has compared the version before, so it is read again first unless it `fits`: then the work and
+   * its marks change in one step, and a mark that stays never blinks or loses the focus.
+   */
+  async function takeIn(show: () => void, fits: (view: CheckView) => boolean) {
+    const view = queryClient.getQueryData<CheckView | null>(queryKey);
+    let isShown = false;
+    const showOnce = () => {
+      if (!isShown) show();
+      isShown = true;
+    };
+    if (view && !fits(view)) {
+      // Without an answer the new version has no marks. The panel says what went wrong.
+      await take(() => readCheck(id), showOnce).catch(() => void newest.refetch());
+    }
+    showOnce();
+  }
+
+  /** The first check takes along what the junior marked, whichever button starts it. */
+  async function send(action: "check" | "submit", instead?: Instead, evenIfHeldBack = false) {
+    const { updatedAt, marks } = await prepare(action);
+    const looksClean = instead === "clean";
+    const hasLooked = isFirst && instead !== "skip" && (looksClean || marks.length > 0);
+    const selfReview = { updatedAt, looksClean, marks: looksClean ? [] : marks };
     // An answer that is on its way is about an older check.
     await queryClient.cancelQueries({ queryKey });
     return take(
-      () => answer(item[action].$post({ param: { id } })),
+      () =>
+        answer(
+          item[action].$post({
+            param: { id },
+            // The API checks the places. They are wider here, for any piece of work.
+            json: {
+              ...(hasLooked && { selfReview: selfReview as never }),
+              ...(evenIfHeldBack && { evenIfHeldBack }),
+            },
+          }),
+        ),
       (view) => onAnswer?.(view.checkId),
     );
   }
   const press = useMutation({
-    mutationFn: () => send("check"),
+    mutationFn: (instead?: Instead) => send("check", instead),
     // Also after an error: it may have been submitted in another tab.
     onSettled: () => onChecked().catch(() => {}),
+  });
+
+  /** Something the junior does with what the check found. Throws if it didn't work. */
+  const act = (request: () => Promise<CheckView>) =>
+    take(request).catch(async (error) => {
+      if (error instanceof ApiError && NOT_AS_SHOWN.includes(error.code)) {
+        await readNow().catch(() => {});
+      }
+      throw error;
+    });
+  const everything = useMutation({
+    mutationFn: () => act(() => answer(item["show-everything"].$post({ param: { id } }))),
   });
 
   return {
@@ -131,22 +193,36 @@ export function useCheck({ item: work, prepare, onAnswer, onChecked }: Options) 
     },
     /** Asks for the check again. */
     readAgain: () => void newest.refetch(),
-    check: () => {
-      if (!press.isPending) press.mutate();
+    check: (instead?: Instead) => {
+      if (!press.isPending) press.mutate(instead);
     },
-    submit: () => send("submit"),
-    /** Something the junior does in a conversation. Throws if it didn't work. */
-    act: (request: () => Promise<CheckView>) =>
-      take(request).catch(async (error) => {
-        if (error instanceof ApiError && NOT_AS_SHOWN.includes(error.code)) {
-          await readNow().catch(() => {});
+    /** `evenIfHeldBack`: they know that there are problems they haven't seen (M6.7). */
+    submit: (evenIfHeldBack: boolean) =>
+      send("submit", undefined, evenIfHeldBack).catch(async (error) => {
+        // Another tab was faster. Once the page knows, the next try takes no marks along.
+        if (error instanceof ApiError && error.code === "already_checked") {
+          await onChecked().catch(() => {});
         }
         throw error;
       }),
+    act,
+    takeIn,
+    /** Ends the lesser help in this piece of work (M6.7). */
+    showEverything: () => {
+      if (!everything.isPending) everything.mutate();
+    },
+    everything: {
+      isPending: everything.isPending,
+      error: everything.error,
+      /** It worked, and the check on the page is still the one it was pressed for. */
+      isShown: everything.isSuccess && everything.data.checkId === newest.data?.checkId,
+    },
     /** Whether the page doesn't know yet if there is a check. */
     isReading: newest.isLoading,
     /** After the dialog closed. */
     onSubmitted: () => onChecked().catch(() => {}),
+    /** Nobody has checked this work yet, so the junior can look at it first (M5.8). */
+    isFirst,
     isLocked: isLocked(work.state),
     /** Not checked since the last change. */
     isDraft: work.state === "draft",

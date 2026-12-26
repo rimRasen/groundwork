@@ -47,6 +47,6 @@ function ItemPage() {
   return item.type === "email" ? (
     <EmailPage key={id} item={item} content={item.content} personId={person.user.id} />
   ) : (
-    <WorkpaperPage key={id} item={item} content={item.content} />
+    <WorkpaperPage key={id} item={item} content={item.content} personId={person.user.id} />
   );
 }

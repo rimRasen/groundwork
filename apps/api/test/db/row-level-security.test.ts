@@ -1,6 +1,6 @@
 /** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
-import { eq, getTableName, sql } from "drizzle-orm";
-import type { PgTable } from "drizzle-orm/pg-core";
+import { eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
+import { type PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { afterAll, describe, expect, it } from "vitest";
 import * as s from "../../src/db/schema.js";
 import {
@@ -17,10 +17,13 @@ import {
 afterAll(() => ownerDb.close());
 
 const count = async (tx: Tx, table: PgTable) => (await tx.select().from(table)).length;
+const DRAFT_REVIEWS: PgTable[] = [s.draftReviews, s.draftReviewMarks, s.draftReviewProblems];
 const JUNIOR_ONLY: PgTable[] = [
+  ...DRAFT_REVIEWS,
   s.workItems,
   s.workItemRevisions,
   s.selfReviews,
+  s.lessHelp,
   s.checks,
   s.opportunities,
   s.findings,
@@ -31,7 +34,9 @@ const JUNIOR_ONLY: PgTable[] = [
   s.sharedExamples,
   s.missedProblems,
 ];
-const SHARED_WITH_MANAGER: PgTable[] = [s.skillSnapshots, s.readinessReports, s.numberQuestions];
+const SHARED_WITH_MANAGER: PgTable[] = [
+  ...[s.skillSnapshots, s.readinessReports, s.numberQuestions, s.deletedDrafts],
+];
 
 const visible = async (tx: Tx, f: Seeded, userId: string, tables: PgTable[]) => {
   const seen: Record<string, number> = {};
@@ -72,7 +77,7 @@ describe("a junior's own work", () => {
       await dispute(tx, f);
       expectAll(
         await visible(tx, f, f.people.junior, [
-          ...[...JUNIOR_ONLY, s.skillSnapshots, s.viewLog, s.numberQuestions],
+          ...[...JUNIOR_ONLY, s.skillSnapshots, s.viewLog, s.numberQuestions, s.deletedDrafts],
         ]),
         true,
       );
@@ -282,6 +287,143 @@ describe("a conversation with the mentor", () => {
     }));
 });
 
+describe("a review of an AI draft", () => {
+  type Mark = typeof s.draftReviewMarks.$inferInsert;
+  /** A second attempt, still open. */
+  const openReview = async (tx: Tx, f: Seeded) => {
+    const { organizationId, juniorId } = f.draftReview;
+    const [review] = await tx
+      .insert(s.draftReviews)
+      .values({ ...f.draftReview, id: undefined, attempt: 2, decision: null, finishedAt: null })
+      .returning();
+    if (!review) throw new Error("no review");
+    const mark: Mark = {
+      ...{ organizationId, juniorId, reviewId: review.id },
+      ...{ location: "email.body", reason: "x", certainty: "not_sure" },
+    };
+    return { review, mark };
+  };
+  const others = [
+    ...(["manager", "former manager", "otherManager"] as const),
+    ...(["admin", "otherJunior", "outsider"] as const),
+  ];
+
+  it.each(others)("can't be read, changed, deleted or added to by the %s", (who) =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const { mark } = await openReview(tx, f);
+      if (who === "former manager") await tx.delete(s.managerAssignments);
+      const userId = f.people[who === "former manager" ? "manager" : who];
+      for (const organizationId of [f.org.id, f.otherOrg.id]) {
+        const actor = { userId, organizationId };
+        await as(tx, actor, async () => {
+          for (const table of DRAFT_REVIEWS) {
+            expect(await tx.select().from(table), getTableName(table)).toEqual([]);
+            expect(await tx.delete(table).returning(), getTableName(table)).toEqual([]);
+          }
+          expect(await tx.update(s.draftReviews).set({ attempt: 9 }).returning()).toEqual([]);
+          expect(await tx.update(s.draftReviewMarks).set({ reason: "y" }).returning()).toEqual([]);
+          expect(await tx.update(s.draftReviewProblems).set({ level: 3 }).returning()).toEqual([]);
+        });
+        // For the junior, and as their own row in the junior's review.
+        for (const juniorId of [f.people.junior, userId]) {
+          const row = { ...mark, organizationId, juniorId };
+          const add = (inner: Tx) => inner.insert(s.draftReviewMarks).values(row);
+          expect(await refused(tx, actor, add)).toMatch(/row-level security/);
+        }
+      }
+    }),
+  );
+
+  it("can't be read by a background job, so it can't get into anyone's numbers", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      await as(tx, { organizationId: f.org.id, actor: "system" }, async () => {
+        for (const table of DRAFT_REVIEWS) expect(await count(tx, table)).toBe(0);
+        expect(await count(tx, s.evidenceEvents)).toBeGreaterThan(0);
+      });
+    }));
+
+  it("can be changed by the junior while it is open", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const { review, mark } = await openReview(tx, f);
+      await as(tx, { userId: f.people.junior, organizationId: f.org.id }, async () => {
+        await tx.insert(s.draftReviewMarks).values(mark);
+        const mine = eq(s.draftReviewMarks.reviewId, review.id);
+        const changes = { reason: "y" };
+        expect(
+          await tx.update(s.draftReviewMarks).set(changes).where(mine).returning(),
+        ).toHaveLength(1);
+        expect(await tx.delete(s.draftReviewMarks).where(mine).returning()).toHaveLength(1);
+        const one = eq(s.draftReviews.id, review.id);
+        expect(await tx.delete(s.draftReviews).where(one).returning()).toHaveLength(1);
+      });
+    }));
+
+  it("can't be changed once it is finished, not even by the junior", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const junior = { userId: f.people.junior, organizationId: f.org.id };
+      const before = await visibleRows(tx, junior);
+      await as(tx, junior, async () => {
+        const again = { decision: null, finishedAt: null };
+        expect(await tx.update(s.draftReviews).set(again).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviews).returning()).toEqual([]);
+        expect(await tx.update(s.draftReviewMarks).set({ reason: "y" }).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviewMarks).returning()).toEqual([]);
+        expect(await tx.delete(s.draftReviewProblems).returning()).toEqual([]);
+      });
+      const { organizationId, juniorId, id: reviewId } = f.draftReview;
+      const mine = { organizationId, juniorId, reviewId };
+      const mark: Mark = { ...mine, location: "email.footer", reason: "x", certainty: "not_sure" };
+      expect(
+        await refused(tx, junior, (inner) => inner.insert(s.draftReviewMarks).values(mark)),
+      ).toMatch(/row-level security/);
+      expect(
+        await refused(tx, junior, (inner) =>
+          inner.insert(s.draftReviewProblems).values({ ...mine, rule: "X", caught: true }),
+        ),
+      ).toMatch(/row-level security/);
+      const finished = { ...f.draftReview, id: undefined, attempt: 3 };
+      expect(
+        await refused(tx, junior, (inner) =>
+          inner
+            .insert(s.draftReviews)
+            .values({ ...finished, decision: "fix", finishedAt: new Date() }),
+        ),
+      ).toMatch(/row-level security/);
+      expect(await visibleRows(tx, junior)).toEqual(before);
+    }));
+
+  it("lets only the hint level of a missed problem go up", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const junior = { userId: f.people.junior, organizationId: f.org.id };
+      type Change = Partial<typeof s.draftReviewProblems.$inferInsert>;
+      const change = (values: Change) => (inner: Tx) =>
+        inner.update(s.draftReviewProblems).set(values);
+      expect(await refused(tx, junior, change({ level: 2 }))).toBeUndefined();
+      for (const values of [
+        { level: 1 },
+        { level: 2 },
+        { level: null, caught: true },
+        { level: 3, rule: "COMM-DIS-01" },
+      ]) {
+        expect(await refused(tx, junior, change(values)), JSON.stringify(values)).toMatch(
+          /only the hint level/,
+        );
+      }
+    }));
+
+  const visibleRows = (tx: Tx, actor: { userId: string; organizationId: string }) =>
+    as(tx, actor, async () => {
+      const rows = [];
+      for (const table of DRAFT_REVIEWS) rows.push(await tx.select().from(table));
+      return rows;
+    });
+});
+
 describe("what managers see", () => {
   it("shows progression of assigned juniors only", () =>
     inRollback(async (tx) => {
@@ -321,12 +463,68 @@ describe("what managers see", () => {
     }));
 });
 
+describe("a password reset (D-032)", () => {
+  type Who = keyof Seeded["people"];
+  const by = (f: Seeded, who: Who, organizationId = f.org.id) => ({
+    ...{ userId: f.people[who], organizationId },
+  });
+  /** What the database says when this person records one. */
+  const record = (tx: Tx, f: Seeded, who: Who, over: object = {}) =>
+    refused(tx, by(f, who), (inner) =>
+      inner.insert(s.passwordResets).values({
+        ...{ organizationId: f.org.id, userId: f.people.otherJunior, adminId: f.people[who] },
+        ...over,
+      }),
+    );
+  const NO = /row-level security/;
+
+  it("is read by the person it happened to, and by nobody else", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const rows = (actor: Parameters<typeof as>[1]) =>
+        as(tx, actor, () => count(tx, s.passwordResets));
+      expect(await rows(by(f, "junior"))).toBe(1);
+      for (const who of ["otherJunior", "manager", "otherManager", "admin", "outsider"] as const)
+        expect(await rows(by(f, who)), who).toBe(0);
+      expect(await rows(by(f, "outsider", f.otherOrg.id))).toBe(0);
+      expect(await rows({ organizationId: f.org.id, actor: "system" })).toBe(0);
+    }));
+
+  it("is added by an admin only, in their own name, now, for somebody of their firm", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      expect(await record(tx, f, "admin")).toBe(undefined);
+      for (const who of ["junior", "otherJunior", "manager", "outsider"] as const)
+        expect(await record(tx, f, who), who).toMatch(NO);
+      for (const wrong of [
+        { adminId: f.people.manager },
+        { adminId: null },
+        { userId: f.people.outsider },
+        { organizationId: f.otherOrg.id },
+        { createdAt: new Date("2026-01-01") },
+      ])
+        expect(await record(tx, f, "admin", wrong), JSON.stringify(wrong)).toMatch(NO);
+    }));
+
+  it("can be changed or deleted by nobody", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      for (const who of ["junior", "manager", "admin"] as const) {
+        for (const change of [
+          (inner: Tx) => inner.update(s.passwordResets).set({ adminId: null }),
+          (inner: Tx) => inner.delete(s.passwordResets),
+          (inner: Tx) => inner.execute(sql`truncate password_resets`),
+        ])
+          expect(await refused(tx, by(f, who), change), who).toMatch(/permission denied/);
+      }
+    }));
+});
+
 describe("organizations", () => {
-  const everything = [
-    ...[...JUNIOR_ONLY, ...SHARED_WITH_MANAGER],
-    ...[s.rules, s.clients, s.members, s.playbookDocuments, s.playbookSections],
-    s.checkerExamples,
-  ];
+  /** From the schema itself, so a new table can't be forgotten here. */
+  const everything = Object.values<unknown>(s).filter(
+    (table): table is PgTable => is(table, PgTable) && "organizationId" in getTableColumns(table),
+  );
 
   it("hides every row from another organization, whichever organization id is claimed", () =>
     inRollback(async (tx) => {
@@ -344,6 +542,45 @@ describe("organizations", () => {
         });
       }
     }));
+
+  it.each(everything.map((table) => [getTableName(table), table] as const))(
+    "lets nobody from another one change or delete a row of %s",
+    (name, table) =>
+      inRollback(async (tx) => {
+        const f = await seed(tx);
+        await dispute(tx, f);
+        const { organizationId: column } = getTableColumns(table) as Record<string, PgColumn>;
+        const rows = async () =>
+          (
+            await tx
+              .select()
+              .from(table)
+              .where(eq(column as PgColumn, f.org.id))
+          )
+            .map((row) => JSON.stringify(row))
+            .sort();
+        const before = await rows();
+        expect(before.length).toBeGreaterThan(0);
+        // Refused, or it finds no row of theirs: both leave everything as it was.
+        for (const organizationId of [f.org.id, f.otherOrg.id]) {
+          const outsider = { userId: f.people.outsider, organizationId };
+          await refused(tx, outsider, (inner) =>
+            inner.execute(
+              sql`update ${sql.identifier(name)} set organization_id = ${f.otherOrg.id}`,
+            ),
+          );
+          expect(await rows()).toEqual(before);
+        }
+        // Last, because it may delete the outsider's own membership.
+        for (const organizationId of [f.org.id, f.otherOrg.id]) {
+          const outsider = { userId: f.people.outsider, organizationId };
+          await refused(tx, outsider, (inner) =>
+            inner.execute(sql`delete from ${sql.identifier(name)}`),
+          );
+          expect(await rows()).toEqual(before);
+        }
+      }),
+  );
 
   it("shows nothing when no user is set", () =>
     inRollback(async (tx) => {

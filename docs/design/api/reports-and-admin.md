@@ -8,38 +8,44 @@ Made with `POST /team/juniors/:id/reports` ([Managers](progress-and-managers.md#
 
 | Endpoint | Who | Status | Takes | Answers | Errors |
 |---|---|---|---|---|---|
-| `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state, createdAt }] }`, newest first | |
+| `GET /reports` | manager, junior | built | `?junior=` | `{ reports: [{ id, junior, from, to, state, createdAt }], deletedDrafts: [{ id, junior, from, to, deletedAt }] }`, newest first | |
 | `GET /reports/:id` | manager, junior | built | | `Report`; a manager's visit is logged | |
+| `DELETE /reports/:id` | the manager who wrote it | built | | `{ deleted: true }`, a draft only | 409 `report_not_a_draft`; 403 `not_your_draft` |
 | `POST /reports/:id/share` | manager | built | | `{ state: "shared" }` | 409 `report_not_a_draft` |
 | `PUT /reports/:id/comments` | junior | built | `{ comments: [{ section, text }] }`: all comments, at most one per section and 2,000 characters each; can be changed until it is final | `{ state: "commented" }`, or `"shared"` when none is left | 409 `report_final` |
-| `POST /reports/:id/finalize` | manager | built | | `{ state: "final" }` | 409 `waiting_for_comment`, `report_final`, `unanswered_question` |
+| `PUT /reports/:id/done` | junior | built | `{ done }`: "I'm done", or taken back; until it is final | `{ done }` | 409 `report_final` |
+| `POST /reports/:id/finalize` | manager | built | | `{ state: "final" }` | 409 `waiting_for_junior`, `report_final`, `unanswered_question` |
 
 ```
 Report = {
   id, junior: { id, name }, manager: { id, name } | null,
   from, to, state: "draft" | "shared" | "commented" | "final",
   notes: ["measured_before_groundworks_help", "other_tools_may_have_been_used", "people_decide",
-          "junior_has_not_commented"?],
-  skills: [Estimate & { hardForMany }],
+          "only_about_written_work", "junior_has_not_commented"?],
+  skills: [ToldEstimate & { hardForMany }],
   strengths: [Statement], needsSupport: [Statement],
   comments: [{ section: "skills" | "strengths" | "needs_support", text }],
-  questions: [{ id, skill, from, to, text, answer: { text, by } | null }],
-  createdAt, sharedAt, finalizedAt
+  questions: [{ id, skill, from, to, text, answer: { text, by } | null,
+                askedOn, holdsUntil }],                      // a day in UTC; a moment or null
+  createdAt, sharedAt, doneAt, finalizedAt
 }
 Statement = {
   skill, opportunities, problems, rate, range, label,        // the whole period
   reason: "level" | "change",
-  change: { label: "improving" | "slipping", before: Period, now: Period } | null,
+  change: { label: "improving" | "slipping", before: Period | null,
+            now: Period & { range, label } | null } | null,  // the later months
   hardForMany
 }                                                            // M7.5 adds the text
 ```
 - 404 `report_not_found`, also for the junior while it is a draft.
 - `manager` is who made it. Every manager the junior has now can read, share and finalize it.
 - No score and no recommendation: there is no field for one.
-- **`notes`** are what a reader must always be told; the web app has the sentences. The first three are always there (D-016, D-020).
+- **`notes`** are what a reader must always be told; the web app has the sentences. The first four are always there (D-016, D-020, D-030), also on a report made final before one of them existed: they are how to read a report, not part of what it froze.
 - **`skills`** has every skill of the firm, also those without evidence, in a fixed order that is no ranking. `months` are those of the period, and `trend` is the one frozen for the last month.
+- **Small counts:** `problems`, `rate`, `range` and the periods can be `null`, also when the period has 5 checks or more ([why](progress-and-managers.md#small-counts)). The label, the list and the reason stay. A final report has all counts in its stored content; they are left out each time it is read, so this holds for old reports too.
+- **The later months** (D-033): `change.now` has their own `label` and `range`, because with the reason `change` they decided the list, and `label` of the whole period can say the opposite. Both follow from the counts beside them (`tellChange` in `packages/core/src/skills/readiness.ts`), so they tell nothing new. When the counts aren't told, `now` is `null`, label included. Calculated on every reading and never stored, so final reports from before have them too.
 - **`hardForMany`** (D-029): `true` when at least half of the juniors find a rule in this skill hard. See [below](#when-many-juniors-find-a-rule-hard).
-- `unanswered_question`: the junior asked about a number in these months, or about the report, and nobody has answered. A final report keeps the questions it was made final with.
+- `unanswered_question`: a question holds the report back ([below](#questions-without-an-answer)). A final report keeps the questions it was made final with.
 - A PDF is the browser's print of the page, not an endpoint.
 
 ### Which skills are named
@@ -65,11 +71,26 @@ The sentence on the page (M7.6): "At least half of the juniors with enough check
 ### The steps
 draft → shared → commented → final. Nothing goes back to a draft.
 
-- **Without a comment** a report can become final 7 days after sharing (`waiting_for_comment` before that). It then has the note `junior_has_not_commented`: time passed, nobody agreed.
+- **When it can become final (D-030):** once the junior says "I'm done" (`doneAt`), or 7 days after sharing, whichever is first. `waiting_for_junior` before that. A saved comment alone never makes it possible.
+- **"I'm done"** is the junior's alone, needs no comment, and can be taken back until the report is final. Saying it twice keeps the first moment. Both read `doneAt`.
+- **Without a comment** the report has the note `junior_has_not_commented`: that isn't agreement.
+- **Reports that were shared before D-030** follow it too: they wait for "I'm done" or the 7 days, also those with a comment. Final ones stay as they are.
 - **A junior who takes every comment back** makes it "shared" again. The 7 days still count from sharing.
 - **Until it is final** a report has no numbers of its own: each reading takes them from the snapshots. A month corrected after an upheld dispute is therefore right for both at once. **Final** freezes the numbers and the lists, and those months are no longer corrected (D-024).
 - **Making the same draft twice** answers the first one.
 - **When the junior gets another manager,** the new one carries on and the old one is out at once.
+
+### Questions without an answer
+A question about one of the report's months holds it back until it is answered, and for ten working days at most (D-030).
+
+- **Ten working days** are Monday to Friday, in UTC, without holidays, from the day after it was asked to the end of the tenth: asked on Friday 25 December, it holds until Saturday 9 January, 00:00 UTC. The database calculates it (`app_question_holds_until`). `holdsUntil` stays there when it is over, so compare it with the time.
+- **`holdsUntil` is null** when the question doesn't hold this report: it has an answer, was asked after "I'm done", or the report is final. When the junior takes "I'm done" back, it counts again.
+- **Every question is in the final report.** One without an answer is there as "Asked on 9 December 2026, not answered by the time this report became final." Answering it later changes nothing in that report; the answer is on the junior's page.
+- Nobody else is asked, and nobody gets a message.
+
+### Deleting a draft
+- **Who and what:** the manager who wrote it, while it was never shared. A shared report can't be deleted by anyone. When that manager's account is gone, nobody can delete the draft.
+- **What stays** (`deletedDrafts`), for the junior and their managers alike: whose draft, its months and when it was deleted. No numbers, no text, and not who deleted it. So trying several periods can be seen.
 
 **Who can see it:** the junior and their managers, the same content. As a draft only the managers, but every number in it is already on the junior's page.
 

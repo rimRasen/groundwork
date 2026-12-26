@@ -5,6 +5,7 @@ import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } fro
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
 import { Sharing } from "@/components/manager-view/sharing";
+import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -12,14 +13,16 @@ import { TextField } from "@/components/text-field";
 import { loginSearch, personQuery } from "@/session";
 import { AiAssisted } from "./ai-assisted";
 import { createAutosave, type Draft } from "./autosave";
+import type { FoundPlace } from "./conversations";
 import { EmailText } from "./email-text";
 import { ItemFrame } from "./item-frame";
 import { goToBox, goToReading, MarkedBox, marksAt, showMark } from "./marked-text";
 import { type Mark, wholePlace } from "./marks";
 import { SaveProblem, troubleOf } from "./save-problem";
-import { type Finding, useCheck } from "./use-check";
+import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
 import { useLeaving } from "./use-leaving";
+import { useLookFirst } from "./use-look-first";
 import { useMarks } from "./use-marks";
 import {
   type EmailContent,
@@ -88,10 +91,19 @@ export function EmailPage({ item, content, personId }: Props) {
 
   const locked = isLocked(now.state);
   const text = locked ? now.saved.content : now.draft.content;
+  const look = useLookFirst({ type: "email", content: text }, `groundwork:look:${personId}:${id}`);
   const check = useCheck({
     item: { ...item, state: now.state },
-    prepare: async () => begin((await autosave.settle()).content),
-    onAnswer: (checkId) => answered(checkId),
+    prepare: async () => {
+      const { content } = await autosave.settle();
+      begin(content);
+      const { updatedAt } = autosave.read();
+      return { updatedAt, marks: look.marksIn({ type: "email", content }) };
+    },
+    onAnswer: (checkId) => {
+      answered(checkId);
+      look.clear();
+    },
     // Reads the new state.
     onChecked: autosave.settle,
   });
@@ -136,7 +148,7 @@ export function EmailPage({ item, content, personId }: Props) {
     },
   }));
   /** From the finding, so it stays the same while the text changes. */
-  const nameOf = (findings: Finding[]) => {
+  const nameOf = (findings: FoundPlace[]) => {
     const [first] = findings;
     if (!first) return "";
     const { location, quote } = first;
@@ -158,6 +170,7 @@ export function EmailPage({ item, content, personId }: Props) {
       coaching={{
         check,
         conversations,
+        look,
         places,
         work: {
           nameOf,
@@ -167,6 +180,10 @@ export function EmailPage({ item, content, personId }: Props) {
             if (mark) goTo(mark);
           },
           show: showMark,
+        },
+        onDeleted: () => {
+          autosave.leave();
+          look.clear();
         },
       }}
       status={
@@ -179,6 +196,14 @@ export function EmailPage({ item, content, personId }: Props) {
             {t(`work.save.status.${trouble ? "failed" : status}`)}
           </span>
         )
+      }
+      below={
+        <MissedProblems
+          workItemId={id}
+          work={{ type: "email", content: now.saved.content }}
+          check={check}
+          isChecked={now.state !== "draft"}
+        />
       }
     >
       <p role="status" className="text-sm empty:hidden">
@@ -193,6 +218,8 @@ export function EmailPage({ item, content, personId }: Props) {
       />
       {locked ? (
         <EmailText content={now.saved.content} marks={marks} onChoose={conversations.chooseMark} />
+      ) : check.isFirst && look.isMarking ? (
+        <QuickMarking {...look} />
       ) : (
         <EmailFields
           draft={now.draft}
@@ -204,12 +231,6 @@ export function EmailPage({ item, content, personId }: Props) {
           onChange={autosave.change}
         />
       )}
-      <MissedProblems
-        workItemId={id}
-        work={{ type: "email", content: now.saved.content }}
-        check={check}
-        isChecked={now.state !== "draft"}
-      />
       {locked && item.submittedAt && (
         <Sharing
           workItemId={id}

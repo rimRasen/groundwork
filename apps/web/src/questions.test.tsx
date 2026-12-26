@@ -47,7 +47,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (other) return other();
   if (path === "/me") {
     const user = { id: "me", name: role, email: "me@firm.test" };
-    return Response.json({ user, organization: { id: "firm", name: "Firm" }, role });
+    return Response.json({
+      user,
+      organization: { id: "firm", name: "Firm" },
+      role,
+      textGoesTo: [],
+    });
   }
   if (path === "/team/juniors") return Response.json({ juniors: [LENA] });
   if (path === "/me/shared-examples") return Response.json({ examples: [] });
@@ -61,7 +66,13 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
     };
     return Response.json(view);
   }
-  if (path === "/reports/r1") return Response.json({ ...report, questions });
+  if (path === "/reports/r1") {
+    const asked = questions.map((one) => ({
+      ...{ ...one, askedOn: "2026-12-04" },
+      holdsUntil: one.answer ? null : new Date(Date.now() + 86_400_000).toISOString(),
+    }));
+    return Response.json({ ...report, questions: asked });
+  }
   if (path === "/me/number-questions") {
     questions = [ASKED];
     return Response.json({ id: "q1" }, { status: 201 });
@@ -99,7 +110,7 @@ beforeEach(() => {
     skills: [{ ...numbers(TONE), hardForMany: false }],
     ...{ strengths: [], needsSupport: [], comments: [{ section: "skills", text: "Fine." }] },
     ...{ createdAt: "2026-12-02T10:00:00.000Z", sharedAt: "2026-12-03T10:00:00.000Z" },
-    finalizedAt: null,
+    ...{ doneAt: "2026-12-05T10:00:00.000Z", finalizedAt: null },
   };
   vi.stubGlobal("fetch", vi.fn(pretendApi));
   vi.stubGlobal("scrollTo", vi.fn());
@@ -132,7 +143,9 @@ describe("the manager and the junior", () => {
     expect(answered).toHaveTextContent(/^Professional tone, November 2026Half of these/);
     expect(answered).toHaveTextContent("Answer from Maya OkaforI see. Let us talk.");
     expect(waiting).toHaveTextContent("September to November 2026");
-    expect(waiting).toHaveTextContent(/Not answered yet\. Until a manager answers, no report/);
+    expect(waiting).toHaveTextContent(
+      /Not answered yet\. Until a manager answers, it holds back a report about these months, for up to 10 working days/,
+    );
     expect(orphan).toHaveTextContent("Answer from a manager who no longer has an account");
   });
 });
@@ -156,6 +169,28 @@ describe("asking", () => {
       },
     ]);
     await region(QUESTIONS);
+  });
+
+  it("is within reach from above the numbers, on the page and on a report", async () => {
+    open("junior");
+    await press("Ask about a number");
+    expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
+    cleanup();
+    open("junior", "/reports/r1");
+    await press("Go to your part");
+    expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
+    expect(screen.getByText(/^You can ask about a number, add comments/)).toBeVisible();
+    // Nothing of this is left to do once it is final, and none of it is the manager's.
+    cleanup();
+    report = { ...report, state: "final", finalizedAt: "2026-12-06T10:00:00.000Z" };
+    open("junior", "/reports/r1");
+    await screen.findByText(/^Final since/);
+    expect(screen.queryByRole("button", { name: "Go to your part" })).toBeNull();
+    cleanup();
+    report = { ...report, state: "commented", finalizedAt: null };
+    open("manager", "/reports/r1");
+    await region("Next step");
+    expect(screen.queryByRole("button", { name: "Go to your part" })).toBeNull();
   });
 
   it("about a report names the report, until it is final", async () => {
@@ -205,7 +240,9 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager");
     await press(ANSWER);
-    expect(dialog().getByText(/^You can't change an answer/)).toBeVisible();
+    expect(dialog().getByText(/^You can't change an answer/)).toHaveTextContent(
+      "You can't change an answer afterwards. Lena Fischer can ask again.",
+    );
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
     await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
     expect(await screen.findByText(/^Answered\. Lena Fischer can read it/)).toHaveFocus();
@@ -269,6 +306,7 @@ describe("who opened it", () => {
       "Maya Okafor, on 1 December 2025",
     ]);
     expect(seen.queryByRole("button")).toBeNull();
+    await userEvent.click(seen.getByText("What is in this list"));
     expect(seen.getByText(/^Not in this list: the page about the whole team/)).toBeVisible();
   });
 
