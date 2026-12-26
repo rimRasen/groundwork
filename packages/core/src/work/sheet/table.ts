@@ -28,7 +28,11 @@ export function readTable(desk: Desk, words: SheetWords, header: number): Table 
   const named = new Map<string, number[]>();
   for (const column of grid.filled(header)) {
     const name = columnOf({ row: header, column });
-    if (name) named.set(name, [...(named.get(name) ?? []), column]);
+    if (!name) continue;
+    const places = named.get(name);
+    // Not a new list each time: with thousands of columns, copying takes seconds.
+    if (places) places.push(column);
+    else named.set(name, [column]);
   }
   const columns = new Map<string, number>();
   for (const [name, places] of named) {
