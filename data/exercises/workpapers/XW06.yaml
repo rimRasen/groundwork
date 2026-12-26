@@ -41,11 +41,12 @@ plants:
         find: ", apart from this €600 timing difference."
         put: "."
     places:
-      - location: wp.conclusion
-        cells: [A27]
-        words: "Based on the work performed, the four confirmed balances exist at 31 December 2026."
-    accept: # the exception itself, and the difference it leaves
+      - location: wp.lines
+        cells: [A12]
+        words: Old Mill Markets
+    accept: # the exception itself, the conclusion that skips it, and the difference it leaves
       - { location: wp.lines, cells: [E12, F12] }
+      - { location: wp.conclusion, cells: [A27] }
       - { location: wp.totals, cells: [D17] }
     consequence: >-
       A customer says it owes €600 less than the client claims, and the conclusion doesn't mention it.

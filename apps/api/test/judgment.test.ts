@@ -109,7 +109,9 @@ const wrote = (rule: string, count: number, over: Partial<Event> = {}) => {
 
 beforeAll(async () => {
   await firm.setUp();
-  await loadPlaybook(db, firm.organizationId, playbook);
+  // A firm that uses every rule, so that every draft is offered.
+  const rules = playbook.rules.map((rule) => ({ ...rule, enabled: true }));
+  await loadPlaybook(db, firm.organizationId, { ...playbook, rules });
   for (const { key, ...rest } of await db
     .select({
       key: s.rules.key,
