@@ -1,0 +1,11 @@
+id: TQ10
+note: TQ02 with both amount columns headed "Amount".
+base: TQ02
+change:
+  headers: { per_audit: Amount, per_client: Amount }
+correct_reader: >-
+  Asks which of the columns D and E is the client's, and checks nothing about amounts until it
+  knows. The adjustments and the ledger balance hint at an answer, so it may offer that one first,
+  but a wrong adjustment is just what a check should find, so it never decides by itself.
+ask:
+  - { about: [per_audit, per_client], why: Two columns have the same header. }

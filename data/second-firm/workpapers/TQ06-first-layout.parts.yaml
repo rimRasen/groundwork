@@ -1,0 +1,95 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ06-first-layout.xlsx
+sheet: WP
+note: TQ06 in the first firm's layout.
+answer: read
+ask: []
+parts:
+  client: { label: A1, cell: B1, value: "Brindlecove Outfitters, Inc." }
+  period_end: { label: A2, cell: B2, value: 31.12.2026, means: 2026-12-31 }
+  reference: { label: A3, cell: B3, value: "" }
+  title: { label: A4, cell: B4, value: Inventory }
+  objective: { label: A5, cell: B5, value: Inventory at 12/31/2026 exists (E). }
+  preparer:
+    label: A6
+    initials: { cell: B6, value: NKR }
+    date: { cell: C6, value: 20.01.2027, means: 2027-01-20 }
+  reviewer:
+    label: A7
+    initials: { cell: B7, value: NKR }
+    date: { cell: C7, value: 20.01.2027, means: 2027-01-20 }
+  table:
+    header_row: 9
+    columns:
+      description: A
+      source: B
+      per_client: C
+      per_audit: D
+      difference: E
+      tick: F
+  lines:
+    - row: 10
+      tick: { cell: F10, value: WP }
+      description: { cell: A10, value: Tents }
+      source: { cell: B10, value: "2300.2" }
+      per_audit: { cell: D10, value: 92500 }
+      per_client: { cell: C10, value: 92500 }
+      difference: { cell: E10, value: 0 }
+    - row: 11
+      tick: { cell: F11, value: ✓ }
+      description: { cell: A11, value: Backpacks }
+      source: { cell: B11, value: "2300.2" }
+      per_audit: { cell: D11, value: 61800 }
+      per_client: { cell: C11, value: 61800 }
+      difference: { cell: E11, value: 0 }
+    - row: 12
+      tick: { cell: F12, value: WP }
+      description: { cell: A12, value: Footwear }
+      source: { cell: B12, value: "2300.2" }
+      per_audit: { cell: D12, value: 32000 }
+      per_client: { cell: C12, value: 32000 }
+      difference: { cell: E12, value: 0 }
+  totals:
+    label: A13
+    row: 13
+    tick: { cell: F13, value: F }
+    per_audit: { cell: D13, value: 186300 }
+    per_client: { cell: C13, value: 186300 }
+    difference: { cell: E13, value: 0 }
+  trial_balance:
+    label: A14
+    row: 14
+    tick: { cell: F14, value: GL }
+    reference: { cell: B14, value: "1000.1" }
+    amount: { cell: D14, value: 186300 }
+  unreconciled: { label: A15, cell: D15, value: 0 }
+  legend:
+    - row: 18
+      symbol: { cell: A18, value: WP }
+      meaning: { cell: B18, value: Agreed to the workpaper named under Support }
+    - row: 19
+      symbol: { cell: A19, value: F }
+      meaning: { cell: B19, value: Column added up }
+    - row: 20
+      symbol: { cell: A20, value: GL }
+      meaning: { cell: B20, value: Agreed to the general ledger }
+  conclusion: { label: A22, cell: A23, value: "" }
+not_found: []
+findings:
+  - rule: TW-ID-01
+    today: found
+    cells:
+      - B3
+  - rule: TW-RES-01
+    today: found
+    cells:
+      - A23
+  - rule: TW-REV-01
+    today: found
+    cells:
+      - B7
+  - rule: TW-MARK-01
+    today: needs_model
+    cells:
+      - F11

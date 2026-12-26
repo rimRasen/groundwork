@@ -1,0 +1,25 @@
+id: TQ03
+note: Clean and reviewed, with real Excel dates. Read day first, the review would seem to come before the preparation.
+real_dates: true
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Property and equipment, additions
+  reference: "2500.2"
+  period_end: 2026-12-31
+  conclusion: Additions of $124,650 in 2026 exist and are recorded at cost.
+  objective: Additions to property and equipment in 2026 exist (E) and are recorded at cost (V).
+  work_done: Agreed every addition to the vendor's invoice and the receiving report.
+  population: 3 additions, $124,650
+  sample_size: 3
+  performance_materiality: 90000
+  posting_threshold: 4500
+  lines:
+    - { tick: INV RCT, description: Forklift, source: Invoice 40718, per_audit: 38500, per_client: 38500, difference: 0 }
+    - { tick: INV RCT, description: Warehouse shelving, source: Invoice 1192, per_audit: 21900, per_client: 21900, difference: 0 }
+    - { tick: INV RCT, description: Delivery van, source: Invoice V-3307, per_audit: 64250, per_client: 64250, difference: 0 }
+  totals: { tick: F, per_audit: 124650, per_client: 124650, difference: 0 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 124650 }
+  preparer: { initials: ITB, date: 2027-01-28 }
+  reviewer: { initials: CJN, date: 2027-02-02 }
+  partner_review: { initials: MLT, date: 2027-02-09 }
+findings: []

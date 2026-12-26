@@ -1,0 +1,497 @@
+# Playbook: Tessmer Quayle PLLC (fictional), the second firm.
+#
+# Format: docs/design/playbook.md (D-011), unchanged. What the firm asks for and the format
+# can't say is listed in docs/research/second-firm.md, not bent into a rule here.
+# - No rule has `questions`: a person has to write and approve those first (D-023).
+# - The AI-judged rules aren't measured, so they stay unscored (D-019).
+# - Columns are named by the letters of the FIRST firm's sheet, because the checks know no
+#   others: C is Per books here, D is Per support, E is Adjustment needed.
+
+format: groundwork-playbook/1
+organization: Tessmer Quayle PLLC (fictional)
+
+documents:
+  CEG: data/second-firm/client-email-guide.md
+  TWM: data/second-firm/testwork-manual.md
+
+constants:
+  portal_line: Please use the client portal for all files. We never ask for records by email.
+  preliminary_line: Amounts in this email are preliminary and may change before we issue our report.
+  subject_pattern: '^[^|]+ \| 20\d\d Audit \| \S'
+  client_names: [Brindlecove, Pellwick, Varnholt, Lindqvale]
+  internal_phrases: [review point, review points, internal use, open point, partner says]
+  workpaper_ref_pattern: '(?<![\d.,$])\d{4}\.\d{1,2}(?!\d)'
+  texting_terms: [u, ur, lol, gonna, wanna, thx, np, asap]
+  standard_marks: [BS, CF, INV, RCT, SR, WP, "N", F, GL]
+
+skills:
+  - id: email.requests
+    area: Client emails
+    name: Clear requests
+    description: Subject line, numbered requests with due dates, files through the portal.
+  - id: email.care
+    area: Client emails
+    name: Care with information
+    description: Preliminary amounts, no promises, nothing about other clients or our own notes.
+  - id: email.voice
+    area: Client emails
+    name: Voice
+    description: Friendly, plain and personal, with a complete signature.
+  - id: testwork.result
+    area: Testwork
+    name: Purpose and result
+    description: A purpose with assertions, and a result that answers it.
+  - id: testwork.support
+    area: Testwork
+    name: Support
+    description: Identification, support for every line, valid references, standard marks.
+  - id: testwork.figures
+    area: Testwork
+    name: Figures
+    description: Totals, adjustments and agreement to the general ledger.
+  - id: testwork.signoff
+    area: Testwork
+    name: Signing off
+    description: Preparer and reviewer initials and dates.
+
+rules:
+  # ── Client emails ─────────────────────────────────────────────────────
+
+  - id: EM-SUBJ-01
+    title: Subject has client, year and topic
+    statement: The subject has the client's short name, the audit year and the topic, with a vertical bar between them.
+    skill: email.requests
+    severity: minor
+    source: { document: CEG, section: "1.2" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: subject_matches
+      params: { pattern: $subject_pattern }
+    location: email.subject
+    examples:
+      good: "Brindlecove | 2026 Audit | Bank statements due 01/15"
+      bad: "[BRO-2026-AUD] Bank statements"
+
+  - id: EM-GREET-01
+    title: Greeting with the first name
+    statement: The email starts with a greeting that uses the person's first name.
+    skill: email.voice
+    severity: minor
+    source: { document: CEG, section: "2.1" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: ai_judged
+      criterion: >-
+        The first line greets the reader by first name, such as "Hi Dana," or "Good
+        morning Luis,". A title with a last name ("Dear Ms. Whitlow"), a greeting without
+        a name, or no greeting at all violates the rule.
+    location: email.body
+    examples:
+      good: Hi Dana,
+      bad: Dear Ms. Whitlow,
+
+  - id: EM-REQ-01
+    title: Requests are a numbered list
+    statement: Everything we ask for is in a numbered list, and each item has its request number, what we need, and a due date.
+    skill: email.requests
+    severity: major
+    source: { document: CEG, section: "2.2" }
+    applies_to: email
+    applies_when:
+      when: [recipient_is_client]
+      judged: The email asks the client to provide or do something.
+    check:
+      type: ai_judged
+      criterion: >-
+        Every request stands in a numbered list. Each item has a request number that looks
+        like PBC-014, says what is needed, and has its own due date as month/day. A request
+        in running text, an item without a request number, or an item without a due date
+        violates the rule. One due date for the whole list is not enough at this firm.
+    location: email.body
+    examples:
+      good: "1. PBC-014: December statements for both checking accounts, by 01/15"
+      bad: Could you send the December statements for both checking accounts by 01/15?
+
+  - id: EM-PORTAL-01
+    title: The portal line is in every email
+    statement: Every client email has the line about the client portal, word for word.
+    skill: email.requests
+    severity: critical
+    source: { document: CEG, section: "2.3" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: body_contains_text
+      params: { text: $portal_line }
+    location: email.body
+    examples:
+      good: Please use the client portal for all files. We never ask for records by email.
+      bad: Just reply with the files attached.
+
+  - id: EM-SIGN-01
+    title: Name, role and direct number
+    statement: Every client email ends with the sender's full name, role and direct phone number.
+    skill: email.voice
+    severity: minor
+    source: { document: CEG, section: "2.4" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: signature_block_complete
+      # The function wants the firm's name even though this firm doesn't ask for it.
+      params: { firm_name: Tessmer Quayle PLLC, require: [full_name, role, phone] }
+    location: email.signature
+    examples:
+      good: |
+        Imani Brooks
+        Audit Associate
+        (612) 555-0142
+      bad: Imani
+
+  - id: EM-PREL-01
+    title: Amounts are called preliminary
+    statement: Until the report is issued, an email with a dollar amount has the line that amounts are preliminary, word for word.
+    skill: email.care
+    severity: critical
+    source: { document: CEG, section: "3.1" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client, body_contains_amount, audit_report_unsigned] }
+    check:
+      type: deterministic
+      function: body_contains_text
+      params: { text: $preliminary_line }
+    location: email.body
+    examples:
+      good: |
+        We'd propose moving $12,400 to prepaid expenses.
+        Amounts in this email are preliminary and may change before we issue our report.
+      bad: We'd propose moving $12,400 to prepaid expenses.
+
+  - id: EM-PROM-01
+    title: No promises before the report
+    statement: Before the report is issued, a client email never says that a balance is right or that the opinion will be clean.
+    skill: email.care
+    severity: critical
+    source: { document: CEG, section: "3.2" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client, audit_report_unsigned] }
+    check:
+      type: ai_judged
+      criterion: >-
+        The email doesn't say or suggest that a balance, an account or the financial
+        statements are right, and doesn't predict the opinion. Saying which work is done,
+        which is open and what comes next is fine.
+    location: email.body
+    examples:
+      good: We've finished our work on cash and don't need anything else from you there.
+      bad: Cash looks great, so you're on track for a clean opinion!
+
+  - id: EM-OTHER-01
+    title: No other clients
+    statement: A client email never mentions another client of the firm.
+    skill: email.care
+    severity: critical
+    source: { document: CEG, section: "3.3" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: mentions_other_client
+      params: { client_names: $client_names }
+    location: email.body
+    examples:
+      good: Some companies count in November instead. Would that work for you?
+      bad: Varnholt counts in November instead. Would that work for you?
+
+  - id: EM-NOTES-01
+    title: Our notes stay with us
+    statement: A client email has no workpaper numbers, review points or comments that are only for us.
+    skill: email.care
+    severity: major
+    source: { document: CEG, section: "3.4" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: contains_internal_material
+      params: { phrases: $internal_phrases, ref_pattern: $workpaper_ref_pattern }
+    location: email.body
+    examples:
+      good: We have one more question about the December bank reconciliation.
+      bad: There's still a review point on 2100.2.
+
+  - id: EM-VOICE-01
+    title: Friendly and plain
+    statement: Client emails are friendly and in plain words, without unexplained audit jargon, blame or pressure.
+    skill: email.voice
+    severity: minor
+    source: { document: CEG, section: "4.1" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: ai_judged
+      criterion: >-
+        The email reads like one person writing to another. Unexplained audit jargon
+        ("substantive testing", "assertion", "PBC package"), stiff formulas ("Please be
+        advised that"), blame or pressure violates the rule. Contractions and a single
+        exclamation point are fine. A request number such as PBC-014 isn't jargon.
+    location: email.body
+    examples:
+      good: Thanks for getting us the ledger so fast! We're starting on inventory next week.
+      bad: Please be advised that substantive testing of the inventory assertion will commence.
+
+  - id: EM-TEXT-01
+    title: Not a text message
+    statement: Client emails have no emojis, texting shorthand, or repeated exclamation or question marks.
+    skill: email.voice
+    severity: minor
+    source: { document: CEG, section: "4.2" }
+    applies_to: email
+    applies_when: { when: [recipient_is_client] }
+    check:
+      type: deterministic
+      function: contains_informal_language
+      params: { terms: $texting_terms, emoji: true, repeated_punctuation: true }
+    location: email.body
+    examples:
+      good: Thanks for the quick reply!
+      bad: thx!! gonna look at it tmrw
+
+  # ── Testwork ──────────────────────────────────────────────────────────
+
+  - id: TW-ID-01
+    title: The sheet can be identified
+    statement: Client, account, W/P number and as-of date are filled in.
+    skill: testwork.support
+    severity: minor
+    source: { document: TWM, section: "2.1" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: header_complete
+      params: { fields: [client, title, reference, period_end] }
+    location: wp.header
+    examples:
+      good: "Client: Brindlecove Outfitters, Inc. · Account: Cash · W/P: 2100.1 · As of: 12/31/2026"
+      bad: "Client: Brindlecove Outfitters, Inc. · Account: Cash · W/P: (blank) · As of: 12/31/2026"
+
+  - id: TW-RES-01
+    title: There is a result
+    statement: The sheet has a result in a full sentence.
+    skill: testwork.result
+    severity: critical
+    source: { document: TWM, section: "2.2" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: conclusion_present
+      params: { min_words: 8 }
+    location: wp.conclusion
+    examples:
+      good: "Result: Cash of $412,380 at 12/31/2026 exists and is complete."
+      bad: "Result: No exceptions."
+
+  - id: TW-RES-02
+    title: The result answers the purpose
+    statement: The result says whether the purpose was met, for the assertions it names, and gives the amount.
+    skill: testwork.result
+    severity: major
+    source: { document: TWM, section: "2.2" }
+    applies_to: workpaper
+    applies_when: { when: [has_conclusion] }
+    check:
+      type: ai_judged
+      criterion: >-
+        The conclusion says whether the purpose (shown as the objective) was met, covers each
+        assertion the purpose names, and gives the amount. An assertion that is left out, a
+        missing amount, or wording such as "no exceptions" alone violates the rule.
+    location: wp.conclusion
+    examples:
+      good: Cash of $412,380 at 12/31/2026 exists and is complete.
+      bad: Tested without exception, see below.
+
+  - id: TW-PURP-01
+    title: The purpose names account and assertions
+    statement: The purpose names the account and the assertions tested, by their letters.
+    skill: testwork.result
+    severity: major
+    source: { document: TWM, section: "2.3" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: ai_judged
+      criterion: >-
+        The purpose (shown as the objective) names the account and at least one assertion by
+        its letter in parentheses: E existence, C completeness, V valuation, R rights, P
+        presentation. An assertion only in words, or none, violates the rule.
+    location: wp.header.objective
+    examples:
+      good: Cash at 12/31/2026 exists (E) and is complete (C).
+      bad: Test cash.
+
+  - id: TW-SUP-01
+    title: Every line has support
+    statement: Every line names the document or workpaper that supports it.
+    skill: testwork.support
+    severity: major
+    source: { document: TWM, section: "3.1" }
+    applies_to: workpaper
+    applies_when: { scope: each_line }
+    check:
+      type: deterministic
+      function: lines_have_source
+      params: {}
+    location: wp.lines
+    examples:
+      good: "INV | Forklift | Invoice 40718 | 38,500 | 38,500 | 0"
+      bad: "INV | Forklift | (blank) | 38,500 | 38,500 | 0"
+
+  - id: TW-XREF-01
+    title: Referenced workpapers exist
+    statement: Every W/P number under Support is in the engagement's index.
+    skill: testwork.support
+    severity: major
+    source: { document: TWM, section: "3.2" }
+    applies_to: workpaper
+    # Never holds for this firm today: the condition only knows references such as C-2.
+    applies_when: { when: [has_workpaper_references] }
+    check:
+      type: deterministic
+      function: cross_references_exist
+      params: { ref_pattern: $workpaper_ref_pattern }
+    location: wp.lines
+    examples:
+      good: "Support: 2100.2 (in the index)"
+      bad: "Support: 2100.7 (no such workpaper)"
+
+  - id: TW-MARK-01
+    title: Only standard marks
+    statement: The sheet uses only the firm's standard marks.
+    skill: testwork.support
+    severity: minor
+    source: { document: TWM, section: "4" }
+    applies_to: workpaper
+    applies_when: { when: [has_tick_marks] }
+    # A list to compare with would be exact, but no check function takes one.
+    check:
+      type: ai_judged
+      criterion: >-
+        Every tick mark in the table is one of the standard marks. A cell may hold several,
+        with a space or comma between them. Any other letter or symbol violates the rule.
+        That the sheet has no legend is right.
+      hints: { standard_marks: $standard_marks }
+    location: wp.lines.tick
+    examples:
+      good: "Mark: BS"
+      bad: "Mark: ✓"
+
+  - id: TW-ADJ-01
+    title: Adjustments are worked out right
+    statement: On every line, the adjustment needed is the difference between Per support and Per books.
+    skill: testwork.figures
+    severity: major
+    source: { document: TWM, section: "3.3" }
+    applies_to: workpaper
+    applies_when: { scope: each_line }
+    check:
+      type: deterministic
+      function: lines_cross_foot
+      params: { tolerance: 1 }
+    location: wp.lines
+    examples:
+      good: "Per support 18,250 · Per books 18,700 · Adjustment needed (450)"
+      bad: "Per support 18,250 · Per books 18,700 · Adjustment needed 0"
+
+  - id: TW-FOOT-01
+    title: Columns add up
+    statement: Each amount column adds up to its total, within $1.
+    skill: testwork.figures
+    severity: major
+    source: { document: TWM, section: "3.4" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: totals_foot
+      params: { columns: [C, D, E], tolerance: 1 }
+    location: wp.totals
+    examples:
+      good: "Lines 38,500 and 21,900, total 60,400"
+      bad: "Lines 38,500 and 21,900, total 64,000"
+
+  - id: TW-GL-01
+    title: Books agree to the general ledger
+    statement: The total per books agrees to the general ledger.
+    skill: testwork.figures
+    severity: critical
+    source: { document: TWM, section: "3.5" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: agrees_to_trial_balance
+      params: { total_column: C, tolerance: 1 }
+    location: wp.totals
+    examples:
+      good: "Total per books 412,380 · Per G/L 412,380"
+      bad: "Total per books 412,380 · Per G/L 415,380"
+
+  - id: TW-EXC-01
+    title: Adjustments are in the result
+    statement: The result mentions every adjustment with its amount and says what was done about it.
+    skill: testwork.result
+    severity: critical
+    source: { document: TWM, section: "3.6" }
+    applies_to: workpaper
+    applies_when: { when: [has_exceptions] }
+    check:
+      type: ai_judged
+      criterion: >-
+        For each line with a difference that isn't zero, the conclusion gives the amount and
+        says what was done: an entry was proposed, or it was passed because it is below the
+        posting threshold. An adjustment that the conclusion doesn't mention violates the rule.
+    location: wp.conclusion
+    examples:
+      good: "One customer was billed twice for $450. It is below the posting threshold and was passed. Receivables of $96,150 exist."
+      bad: Receivables exist without exception.
+
+  - id: TW-PREP-01
+    title: Preparer signed off
+    statement: The preparer's initials and the date the work was finished are filled in.
+    skill: testwork.signoff
+    severity: major
+    source: { document: TWM, section: "5.1" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: preparer_signed
+      params: {}
+    location: wp.signoff.preparer
+    examples:
+      good: "Prepared: ITB 01/08/2027"
+      bad: "Prepared: ITB (no date)"
+
+  - id: TW-REV-01
+    title: Somebody else did the detail review
+    statement: The detail review is left blank by the preparer, and is done by somebody else, on or after the day the work was finished.
+    skill: testwork.signoff
+    severity: critical
+    source: { document: TWM, section: "5.2" }
+    applies_to: workpaper
+    applies_when: { when: [] }
+    check:
+      type: deterministic
+      function: reviewer_signoff_valid
+      params: { preparer_may_not_fill: true }
+    location: wp.signoff.reviewer
+    examples:
+      good: "Prepared: ITB 01/08/2027 · Detail review: CJN 01/12/2027"
+      bad: "Prepared: ITB 01/08/2027 · Detail review: ITB 01/08/2027"

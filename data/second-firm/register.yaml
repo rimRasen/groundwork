@@ -1,0 +1,44 @@
+# The second fictional firm's clients, engagements, workpaper index and staff, for
+# `pnpm seed second-firm`. The same facts as README.md. Everything here is invented.
+
+clients:
+  - { code: BRO, name: "Brindlecove Outfitters, Inc." }
+  - { code: PGC, name: Pellwick Grain Cooperative }
+  - { code: VTD, name: Varnholt Tool & Die Co. }
+  - { code: LDP, name: "Lindqvale Dental Partners, P.C." }
+
+engagements:
+  - client: BRO
+    code: BRO-2026-AUD
+    period_end: 2026-12-31
+    workpapers:
+      "1000.1": Trial balance
+      "1000.2": Planning
+      "1000.3": Materiality
+      "2100.1": Cash
+      "2100.2": Bank reconciliations
+      "2200.1": Accounts receivable
+      "2200.2": Receivable confirmations
+      "2200.3": Receipts after year-end
+      "2300.1": Inventory
+      "2300.2": Inventory observation
+      "2400.1": Prepaid expenses
+      "2500.1": Property and equipment
+      "2500.2": Additions
+      "3100.1": Accounts payable
+      "3100.2": Unrecorded liabilities
+  - client: PGC
+    code: PGC-2026-AUD
+    period_end: 2026-08-31
+    audit_report_signed_on: 2026-11-20
+  - { client: VTD, code: VTD-2026-AUD, period_end: 2026-12-31 }
+  - { client: LDP, code: LDP-2026-AUD, period_end: 2026-12-31 }
+
+staff:
+  MLT: Marguerite Tessmer
+  DAQ: Desmond Quayle
+  RMO: Renata Ocampo
+  CJN: Caleb Nystrom
+  ITB: Imani Brooks
+  WES: Wyatt Sandoval
+  NKR: Noor Rahimi

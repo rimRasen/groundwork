@@ -1,0 +1,92 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ04.xlsx
+sheet: Testwork
+note: "Two problems: a line without support, and a total that doesn't add up but agrees to the ledger."
+answer: read
+ask: []
+parts:
+  client: { label: A2, cell: B2, value: "Brindlecove Outfitters, Inc." }
+  title: { label: A3, cell: B3, value: Prepaid expenses }
+  reference: { label: F2, cell: G2, value: "2400.1" }
+  period_end: { label: F3, cell: G3, value: 12/31/2026, means: 2026-12-31 }
+  conclusion: { label: A5, cell: B5, value: "Prepaid expenses of $31,900 at 12/31/2026 exist and are recorded at the right amount." }
+  objective: { label: A6, cell: B6, value: Prepaid expenses at 12/31/2026 exist (E) and are recorded at the right amount (V). }
+  table:
+    header_row: 11
+    columns:
+      tick: A
+      description: B
+      source: C
+      per_audit: D
+      per_client: E
+      difference: F
+      follow_up: G
+  lines:
+    - row: 12
+      tick: { cell: A12, value: INV }
+      description: { cell: B12, value: Insurance }
+      source: { cell: C12, value: Invoice 77-204 }
+      per_audit: { cell: D12, value: 18600 }
+      per_client: { cell: E12, value: 18600 }
+      difference: { cell: F12, value: 0 }
+      follow_up: { cell: G12, value: "" }
+    - row: 13
+      tick: { cell: A13, value: INV }
+      description: { cell: B13, value: Software subscriptions }
+      source: { cell: C13, value: "" }
+      per_audit: { cell: D13, value: 7200 }
+      per_client: { cell: E13, value: 7200 }
+      difference: { cell: F13, value: 0 }
+      follow_up: { cell: G13, value: "" }
+    - row: 14
+      tick: { cell: A14, value: INV }
+      description: { cell: B14, value: Trade show deposit }
+      source: { cell: C14, value: Invoice 3391 }
+      per_audit: { cell: D14, value: 5100 }
+      per_client: { cell: E14, value: 5100 }
+      difference: { cell: F14, value: 0 }
+      follow_up: { cell: G14, value: "" }
+  totals:
+    label: B15
+    row: 15
+    tick: { cell: A15, value: F }
+    per_audit: { cell: D15, value: 30900 }
+    per_client: { cell: E15, value: 31900 }
+    difference: { cell: F15, value: 0 }
+  preparer:
+    label: A19
+    initials: { cell: B19, value: NKR }
+    date: { cell: C19, value: 01/14/2027, means: 2027-01-14 }
+  reviewer:
+    label: A20
+    initials: { cell: B20, value: "" }
+    date: { cell: C20, value: "" }
+  trial_balance:
+    label: B16
+    row: 16
+    tick: { cell: A16, value: GL }
+    reference: { cell: C16, value: "1000.1" }
+    amount: { cell: E16, value: 31900 }
+  no_part_today:
+    work_done: { label: A7, cell: B7, value: Agreed each item to the invoice and recalculated the part for 2027. }
+    population: { label: A8, cell: B8, value: "3 items, $31,900" }
+    sample_size: { label: F8, cell: G8, value: 3 }
+    performance_materiality: { label: A9, cell: B9, value: 90000 }
+    posting_threshold: { label: F9, cell: G9, value: 4500 }
+    partner_review:
+      label: A21
+      initials: { cell: B21, value: "" }
+      date: { cell: C21, value: "" }
+not_found:
+  - legend
+  - unreconciled
+findings:
+  - rule: TW-SUP-01
+    today: found
+    cells:
+      - C13
+  - rule: TW-FOOT-01
+    today: found
+    cells:
+      - E15

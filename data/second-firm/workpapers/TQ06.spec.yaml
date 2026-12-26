@@ -1,0 +1,30 @@
+id: TQ06
+note: "Six problems: no W/P number, no result, reviewed by the preparer, a mark that isn't standard, and two that no rule can name today: materiality is blank, and the sample size isn't the number of lines."
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Inventory
+  reference: ""
+  period_end: 2026-12-31
+  conclusion: ""
+  objective: Inventory at 12/31/2026 exists (E).
+  work_done: Counted the items at the warehouse on 12/31/2026 and compared them with the client's count sheets.
+  population: 3 product groups, $186,300
+  sample_size: 5
+  performance_materiality: null
+  posting_threshold: 4500
+  lines:
+    - { tick: WP, description: Tents, source: "2300.2", per_audit: 92500, per_client: 92500, difference: 0 }
+    - { tick: ✓, description: Backpacks, source: "2300.2", per_audit: 61800, per_client: 61800, difference: 0 }
+    - { tick: WP, description: Footwear, source: "2300.2", per_audit: 32000, per_client: 32000, difference: 0 }
+  totals: { tick: F, per_audit: 186300, per_client: 186300, difference: 0 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 186300 }
+  preparer: { initials: NKR, date: 2027-01-20 }
+  reviewer: { initials: NKR, date: 2027-01-20 }
+  partner_review: { initials: "", date: "" }
+findings:
+  - { rule: TW-ID-01, at: [reference], today: found }
+  - { rule: TW-RES-01, at: [conclusion], today: found }
+  - { rule: TW-REV-01, at: [reviewer.initials], today: found }
+  - { rule: TW-MARK-01, at: [lines.2.tick], today: needs_model }
+  - { rule: null, asks: "Testwork Manual 2.6: performance materiality is on every sheet", at: [no_part_today.performance_materiality], today: no_rule }
+  - { rule: null, asks: "Testwork Manual 2.5: the sample size equals the number of lines", at: [no_part_today.sample_size], today: no_rule }
