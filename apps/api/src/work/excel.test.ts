@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { buildWorkbook } from "../../scripts/build-workpapers.js";
 import type { AppError } from "../errors.js";
 import { labelledDir, loadLabelledWorkpapers } from "../labelled/format.js";
-import { MAX_FILE_BYTES, readWorkpaper } from "./excel.js";
+import { MAX_FILE_BYTES, readSheets, readWorkpaper } from "./excel.js";
 
 const labelled = loadLabelledWorkpapers();
 const clean = labelled[0];
@@ -81,6 +81,30 @@ describe("readWorkpaper", () => {
     expect(header.title).toBe("Cash lead");
     expect(header.objective).toBe(clean.sheet.header.objective);
     expect(conclusion.text).toBe(clean.sheet.conclusion);
+  });
+
+  it("passes on every column of every sheet, with real dates as days (M17.5)", async () => {
+    const bytes = await saved((sheet, book) => {
+      sheet.getCell("H9").value = "Follow-up";
+      sheet.getCell("H10").value = new Date("2027-01-28T00:00:00Z");
+      const notes = book.addWorksheet("Notes", { state: "hidden" });
+      notes.getCell("B2").value = "Ask Ben";
+    });
+    const [sheet, notes, ...more] = await readSheets(bytes);
+    expect(more).toEqual([]);
+    expect(sheet).toMatchObject({ name: "WP", isHidden: false, isCut: false });
+    expect(sheet?.cells[9]?.slice(6)).toEqual([null, { date: "2027-01-28" }]);
+    const cells = [[], [null, "Ask Ben"]];
+    expect(notes).toEqual({ name: "Notes", isHidden: true, isCut: false, cells });
+  });
+
+  it("says when a sheet is larger than it reads", async () => {
+    const far = (cell: string) =>
+      saved((sheet) => {
+        sheet.getCell(cell).value = "x";
+      }).then(readSheets);
+    for (const cell of ["A1001", "CW1"]) expect((await far(cell))[0]?.isCut, cell).toBe(true);
+    expect((await far("CV1000"))[0]?.isCut).toBe(false);
   });
 
   it("says which cells don't follow the template", async () => {

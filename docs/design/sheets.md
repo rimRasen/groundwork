@@ -46,5 +46,5 @@ One row per organization, none for a firm that uses our template.
 
 - Cells come from the layout. A finding is at the cell the part was found in.
 - **An absent part that is required** is a finding of the rule about it, without a cell. Any **other absent part**: the rules that need it don't apply. `GET /work-items/:id` lists those rules in `notApplying`.
-- What a rule needs follows from its check and its location. A rule judged by the model that compares two parts names the other one in `applies_when.needs`.
+- What a rule needs follows from its check and its location. A rule judged by the model that compares two parts says so in `applies_when.judged`: there the model decides whether it applies.
 - The model gets our template exactly as before, letter by letter. Another sheet is shown with its own labels, its columns in their order, and the firm's own parts.

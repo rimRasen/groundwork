@@ -24,5 +24,4 @@ sheet:
 findings:
   - { rule: TW-ADJ-01, at: [lines.1.difference], today: found }
   - { rule: TW-GL-01, at: [totals.per_client, trial_balance.amount], today: found }
-  # The condition has_workpaper_references only knows references such as C-2.
-  - { rule: TW-XREF-01, at: [lines.2.source], today: missed }
+  - { rule: TW-XREF-01, at: [lines.2.source], today: found }

@@ -92,6 +92,6 @@ findings:
       - E15
       - E16
   - rule: TW-XREF-01
-    today: missed
+    today: found
     cells:
       - C13

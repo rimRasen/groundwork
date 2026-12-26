@@ -9,9 +9,9 @@ import { readField, readLegend, readSignOff } from "./blocks.js";
 import { type Asked, askedOf, fits, isSignOff, type SheetChoice, withSettings } from "./choices.js";
 import { orderOf, readingsOf } from "./dates.js";
 import { asText, type Desk, deskFor } from "./desk.js";
-import { cellName, columnName, type SheetCell } from "./grid.js";
+import { cellName, columnName, placeOf, type SheetCell } from "./grid.js";
 import { labelsOf } from "./labels.js";
-import { answerOf } from "./result.js";
+import { answerOf, unusedCells } from "./result.js";
 import {
   askForNumbers,
   askForShifted,
@@ -101,8 +101,8 @@ export type OpenQuestion = Question & { asks: Asked[] };
 /** What came of a sheet and the answers to its questions. */
 export type SheetReading = {
   answer: Exclude<SheetAnswer, { answer: "ask" }> | AskAnswer;
-  /** The answers that were asked for, in the order they counted. */
-  used: SheetChoice[];
+  /** The answers that were asked for, in the order they counted, with what the cells said. */
+  used: { choice: SheetChoice; said: Question["candidates"] }[];
   /** The others. The sheet asks nothing that they answer. */
   left: SheetChoice[];
   /** The direction of the difference and the order of dates that this sheet was read with. */
@@ -122,26 +122,46 @@ export function readSheetWith(
   words: SheetWords,
   choices: readonly SheetChoice[],
 ): SheetReading {
-  const used: SheetChoice[] = [];
+  const used: SheetReading["used"] = [];
   let left = [...choices];
   for (;;) {
-    const answer = readOrAsk(cells, words, used);
-    const { difference_is, dates } = withSettings(words, used);
+    const chosen = used.map(({ choice }) => choice);
+    const answer = readOrAsk(cells, words, chosen);
+    const { difference_is, dates } = withSettings(words, chosen);
     const rest = { used, left, settings: { difference_is, dates } };
     if (answer.answer !== "ask") return { answer, ...rest };
     const questions = answer.questions.map((one) => ({ ...one, asks: askedOf(one, words) }));
-    const next = left.find((choice) =>
-      questions.some((question) =>
-        question.asks.some(
-          (asked) => fits(choice, asked, question, cells.length) && hasForm(choice, words),
-        ),
-      ),
-    );
+    const [next] = left.flatMap((choice) => {
+      const question = questions.find((one) =>
+        one.asks.some((asked) => fits(choice, asked, one, cells.length) && hasForm(choice, words)),
+      );
+      return question ? [{ choice, said: whatWasSaid(cells, choice, question) }] : [];
+    });
     if (!next) return { answer: { ...answer, questions }, ...rest };
     used.push(next);
-    left = left.filter((choice) => choice !== next);
+    left = left.filter((choice) => choice !== next.choice);
   }
 }
+
+const valueAt = (cells: SheetCell[][], cell: string) => {
+  const { row, column } = placeOf(cell);
+  const value = cells[row - 1]?.[column - 1] ?? null;
+  return typeof value === "number" ? value : value === null ? null : asText(value).trim();
+};
+
+/** The cells an answer rests on. Which rows are lines is a choice among all that were offered,
+ * and so is "none of them". */
+function whatWasSaid(cells: SheetCell[][], choice: SheetChoice, { candidates }: Question) {
+  if ("option" in choice) return [];
+  const named = "cells" in choice ? choice.cells.filter((cell) => cell !== null) : [];
+  const isAmongAll = named.length === 0 || choice.wants === "lines";
+  const all = isAmongAll ? candidates.map(({ cell }) => cell) : named;
+  return all.map((cell) => ({ cell, value: valueAt(cells, cell) }));
+}
+
+/** Whether every cell that an earlier answer rests on still says the same. */
+export const stillSaid = (cells: SheetCell[][], { said }: SheetReading["used"][number]) =>
+  said.every(({ cell, value }) => valueAt(cells, cell) === value);
 
 /** Initials and date are two cells, of which each can be blank. No other part has blanks. */
 function hasForm(choice: SheetChoice, words: SheetWords): boolean {
@@ -158,7 +178,13 @@ function readOrAsk(cells: SheetCell[][], words: SheetWords, used: SheetChoice[])
   if (headerRows(desk).length > 0) return answer;
   const question = perhapsHeaders(desk);
   return question
-    ? { answer: "ask", questions: [question], so_far: NOTHING, not_found: [], unused: [] }
+    ? {
+        answer: "ask",
+        questions: [question],
+        so_far: NOTHING,
+        not_found: [],
+        unused: unusedCells(desk, NOTHING),
+      }
     : answer;
 }
 
