@@ -1,5 +1,6 @@
 /** What the steps of reading share: the cells, the firm's words, and the questions so far. */
 import type { Found, Question } from "./answer.js";
+import { type Choices, choicesOf, type SheetChoice } from "./choices.js";
 import { written } from "./dates.js";
 import { cellName, type Grid, gridOf, type Place, type SheetCell } from "./grid.js";
 import { asLabel, byWord, type SheetWords } from "./words.js";
@@ -17,9 +18,15 @@ export type Desk = {
   show: (place: Place) => Found;
   ask: (question: Question) => void;
   questions: Question[];
+  /** What a person answered to earlier questions. */
+  choices: Choices;
 };
 
-export function deskFor(cells: SheetCell[][], words: SheetWords): Desk {
+export function deskFor(
+  cells: SheetCell[][],
+  words: SheetWords,
+  choices: readonly SheetChoice[],
+): Desk {
   const grid = gridOf(cells);
   const { others } = words;
   const parts = byWord(words.parts, others.parts, others.signoffs);
@@ -36,7 +43,7 @@ export function deskFor(cells: SheetCell[][], words: SheetWords): Desk {
     return { cell: cellName(place), value: shown };
   };
   return {
-    ...{ grid, questions, show },
+    ...{ grid, questions, show, choices: choicesOf(choices) },
     labelAt: wordAt(parts),
     columnOf: wordAt(columns),
     ask(question) {

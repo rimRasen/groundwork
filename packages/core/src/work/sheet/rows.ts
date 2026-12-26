@@ -49,6 +49,7 @@ export function askForNumbers({ desk, labels, table }: Sheet, lines: number[]): 
 export function askForShifted({ desk, table }: Sheet, lines: number[]): void {
   const { header, columns } = table;
   for (const [name, column] of columns) {
+    if (desk.choices.cells(name, "column")) continue;
     for (const beside of [column - 1, column + 1]) {
       if (desk.grid.at({ row: header, column: beside }) !== null) continue;
       const shifted = lines
@@ -78,15 +79,20 @@ function readRow({ desk, table }: Sheet, row: number, wanted?: string[]): Row {
 const isColumn = (name: string): name is SheetColumn => SHEET_COLUMNS.some((one) => one === name);
 
 /** The rows between the header and the total that have something in a column we know. */
-export function lineRows({ desk, labels, table }: Sheet): number[] {
+export function lineRows(sheet: Sheet, words: SheetWords): number[] {
+  const { desk, labels, table } = sheet;
   const { header, total, columns } = table;
   const description = columns.get("description");
   if (total === undefined || description === undefined) return [];
   const known = [...columns.values()];
+  const lines = desk.choices.cells("lines", "lines");
+  const isLine = (row: number) => lines?.some((place) => place?.row === row);
+  const sums = lines ? sumRows(sheet, words).filter((row) => !isLine(row)) : [];
   const rows: number[] = [];
   for (let row = header + 1; row < total; row++) {
     const isFilled = known.some((column) => desk.grid.at({ row, column }) !== null);
-    if (isFilled && !labels.isLabel({ row, column: description })) rows.push(row);
+    const isOther = labels.isLabel({ row, column: description }) || sums.includes(row);
+    if (isFilled && !isOther) rows.push(row);
   }
   return rows;
 }
@@ -95,27 +101,34 @@ export function lineRows({ desk, labels, table }: Sheet): number[] {
  * "Subtotal" or "Total hotels" among the lines, or "Grand total" below the total: a sum taken
  * for a line would be counted twice, and "Total Energy Ltd" is a line.
  */
-export function askForSums({ desk, labels, table }: Sheet, words: SheetWords): void {
+export function askForSums(sheet: Sheet, words: SheetWords): void {
+  const { desk, table } = sheet;
+  const column = table.columns.get("description");
+  if (column === undefined || desk.choices.cells("lines", "lines")) return;
+  const doubtful = sumRows(sheet, words);
+  if (doubtful.length === 0) return;
+  const candidates = doubtful.map((row) => desk.show({ row, column }));
+  desk.ask({ about: ["lines", "totals"], why: "line_or_sum", candidates });
+}
+
+function sumRows({ desk, labels, table }: Sheet, words: SheetWords): number[] {
   const { header, total, columns } = table;
   const column = columns.get("description");
-  if (total === undefined || column === undefined) return;
+  if (total === undefined || column === undefined) return [];
   const sums = (words.parts.totals ?? []).map((word) => {
     const escaped = asLabel(word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(`${escaped}(?![\\p{L}\\p{N}])`, "u");
   });
-  const doubtful: Place[] = [];
+  const doubtful: number[] = [];
   for (let row = header + 1; row <= desk.grid.rows; row++) {
     const place = { row, column };
     if (row === total) continue;
     if (row > total && desk.grid.filled(row).length === 0) break;
     const value = desk.grid.at(place);
     if (typeof value !== "string" || labels.isLabel(place)) continue;
-    if (sums.some((sum) => sum.test(asLabel(value)))) doubtful.push(place);
+    if (sums.some((sum) => sum.test(asLabel(value)))) doubtful.push(row);
   }
-  if (doubtful.length > 0) {
-    const candidates = doubtful.map(desk.show);
-    desk.ask({ about: ["lines", "totals"], why: "line_or_sum", candidates });
-  }
+  return doubtful;
 }
 
 export function readLines(sheet: Sheet, rows: number[]): Row[] {
@@ -132,8 +145,8 @@ export function readTotals(sheet: Sheet): SheetParts["totals"] {
 }
 
 export function readTrialBalance(sheet: Sheet): SheetParts["trial_balance"] {
-  const { desk, labels, table } = sheet;
-  const label = labels.find("trial_balance");
+  const { desk, table } = sheet;
+  const label = rowOf(sheet, "trial_balance");
   if (!label) return null;
   const amount = onlyAmount(sheet, "trial_balance", label.row, ["per_client", "per_audit"]);
   if (amount === undefined) return null;
@@ -150,11 +163,20 @@ export function readTrialBalance(sheet: Sheet): SheetParts["trial_balance"] {
 }
 
 export function readUnreconciled(sheet: Sheet): SheetParts["unreconciled"] {
-  const label = sheet.labels.find("unreconciled");
+  const label = rowOf(sheet, "unreconciled");
   if (!label) return null;
   const amount = onlyAmount(sheet, "unreconciled", label.row, AMOUNTS);
   if (amount === undefined) return null;
   return { label: sheet.desk.show(label).cell, row: label.row, amount };
+}
+
+/** The label of a part that is a row, or the cell that a person said its amount is in. */
+function rowOf({ desk, labels }: Sheet, name: string): Place | undefined {
+  const chosen = desk.choices.cells(name, "value");
+  if (!chosen) return labels.find(name);
+  const [place] = chosen;
+  const label = labels.word(name);
+  return place && label ? { row: place.row, column: label.column } : label;
 }
 
 /** Firms put it in different columns, so the one number of the row counts. Two: a question. */
@@ -164,6 +186,11 @@ function onlyAmount(
   row: number,
   from: readonly Amount[],
 ): Found<number> | null | undefined {
+  const chosen = desk.choices.cells(name, "value");
+  if (chosen) {
+    const [place] = chosen;
+    return place && isNumber(desk, place) ? (desk.show(place) as Found<number>) : null;
+  }
   const places = from.flatMap((amount) => {
     const column = table.columns.get(amount);
     return column && isNumber(desk, { row, column }) ? [{ row, column }] : [];

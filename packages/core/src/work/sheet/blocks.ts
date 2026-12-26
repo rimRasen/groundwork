@@ -28,6 +28,8 @@ function hasLabelBeside({ desk, labels }: Sheet, name: string, label: Place): bo
   const pair = pairs.find((places) => places.every(labels.isLabel));
   if (!pair) return false;
   const about = pair.map((place) => desk.labelAt(place) ?? name);
+  // Answered for the first one: its value is somewhere else, so the second is a label.
+  if (about.some((one) => desk.choices.cells(one, "value"))) return false;
   // Both labels come here with the same pair.
   const candidates = [desk.show(pair[1])];
   const isAsked = desk.questions.some(
@@ -129,10 +131,17 @@ function textBelow(sheet: Sheet, label: Place): Place[] | "unclear" {
 
 export function readField(sheet: Sheet, name: string): Field | null {
   const { desk, labels } = sheet;
-  const label = labels.find(name);
-  if (!label || hasLabelBeside(sheet, name, label)) return null;
-  const places = cellsOfValue(sheet, name, label);
+  const chosen = desk.choices.cells(name, "value")?.filter((place) => place !== null);
+  const label = chosen ? labels.word(name) : labels.find(name);
+  if (!label || (!chosen && hasLabelBeside(sheet, name, label))) return null;
+  const isBlank = chosen?.length === 0;
+  const places = isBlank ? [] : (chosen ?? cellsOfValue(sheet, name, label));
   if (!places) return null;
+  if (isBlank) {
+    // Something else may stand beside the label: that is why it was asked.
+    const empty = desk.grid.at(right(label)) === null ? right(label) : below(label);
+    return { label: desk.show(label).cell, cell: desk.show(empty).cell, value: null };
+  }
   const { cell } = desk.show(label);
   const [first, ...more] = places.map(desk.show);
   if (!first) return null;
@@ -146,8 +155,10 @@ const asDate = (desk: Desk, place: Place): FoundDate => ({ ...desk.show(place), 
 
 export function readSignOff(sheet: Sheet, name: string): SignOff | null {
   const { desk, labels } = sheet;
-  const label = labels.find(name);
-  if (!label || hasLabelBeside(sheet, name, label)) return null;
+  const chosen = desk.choices.cells(name, "value");
+  const label = chosen ? labels.word(name) : labels.find(name);
+  if (!label || (!chosen && hasLabelBeside(sheet, name, label))) return null;
+  if (chosen) return chosenSignOff(desk, label, chosen);
   const cells = initialsAndDate(sheet, label);
   if (Array.isArray(cells)) {
     askForValue(sheet, name, cells);
@@ -157,6 +168,27 @@ export function readSignOff(sheet: Sheet, name: string): SignOff | null {
     label: desk.show(label).cell,
     initials: desk.show(cells.initials),
     date: asDate(desk, cells.date),
+  };
+}
+
+/** A blank one gets the first cell beside the label that the other isn't in. */
+function chosenSignOff(desk: Desk, label: Place, chosen: (Place | null)[]): SignOff {
+  const [initials, date] = chosen;
+  const isAt = (one: Place, other?: Place | null) =>
+    one.row === other?.row && one.column === other.column;
+  const free = [right(label), right(label, 2)].filter(
+    (place) => !isAt(place, initials) && !isAt(place, date),
+  );
+  const blank = (place: Place | undefined) => ({
+    ...desk.show(place ?? right(label)),
+    value: null,
+  });
+  return {
+    label: desk.show(label).cell,
+    initials: initials ? desk.show(initials) : blank(free[0]),
+    date: date
+      ? asDate(desk, date)
+      : { ...blank(initials ? free[0] : (free[1] ?? free[0])), means: null },
   };
 }
 
@@ -195,8 +227,10 @@ function initialsAndDate(sheet: Sheet, label: Place) {
 
 export function readLegend(sheet: Sheet): SheetParts["legend"] {
   const { desk, labels } = sheet;
-  const label = labels.find("legend");
-  if (!label || hasLabelBeside(sheet, "legend", label)) return null;
+  const chosen = desk.choices.cells("legend", "value")?.filter((place) => place !== null);
+  const label = chosen ? labels.word("legend") : labels.find("legend");
+  if (!label || (!chosen && hasLabelBeside(sheet, "legend", label))) return null;
+  if (chosen) return legendOf(desk, label, chosen);
   const rows: Place[] = [];
   for (let row = label.row + 1; row <= desk.grid.rows && !labels.isBoundary(row); row++) {
     if (desk.grid.filled(row).length > 0) rows.push({ row, column: label.column });
@@ -213,15 +247,17 @@ export function readLegend(sheet: Sheet): SheetParts["legend"] {
     );
     return null;
   }
-  return {
-    label: desk.show(label).cell,
-    rows: rows.map((place) => ({
-      row: place.row,
-      symbol: desk.show(place),
-      meaning: desk.show(right(place)),
-    })),
-  };
+  return legendOf(desk, label, rows);
 }
+
+const legendOf = (desk: Desk, label: Place, rows: Place[]) => ({
+  label: desk.show(label).cell,
+  rows: [...rows]
+    .sort((a, b) => a.row - b.row)
+    .map((place) => ({
+      ...{ row: place.row, symbol: desk.show(place), meaning: desk.show(right(place)) },
+    })),
+});
 
 /** Rows without a gap, each with a mark (one word, as in the table) and what it means. */
 function isLegend({ desk }: Sheet, label: Place, rows: Place[]): boolean {

@@ -1,6 +1,15 @@
-export type { FoundDate, Question, SheetAnswer, SheetParts } from "./answer.js";
-export type { SheetCell } from "./grid.js";
-export { readSheet } from "./read-sheet.js";
+export type {
+  Field,
+  Found,
+  FoundDate,
+  Question,
+  SheetAnswer,
+  SheetParts,
+  SignOff,
+} from "./answer.js";
+export { type SheetChoice, SheetChoiceSchema } from "./choices.js";
+export { cellName, columnName, placeOf, type SheetCell } from "./grid.js";
+export { type OpenQuestion, readSheet, readSheetWith, type SheetReading } from "./read-sheet.js";
 export {
   OUR_SETTINGS,
   SHEET_NAMES,

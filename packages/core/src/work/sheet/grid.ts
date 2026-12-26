@@ -13,6 +13,13 @@ export function columnName(column: number): string {
 }
 export const cellName = ({ row, column }: Place) => `${columnName(column)}${row}`;
 
+/** The way back from "B12". */
+export function placeOf(cell: string): Place {
+  const letters = cell.replace(/\d+$/, "");
+  const column = [...letters].reduce((all, one) => all * 26 + one.charCodeAt(0) - 64, 0);
+  return { row: Number(cell.slice(letters.length)), column };
+}
+
 export type Grid = {
   rows: number;
   /** The columns that hold something in this row, from left to right. */

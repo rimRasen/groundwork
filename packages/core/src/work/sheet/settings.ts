@@ -38,6 +38,9 @@ const Marks = z
     { error: "a mark is there twice, or an exception isn't a known mark" },
   );
 
+/** What questions are about besides parts and columns. */
+const RESERVED = ["sheet", "table", "lines", "dates", "difference_is"];
+
 const hasWord = ({ parts, columns }: SheetWords, name: SheetName) =>
   Boolean({ ...parts, ...columns }[name]);
 
@@ -54,6 +57,17 @@ export const SheetSettingsSchema = z
     const needed: SheetName[] = ["totals", "description", amount];
     for (const name of needed.filter((one) => !hasWord(words, one))) {
       context.addIssue({ code: "custom", path: ["words"], message: `no word for ${name}` });
+    }
+    // A person's answer names a part or a column, so the firm's own names can't be both.
+    const { parts, signoffs, columns } = words.others;
+    const own = [parts, signoffs, columns].flatMap((group) => Object.keys(group));
+    const taken = new Set<string>([...SHEET_NAMES, ...RESERVED]);
+    if (new Set(own).size < own.length || own.some((name) => taken.has(name))) {
+      context.addIssue({
+        code: "custom",
+        path: ["words"],
+        message: "a name stands for two things",
+      });
     }
     // Every sheet would have a finding about it.
     for (const name of required.filter((one) => !hasWord(words, one))) {

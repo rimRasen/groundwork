@@ -48,6 +48,8 @@ export type Question = {
   /** The parts and columns that are open until this is answered. */
   about: string[];
   why:
+    | "several_sheets" // more than one sheet of the file can be read
+    | "unknown_header" // no row has two words of the firm's columns
     | "several_labels" // the word stands at several places
     | "label_or_value" // two labels side by side: is the second one the value of the first?
     | "unexpected_place" // the word stands where this part can't be read
