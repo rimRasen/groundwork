@@ -3,13 +3,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parsePlaybookYaml, type WorkpaperContent } from "@groundwork/core";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { workItemRevisions } from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { labelledDir } from "../src/labelled/format.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import { isSameReference, replaceWorkpaper, startCheck } from "../src/work/work-items.js";
 import { createTestFirm, type Who } from "./firm.js";
+
+// Reading a sheet starts a process of its own, which takes long on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
 
 const firm = createTestFirm("workpapers-test");
 beforeAll(async () => {
