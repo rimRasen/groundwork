@@ -22,7 +22,7 @@ import { AppError } from "../errors.js";
 import { asTemplate, type FileSheet, notTheTemplate } from "./excel.js";
 
 /** Each answer makes the reader start again, so there can't be any number of them. */
-const MOST_ANSWERS = 40;
+const MOST_ANSWERS = 30;
 /** How many cells that nobody could place come with the questions. */
 const MOST_UNUSED = 2_000;
 

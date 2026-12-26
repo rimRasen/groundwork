@@ -19,7 +19,7 @@ No rule is run again. A mark that went away says that something changed, never t
 - **Same names in the same order:** each one is where it was, also after an empty row was added. Its other cells may have changed.
 - **Anything else** (a line was added, removed, renamed, moved or split): the same name with the same two amounts is the same line, wherever it is. A split line has other amounts, so its marks go.
 - **A name that is there twice, or empty:** only if the names and their order are the same and nothing in that line changed.
-- The header has fixed rows. The total, the trial balance, the unreconciled difference and the conclusion exist once.
+- All other parts exist once, so each is where its label is now, also in another layout (M17.5, [sheets.md](sheets.md)). A column is followed by its name, not by its letter.
 
 ## What each rule looks at besides its marked cells
 

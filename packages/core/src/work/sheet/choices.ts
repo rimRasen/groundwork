@@ -128,7 +128,7 @@ export function choicesOf(choices: readonly SheetChoice[]): Choices {
   return {
     cells: (about, wants) => cells.get(`${wants} ${about}`),
     isAbsent: (about) => absent.has(about),
-    isValue: (place) => values.has(cellName(place)),
+    isValue: (place) => values.size > 0 && values.has(cellName(place)),
   };
 }
 

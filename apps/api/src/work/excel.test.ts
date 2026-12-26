@@ -107,6 +107,19 @@ describe("readWorkpaper", () => {
     expect((await far("CV1000"))[0]?.isCut).toBe(false);
   });
 
+  it("stops at many cells, but always reads our template", async () => {
+    const sheets = await saved((_, book) => {
+      const full = book.addWorksheet("Full");
+      for (let row = 0; row < 400; row++) full.addRow(Array.from({ length: 100 }, () => 1));
+    }).then(readSheets);
+    expect(sheets.map(({ name, isCut }) => [name, isCut])).toEqual([
+      ...[
+        ["WP", false],
+        ["Full", true],
+      ],
+    ]);
+  });
+
   it("says which cells don't follow the template", async () => {
     const bytes = await saved((sheet) => {
       sheet.getCell("A3").value = "Ref";

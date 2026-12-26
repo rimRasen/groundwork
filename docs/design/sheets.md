@@ -21,7 +21,7 @@ One row per organization, none for a firm that uses our template.
 `work_item_revisions.content` keeps the form of M3.6 and can have one part more, `layout`: the name of the sheet, the cell and label of each part, the letter and header of each column, the firm's own parts, what each date means, the direction of the difference, what wasn't used, and the answers a person gave.
 
 - **No `layout` means our template**, where every cell is known. So sheets stored before are read as they are, nothing is rewritten, and a sheet in our template is still stored in the old form.
-- **A part that isn't on the sheet** isn't in `layout.parts`. Its value is empty and its row 0. Ask `cellsOfParts` (`packages/core/src/work/places.ts`), never the value.
+- **A part that isn't on the sheet** isn't in `layout.parts`. Its value is empty and its row 0. Ask `placesOf` (`packages/core/src/work/places.ts`), never the value.
 - **What was true when it was read stays:** the day a date means and the direction of the difference. Marks and required parts are the firm's rules, so a check takes today's.
 - It is work text like the rest: the retention job clears it with the row's content.
 
@@ -32,15 +32,15 @@ One row per organization, none for a firm that uses our template.
 | The sheet | Answer |
 |---|---|
 | read | `201`/`200` as before. `GET /work-items/:id` says how it was read |
-| unclear | `422 sheet_unclear` with `questions` and `soFar`. Nothing is stored, so there is no check, mark or message |
+| unclear | `422 sheet_unclear` with `questions`, `sheet`, `soFar` (only for showing) and `unused`. Nothing is stored, so there is no check, mark or message |
 | refused | `422 not_the_template`, or `sheet_unreadable` with `why` |
 
-- **Which words:** the firm's. If they find no table and the file is our template, that is read instead.
-- **A question** names what is open (`about`), why, the candidate cells, and `wants`: what an answer has to say. More than one sheet that fits is a question too.
-- **An answer** is `{ about, cells }`, `{ about, absent: true }` or `{ about, option }`. The reader asks again after each one, and an answer counts only if it fits a question that is open then. Any other is `invalid_input`.
+- **Which words:** the firm's. If they find no table and the file is our template, that is read instead. A firm without words of its own: our template first, then any layout with our words.
+- **A question** names what is open (`about`), why, the candidate cells, and `asks`: for each part what an answer has to say (`wants`), from which cells, and whether the part can be absent. More than one sheet that fits is a question too.
+- **An answer** repeats `about` and `wants` of what was asked and has `cells`, `absent: true` or `option` (`packages/core/src/work/sheet/choices.ts`). The page sends all answers for this file each time. Words where a number should be can't be answered away: the sheet has to be corrected. The reader asks again after each one, and an answer counts only if it fits a question that is open then. Any other is `invalid_input`.
 - **The next version** starts with the stored answers whose named cells still say the same. The others are asked again. They belong to the piece of work and never change the firm's words.
 
-**Without `anyLayout`** only our template is taken, as before. That is what today's pages send. And wherever the API hands out a sheet that isn't in our cells, `content` is null and the sheet is in `sheet` instead, so no page can draw it as ours (`apps/api/src/work/shown-sheet.ts`). Managers and admins get it without answers and unused cells.
+**Without `anyLayout`** only our template is taken, as before. That is what today's pages send. And wherever the API hands out a sheet that isn't in our cells, `content` is null and the sheet is in `sheet` instead, so no page can draw it as ours (`apps/api/src/work/shown-sheet.ts`). Managers and admins get it without answers and unused cells, and the database functions that hand it to them leave these out too. Shared work of this kind is in `sharedSheets` beside `sharedExamples`.
 
 ## Checks
 

@@ -325,7 +325,7 @@ describe("the AI prompts", () => {
     const at = [
       ...["Client: ", "Result: ", "Purpose: ", "Performance materiality"],
       "Mark | Item | Support | Per support | Per books | Adjustment needed | Follow-up",
-      ...["Total: ", "Prepared by: "],
+      ...["Total: ", "Prepared: "],
     ].map((label) => text.indexOf(label));
     expect(
       at.every((place) => place >= 0),

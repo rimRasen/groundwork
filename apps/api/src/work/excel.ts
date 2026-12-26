@@ -18,6 +18,8 @@ const MAX_UNPACKED_BYTES = 30 * 1024 * 1024;
 const MAX_ROWS = 1000;
 const MAX_COLUMNS = 100;
 const MAX_SHEETS = 50;
+/** In all sheets together. A workpaper of 300 lines has about 2,000. */
+const MAX_CELLS = 30_000;
 const SHEET = "WP";
 /** What reading one file may use (M10.2). An ordinary workpaper takes well under a second. */
 const READING_LIMIT_MS = 10_000;
@@ -127,7 +129,10 @@ async function readNow(bytes: Uint8Array): Promise<Read> {
   const timer = setTimeout(() => reject(tooLarge()), READING_LIMIT_MS);
   child.once("message", resolve).once("error", reject).once("exit", stopped);
   try {
-    const limits = { maxSheets: MAX_SHEETS, maxRows: MAX_ROWS, maxColumns: MAX_COLUMNS };
+    const limits = {
+      ...{ maxSheets: MAX_SHEETS, maxRows: MAX_ROWS, maxColumns: MAX_COLUMNS },
+      ...{ maxCells: MAX_CELLS, template: { name: SHEET, columns: COLUMNS.length } },
+    };
     child.send({ bytes, ...limits });
     return await promise;
   } catch (error) {

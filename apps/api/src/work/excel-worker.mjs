@@ -5,26 +5,34 @@
  */
 import ExcelJS from "exceljs";
 
-async function read({ bytes, maxSheets, maxRows, maxColumns }) {
+async function read({ bytes, maxSheets, ...limits }) {
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(new Uint8Array(bytes).buffer);
   } catch {
     return { problem: "unreadable" };
   }
-  const limits = { maxRows, maxColumns };
-  return { sheets: workbook.worksheets.slice(0, maxSheets).map((one) => readSheet(one, limits)) };
+  const left = { cells: limits.maxCells };
+  const sheets = workbook.worksheets
+    .filter((sheet, i) => i < maxSheets || sheet.name === limits.template.name)
+    .map((sheet) => readSheet(sheet, limits, left));
+  return { sheets };
 }
 
-/** Only cells that hold something are visited. `isCut`: some of them are beyond the limits. */
-function readSheet(sheet, { maxRows, maxColumns }) {
+/**
+ * Only cells that hold something are visited. `isCut`: some of them are beyond the limits. `left`
+ * is for the whole file, because the API's own process goes through all of them. The columns of
+ * our template don't count, so that nothing else in the file can keep it from being read.
+ */
+function readSheet(sheet, { maxRows, maxColumns, template }, left) {
   const cells = [];
   let isCut = false;
   sheet.eachRow((row, r) => {
     row.eachCell((cell, c) => {
       const value = cellValue(cell);
       if (value === null) return;
-      if (r > maxRows || c > maxColumns) {
+      const isTemplate = sheet.name === template.name && c <= template.columns;
+      if (r > maxRows || c > maxColumns || (!isTemplate && left.cells-- <= 0)) {
         isCut = true;
         return;
       }

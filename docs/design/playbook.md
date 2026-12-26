@@ -50,7 +50,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 | `body_contains_amount` | email | the body contains a monetary amount |
 | `audit_report_unsigned` | email | the engagement's audit report has no signing date, or it is after the check (D-022) |
 | `body_mentions_attachment` | email | the body says something is attached or enclosed |
-| `has_workpaper_references` | workpaper | a source reference points to another workpaper; can't be told, so no opportunity, when the engagement has no workpaper index |
+| `has_workpaper_references` | workpaper | a source reference points to another workpaper: it has the `ref_pattern` of a `cross_references_exist` rule, for any other rule the form C-2; can't be told, so no opportunity, when the engagement has no workpaper index |
 | `has_tick_marks` | workpaper | any tick mark is used |
 | `has_legend_entries` | workpaper | the legend has at least one entry |
 | `has_conclusion` | workpaper | the conclusion isn't blank |
