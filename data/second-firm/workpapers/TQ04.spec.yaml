@@ -1,0 +1,26 @@
+id: TQ04
+note: "Two problems: a line without support, and a total that doesn't add up but agrees to the ledger."
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Prepaid expenses
+  reference: "2400.1"
+  period_end: 2026-12-31
+  conclusion: Prepaid expenses of $31,900 at 12/31/2026 exist and are recorded at the right amount.
+  objective: Prepaid expenses at 12/31/2026 exist (E) and are recorded at the right amount (V).
+  work_done: Agreed each item to the invoice and recalculated the part for 2027.
+  population: 3 items, $31,900
+  sample_size: 3
+  performance_materiality: 90000
+  posting_threshold: 4500
+  lines:
+    - { tick: INV, description: Insurance, source: Invoice 77-204, per_audit: 18600, per_client: 18600, difference: 0 }
+    - { tick: INV, description: Software subscriptions, source: "", per_audit: 7200, per_client: 7200, difference: 0 }
+    - { tick: INV, description: Trade show deposit, source: Invoice 3391, per_audit: 5100, per_client: 5100, difference: 0 }
+  totals: { tick: F, per_audit: 30900, per_client: 31900, difference: 0 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 31900 }
+  preparer: { initials: NKR, date: 2027-01-14 }
+  reviewer: { initials: "", date: "" }
+  partner_review: { initials: "", date: "" }
+findings:
+  - { rule: TW-SUP-01, at: [lines.2.source], today: found }
+  - { rule: TW-FOOT-01, at: [totals.per_client], today: found }

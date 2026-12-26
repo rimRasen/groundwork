@@ -1,0 +1,9 @@
+id: TQ09
+note: TQ03 without the row Purpose.
+base: TQ03
+change:
+  leave_out: objective
+correct_reader: >-
+  Reads everything else and says that it found no purpose. It doesn't treat the part as blank and
+  doesn't take another text for it. TW-PURP-01 doesn't apply, and neither does TW-RES-02, which
+  compares the result with the purpose. No finding.

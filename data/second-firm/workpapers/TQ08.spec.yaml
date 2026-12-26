@@ -1,0 +1,8 @@
+id: TQ08
+note: TQ02 with the columns Per support and Per books swapped.
+base: TQ02
+change:
+  swap_columns: [per_audit, per_client]
+correct_reader: >-
+  Reads the same values as in TQ02 and asks nothing, because the headers say which column is which.
+  Read by position, every amount would land on the wrong side and the adjustment would look wrong.

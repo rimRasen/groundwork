@@ -1,0 +1,28 @@
+id: TQ05
+note: "Three problems: an adjustment of $700 shown as zero, a workpaper that doesn't exist, and books that don't agree to the ledger."
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Accounts payable
+  reference: "3100.1"
+  period_end: 2026-12-31
+  conclusion: Accounts payable of $74,750 at 12/31/2026 are complete.
+  objective: Accounts payable at 12/31/2026 are complete (C).
+  work_done: Agreed the balance of each vendor to the vendor's own statement or to the search for unrecorded liabilities.
+  population: 3 vendors, $74,750
+  sample_size: 3
+  performance_materiality: 90000
+  posting_threshold: 4500
+  lines:
+    - { tick: INV, description: Vendor 210, source: Vendor statement 12/31/2026, per_audit: 22400, per_client: 21700, difference: 0 }
+    - { tick: WP, description: Vendor 118, source: "3100.7", per_audit: 40150, per_client: 40150, difference: 0 }
+    - { tick: INV, description: Vendor 305, source: Invoice 88120, per_audit: 12900, per_client: 12900, difference: 0 }
+  totals: { tick: F, per_audit: 75450, per_client: 74750, difference: 0 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 77750 }
+  preparer: { initials: WES, date: 2027-01-19 }
+  reviewer: { initials: "", date: "" }
+  partner_review: { initials: "", date: "" }
+findings:
+  - { rule: TW-ADJ-01, at: [lines.1.difference], today: found }
+  - { rule: TW-GL-01, at: [totals.per_client, trial_balance.amount], today: found }
+  # The condition has_workpaper_references only knows references such as C-2.
+  - { rule: TW-XREF-01, at: [lines.2.source], today: missed }

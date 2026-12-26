@@ -1,0 +1,82 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ03-first-layout.xlsx
+sheet: WP
+note: TQ03 in the first firm's layout.
+answer: read
+ask: []
+parts:
+  client: { label: A1, cell: B1, value: "Brindlecove Outfitters, Inc." }
+  period_end: { label: A2, cell: B2, value: 31.12.2026, means: 2026-12-31 }
+  reference: { label: A3, cell: B3, value: "2500.2" }
+  title: { label: A4, cell: B4, value: "Property and equipment, additions" }
+  objective: { label: A5, cell: B5, value: Additions to property and equipment in 2026 exist (E) and are recorded at cost (V). }
+  preparer:
+    label: A6
+    initials: { cell: B6, value: ITB }
+    date: { cell: C6, value: 28.01.2027, means: 2027-01-28 }
+  reviewer:
+    label: A7
+    initials: { cell: B7, value: CJN }
+    date: { cell: C7, value: 02.02.2027, means: 2027-02-02 }
+  table:
+    header_row: 9
+    columns:
+      description: A
+      source: B
+      per_client: C
+      per_audit: D
+      difference: E
+      tick: F
+  lines:
+    - row: 10
+      tick: { cell: F10, value: INV RCT }
+      description: { cell: A10, value: Forklift }
+      source: { cell: B10, value: Invoice 40718 }
+      per_audit: { cell: D10, value: 38500 }
+      per_client: { cell: C10, value: 38500 }
+      difference: { cell: E10, value: 0 }
+    - row: 11
+      tick: { cell: F11, value: INV RCT }
+      description: { cell: A11, value: Warehouse shelving }
+      source: { cell: B11, value: Invoice 1192 }
+      per_audit: { cell: D11, value: 21900 }
+      per_client: { cell: C11, value: 21900 }
+      difference: { cell: E11, value: 0 }
+    - row: 12
+      tick: { cell: F12, value: INV RCT }
+      description: { cell: A12, value: Delivery van }
+      source: { cell: B12, value: Invoice V-3307 }
+      per_audit: { cell: D12, value: 64250 }
+      per_client: { cell: C12, value: 64250 }
+      difference: { cell: E12, value: 0 }
+  totals:
+    label: A13
+    row: 13
+    tick: { cell: F13, value: F }
+    per_audit: { cell: D13, value: 124650 }
+    per_client: { cell: C13, value: 124650 }
+    difference: { cell: E13, value: 0 }
+  trial_balance:
+    label: A14
+    row: 14
+    tick: { cell: F14, value: GL }
+    reference: { cell: B14, value: "1000.1" }
+    amount: { cell: D14, value: 124650 }
+  unreconciled: { label: A15, cell: D15, value: 0 }
+  legend:
+    - row: 18
+      symbol: { cell: A18, value: INV }
+      meaning: { cell: B18, value: Agreed to the vendor's invoice or statement }
+    - row: 19
+      symbol: { cell: A19, value: RCT }
+      meaning: { cell: B19, value: Agreed to the receiving report }
+    - row: 20
+      symbol: { cell: A20, value: F }
+      meaning: { cell: B20, value: Column added up }
+    - row: 21
+      symbol: { cell: A21, value: GL }
+      meaning: { cell: B21, value: Agreed to the general ledger }
+  conclusion: { label: A23, cell: A24, value: "Additions of $124,650 in 2026 exist and are recorded at cost." }
+not_found: []
+findings: []

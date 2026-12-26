@@ -1,0 +1,89 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ02-first-layout.xlsx
+sheet: WP
+note: TQ02 in the first firm's layout.
+answer: read
+ask: []
+parts:
+  client: { label: A1, cell: B1, value: "Brindlecove Outfitters, Inc." }
+  period_end: { label: A2, cell: B2, value: 31.12.2026, means: 2026-12-31 }
+  reference: { label: A3, cell: B3, value: "2200.2" }
+  title: { label: A4, cell: B4, value: "Accounts receivable, confirmations" }
+  objective: { label: A5, cell: B5, value: Accounts receivable at 12/31/2026 exist (E). }
+  preparer:
+    label: A6
+    initials: { cell: B6, value: WES }
+    date: { cell: C6, value: 12.01.2027, means: 2027-01-12 }
+  reviewer:
+    label: A7
+    initials: { cell: B7, value: "" }
+    date: { cell: C7, value: "" }
+  table:
+    header_row: 9
+    columns:
+      description: A
+      source: B
+      per_client: C
+      per_audit: D
+      difference: E
+      tick: F
+  lines:
+    - row: 10
+      tick: { cell: F10, value: CF }
+      description: { cell: A10, value: Customer 1042 }
+      source: { cell: B10, value: Reply 01/06/2027 }
+      per_audit: { cell: D10, value: 41300 }
+      per_client: { cell: C10, value: 41300 }
+      difference: { cell: E10, value: 0 }
+    - row: 11
+      tick: { cell: F11, value: CF N }
+      description: { cell: A11, value: Customer 1077 }
+      source: { cell: B11, value: Reply 01/11/2027 }
+      per_audit: { cell: D11, value: 18250 }
+      per_client: { cell: C11, value: 18700 }
+      difference: { cell: E11, value: 450 }
+    - row: 12
+      tick: { cell: F12, value: CF }
+      description: { cell: A12, value: Customer 1103 }
+      source: { cell: B12, value: Reply 01/07/2027 }
+      per_audit: { cell: D12, value: 24600 }
+      per_client: { cell: C12, value: 24600 }
+      difference: { cell: E12, value: 0 }
+    - row: 13
+      tick: { cell: F13, value: CF }
+      description: { cell: A13, value: Customer 1118 }
+      source: { cell: B13, value: Reply 01/06/2027 }
+      per_audit: { cell: D13, value: 12000 }
+      per_client: { cell: C13, value: 12000 }
+      difference: { cell: E13, value: 0 }
+  totals:
+    label: A14
+    row: 14
+    tick: { cell: F14, value: F }
+    per_audit: { cell: D14, value: 96150 }
+    per_client: { cell: C14, value: 96600 }
+    difference: { cell: E14, value: 450 }
+  trial_balance:
+    label: A15
+    row: 15
+    tick: { cell: F15, value: GL }
+    reference: { cell: B15, value: "1000.1" }
+    amount: { cell: D15, value: 96600 }
+  unreconciled: { label: A16, cell: D16, value: 0 }
+  legend:
+    - row: 19
+      symbol: { cell: A19, value: CF }
+      meaning: { cell: B19, value: Agreed to a confirmation received directly by us }
+    - row: 20
+      symbol: { cell: A20, value: N }
+      meaning: { cell: B20, value: See Follow-up }
+    - row: 21
+      symbol: { cell: A21, value: F }
+      meaning: { cell: B21, value: Column added up }
+    - row: 22
+      symbol: { cell: A22, value: GL }
+      meaning: { cell: B22, value: Agreed to the general ledger }
+  conclusion: { label: A24, cell: A25, value: "Accounts receivable of $96,600 at 12/31/2026 exist. One customer was billed twice for $450; that is below the posting threshold and was passed." }
+not_found: []
+findings: []

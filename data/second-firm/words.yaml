@@ -1,0 +1,50 @@
+# The words this firm uses for the parts of a workpaper: which label stands for which part.
+# Words only, never positions. scripts/second-firm-workpapers.ts writes the sheets with them.
+# An input for M17.2 to try, not a decided format.
+
+parts:
+  client: Client
+  title: Account
+  reference: W/P
+  period_end: As of
+  conclusion: Result
+  objective: Purpose
+  total: Total
+  trial_balance: Per G/L
+  preparer: Prepared
+  reviewer: Detail review
+columns:
+  tick: Mark
+  description: Item
+  source: Support
+  per_audit: Per support
+  per_client: Per books
+  difference: Adjustment needed
+# How the firm's difference is worked out. The first firm's is per_client - per_audit.
+difference_is: per_audit - per_client
+# Month first. 01/08/2027 is January 8.
+dates: month/day/year
+
+# On the sheet, but Groundwork has no part for them today.
+no_part_today:
+  work_done: Work done
+  population: Population
+  sample_size: Sample size
+  performance_materiality: Performance materiality
+  posting_threshold: Posting threshold
+  follow_up: Follow-up
+  partner_review: Partner review
+# Parts Groundwork has and this firm doesn't: legend, unreconciled.
+
+# The standard marks (Testwork Manual, section 4). They are never explained on the sheet, so
+# the versions in the first firm's layout get their legend from here.
+marks:
+  BS: Agreed to the bank statement
+  CF: Agreed to a confirmation received directly by us
+  INV: Agreed to the vendor's invoice or statement
+  RCT: Agreed to the receiving report
+  SR: Agreed to a receipt after year-end
+  WP: Agreed to the workpaper named under Support
+  "N": See Follow-up
+  F: Column added up
+  GL: Agreed to the general ledger

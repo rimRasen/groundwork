@@ -1,0 +1,12 @@
+id: TQ07
+note: TQ01 with rows inserted above the table. Two of them begin with a word that is also a label.
+base: TQ01
+change:
+  rows_above_table:
+    - [Total accounts last year, 4]
+    - [Prepared by client, List of accounts received 01/05/2027]
+    - []
+correct_reader: >-
+  Reads the same parts as in TQ01, three rows further down from the table on. "Total accounts last year"
+  and "Prepared by client" are not the labels Total and Prepared, so it leaves them alone, and says
+  that it found two rows it doesn't use.

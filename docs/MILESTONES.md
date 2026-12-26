@@ -30,7 +30,7 @@ The whole project as a list of small, self-contained pieces of work.
 | [M14](milestones/M14.md) | Enterprise features (optional) | 5 |
 | [M15](milestones/M15.md) | Judging the AI's work (first half right after M5.6) | 4 |
 | [M16](milestones/M16.md) | The firm learns too (optional) | 2 |
-| [M17](milestones/M17.md) | Fit another firm: its own rules and exercises, and any sheet layout (D-038) | 4 |
+| [M17](milestones/M17.md) | Fit another firm: its own rules and exercises, and any sheet layout (D-038) | 5 |
 
 House rules that apply to every slice:
 - **Junior sees it first.** Any slice that shows data about a junior to a manager shows the same data to the junior (D-013).

@@ -1,0 +1,25 @@
+id: TQ02
+note: Clean, with one small adjustment that is explained. The adjustment is Per support minus Per books, so it is negative here and positive in the first firm's layout.
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Accounts receivable, confirmations
+  reference: "2200.2"
+  period_end: 2026-12-31
+  conclusion: Accounts receivable of $96,600 at 12/31/2026 exist. One customer was billed twice for $450; that is below the posting threshold and was passed.
+  objective: Accounts receivable at 12/31/2026 exist (E).
+  work_done: Sent confirmations to all customers and received the replies directly. Followed up on the one reply that differed.
+  population: 4 customers, $96,600
+  sample_size: 4
+  performance_materiality: 90000
+  posting_threshold: 4500
+  lines:
+    - { tick: CF, description: Customer 1042, source: Reply 01/06/2027, per_audit: 41300, per_client: 41300, difference: 0 }
+    - { tick: CF N, description: Customer 1077, source: Reply 01/11/2027, per_audit: 18250, per_client: 18700, difference: -450, follow_up: Invoice 5521 billed twice. Passed. }
+    - { tick: CF, description: Customer 1103, source: Reply 01/07/2027, per_audit: 24600, per_client: 24600, difference: 0 }
+    - { tick: CF, description: Customer 1118, source: Reply 01/06/2027, per_audit: 12000, per_client: 12000, difference: 0 }
+  totals: { tick: F, per_audit: 96150, per_client: 96600, difference: -450 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 96600 }
+  preparer: { initials: WES, date: 2027-01-12 }
+  reviewer: { initials: "", date: "" }
+  partner_review: { initials: "", date: "" }
+findings: []
