@@ -65,6 +65,7 @@ XW14 and XW15 look suspicious and are fine: a part that was openly not tested, a
 
 - **WP-EVID-01, WP-EVID-02 and WP-CONC-04 are not measured.** Nobody knows yet how often the model is right about them: there are no labelled examples. A saved answer shows that the model agreed once about this draft, not more.
 - **XW09, XW10 and XW11 are not offered while WP-CONC-04 is switched off** (`docs/design/playbook.md`). A firm that switches the rule on gets them.
+- **The model was wrong about WP-EVID-02 twice while the answers were recorded** (26 December 2026): it took the workpaper E-2 in XW09 for a client's report, and in XW12 it asked for a test that the sheet names. Both drafts now say more clearly where the figures come from. In real work it will make such mistakes too, so the rule stays unscored.
 - No draft plants a problem for WP-EVID-01.
 - No rule compares a line with its source. In XW12 the wrong figure is found because the lines no longer add up. Had the total been changed as well, only the extract would show it, and nothing could confirm the problem.
 - No rule checks sums in an email, or an engagement code that belongs to another client. Such problems can't be planted, because nothing could confirm them.

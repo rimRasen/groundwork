@@ -7,7 +7,7 @@ clean:
   - [Period end, 31.12.2026]
   - [Workpaper ref, D-1]
   - [Title, "Trade receivables: lead schedule"]
-  - [Objective, "To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing each customer group to the receivables ageing in D-2."]
+  - [Objective, "To confirm that trade receivables at 31 December 2026 are accurately recorded by agreeing each customer group to the totals that we tested in D-2."]
   - [Prepared by, CM, 18.01.2027]
   - [Reviewed by]
   - []
