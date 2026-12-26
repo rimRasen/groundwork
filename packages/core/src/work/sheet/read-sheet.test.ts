@@ -277,7 +277,7 @@ describe("asking", () => {
     ]);
     // What is certain is there, and nothing of what is open.
     expect(answer).toMatchObject({
-      workpaper: { client: { cell: "B1" }, lines: [{ row: 9 }, {}] },
+      so_far: { client: { cell: "B1" }, lines: [{ row: 9 }, {}] },
     });
     expect(JSON.stringify(answer.answer === "ask" && answer.so_far)).not.toMatch(/per_/);
   });
@@ -315,7 +315,7 @@ describe("asking", () => {
     expect(asked(answer)).toMatchObject([{ why: "date_order" }, { why: "difference_sign" }]);
     expect(answer).toMatchObject({
       questions: [{ candidates: [{ cell: "C5" }] }, {}],
-      workpaper: { preparer: { date: { value: "08.01.2027", means: null } } },
+      so_far: { preparer: { date: { value: "08.01.2027", means: null } } },
     });
   });
 });
