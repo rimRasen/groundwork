@@ -15,6 +15,7 @@ Large documents are split: an index plus parts. **Read the index, then only the 
 | API contract | `docs/design/api.md` | `docs/design/api/` |
 | Research | `docs/research/background.md` | `docs/research/background/` |
 | Mail and spreadsheet integrations | `docs/research/integrations.md` | `docs/research/integrations/` |
+| Fitting other firms | `docs/research/adaptable.md` | |
 | User guide | `docs/USER_GUIDE.md` | `docs/user-guide/`, one page per role |
 
 Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the current slice needs them. Keep new documents under about 10 KB; split one that grows past 20 KB.
