@@ -14,8 +14,9 @@ import type { LookFirst } from "./use-look-first";
 export type Work = {
   /** Where these findings are, never what they are about. */
   nameOf: (places: FoundPlace[]) => string;
-  /** The marks that still stand, by their finding. */
-  marked: { id: string }[];
+  /** The marks that still stand, by their finding. Without a cell there is nowhere to go: the
+   * sheet doesn't have what the rule is about. */
+  marked: { id: string; cells?: string[] }[];
   /** Puts the focus on the finding's mark. */
   goTo: (findingId: string) => void;
   /** Only brings it into sight. */
@@ -153,7 +154,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
                   if (id !== unfolded && mark && isBeside()) work.show(mark.id);
                 }}
                 onAct={() => conversations.choose(id)}
-                onGoTo={mark && (() => work.goTo(mark.id))}
+                onGoTo={mark && mark.cells?.length !== 0 ? () => work.goTo(mark.id) : undefined}
               />
             </Fragment>
           );

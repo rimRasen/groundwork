@@ -422,7 +422,8 @@
       "about": "The finding stays, and the conversation goes on where it stopped. The junior reads that an admin looked at it, not who. You can't change this later.",
       "submit": "Yes, the rule applies",
       "done": "Decided: the rule “{{title}}” applies there. The junior can go on."
-    }
+    },
+    "notThere": "What the rule asks for isn't on this sheet, so no cell is marked."
   },
   "missed": {
     "about": "Problems that Groundwork didn't find and a person did. If you accept one, you write a made-up example of it. Such examples show what the checker still has to learn. Nothing here changes a junior's numbers.",
@@ -732,7 +733,19 @@
           "question": "(look at this again, not sure)"
         },
         "several": "({{count}} things)",
-        "unsure": "? Not sure"
+        "unsure": "? Not sure",
+        "notThere": "Not on your sheet: {{part}}",
+        "parts": {
+          "wp-header": "the client, the title or another field that tells what this is about",
+          "wp-header-objective": "the objective",
+          "wp-signoff-preparer": "the initials and date of whoever prepared it",
+          "wp-signoff-reviewer": "the initials and date of whoever reviewed it",
+          "wp-lines": "a column of the table",
+          "wp-lines-tick": "the column of the tick marks",
+          "wp-totals": "a total, or an amount it has to agree with",
+          "wp-legend": "the explanation of the tick marks",
+          "wp-conclusion": "the conclusion"
+        }
       }
     },
     "sentTo": {
@@ -782,7 +795,8 @@
       "stopAsk": "Stop sharing “{{title}}”?",
       "stopAbout": "Your manager can't open it any more, and your note is deleted. Your work itself stays. Your manager may already have read it.",
       "stopped": "No longer shared. Your manager can't open this work any more.",
-      "reports": "Your manager can report a problem in it that Groundwork missed. An admin then reads the report and this whole text, to improve the check. They aren't told who you are, but a signature in the text can show it. You see the report here, word for word, and it changes nothing in your numbers."
+      "reports": "Your manager can report a problem in it that Groundwork missed. An admin then reads the report and this whole text, to improve the check. They aren't told who you are, but a signature in the text can show it. You see the report here, word for word, and it changes nothing in your numbers.",
+      "leftOver": "Cells that Groundwork couldn't place aren't shown to your manager either."
     },
     "mentor": {
       "title": "Mentor",

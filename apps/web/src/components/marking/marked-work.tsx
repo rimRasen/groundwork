@@ -3,9 +3,11 @@
  * places can be chosen, a text is a row of sentences and a sheet a grid of cells. Each is one
  * stop of the Tab key; the arrow keys move inside, and Enter or the space bar chooses.
  */
+import { placeOf } from "@groundwork/core";
 import { type KeyboardEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
+import { rowsAsFound } from "../work/any-rows";
 import { EmailText } from "../work/email-text";
 import { NUMBER } from "../work/marked-text";
 import { type CellExtras, Sheet } from "../work/sheet";
@@ -180,7 +182,8 @@ type SheetProps = {
 
 function MarkedSheet({ content, shown, onPick }: SheetProps) {
   const { t } = useTranslation();
-  const [active, setActive] = useState("A1");
+  const [last, setActive] = useState<string>();
+  const active = stopOf(content, last);
   const extras: CellExtras = (cell) => {
     const here = shown.filter(({ place }) => cellsOf(place).includes(cell));
     const look = lookOf(here);
@@ -225,6 +228,15 @@ function MarkedSheet({ content, shown, onPick }: SheetProps) {
   );
 }
 
+/** The cell that the Tab key stops at: the last one that had the focus, or the first that can be
+ * chosen. In another layout a new version can have its parts elsewhere. */
+function stopOf({ layout, ...content }: SheetProps["content"], last: string | undefined) {
+  if (!layout) return last ?? "A1";
+  const { rows } = rowsAsFound({ ...content, layout });
+  const parts = rows.flatMap(({ cells }) => cells).filter(({ isPart }) => isPart);
+  return (parts.find(({ cell }) => cell === last) ?? parts[0])?.cell;
+}
+
 /** The cell that an arrow key leads to. Long text takes several columns as one cell. */
 function neighbour(cell: HTMLElement, key: string): HTMLElement | undefined {
   const cellsIn = (row: Element | undefined) => [
@@ -242,8 +254,12 @@ function neighbour(cell: HTMLElement, key: string): HTMLElement | undefined {
     (one) => cellsIn(one).length > 0,
   );
   const to = cellsIn(rows[rows.indexOf(row as Element) + (key === "ArrowDown" ? 1 : -1)]);
-  return to[Math.min(at, to.length - 1)];
+  // The same column, or the text from further left that goes on over it.
+  const column = columnOf(cell);
+  return to.findLast((one) => columnOf(one) <= column) ?? to[0];
 }
+
+const columnOf = ({ dataset }: HTMLElement) => placeOf(dataset.cell ?? "A1").column;
 
 /** Puts the focus on a shown place. False when it has no words or cells. */
 export function goToShown(id: string): boolean {

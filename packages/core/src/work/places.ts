@@ -27,6 +27,11 @@ export type SheetPlaces = {
   at: ReadonlyMap<string, InSheet>;
 };
 
+/** Also one that came without its answers and its unused cells, as everybody but the junior gets it. */
+export type PlacedSheet = Omit<WorkpaperContent, "layout"> & {
+  layout?: Pick<SheetLayout, "columns" | "parts" | "own"> | undefined;
+};
+
 type Placed = { label?: string; word: string; cells: (string | null)[] };
 type Places = Pick<SheetLayout, "columns" | "own"> & { parts: Partial<Record<SheetPart, Placed>> };
 
@@ -42,7 +47,7 @@ export const OUR_COLUMNS: SheetLayout["columns"] = Object.fromEntries(
 const OUR_FIELDS = ["client", "period_end", "reference", "title", "objective"] as const;
 
 /** Our template, with the rows of this sheet. */
-function ourPlaces(content: WorkpaperContent): Places {
+function ourPlaces(content: PlacedSheet): Places {
   const { totals, trial_balance: balance, unreconciled, legend, conclusion } = content;
   const fields = OUR_FIELDS.map((name, i) => [name, [`B${i + 1}`]] as const);
   const signoffs = SHEET_SIGNOFFS.map((name, i) => [name, [`B${i + 6}`, `C${i + 6}`]] as const);
@@ -81,7 +86,7 @@ const LOCATION_OF: Partial<Record<string, Location>> = {
 const AMOUNTS = ["per_client", "per_audit", "difference"] as const;
 const text = (value: string | number | null | undefined) => String(value ?? "");
 
-export function placesOf(content: WorkpaperContent): SheetPlaces {
+export function placesOf(content: PlacedSheet): SheetPlaces {
   const { header, signoff, lines, totals, trial_balance, unreconciled, legend, conclusion } =
     content;
   const isOurs = !content.layout;
