@@ -25,11 +25,15 @@ import {
   valuesBelow,
 } from "./sheet-answers";
 
+/** Where a name begins a line. */
+export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Not one that only this firm has. */
+export const isOurs = (name: string): name is SheetName => Object.hasOwn(en.sheet.names, name);
+
 /** What people call a part or column: our words, or the firm's for a part of its own. */
 export const partName = (t: TFunction, name: string, word = name) =>
-  Object.hasOwn(en.sheet.names, name)
-    ? t(`sheet.names.${name as SheetName}`)
-    : t("sheet.own", { word });
+  isOurs(name) ? t(`sheet.names.${name}`) : t("sheet.own", { word });
 
 type Props = {
   unclear: Unclear;

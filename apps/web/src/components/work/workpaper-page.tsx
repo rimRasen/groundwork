@@ -14,6 +14,7 @@ import { FollowLine } from "./follow-line";
 import { ItemFrame } from "./item-frame";
 import { isCompared, isNewer, type MarkedCells, markedCells, marksOn } from "./marked-cells";
 import { Sheet } from "./sheet";
+import { SheetReading } from "./sheet-reading";
 import { NewVersion } from "./upload-workpaper";
 import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
@@ -222,6 +223,7 @@ export function WorkpaperPage({
           {t(isOn ? "work.follow.readOnly" : "work.sheet.readOnly")}
         </p>
       )}
+      <SheetReading item={item} content={content} isFirst={check.isFirst} />
       <div ref={sheet} className="min-w-0">
         {check.isFirst && look.isMarking ? (
           <QuickMarking {...look} />

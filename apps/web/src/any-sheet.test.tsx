@@ -188,6 +188,68 @@ describe("a sheet in the firm's own layout", () => {
   });
 });
 
+describe("how a sheet was read", () => {
+  const reading = async () =>
+    within(await screen.findByRole("region", { name: "How Groundwork read your sheet" }));
+  const LACKS = {
+    missing: [
+      { name: "objective", word: "Purpose", required: false },
+      { name: "conclusion", word: "Result", required: true },
+    ],
+    notApplying: [{ id: "TW-PURP-01", title: "The purpose names the account" }],
+  };
+
+  it("is said before the first check, with the firm's headers beside our names", async () => {
+    answers["GET /work-items/paper"] = () => paper(LACKS);
+    open("junior", "/work/paper");
+    const shown = await reading();
+    expect(shown.getByText(/^Look at the two amounts first/)).toBeVisible();
+    const rows = shown.getAllByRole("row").map((row) => row.textContent);
+    expect(rows).toContain("E: Per booksThe client's amount92,500");
+    expect(rows).toContain("D: Per supportThe amount from your own work92,000");
+    expect(rows).toContain(
+      "G: Follow-up“Follow-up”, your firm's own: no rule is about itCounted again.",
+    );
+    expect(
+      shown.getByText(/The amount from your own work minus the client's amount/),
+    ).toBeVisible();
+    expect(shown.getByText("12/31/2026 (read as 31 December 2026)")).toBeVisible();
+    // What is missing, and what follows from it.
+    expect(
+      shown.getByText(/^The conclusion \(your firm writes “Result”\): .*check will tell/),
+    ).toBeVisible();
+    expect(shown.getByText(/^The objective .*doesn't have to be there/)).toBeVisible();
+    expect(shown.getByText("A1: Tessmer Quayle PLLC · Testwork")).toBeVisible();
+    expect(shown.getByText("The purpose names the account")).toBeVisible();
+  });
+
+  it("never shows a name that only the code has", async () => {
+    answers["GET /work-items/paper"] = () => paper(LACKS);
+    open("junior", "/work/paper");
+    await reading();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/per_client|per_audit|sample_size|follow_up|period_end|TW-PURP/);
+  });
+
+  it("is folded once the sheet was checked", async () => {
+    answers["GET /work-items/paper"] = () => paper({ ...LACKS, state: "checked" });
+    answers["GET /work-items/paper/check"] = () => checkOf([]);
+    open("junior", "/work/paper");
+    const shown = await reading();
+    await waitFor(() => expect(shown.getByText(/^Look at the two amounts/)).not.toBeVisible());
+    await userEvent.click(shown.getByText("How Groundwork read your sheet"));
+    expect(shown.getByText(/^Look at the two amounts/)).toBeVisible();
+  });
+
+  it("is one line for our template", async () => {
+    const { layout: _, ...content } = SHEET;
+    answers["GET /work-items/paper"] = () => ({ ...paper({ content }), sheet: undefined });
+    open("junior", "/work/paper");
+    expect(await screen.findByText(/^Your sheet is in the workpaper template/)).toBeVisible();
+    expect(screen.queryByRole("region", { name: /How Groundwork read/ })).toBeNull();
+  });
+});
+
 const asks = (about: string, word: string) => ({
   ...{ about, wants: "column", from: "candidates", can_be_absent: true, word, isSignOff: false },
 });

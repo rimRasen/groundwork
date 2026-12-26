@@ -1786,6 +1786,37 @@
       "address": "Write the name of the cell: the letter of its column and the number of its row, such as {{example}}.",
       "twice": "You chose this column for something else already. Each column can be only one of them.",
       "refused": "This answer doesn't fit your sheet. Look at the cells again, or go back."
+    },
+    "read": {
+      "title": "How Groundwork read your sheet",
+      "template": "Your sheet is in the workpaper template, so Groundwork knows where everything is.",
+      "about": "Look at this before you check: what was read wrongly is checked wrongly.",
+      "columns": "The columns of your table",
+      "amounts": "Look at the two amounts first. If they are mixed up, everything about the difference is wrong.",
+      "header": "Header on your sheet",
+      "means": "Groundwork reads it as",
+      "first": "In the first line",
+      "own": "“{{word}}”, your firm's own: no rule is about it",
+      "difference": "The difference is read as:",
+      "dayFirst": "Dates are read with the day first.",
+      "monthFirst": "Dates are read with the month first.",
+      "parts": "Everything else",
+      "at": "{{part}} ({{cells}})",
+      "blank": "Nothing filled in",
+      "day": "(read as {{day}})",
+      "missing": "Not found on your sheet",
+      "word": "(your firm writes “{{word}}”)",
+      "required": "your firm says it has to be there, so the check will tell you.",
+      "optional": "it doesn't have to be there.",
+      "unused": "Not used",
+      "unusedAbout": "Groundwork couldn't tell what these cells are, so it doesn't check them. Only you see this list.",
+      "more_one": "and {{count}} more cell",
+      "more_other": "and {{count}} more cells",
+      "rules": "Not checked on this sheet",
+      "rulesAbout": "These rules of your firm are about something that your sheet doesn't have.",
+      "wrong": "Is something read wrongly?",
+      "wrongWord": "Compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version. If your firm uses a word that Groundwork doesn't know, tell an admin.",
+      "wrongAnswer": "If you gave a wrong answer, upload the file again and choose there to be asked everything again. Otherwise compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version."
     }
   }
 }
