@@ -46,7 +46,7 @@ The numbers are the tests' names: `apps/api/test/second-firm-misfits.test.ts`, a
 
 Also seen, without a test: the app says "junior" where this firm says "associate", and a firm can only be created by a script (M14.1).
 
-**Recommended to add to M17.2:** 8, 9 and 10. They are small, and without them the same work can't give the same findings under this firm's rules.
+M17.2 builds the reader alone; what the table assigns to M17.2 beyond reading, and 8, 9 and 10, is in M17.5.
 
 ## Proposal for M17.2: one reader
 
