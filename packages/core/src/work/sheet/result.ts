@@ -8,10 +8,10 @@ export function answerOf(desk: Desk, found: SheetParts, missing: string[]): Shee
   const open = new Set(questions.flatMap(({ about, options }) => (options ? [] : about)));
   const workpaper = withoutOpen(found, open);
   const not_found = missing.filter((name) => !open.has(name));
-  const reading = { workpaper, not_found, unused: unusedCells(desk, workpaper) };
+  const rest = { not_found, unused: unusedCells(desk, workpaper) };
   return questions.length === 0
-    ? { answer: "read", ...reading }
-    : { answer: "ask", questions, ...reading };
+    ? { answer: "read", workpaper, ...rest }
+    : { answer: "ask", questions, so_far: workpaper, ...rest };
 }
 
 /** Leaves out all that a question is about, so that nobody can take it for read. */

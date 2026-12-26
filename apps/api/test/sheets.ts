@@ -78,9 +78,10 @@ export const secondWords: SheetWords = SheetWordsSchema.parse({
   dates: second.dates,
 });
 
+/** Also the unfinished parts beside questions, which only a test may look at like this. */
 export function readingOf(answer: SheetAnswer) {
   if (answer.answer === "refused") throw new Error(`refused: ${answer.why}`);
-  return answer;
+  return { ...answer, workpaper: answer.answer === "read" ? answer.workpaper : answer.so_far };
 }
 
 /** The parts in the structure of today's parser. Null where that needs a part that isn't there. */

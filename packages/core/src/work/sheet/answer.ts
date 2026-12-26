@@ -65,14 +65,16 @@ export type Question = {
 
 export type Refusal = "no_table" | "no_amounts" | "no_lines";
 
-type Reading = {
-  /** With questions, only what they don't touch. */
-  workpaper: SheetParts;
+type Rest = {
   not_found: string[];
   /** Every filled cell that is in no part, also those a question names. */
   unused: { cell: string; value: string | number | null }[];
 };
 export type SheetAnswer =
-  | ({ answer: "read" } & Reading)
-  | ({ answer: "ask"; questions: Question[] } & Reading)
+  | ({ answer: "read"; workpaper: SheetParts } & Rest)
+  /**
+   * `so_far` is not a reading: where headers were mixed up, a part that no question names can hold
+   * another part's value. So it has another name, and is only for showing beside the questions.
+   */
+  | ({ answer: "ask"; questions: Question[]; so_far: SheetParts } & Rest)
   | { answer: "refused"; why: Refusal };

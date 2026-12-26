@@ -279,7 +279,7 @@ describe("asking", () => {
     expect(answer).toMatchObject({
       workpaper: { client: { cell: "B1" }, lines: [{ row: 9 }, {}] },
     });
-    expect(JSON.stringify(answer.answer === "ask" && answer.workpaper)).not.toMatch(/per_/);
+    expect(JSON.stringify(answer.answer === "ask" && answer.so_far)).not.toMatch(/per_/);
   });
 
   it("about values beside a blank column, as under a header of two merged cells", () => {
