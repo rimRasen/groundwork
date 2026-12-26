@@ -8,6 +8,7 @@ export type {
   SignOff,
 } from "./answer.js";
 export { type Asked, isSignOff, type SheetChoice, SheetChoiceSchema } from "./choices.js";
+export { readingsOf } from "./dates.js";
 export { cellName, columnName, placeOf, type SheetCell } from "./grid.js";
 export {
   type OpenQuestion,

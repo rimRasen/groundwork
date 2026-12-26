@@ -24,6 +24,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { errorText } from "@/error-text";
+import { cn } from "@/lib/utils";
 
 type Props = {
   trigger: ReactElement;
@@ -31,6 +32,8 @@ type Props = {
   description: string;
   submit: string;
   destructive?: boolean;
+  /** Room for a table. */
+  wide?: boolean;
   /** False keeps the send button off. */
   ready?: boolean;
   onOpen?: () => void;
@@ -86,7 +89,7 @@ export function FormDialog(props: Props) {
     <Dialog open={open} onOpenChange={change}>
       <DialogTrigger asChild>{props.trigger}</DialogTrigger>
       <DialogContent
-        className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+        className={cn("max-h-[calc(100dvh-2rem)] overflow-y-auto", props.wide && "sm:max-w-3xl")}
         onCloseAutoFocus={(event) => {
           if (message.current === undefined) return;
           event.preventDefault();

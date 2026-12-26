@@ -1,9 +1,11 @@
 /** Workpapers in any layout, on every page that shows one, in jsdom against a pretend API (M17.6). */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { answer } from "./api";
+import { createFollowing, followedFiles } from "./components/work/follow-file";
 import { otherSheet } from "./components/work/other-sheet";
 import type { CheckView, Finding } from "./components/work/use-check";
 import { forOthers } from "./components/work/work-items";
@@ -186,6 +188,217 @@ describe("a sheet in the firm's own layout", () => {
   });
 });
 
+const asks = (about: string, word: string) => ({
+  ...{ about, wants: "column", from: "candidates", can_be_absent: true, word, isSignOff: false },
+});
+const AROUND = Object.entries({
+  ...{ B11: "Item", D11: "Amount", E11: "Amount", B12: "Tents", D12: 92000, E12: 92500 },
+}).map(([cell, value]) => ({ cell, value }));
+const AMOUNTS = {
+  questions: [
+    {
+      ...{ about: ["per_client", "per_audit"], why: "unknown_column" },
+      candidates: [
+        { cell: "D11", value: "Amount" },
+        { cell: "E11", value: "Amount" },
+      ],
+      asks: [asks("per_client", "Per books"), asks("per_audit", "Per support")],
+    },
+  ],
+  around: AROUND,
+};
+const DATES = {
+  questions: [
+    {
+      ...{ about: ["period_end"], why: "date_order", options: ["month/day/year"] },
+      candidates: [{ cell: "G2", value: "03/04/2027" }],
+      asks: [{ about: "dates", wants: "setting", from: "none", can_be_absent: false }],
+    },
+  ],
+  around: [{ cell: "G2", value: "03/04/2027" }],
+};
+const refuse = (status: number, error: object) => Response.json({ error }, { status });
+const unclear = (asked: object) => refuse(422, { code: "sheet_unclear", ...asked });
+
+describe("questions about a sheet", () => {
+  const POST = "POST /work-items/workpaper";
+  const user = userEvent.setup();
+  const dialog = async () => within(await screen.findByRole("dialog"));
+  const upload = async () => {
+    answers["GET /engagements"] = () => ({
+      engagements: [{ code: "BRO-2026-AUD", client: "BRO", clientName: "Brindlecove" }],
+    });
+    answers["GET /work-items"] = () => ({ items: [] });
+    open("junior", "/work");
+    await user.click(await screen.findByRole("button", { name: "Upload a workpaper" }));
+    const form = await dialog();
+    await user.upload(form.getByLabelText(/^File/), new File(["x"], "inventory.xlsx"));
+    await user.click(form.getByRole("button", { name: "Upload" }));
+    return form;
+  };
+  /** The first request asks about the amounts, the next one about dates, then it is stored. */
+  const inTurn = (...turns: (() => unknown)[]) => {
+    answers[POST] = () => turns.shift()?.();
+  };
+  const goOn = (form: Awaited<ReturnType<typeof dialog>>) =>
+    user.click(form.getByRole("button", { name: "Go on" }));
+  const group = (form: Awaited<ReturnType<typeof dialog>>, name: string) =>
+    within(form.getByRole("group", { name }));
+
+  it("come one at a time, with the cells, what is below them and the sheet around", async () => {
+    inTurn(
+      () => unclear(AMOUNTS),
+      () => unclear(DATES),
+      () => ({ id: "paper", revision: 1 }),
+    );
+    const form = await upload();
+    const heading = await form.findByRole("heading", { name: /Which column is which\?/ });
+    expect(heading).toHaveFocus();
+    // The file field has the file still, out of the way.
+    expect(form.getByText("Your file: inventory.xlsx")).toBeVisible();
+    const piece = form.getByRole("table", { name: "This part of your sheet" });
+    expect(at(piece, "E12")).toHaveTextContent("92,500");
+    const client = group(form, "Which column has the client's amount?");
+    expect(client.getByText(/“Per books”/)).toBeVisible();
+    expect(client.getByRole("radio", { name: "E11: Amount" })).toHaveAccessibleDescription(
+      "Below it: 92,500",
+    );
+    await user.click(client.getByRole("radio", { name: "E11: Amount" }));
+    const audit = group(form, "Which column has the amount from your own work?");
+    await user.click(audit.getByRole("radio", { name: "D11: Amount" }));
+    await goOn(form);
+
+    await form.findByRole("heading", { name: /How are dates written/ });
+    expect(form.queryByRole("group", { name: /client's amount/ })).toBeNull();
+    await user.click(form.getByRole("radio", { name: /^The month first: .* 4 March 2027/ }));
+    await goOn(form);
+    expect(await table()).toBeVisible();
+
+    const bodies = sent.map(({ body }) => body as Record<string, string>);
+    expect(bodies.map(({ anyLayout }) => anyLayout)).toEqual(["true", "true", "true"]);
+    const columns = [
+      { about: "per_client", wants: "column", cells: ["E11"] },
+      { about: "per_audit", wants: "column", cells: ["D11"] },
+    ];
+    const date = { about: "dates", wants: "setting", option: "month/day/year" };
+    expect(bodies.map((body) => JSON.parse(body.answers ?? "null"))).toEqual([
+      ...[null, columns, [...columns, date]],
+    ]);
+  });
+
+  it("can be gone back to, and a wrong answer is said where it was given", async () => {
+    inTurn(
+      () => unclear(AMOUNTS),
+      () => unclear(DATES),
+      () => refuse(422, { code: "invalid_input", fields: ["answers"] }),
+    );
+    const form = await upload();
+    await form.findByRole("heading", { name: /Which column is which/ });
+    const pick = async (name: string, cell: string) =>
+      user.click(group(form, name).getByRole("radio", { name: `${cell}: Amount` }));
+    await pick("Which column has the client's amount?", "E11");
+    await pick("Which column has the amount from your own work?", "E11");
+    await goOn(form);
+    expect(await form.findByText(/You chose this column for something else/)).toBeVisible();
+    expect(sent).toHaveLength(1);
+    await pick("Which column has the amount from your own work?", "D11");
+    await goOn(form);
+    await form.findByRole("heading", { name: /How are dates written/ });
+    await user.click(form.getByRole("button", { name: "Back" }));
+    await form.findByRole("heading", { name: /Which column is which/ });
+    await pick("Which column has the client's amount?", "D11");
+    await pick("Which column has the amount from your own work?", "E11");
+    await goOn(form);
+    expect(await form.findByRole("alert")).toHaveTextContent(/doesn't fit your sheet/);
+    expect(JSON.parse((sent[2] as { body: { answers: string } }).body.answers)).toHaveLength(2);
+  });
+
+  it("that only the spreadsheet can answer say so, and lead back to the file", async () => {
+    inTurn(() =>
+      unclear({
+        questions: [
+          {
+            ...{ about: ["per_audit"], why: "not_a_number" },
+            candidates: [{ cell: "D12", value: "see note" }],
+            asks: [{ about: "per_audit", wants: "correction", from: "none" }],
+          },
+        ],
+        around: AROUND,
+      }),
+    );
+    const form = await upload();
+    expect(await form.findByText(/Write numbers in these cells/)).toBeVisible();
+    expect(form.getByRole("button", { name: "Go on" })).toBeDisabled();
+    await user.click(form.getByRole("button", { name: "Choose another file" }));
+    expect(form.getByLabelText(/^File/)).toBeVisible();
+    expect(form.getByRole("button", { name: "Upload" })).toBeDisabled();
+  });
+
+  it("aren't asked about a sheet that can't be read: it says why", async () => {
+    inTurn(() => refuse(422, { code: "sheet_unreadable", why: "no_amounts" }));
+    const form = await upload();
+    expect(await form.findByRole("alert")).toHaveTextContent(/no column with amounts/);
+    expect(form.getByLabelText(/^File/)).toHaveFocus();
+  });
+
+  it("can be asked again, once there were any", async () => {
+    const dates = { about: "dates", wants: "setting", option: "month/day/year" } as const;
+    const layout = { ...SHEET.layout, answers: [{ choice: dates, said: [] }] };
+    answers["GET /work-items/paper"] = () => paper({ sheet: { ...SHEET, layout } });
+    answers["PUT /work-items/paper/workpaper"] = () => ({ revision: 1, updatedAt: NOW });
+    open("junior", "/work/paper");
+    await user.click(await screen.findByRole("button", { name: "Upload a new version" }));
+    const form = await dialog();
+    await user.upload(form.getByLabelText(/^File/), new File(["x"], "inventory.xlsx"));
+    await user.click(form.getByLabelText(/^Ask me everything again/));
+    await user.click(form.getByRole("button", { name: "Upload" }));
+    await screen.findByText("This is the new version.");
+    expect(sent[0]?.body).toMatchObject({ askAgain: "true", anyLayout: "true" });
+  });
+
+  it("about a followed file leave the version before, until they are answered", async () => {
+    const SAVED = "2026-12-08T11:00:00.000Z";
+    const bytes = new Uint8Array([1, 2, 3]);
+    const handle = {
+      name: "inventory.xlsx",
+      getFile: async () => new File([xlsx("two")], "inventory.xlsx", { lastModified: 2 }),
+    };
+    const turns = [() => unclear(AMOUNTS), () => ({ revision: 1, updatedAt: SAVED })];
+    followedFiles.set(
+      followedFiles.key("me", "paper"),
+      createFollowing({
+        ...{ handle, bytes, updatedAt: NOW, taken: new File([bytes], "a", { lastModified: 1 }) },
+        send: async (_, { answers }) => {
+          sent.push({ request: "save", body: answers });
+          return answer(Promise.resolve(turnOf(turns)));
+        },
+      }),
+    );
+    open("junior", "/work/paper");
+    await user.click(await screen.findByRole("button", { name: "Answer the question" }));
+    expect(screen.getByText(/has a question about your last save/)).toBeInTheDocument();
+    const form = await dialog();
+    for (const [name, cell] of [
+      ["Which column has the client's amount?", "E11"],
+      ["Which column has the amount from your own work?", "D11"],
+    ] as const) {
+      await user.click(group(form, name).getByRole("radio", { name: `${cell}: Amount` }));
+    }
+    answers["GET /work-items/paper"] = () => paper({ updatedAt: SAVED });
+    await goOn(form);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByText(/has a question about your last save/)).toBeNull();
+    expect(document.activeElement).toHaveAttribute("data-follow");
+    expect(sent.map(({ body }) => (body as unknown[] | undefined)?.length)).toEqual([undefined, 2]);
+    followedFiles.forgetAll();
+  });
+});
+
+const xlsx = (text: string) => `PK\x03\x04${text}PK\x05\x06${"\0".repeat(18)}`;
+const turnOf = (turns: (() => unknown)[]) => {
+  const body = turns.shift()?.();
+  return body instanceof Response ? body : Response.json(body);
+};
 const RULE = {
   ...{ id: "WP-REF-01", title: "Sources", statement: "Every line has a source.", skill: "wp.ref" },
   ...{ severity: "major", source: { document: "WPS", section: "2" }, applies_to: "workpaper" },

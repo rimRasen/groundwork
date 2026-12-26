@@ -195,7 +195,13 @@ export function WorkpaperPage({
         },
         onDeleted: look.clear,
       }}
-      actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
+      actions={
+        <NewVersion
+          wasAsked={(content.layout?.answers?.length ?? 0) > 0}
+          id={item.id}
+          onDone={() => void onDone()}
+        />
+      }
       below={
         <MissedProblems
           workItemId={item.id}

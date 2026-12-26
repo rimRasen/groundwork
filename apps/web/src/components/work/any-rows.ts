@@ -49,11 +49,29 @@ export function rowsAsFound(sheet: OtherSheet): { columns: string[]; rows: Drawn
     cells.set(cell, { value, isLong, isPart: false, isLeftOver: true });
   }
 
+  return drawn(cells, (row) =>
+    row === layout.header_row ? "heading" : row === totals.row ? "total" : undefined,
+  );
+}
+
+/** Some cells of a file that wasn't read yet, for a question about it. */
+export function rowsOfCells(cells: { cell: string; value: CellValue }[]) {
+  const known = cells.map(({ cell, value }) => {
+    const isLong = String(value ?? "").length > LONG_TEXT;
+    return [cell, { value, isLong, isPart: true, isLeftOver: false }] as const;
+  });
+  return drawn(new Map(known), () => undefined);
+}
+
+function drawn(
+  cells: Map<string, Omit<DrawnCell, "cell" | "span"> & { isLong: boolean }>,
+  lookOf: (row: number) => DrawnRow["look"],
+): { columns: string[]; rows: DrawnRow[] } {
   const places = [...cells.keys()].map(placeOf);
   const width = Math.max(...places.map(({ column }) => column));
   const numbers = [...new Set(places.map(({ row }) => row))].sort((a, b) => a - b);
   const rows = numbers.map((row): DrawnRow => {
-    const drawn: DrawnCell[] = [];
+    const inRow: DrawnCell[] = [];
     for (let column = 1; column <= width; column++) {
       const cell = `${columnName(column)}${row}`;
       const { isLong, ...found } = cells.get(cell) ?? {
@@ -64,10 +82,10 @@ export function rowsAsFound(sheet: OtherSheet): { columns: string[]; rows: Drawn
         span++;
         column++;
       }
-      drawn.push({ cell, span, ...found });
+      inRow.push({ cell, span, ...found });
     }
-    const look = row === layout.header_row ? "heading" : row === totals.row ? "total" : undefined;
-    return { row, cells: drawn, ...(look && { look }) };
+    const look = lookOf(row);
+    return { row, cells: inRow, ...(look && { look }) };
   });
   return { columns: Array.from({ length: width }, (_, i) => columnName(i + 1)), rows };
 }

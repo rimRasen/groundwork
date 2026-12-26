@@ -12,6 +12,7 @@
  *
  * The handle is only in this tab's memory. It is never stored, and only ever read from.
  */
+import type { SheetChoice } from "@groundwork/core";
 import { ApiError } from "@/api";
 import { MAX_BYTES } from "./file-limits";
 
@@ -25,7 +26,9 @@ export type Trouble =
   /** A newer save is there and waits. With `marks` the junior decides. */
   | { kind: "waits" | "marks" }
   | { kind: "missing" | "unreadable" }
-  | { kind: "refused" | "other"; error: ApiError };
+  | { kind: "refused" | "other"; error: ApiError }
+  /** The save isn't clear, and the junior has to say something (M17.6). `answers` were given. */
+  | { kind: "asks"; error: ApiError; answers: SheetChoice[] };
 
 export type Ended =
   | "stopped"
@@ -67,7 +70,7 @@ type Options = {
   updatedAt?: string | undefined;
   send: (
     file: File,
-    options: { updatedAt: string; evenIfOtherReference: boolean },
+    options: { updatedAt: string; evenIfOtherReference: boolean; answers?: SheetChoice[] },
   ) => Promise<{ updatedAt: string }>;
 };
 type Look = {
@@ -75,6 +78,8 @@ type Look = {
   mayInterrupt?: boolean;
   /** The junior answered the question the page asked. */
   isAgreed?: boolean;
+  /** All answers to the questions about this save. */
+  answers?: SheetChoice[];
 };
 
 export type Following = ReturnType<typeof createFollowing>;
@@ -90,6 +95,8 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
   };
   /** What Groundwork didn't take. */
   let refused: Uint8Array | undefined;
+  /** What the junior said about that one. */
+  let said: SheetChoice[] = [];
   let trouble: Trouble | undefined;
   let ended: Ended | undefined;
   /** Looks in a row that found no whole file. */
@@ -137,7 +144,7 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
     return running;
   }
 
-  async function attempt({ mayInterrupt = false, isAgreed = false }: Look) {
+  async function attempt({ mayInterrupt = false, isAgreed = false, answers }: Look) {
     if (ended || !page || !version) return;
     let file: File;
     try {
@@ -156,7 +163,8 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
       misses = 0;
       say(about);
     };
-    if (isKnown && !isAgreed) return dealtWith(known.trouble);
+    const isTold = isAgreed || answers !== undefined;
+    if (isKnown && !isTold) return dealtWith(known.trouble);
     if (size > MAX_BYTES) {
       return dealtWith({ kind: "refused", error: new ApiError("file_too_large") });
     }
@@ -169,7 +177,9 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
     }
     if (isSame(content, stored)) return dealtWith();
     const wasRefused = refused !== undefined && isSame(content, refused);
-    if (wasRefused && !isAgreed) return dealtWith(known.trouble);
+    if (wasRefused && !isTold) return dealtWith(known.trouble);
+    // They name cells of the save they were asked about, so they say nothing about a newer one.
+    said = wasRefused ? (answers ?? said) : [];
     // Afterwards the API says what is wrong with it, as for any upload.
     if (!isWhole(content) && misses < QUIET_LOOKS) {
       misses++;
@@ -182,9 +192,14 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
     // Stopped while the file was read.
     if (ended) return;
     try {
-      const evenIfOtherReference = isAgreed && wasRefused;
+      const evenIfOtherReference = isAgreed && wasRefused && known.trouble?.kind === "other";
       const copy = new File([content], file.name, { type: file.type });
-      ({ updatedAt: version } = await send(copy, { updatedAt: version, evenIfOtherReference }));
+      const how = {
+        updatedAt: version,
+        evenIfOtherReference,
+        ...(said.length > 0 && { answers: said }),
+      };
+      ({ updatedAt: version } = await send(copy, how));
     } catch (cause) {
       const error = cause instanceof ApiError ? cause : new ApiError("internal_error");
       const why = ENDS[error.code];
@@ -197,10 +212,12 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
       // Nobody answered, so the next look sends it again.
       if (error.code === "unreachable") return say({ kind: "refused", error });
       refused = content;
+      if (error.unclear) return dealtWith({ kind: "asks", error, answers: said });
       return dealtWith({ kind: error.code === "other_reference" ? "other" : "refused", error });
     }
     stored = content;
     refused = undefined;
+    said = [];
     takenAt = new Date().toISOString();
     dealtWith();
     tell();
@@ -240,6 +257,22 @@ export function createFollowing({ handle, taken, bytes, updatedAt, send }: Optio
     end,
     /** The junior wants the save that the page asked about. */
     takeAnyway: () => look({ isAgreed: true }),
+    /**
+     * The junior's answers to the questions about the last save, all of them each time. Throws
+     * the next question, or that an answer doesn't fit. Whatever else comes of it, the line says.
+     */
+    async answer(answers: SheetChoice[]): Promise<void> {
+      const before = trouble;
+      await look({ mayInterrupt: true, answers });
+      if (trouble?.kind === "asks" && trouble !== before) throw trouble.error;
+      if (trouble?.kind === "refused" && trouble.error.fields.includes("answers")) {
+        const { error } = trouble;
+        // The question stays open.
+        known = { ...known, trouble: before };
+        say(before);
+        throw error;
+      }
+    },
     /**
      * Before a check or a submit, which are about the newest save. A check takes it first. A
      * submit is final, so nothing is submitted that the junior hasn't seen here. Answers the

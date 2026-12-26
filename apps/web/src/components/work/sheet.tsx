@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/table";
 import { amount } from "@/dates";
 import { cn } from "@/lib/utils";
-import { rowsAsFound } from "./any-rows";
+import { rowsAsFound, rowsOfCells } from "./any-rows";
 import type { MarkedCells } from "./marked-cells";
 import { NUMBER, numbersOf } from "./marked-text";
 import type { WorkpaperContent } from "./work-items";
@@ -63,34 +63,72 @@ export function Sheet({ content, marks = [], onChoose, extras, role, label }: Pr
   }
   const { layout } = content;
   const found = layout && rowsAsFound({ ...content, layout });
-  const columns = found?.columns ?? COLUMNS;
   return (
     <Marks value={{ at, onChoose, extras }}>
-      <Table
-        aria-label={label ?? t("work.sheet.label")}
-        className="min-w-[44rem] border"
-        {...(columns.length > COLUMNS.length && {
-          style: { minWidth: `${columns.length * COLUMN_REM}rem` },
-        })}
-        {...(role && { role })}
+      <Frame
+        columns={found?.columns ?? COLUMNS}
+        label={label ?? t("work.sheet.label")}
+        minWidth="min-w-[44rem]"
+        role={role}
       >
-        <TableHeader>
-          <TableRow>
-            <TableHead className={ROW_NUMBER}>
-              <span className="sr-only">{t("work.sheet.row")}</span>
-            </TableHead>
-            {columns.map((column) => (
-              <TableHead key={column} className="border-l bg-muted">
-                {column}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {found ? <AsFound rows={found.rows} /> : <InTemplate content={content} />}
-        </TableBody>
-      </Table>
+        {found ? <AsFound rows={found.rows} /> : <InTemplate content={content} />}
+      </Frame>
     </Marks>
+  );
+}
+
+type CellsProps = {
+  /** The filled cells of a file that wasn't read yet, or some of them. */
+  cells: Parameters<typeof rowsOfCells>[0];
+  extras: CellExtras;
+  label: string;
+};
+
+/** A piece of a sheet around a question about it (M17.6). */
+export function SheetPiece({ cells, extras, label }: CellsProps) {
+  const { columns, rows } = rowsOfCells(cells);
+  return (
+    <Marks value={{ at: new Map(), extras }}>
+      <Frame columns={columns} label={label}>
+        <AsFound rows={rows} />
+      </Frame>
+    </Marks>
+  );
+}
+
+type FrameProps = {
+  columns: readonly string[];
+  label: string;
+  minWidth?: string;
+  role?: "grid" | undefined;
+  children: ReactNode;
+};
+
+function Frame({ columns, label, minWidth, role, children }: FrameProps) {
+  const { t } = useTranslation();
+  return (
+    <Table
+      aria-label={label}
+      className={cn("border", minWidth)}
+      {...(columns.length > COLUMNS.length && {
+        style: { minWidth: `${columns.length * COLUMN_REM}rem` },
+      })}
+      {...(role && { role })}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead className={ROW_NUMBER}>
+            <span className="sr-only">{t("work.sheet.row")}</span>
+          </TableHead>
+          {columns.map((column) => (
+            <TableHead key={column} className="border-l bg-muted">
+              {column}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>{children}</TableBody>
+    </Table>
   );
 }
 

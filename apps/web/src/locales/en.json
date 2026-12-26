@@ -523,7 +523,7 @@
       "quoteWrong": "These words aren't in the text or the subject.",
       "attachments": "Attachments",
       "signed": "The audit report is already signed in this example",
-      "sheet": "Fill in the firm's workpaper template with made-up figures, and choose the file here.",
+      "sheet": "Make a workpaper with made-up figures, in your firm's own layout or in the template, and choose the file here.",
       "cells": "Which cells break the rule? Leave this empty if something is missing",
       "references": "Workpapers that exist in this example, such as A-1, C-2",
       "initials": "Initials of the made-up staff, such as TR, MS",
@@ -608,14 +608,15 @@
       "submit": "Start writing"
     },
     "newWorkpaper": {
-      "about": "Groundwork reads the sheet named WP in the firm's workpaper template. The file itself isn't kept.",
+      "about": "Your sheet can have any layout: Groundwork looks for its parts by the words your firm uses. If something isn't clear, it asks you. The file itself isn't kept.",
       "submit": "Upload"
     },
     "newVersion": {
       "open": "Upload a new version",
-      "about": "The new file replaces what you see here.",
+      "about": "The new file replaces what you see here. If something in it isn't clear, Groundwork asks you first.",
       "done": "This is the new version.",
-      "anyway": "Replace it anyway"
+      "anyway": "Replace it anyway",
+      "askAgain": "Ask me everything again. My earlier answers about this sheet were wrong."
     },
     "follow": {
       "offer": "Follow this file: take each version I save",
@@ -631,7 +632,8 @@
         "unreadable": "The file can't be read at the moment. Another program may be using it. The version you see here stays, and Groundwork keeps trying.",
         "unreachable": "Groundwork isn't answering, so your last save isn't here yet. The page keeps trying.",
         "refused": "Your last save wasn't taken: {{reason}} The version you see here stays. Save the file again when it is fixed.",
-        "other": "The file now says {{uploaded}}, but this work is {{now}}, so nothing was replaced. Is it another workpaper? Then stop following, and upload it under “My work”."
+        "other": "The file now says {{uploaded}}, but this work is {{now}}, so nothing was replaced. Is it another workpaper? Then stop following, and upload it under “My work”.",
+        "asks": "Groundwork has a question about your last save, so it isn't here yet. You still see the version from before ({{when}})."
       },
       "reasons": {
         "file_too_large": "The file is larger than 2 MB.",
@@ -642,12 +644,15 @@
         "locked": "Groundwork doesn't follow {{name}} any more, because this work can't be changed now.",
         "elsewhere": "This work was changed somewhere else, for example in another tab. So Groundwork doesn't follow {{name}} any more, and has replaced nothing. If your file is the right one, upload it again.",
         "notAllowed": "Your browser doesn't let Groundwork read {{name}} any more. To go on, upload the file again."
-      }
+      },
+      "answer": "Answer the question",
+      "answerTitle": "A question about your last save",
+      "answerAbout": "The version from before stays here until everything is answered."
     },
     "file": {
       "label": "File (.xlsx, up to 2 MB)",
       "template": "Download the empty workpaper template",
-      "fix": "This file doesn't follow the workpaper template. Fix these places in your spreadsheet, save it, and choose it again:",
+      "fix": "Groundwork can't take this file as it is. Fix these places in your spreadsheet, save it, and choose it again:",
       "issues": {
         "sheet_missing": "There should be a sheet named “{{expected}}”.",
         "label_expected": "{{cell}} should say “{{expected}}”.",
@@ -657,7 +662,13 @@
         "text_too_long": "A cell has too much text. Use up to 5,000 characters.",
         "other": "Something in {{cell}} doesn't fit the template.",
         "otherFile": "Something in the file doesn't fit the template."
-      }
+      },
+      "unreadable": {
+        "no_table": "Groundwork found no table in this file that it can read. It needs one row with the headers of the table, among them one for what each line is about, and the lines below it. Is it the right file? If so, compare the headers with those your firm uses, save the file, and choose it again.",
+        "no_amounts": "Groundwork found the table, but no column with amounts in it. Compare the headers of the amounts with those your firm uses, save the file, and choose it again. If they are right, an admin can add them to your firm's words.",
+        "no_lines": "Groundwork found the headers and the total of the table, but no lines between them. Fill in the lines, save the file, and choose it again."
+      },
+      "chosen": "Your file: {{name}}"
     },
     "item": {
       "back": "Back to my work",
@@ -1699,6 +1710,82 @@
       "ok": "OK",
       "unreachable": "Unreachable",
       "unknown": "Unknown"
+    }
+  },
+  "sheet": {
+    "names": {
+      "client": "the client",
+      "title": "the title",
+      "reference": "the reference of the workpaper",
+      "period_end": "the period end",
+      "objective": "the objective",
+      "conclusion": "the conclusion",
+      "preparer": "the initials and date of whoever prepared it",
+      "reviewer": "the initials and date of whoever reviewed it",
+      "totals": "the totals",
+      "trial_balance": "the amount in the trial balance",
+      "unreconciled": "the unreconciled difference",
+      "legend": "the explanation of the tick marks",
+      "description": "what each line is about",
+      "source": "the source of each line",
+      "per_client": "the client's amount",
+      "per_audit": "the amount from your own work",
+      "difference": "the difference",
+      "tick": "the tick marks"
+    },
+    "own": "“{{word}}”",
+    "ask": {
+      "about": "Your file isn't stored yet. Groundwork asks only what your firm's words don't answer, one question at a time.",
+      "step": "Question {{number}}",
+      "next": "Go on",
+      "back": "Back",
+      "other": "Choose another file",
+      "around": "This part of your sheet",
+      "aroundHelp": "The coloured cells are those the question is about.",
+      "usually": "Your firm's word for it: “{{word}}”.",
+      "sheets": "Which sheet of the file is your workpaper?",
+      "header_row": "Which row has the headers of your table?",
+      "headerHelp": "The row above the first line, where each column has its name.",
+      "total": "Which row has the totals of your table?",
+      "column": "Which column has {{part}}?",
+      "columns": "Which column is which?",
+      "columnsHelp": "Look at the amounts below each header, not only at the header.",
+      "label": "Which of these cells is the label of {{part}}?",
+      "labelHelp": "The same word stands in more than one cell. Choose the one with the value beside or below it.",
+      "value": "Which cell has {{part}}?",
+      "values": "Which cells have {{part}}?",
+      "marks": "Which cells have the tick marks that are explained?",
+      "lines": "Which of these rows are lines of the table?",
+      "linesHelp": "Mark the rows that are lines like the others. A row that adds up other lines isn't one: leave it unmarked. If all of them add up others, leave all unmarked.",
+      "not_a_number": "There is text where a number should be",
+      "not_a_numberHelp": "Groundwork can't add up text. Write numbers in these cells of your spreadsheet, save it, and choose the file again.",
+      "dates": "How are dates written on your sheet?",
+      "day": "The day first",
+      "month": "The month first",
+      "dayMeans": "The day first: {{written}} is {{date}}",
+      "monthMeans": "The month first: {{written}} is {{date}}",
+      "difference": "How is the difference worked out on your sheet?",
+      "clientFirst": "The client's amount minus the amount from your own work",
+      "auditFirst": "The amount from your own work minus the client's amount",
+      "initials": "The initials",
+      "date": "The date",
+      "row": "Row {{row}}: {{text}}",
+      "cell": "{{cell}}: {{text}}",
+      "empty": "empty",
+      "below": "Below it: {{values}}",
+      "all": "All of these: {{cells}}",
+      "only": "Only {{cell}}: {{text}}",
+      "otherCell": "Another cell",
+      "otherCells": "Other cells",
+      "otherCellName": "Its name, such as {{example}}",
+      "otherCellsName": "Their names, such as {{example}}",
+      "blank": "Nothing is filled in there",
+      "absent": "My sheet doesn't have this",
+      "absentHelp": "Then Groundwork leaves it out. If your firm says it has to be there, the check tells you.",
+      "missing": "Choose an answer.",
+      "address": "Write the name of the cell: the letter of its column and the number of its row, such as {{example}}.",
+      "twice": "You chose this column for something else already. Each column can be only one of them.",
+      "refused": "This answer doesn't fit your sheet. Look at the cells again, or go back."
     }
   }
 }
