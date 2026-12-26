@@ -1,0 +1,156 @@
+/**
+ * Reads any firm's workpaper by its labels (M17.2; docs/research/second-firm.md). It finds the
+ * parts wherever they stand and says in which cells. A wrong reading would coach a junior about a
+ * mistake they didn't make, so whatever the cells leave open is a question, never a best guess.
+ * Nothing uses it yet: uploads still go through parseWorkpaper (M17.5).
+ */
+import type { FoundDate, Question, SheetAnswer, SheetParts } from "./answer.js";
+import { readField, readLegend, readSignOff } from "./blocks.js";
+import { orderOf, readingsOf } from "./dates.js";
+import { asText, type Desk, deskFor } from "./desk.js";
+import { cellName, columnName, type SheetCell } from "./grid.js";
+import { labelsOf } from "./labels.js";
+import { answerOf } from "./result.js";
+import {
+  askForNumbers,
+  askForShifted,
+  askForSums,
+  lineRows,
+  readLines,
+  readTotals,
+  readTrialBalance,
+  readUnreconciled,
+} from "./rows.js";
+import { headerRows, readTable, type Table } from "./table.js";
+import { DATE_FORMS, DIFFERENCES, SHEET_COLUMNS, type SheetWords } from "./words.js";
+
+const NOTHING: SheetParts = {
+  ...{ client: null, title: null, reference: null, period_end: null },
+  ...{ objective: null, conclusion: null, preparer: null, reviewer: null },
+  ...{ table: null, lines: [], totals: null, trial_balance: null, unreconciled: null },
+  ...{ legend: null, others: {}, other_signoffs: {} },
+};
+
+/** `cells[0]` is row 1, and each row begins with column A. Missing cells count as empty. */
+export function readSheet(cells: SheetCell[][], words: SheetWords): SheetAnswer {
+  const desk = deskFor(cells, words);
+  const [header, ...more] = headerRows(desk);
+  if (header === undefined) return { answer: "refused", why: "no_table" };
+  if (more.length > 0) {
+    const candidates = [header, ...more].map((row) =>
+      desk.show({ row, column: desk.grid.filled(row)[0] ?? 1 }),
+    );
+    desk.ask({ about: ["table"], why: "several_labels", candidates });
+    return answerOf(desk, NOTHING, []);
+  }
+
+  const table = readTable(desk, words, header);
+  const labels = labelsOf(desk, table, words);
+  const sheet = { desk, labels, table };
+  const hasAmounts = table.columns.has("per_client") || table.columns.has("per_audit");
+  // Unless a question is open that may be about just these columns.
+  if (desk.questions.length === 0) {
+    if (!table.columns.has("description")) return { answer: "refused", why: "no_table" };
+    if (!hasAmounts) return { answer: "refused", why: "no_amounts" };
+  }
+  const lines = lineRows(sheet);
+  if (table.total !== undefined && lines.length === 0)
+    return { answer: "refused", why: "no_lines" };
+
+  askForNumbers(sheet, lines);
+  askForShifted(sheet, lines);
+  askForSums(sheet, words);
+  const field = (name: string) => readField(sheet, name);
+  const signOff = (name: string) => readSignOff(sheet, name);
+  const { others } = words;
+  const workpaper: SheetParts = {
+    ...{ client: field("client"), title: field("title"), reference: field("reference") },
+    period_end: withMeaning(field("period_end")),
+    ...{ objective: field("objective"), conclusion: field("conclusion") },
+    ...{ preparer: signOff("preparer"), reviewer: signOff("reviewer") },
+    table: tableOf(table),
+    lines: readLines(sheet, lines),
+    totals: readTotals(sheet),
+    trial_balance: readTrialBalance(sheet),
+    unreconciled: readUnreconciled(sheet),
+    legend: readLegend(sheet),
+    others: allFound(others.parts, field),
+    other_signoffs: allFound(others.signoffs, signOff),
+  };
+  understandDates(desk, workpaper, cells, words);
+  if (table.columns.has("difference") && !words.difference_is) {
+    desk.ask({
+      about: ["difference"],
+      why: "difference_sign",
+      candidates: [],
+      options: DIFFERENCES,
+    });
+  }
+  const isMissing = (name: string) => !table.columns.has(name);
+  const missing = [...SHEET_COLUMNS, ...Object.keys(others.columns)].filter(isMissing);
+  return answerOf(desk, workpaper, [...labels.notFound, ...missing]);
+}
+
+function tableOf({ header, columns }: Table): SheetParts["table"] {
+  const letters = [...columns].map(([name, column]) => [name, columnName(column)]);
+  return { header_row: header, columns: Object.fromEntries(letters) };
+}
+
+function allFound<Part>(names: Record<string, unknown>, read: (name: string) => Part | null) {
+  const found = Object.keys(names).map((name) => [name, read(name)] as const);
+  return Object.fromEntries(found.filter((entry): entry is [string, Part] => entry[1] !== null));
+}
+
+const withMeaning = <Part>(part: Part | null) => part && { ...part, means: null };
+
+/** Fills in which day each date means, or asks when the sheet and the firm's order disagree. */
+function understandDates(
+  desk: Desk,
+  parts: SheetParts,
+  cells: SheetCell[][],
+  words: SheetWords,
+): void {
+  const signoffs = { preparer: parts.preparer, reviewer: parts.reviewer, ...parts.other_signoffs };
+  const signed = Object.entries(signoffs).map(([name, part]) => [name, part?.date] as const);
+  const dates = [["period_end", parts.period_end] as const, ...signed].flatMap(([name, found]) =>
+    found ? [{ name, found }] : [],
+  );
+  const inExcel = realDates(cells);
+  const written: { name: string; found: FoundDate }[] = [];
+  for (const date of dates) {
+    const real = inExcel.get(date.found.cell);
+    if (real) date.found.means = real;
+    else if (date.found.value !== null) written.push(date);
+  }
+
+  const order = orderOf(words.dates);
+  const isOpen = ({ found }: { found: FoundDate }) => {
+    const { day, month } = readingsOf(asText(found.value));
+    if (!order) return day !== null && month !== null && day !== month;
+    return order === "day" ? !day && month !== null : !month && day !== null;
+  };
+  const open = written.filter(isOpen);
+  if (open.length > 0) {
+    const question: Question = {
+      ...{ about: written.map(({ name }) => name), why: "date_order", options: DATE_FORMS },
+      candidates: open.map(({ found: { cell, value } }) => ({ cell, value })),
+    };
+    desk.ask(question);
+    return;
+  }
+  for (const { found } of written) {
+    const { day, month } = readingsOf(asText(found.value));
+    found.means = order === "day" ? day : order === "month" ? month : (day ?? month);
+  }
+}
+
+function realDates(cells: SheetCell[][]): Map<string, string> {
+  const dates = new Map<string, string>();
+  cells.forEach((cellsOfRow, i) => {
+    cellsOfRow?.forEach((cell, j) => {
+      if (cell && typeof cell === "object")
+        dates.set(cellName({ row: i + 1, column: j + 1 }), cell.date);
+    });
+  });
+  return dates;
+}

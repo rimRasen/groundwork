@@ -15,4 +15,5 @@ export * from "./skills/readiness.js";
 export * from "./skills/small-counts.js";
 export * from "./text.js";
 export * from "./work/email.js";
+export * from "./work/sheet/index.js";
 export * from "./work/workpaper.js";
