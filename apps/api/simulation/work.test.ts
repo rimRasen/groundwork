@@ -32,10 +32,11 @@ function workOf({ work }: ItemPlan, { name, initials }: Profile, broken: Set<str
   };
 }
 
-/** Every rule that applies, and whether the work breaks it. */
+/** Every rule that is on and applies, and whether the work breaks it. */
 async function check(work: Work) {
   const found: Record<string, boolean> = {};
   for (const rule of playbook.rules) {
+    if (!rule.enabled) continue;
     if (rule.check.type === "ai_judged") {
       if (!ruleApplies(rule, work)) continue;
       const { kind } = await judge(ai, rule, work);

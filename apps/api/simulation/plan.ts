@@ -83,7 +83,7 @@ function planItem(
     });
     return isBroken;
   };
-  const rules = playbook.rules.filter((rule) => rule.applies_to === type);
+  const rules = playbook.rules.filter((rule) => rule.enabled && rule.applies_to === type);
   const drawAll = (without: Record<string, boolean>) => {
     for (const rule of rules) if (!without[rule.id]) draw(rule);
   };

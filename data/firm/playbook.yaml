@@ -651,7 +651,7 @@ rules:
       judged: >-
         Only some items of a balance were tested: the sheet speaks of a sample, of
         selected or largest items, of items above an amount, or gives a number of items
-        that is not all of them. Several items shown together on one line, such as "Other
+        that is not all of them. Several items on one line, such as "Other
         suppliers (31)", are not a selection when the whole amount of the line was agreed.
     check:
       type: ai_judged
