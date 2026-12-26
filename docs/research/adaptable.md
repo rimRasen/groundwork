@@ -1,6 +1,6 @@
 # Making Groundwork fit firms that work differently
 
-Research from 26 December 2026. Question: firms differ in what they do, so what must a firm be able to change itself, and what must stay the same? It ends in options. **B was chosen (D-038); the plan is `docs/milestones/M17.md`.**
+Research from 26 December 2026. Question: firms differ in what they do, so what must a firm be able to change itself, and what must stay the same? It ends in options. **B was chosen (D-038); the plan is `docs/milestones/M17.md`.** One thing changed afterwards: instead of a stored layout per firm there will be one reader that finds the parts of any sheet by their labels.
 
 ## Answer in short
 
