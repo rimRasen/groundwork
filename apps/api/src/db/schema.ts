@@ -6,11 +6,12 @@
  * 0001 (`app_role()`, `app_manages()`, ...), which read the user and organization the API
  * sets for each request. The database, not the API, decides which rows a person can see.
  */
-import type { Location, Problem, Rule, Work } from "@groundwork/core";
+import { type Location, type Problem, type Rule, type Work, withPartNames } from "@groundwork/core";
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -400,6 +401,14 @@ export const rules = pgTable(
   (t) => [unique().on(t.organizationId, t.key), ...sharedPolicies()],
 );
 
+/** Reads versions from before D-038 as if their settings had always named parts. */
+const ruleContent = customType<{ data: Rule; driverData: unknown }>({
+  dataType: () => "jsonb",
+  toDriver: (rule) => JSON.stringify(rule),
+  fromDriver: (stored) =>
+    withPartNames((typeof stored === "string" ? JSON.parse(stored) : stored) as Rule),
+});
+
 export const ruleVersions = pgTable(
   "rule_versions",
   {
@@ -413,7 +422,7 @@ export const ruleVersions = pgTable(
       .notNull()
       .references(() => skills.id),
     /** The whole rule, with `$constant` values filled in. */
-    content: jsonb().$type<Rule>().notNull(),
+    content: ruleContent().notNull(),
     /** Whether results count in skill rates; false until the rule meets its target (D-019). */
     scored: boolean().notNull().default(false),
     createdBy: uuid().references(() => users.id, { onDelete: "set null" }),

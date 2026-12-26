@@ -62,7 +62,7 @@ export const CHECKED_BY_CODE: Partial<Record<CheckFunction, Sees>> = {
     }),
   // Showing the difference is right too.
   agrees_to_trial_balance: ({ totals, trial_balance, unreconciled }, _cells, params) => {
-    const total = params.total_column === "C" ? totals.per_client : totals.per_audit;
+    const total = params.total === "per_client" ? totals.per_client : totals.per_audit;
     return [total, trial_balance.amount, unreconciled.amount];
   },
   conclusion_present: itsCells,

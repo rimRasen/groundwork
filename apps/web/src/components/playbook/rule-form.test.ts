@@ -60,8 +60,10 @@ describe("the form of a rule", () => {
     expect(
       check("COMM-TONE-02", { "check.params.terms": " asap \n\nciao", "check.params.emoji": "" }),
     ).toEqual({ terms: ["asap", "ciao"], emoji: false, repeated_punctuation: true });
-    expect(check("WP-ACC-01", { "check.params.columns": ["C", "E"] })).toMatchObject({
-      columns: ["C", "E"],
+    expect(
+      check("WP-ACC-01", { "check.params.amounts": ["per_client", "difference"] }),
+    ).toMatchObject({
+      amounts: ["per_client", "difference"],
       tolerance: 0.5,
     });
     expect(check("WP-ACC-01", { "check.params.tolerance": "2" })).toMatchObject({ tolerance: 2 });

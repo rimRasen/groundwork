@@ -290,9 +290,9 @@
       "repeated_punctuation": "Repeated ! or ? counts as informal",
       "fields": "Must be filled in",
       "preparer_may_not_fill": "The preparer may not fill in the reviewer's fields",
-      "columns": "Columns to add up",
+      "amounts": "Columns to add up",
       "tolerance": "Largest difference that is still fine",
-      "total_column": "Total to compare",
+      "total": "Total to compare",
       "min_words": "Fewest words"
     },
     "patternAbout": "Written as a regular expression. Change it only if you know this notation.",
@@ -306,9 +306,9 @@
       "reference": "Workpaper ref",
       "title": "Title",
       "objective": "Objective",
-      "C": "Per client",
-      "D": "Per audit",
-      "E": "Difference"
+      "per_client": "Per client",
+      "per_audit": "Per audit",
+      "difference": "Difference"
     },
     "wrong": {
       "title": "Use 3 to 80 characters.",
