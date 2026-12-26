@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { type Problem, runRule } from "@groundwork/core";
+import { type Problem, ruleApplies, runRule } from "@groundwork/core";
 import { count, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAiClientFromSettings } from "../src/ai/client.js";
@@ -92,10 +92,11 @@ const overlap = (a: Problem, b: Problem) => {
 describe("the rules a model judges", () => {
   // Needs no answer: if the model quotes the planted words, they are found at their place.
   it("apply to every draft with such a problem, and the place can be found from its words", () => {
-    for (const { name, work, plants, judgedRules } of exerciseCases) {
+    for (const { name, work, plants } of exerciseCases) {
       for (const { rule: id, places } of plants.filter((plant) => isJudged(plant.rule))) {
-        const rule = judgedRules.find((judged) => judged.id === id);
-        expect(rule, `${name} ${id}`).toBeDefined();
+        // Also for a rule that is off: an admin can switch it on.
+        const rule = rules.get(id);
+        expect(rule && ruleApplies(rule, work), `${name} ${id}`).toBe(true);
         const [place] = places;
         if (!rule || !place) continue;
         expect(places, `${name} ${id}`).toHaveLength(1);

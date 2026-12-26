@@ -89,6 +89,10 @@ WP-EVID-01, WP-EVID-02 and WP-CONC-04 (D-030) ask whether the evidence supports 
 - the evaluation leaves them out and says so;
 - `labelled-set.test.ts` names them, so a rule can't be without labels unnoticed.
 
+**WP-CONC-04 is switched off** (`enabled: false`, since 26 December 2026). On the practice half of the labelled workpapers the model flagged most of the conclusions it was asked about, also right ones, such as the cash balance that section 6.2 of the standard gives as its example. It did so before and after its criterion was reworded. Two things it needs before it can go on: labelled sheets, and a criterion or model that tells the cases apart. An admin can switch it on; its findings are then questions.
+
+What was read by hand for the other two (no measurement): WP-EVID-01 flagged 5 of 51 sheets; of three that were read, one was wrong. WP-EVID-02 flagged 25 of 51; the three that were read were right, because these sheets use client reports without saying how they were tested.
+
 Their usual mistakes stand in the check's `hints` (`usual_mistakes`), which the model gets with the criterion. Each workpaper check asks the model up to three questions more than before.
 
 ## Rules of thumb for writing rules

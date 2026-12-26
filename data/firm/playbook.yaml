@@ -717,7 +717,10 @@ rules:
     questions:
       - What does everything on this line depend on?
 
+  # Off: on the practice sheets the model flagged most conclusions, also right ones
+  # (docs/design/playbook.md).
   - id: WP-CONC-04
+    enabled: false
     title: Conclusion goes no further than the work
     statement: The conclusion covers only the amount and the assertion that the recorded work supports, and says so when part of the balance was not tested.
     skill: wp.conclusions

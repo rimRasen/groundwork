@@ -7,6 +7,7 @@ import { type ExerciseFile, readExerciseFiles } from "../src/exercises/file.js";
 import { applyPlants, cleanWork, type ExerciseWork, type Plant } from "../src/exercises/plant.js";
 import { playbook, register } from "../src/labelled/work.js";
 
+/** `judgedRules`: those a model is asked about. The checker asks about no rule that is off. */
 export type ExerciseCase = { name: string; work: Work; plants: Plant[]; judgedRules: Rule[] };
 
 /** Adds what the firm's register knows, as the checker does for real work. */
@@ -42,7 +43,7 @@ export const exerciseCases: ExerciseCase[] = exerciseFiles.flatMap((file) => {
   const asCase = (name: string, planted: { work: ExerciseWork; plants: Plant[] }) => {
     const work = withContext(file, planted.work);
     const judgedRules = playbook.rules.filter(
-      (rule) => rule.check.type === "ai_judged" && ruleApplies(rule, work),
+      (rule) => rule.enabled && rule.check.type === "ai_judged" && ruleApplies(rule, work),
     );
     return { name, work, plants: planted.plants, judgedRules };
   };
