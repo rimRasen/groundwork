@@ -16,3 +16,7 @@ The other report here, `pnpm eval:coaching`, is about whether coached problems c
 - **Three rules are not measured:** WP-EVID-01, WP-EVID-02 and WP-CONC-04 (D-030) have no labelled items, so the evaluation leaves them out and says so. Nobody knows yet how often the checker is right about them.
 - **Don't look at the held-out answers.** The report on them has counts only, and nobody reads `cassettes/held-out/`: knowing which items went wrong would leak into later tuning.
 - After a prompt, rule or label changes, answers that no longer fit are reported as missing. Delete the old ones.
+
+## Rules without labels
+
+`LLM_MODE=live pnpm --filter @groundwork/api eval:flagged --rule WP-CONC-04 --type workpaper` runs AI-judged rules on the tuning part and prints what they flag, with the quote, for a person to read. It measures nothing and saves nothing. Use it for a new rule before anybody has labelled items for it: false alarms on good work show at once. It never touches the held-out part.

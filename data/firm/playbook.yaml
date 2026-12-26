@@ -651,7 +651,8 @@ rules:
       judged: >-
         Only some items of a balance were tested: the sheet speaks of a sample, of
         selected or largest items, of items above an amount, or gives a number of items
-        that is not all of them.
+        that is not all of them. Several items shown together on one line, such as "Other
+        suppliers (31)", are not a selection when the whole amount of the line was agreed.
     check:
       type: ai_judged
       criterion: >-
@@ -687,7 +688,9 @@ rules:
         The work relies on a listing or report that the client prepared, such as an
         ageing, a stock listing or a list of open items. The trial balance, the client's
         ledgers, count sheets, the firm's own workpapers and documents from third parties
-        (bank statements, supplier invoices, confirmations) are not such reports.
+        (bank statements, supplier invoices, confirmations) are not such reports. So a source
+        such as "Purchase ledger p.1" is a ledger, and a reference of a letter and a number,
+        such as "E-2", is a workpaper of the firm: neither makes this rule apply.
     check:
       type: ai_judged
       criterion: >-
@@ -725,17 +728,22 @@ rules:
     check:
       type: ai_judged
       criterion: >-
-        Compare the conclusion with the work that the sheet records. It goes too far
-        when it concludes on a whole balance although only hand-picked items or some
-        parts were tested; when it concludes on an assertion that the test can't show
-        (agreeing entries from the client's ledger to documents shows that they exist,
-        not that none is missing); or when it relies on a call, a meeting or a document
-        without saying with whom or which one, and when. It does not go too far when
-        every line was tested, when items drawn at random or at a fixed interval stand
-        for the whole, when a line names the workpaper where that part was tested, or
-        when the conclusion says which part it leaves out. Vague wording, wrong figures,
-        exceptions that the conclusion doesn't mention and client reports that nobody
-        tested belong to other rules and don't violate this one.
+        Compare the conclusion with the work that the sheet records: lines, sources, tick
+        legend and conclusion. The rule is violated only in one of these three cases.
+        (1) Amount: it concludes on a whole balance although only hand-picked items, such
+        as the largest, or some parts were tested, and it doesn't say what it leaves out.
+        (2) Assertion: it says that a balance is complete although every test starts from
+        the client's own ledger or list. A test against something from outside the ledger,
+        such as a bank statement, suppliers' statements or later payments, can show
+        completeness. (3) Record: it rests on a call, a meeting or a document, and the sheet
+        doesn't say with whom or which one, and when. In every other case the rule is
+        followed. In particular it is followed when every line was tested, when items drawn
+        at random or at a fixed interval (every sixth, every tenth) stand for the whole, when
+        a line names the workpaper where that part was tested, and when the conclusion is
+        vague, praises the work or names no amount: that is another rule's concern, as are
+        wrong figures, exceptions it doesn't mention and client reports that nobody tested.
+        If you can't name the item, the assertion or the record that is missing, the rule is
+        followed.
       hints:
         usual_mistakes:
           - the largest items were tested, and the whole balance is concluded on

@@ -17,6 +17,7 @@
     "record:guard": "tsx --env-file-if-exists=../../.env scripts/record-guard.ts",
     "eval:checker": "tsx --env-file-if-exists=../../.env eval/checker.ts",
     "eval:coaching": "tsx --env-file-if-exists=../../.env eval/coaching.ts",
+    "eval:flagged": "tsx --env-file-if-exists=../../.env eval/flagged.ts",
     "build:workpapers": "tsx scripts/build-workpapers.ts",
     "build:template": "tsx scripts/build-template.ts",
     "test:labels": "vitest run src/labelled",
