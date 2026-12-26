@@ -64,6 +64,45 @@ describe("loading a playbook", () => {
   });
 });
 
+describe("rules stored when settings still named columns (M17.5)", () => {
+  // As main stored them before: written past the column type, the way they lie in a database.
+  const old: Record<string, object> = {
+    "WP-ACC-01": { columns: ["C", "D", "E"], tolerance: 0.5 },
+    "WP-ACC-03": { total_column: "D", tolerance: 0.5 },
+  };
+
+  it("read as naming parts, and stay the same version, also scored", async () => {
+    for (const [key, params] of Object.entries(old)) {
+      const { count } = await firm.owner.sql`
+        update rule_versions set scored = true,
+          content = jsonb_set(content, '{check,params}', ${JSON.stringify(params)}::text::jsonb)
+        from rules where rules.id = rule_versions.rule_id and rules.key = ${key}
+          and rules.organization_id = ${firm.organizationId}`;
+      expect(count).toBe(1);
+    }
+    const before = (await versions()).length;
+    // Only these two: the test above changed the title of another rule.
+    const same = playbook.rules.filter(({ id }) => id in old);
+    await loadPlaybook(firm.owner.db, firm.organizationId, { ...playbook, rules: same });
+    expect(await versions()).toHaveLength(before);
+    for (const id of Object.keys(old)) {
+      const now = await get(id);
+      expect([now.version, now.scored]).toEqual([1, true]);
+      expect(now.rule).toEqual({ ...playbook.rules.find((rule) => rule.id === id), enabled: true });
+      expect(now.versions[0]?.rule.check).toEqual(now.rule.check);
+    }
+  });
+
+  it("can still be saved by a page that was open before", async () => {
+    const { rule } = await get("WP-ACC-01");
+    const sent = { ...rule, check: { ...rule.check, params: old["WP-ACC-01"] } };
+    const res = await firm.call("admin", "PUT", "/admin/playbook/rules/WP-ACC-01", {
+      ...{ version: 1, rule: sent },
+    });
+    expect(await res.json()).toEqual({ id: "WP-ACC-01", version: 1 });
+  });
+});
+
 describe("the playbook over the API", () => {
   it("belongs to one organization", async () => {
     expect((await list("outsider")).rules).toEqual([]);
@@ -181,8 +220,8 @@ describe("the playbook over the API", () => {
     };
     expect(await refused("COMM-STR-01", { pattern: "([" })).toEqual(["check.params.pattern"]);
     expect(await refused("COMM-STR-01", { pattern: null })).toEqual(["check.params.pattern"]);
-    expect(await refused("WP-ACC-01", { columns: [], tolerance: null })).toEqual([
-      "check.params.columns",
+    expect(await refused("WP-ACC-01", { amounts: [], tolerance: null })).toEqual([
+      "check.params.amounts",
       "check.params.tolerance",
     ]);
     // It looks like the name of a constant, which only a playbook file has.

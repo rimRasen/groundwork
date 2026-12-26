@@ -406,7 +406,7 @@ rules:
     check:
       type: deterministic
       function: lines_have_source
-      params: { column: B }
+      params: {}
     location: wp.lines
     examples:
       good: "Current account 1 | Bank stmt 31.12.26 p.1 | 120,400 | 120,400 | 0 | B"
@@ -480,7 +480,7 @@ rules:
     check:
       type: deterministic
       function: tick_marks_in_legend
-      params: { column: F }
+      params: {}
     location: wp.lines.tick
     examples:
       good: "Lines use ✓ and B; the legend explains ✓ and B."
@@ -521,7 +521,7 @@ rules:
     check:
       type: deterministic
       function: totals_foot
-      params: { columns: [C, D, E], tolerance: 0.5 }
+      params: { amounts: [per_client, per_audit, difference], tolerance: 0.5 }
     location: wp.totals
     examples:
       good: "Lines 120,400 + 63,850 = Total 184,250"
@@ -559,7 +559,7 @@ rules:
     check:
       type: deterministic
       function: agrees_to_trial_balance
-      params: { total_column: D, tolerance: 0.5 }
+      params: { total: per_audit, tolerance: 0.5 }
     location: wp.totals
     examples:
       good: "Total per audit 184,250 · Per trial balance (B-1) 184,250 · Unreconciled difference 0"

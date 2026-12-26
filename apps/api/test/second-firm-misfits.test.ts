@@ -213,13 +213,13 @@ describe("checks", () => {
     expect(ruleApplies(rule("TW-EXC-01"), sheetWork(content))).toBe(true);
   });
 
-  it("11: settings name columns by the letters of our sheet", () => {
-    // Per books is column E in this firm's sheet.
-    const total = (total_column: string) =>
-      accepts("TW-GL-01", "agrees_to_trial_balance", { total_column });
-    expect([total("C"), total("E")]).toEqual([true, false]);
-    expect(accepts("TW-SUP-01", "lines_have_source", { column: "B" })).toBe(true);
-    expect(accepts("TW-SUP-01", "lines_have_source", { column: "C" })).toBe(false);
+  it("11, repaired: settings name parts, wherever this firm's sheet has them", () => {
+    const total = (settings: Record<string, unknown>) =>
+      accepts("TW-GL-01", "agrees_to_trial_balance", settings);
+    expect([total({ total: "per_client" }), total({ total: "per_audit" })]).toEqual([true, true]);
+    // Per books is column E in this firm's sheet: a letter of its own still means nothing.
+    expect(total({ total_column: "E" })).toBe(false);
+    expect(accepts("TW-SUP-01", "lines_have_source", {})).toBe(true);
   });
 
   it("12: findings name the cells of our sheet, also for the parts at the top", () => {

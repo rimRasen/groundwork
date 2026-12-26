@@ -420,7 +420,7 @@ rules:
     check:
       type: deterministic
       function: totals_foot
-      params: { columns: [C, D, E], tolerance: 1 }
+      params: { amounts: [per_client, per_audit, difference], tolerance: 1 }
     location: wp.totals
     examples:
       good: "Lines 38,500 and 21,900, total 60,400"
@@ -437,7 +437,7 @@ rules:
     check:
       type: deterministic
       function: agrees_to_trial_balance
-      params: { total_column: C, tolerance: 1 }
+      params: { total: per_client, tolerance: 1 }
     location: wp.totals
     examples:
       good: "Total per books 412,380 · Per G/L 412,380"
