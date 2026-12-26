@@ -1797,11 +1797,10 @@
       "header": "Header on your sheet",
       "means": "Groundwork reads it as",
       "first": "In the first line",
-      "own": "“{{word}}”, your firm's own: no rule is about it",
+      "own": "What stands in quotation marks is your firm's own. It is shown, but no rule is about it.",
       "difference": "The difference is read as:",
       "dayFirst": "Dates are read with the day first.",
       "monthFirst": "Dates are read with the month first.",
-      "parts": "Everything else",
       "at": "{{part}} ({{cells}})",
       "blank": "Nothing filled in",
       "day": "(read as {{day}})",
@@ -1817,7 +1816,9 @@
       "rulesAbout": "These rules of your firm are about something that your sheet doesn't have.",
       "wrong": "Is something read wrongly?",
       "wrongWord": "Compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version. If your firm uses a word that Groundwork doesn't know, tell an admin.",
-      "wrongAnswer": "If you gave a wrong answer, upload the file again and choose there to be asked everything again. Otherwise compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version."
+      "wrongAnswer": "If you gave a wrong answer, upload the file again and choose there to be asked everything again. Otherwise compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version.",
+      "parts_one": "All other parts, cell by cell ({{count}})",
+      "parts_other": "All other parts, cell by cell ({{count}})"
     }
   },
   "sheetWords": {
@@ -1866,9 +1867,9 @@
       "legend": "The heading above the marks and what they mean. For example: Tick mark legend"
     },
     "difference": {
-      "label": "How does your firm work it out?",
-      "clientFirst": "The client's amount minus your own: client 100, own work 90 gives 10",
-      "auditFirst": "Your own amount minus the client's: client 100, own work 90 gives -10"
+      "label": "How does your firm work it out? The client has 100, your own work came to 90.",
+      "clientFirst": "The client's minus your own: 100 - 90 = 10",
+      "auditFirst": "Your own minus the client's: 90 - 100 = -10"
     },
     "dates": {
       "label": "How does your firm write 4 March 2027?",

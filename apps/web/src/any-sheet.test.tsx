@@ -207,12 +207,11 @@ describe("how a sheet was read", () => {
     const rows = shown.getAllByRole("row").map((row) => row.textContent);
     expect(rows).toContain("E: Per booksThe client's amount92,500");
     expect(rows).toContain("D: Per supportThe amount from your own work92,000");
-    expect(rows).toContain(
-      "G: Follow-up“Follow-up”, your firm's own: no rule is about itCounted again.",
-    );
+    expect(rows).toContain("G: Follow-up“Follow-up”Counted again.");
     expect(
       shown.getByText(/The amount from your own work minus the client's amount/),
     ).toBeVisible();
+    await userEvent.click(shown.getByText(/^All other parts/));
     expect(shown.getByText("12/31/2026 (read as 31 December 2026)")).toBeVisible();
     // What is missing, and what follows from it.
     expect(

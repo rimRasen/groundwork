@@ -223,7 +223,11 @@ export function WorkpaperPage({
           {t(isOn ? "work.follow.readOnly" : "work.sheet.readOnly")}
         </p>
       )}
-      <SheetReading item={item} content={content} isFirst={check.isFirst} />
+      <SheetReading
+        item={item}
+        content={content}
+        isOpen={check.isFirst && !look.isMarking && !isLocked(item.state)}
+      />
       <div ref={sheet} className="min-w-0">
         {check.isFirst && look.isMarking ? (
           <QuickMarking {...look} />

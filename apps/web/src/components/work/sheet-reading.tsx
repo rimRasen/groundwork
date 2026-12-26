@@ -21,13 +21,12 @@ import { howRead, type ReadColumn, type ReadPart } from "./how-read";
 import { capital, isOurs, partName } from "./sheet-question";
 import { isLocked, type WorkpaperContent, type WorkpaperItem } from "./work-items";
 
-type Props = { item: WorkpaperItem; content: WorkpaperContent; isFirst: boolean };
+type Props = { item: WorkpaperItem; content: WorkpaperContent; isOpen: boolean };
 
-export function SheetReading({ item, content, isFirst }: Props) {
+export function SheetReading({ item, content, isOpen }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const { layout } = content;
-  const isOpen = isFirst && !isLocked(item.state);
   if (!layout) {
     if (!isOpen) return null;
     return <p className="text-sm text-muted-foreground">{t("sheet.read.template")}</p>;
@@ -45,9 +44,7 @@ export function SheetReading({ item, content, isFirst }: Props) {
         <div className="mt-3 grid min-w-0 gap-4">
           <p className="max-w-3xl">{t("sheet.read.about")}</p>
           <Columns sheet={{ ...content, layout }} />
-          <Part title={t("sheet.read.parts")}>
-            <Parts sheet={{ ...content, layout }} />
-          </Part>
+          <Parts sheet={{ ...content, layout }} />
           {missing.length > 0 && (
             <Part title={t("sheet.read.missing")}>
               <ul className="list-disc pl-5">
@@ -110,7 +107,7 @@ function Columns({ sheet }: { sheet: OtherSheet }) {
   const hasBoth = AMOUNTS.every((name) => name in sheet.layout.columns);
   return (
     <Part title={t("sheet.read.columns")} {...(hasBoth && { about: t("sheet.read.amounts") })}>
-      <Table className="max-w-3xl border">
+      <Table className="max-w-3xl border [&_td]:px-1.5 [&_th]:px-1.5 [&_th]:whitespace-normal sm:[&_td]:px-2 sm:[&_th]:px-2">
         <TableHeader>
           <TableRow>
             <TableHead>{t("sheet.read.header")}</TableHead>
@@ -132,6 +129,7 @@ function Columns({ sheet }: { sheet: OtherSheet }) {
           ))}
         </TableBody>
       </Table>
+      {columns.some(({ name }) => !isOurs(name)) && <p>{t("sheet.read.own")}</p>}
       {difference_is && "difference" in sheet.layout.columns && (
         <p>
           {t("sheet.read.difference")}{" "}
@@ -152,7 +150,7 @@ function Columns({ sheet }: { sheet: OtherSheet }) {
 
 /** Our name for it. What only this firm has is shown, but no rule is about it. */
 const meaning = (t: TFunction, name: string, word: string) =>
-  isOurs(name) ? capital(partName(t, name)) : t("sheet.read.own", { word });
+  isOurs(name) ? capital(partName(t, name)) : t("sheet.own", { word });
 
 /** So many cells of one part are named. */
 const MOST_NAMED = 4;
@@ -163,23 +161,29 @@ function Parts({ sheet }: { sheet: OtherSheet }) {
   const cellsOf = ({ cells }: ReadPart) =>
     cells.length > MOST_NAMED ? `${cells[0]} … ${cells.at(-1)}` : listOf(cells);
   return (
-    <dl className="grid max-w-3xl gap-x-6 gap-y-2 sm:grid-cols-2">
-      {parts.map((part) => {
-        const { name, word, values, day, cells } = part;
-        return (
-          <div key={name} className="min-w-0">
-            <dt className="text-muted-foreground">
-              {t("sheet.read.at", { part: meaning(t, name, word), cells: cellsOf(part) })}
-              {cells.length === 0 && t("sheet.ask.empty")}
-            </dt>
-            <dd className="line-clamp-3 wrap-anywhere">
-              {values.length > 0 ? values.map(said).join(" · ") : t("sheet.read.blank")}
-              {day && ` ${t("sheet.read.day", { day: utcDate(day) })}`}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
+    // Its values are on the sheet right below, so this is for whoever doubts one of them.
+    <details>
+      <summary className="w-fit cursor-pointer font-medium">
+        {t("sheet.read.parts", { count: parts.length })}
+      </summary>
+      <dl className="mt-2 grid max-w-3xl gap-x-6 gap-y-2 sm:grid-cols-2">
+        {parts.map((part) => {
+          const { name, word, values, day, cells } = part;
+          return (
+            <div key={name} className="min-w-0">
+              <dt className="text-muted-foreground">
+                {t("sheet.read.at", { part: meaning(t, name, word), cells: cellsOf(part) })}
+                {cells.length === 0 && t("sheet.ask.empty")}
+              </dt>
+              <dd className="line-clamp-3 wrap-anywhere">
+                {values.length > 0 ? values.map(said).join(" · ") : t("sheet.read.blank")}
+                {day && ` ${t("sheet.read.day", { day: utcDate(day) })}`}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+    </details>
   );
 }
 

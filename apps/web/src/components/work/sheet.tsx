@@ -145,8 +145,8 @@ function AsFound({ rows }: Pick<ReturnType<typeof rowsAsFound>, "rows">) {
           span={span}
           isPart={isPart}
           className={cn(
-            // Labels and texts can be long, and the columns of a wide sheet are narrow.
-            "wrap-anywhere",
+            // Not in the middle of a word: a narrow table scrolls instead.
+            "wrap-break-word",
             isLeftOver && "text-muted-foreground",
           )}
         />
@@ -299,7 +299,7 @@ function Cell({ cell, value, span, isPart, className }: CellProps) {
       {...(span > 1 ? { colSpan: span } : {})}
       className={cn(
         "border-l align-top whitespace-pre-wrap",
-        isNumber && "text-right tabular-nums",
+        isNumber && "text-right whitespace-nowrap tabular-nums",
         className,
         mark && "relative outline-2 -outline-offset-2 focus:ring-4 focus:ring-ring/50",
         mark && MARKED[mark],

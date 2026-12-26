@@ -47,9 +47,17 @@ type Props = {
 export function SheetQuestion({ unclear, number, problem, onBack, onOtherFile }: Props) {
   const { t } = useTranslation();
   const heading = useRef<HTMLHeadingElement>(null);
+  const piece = useRef<HTMLDivElement>(null);
   const [question] = unclear.questions;
   // The one before is gone, and the focus with it.
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.closest("[role=dialog]")?.scrollTo?.({ top: 0 });
+    // On a small screen the columns in question can be out of sight.
+    const cell = piece.current?.querySelector<HTMLElement>("[data-asked]");
+    const table = cell?.closest("table")?.parentElement;
+    if (cell && table) table.scrollLeft = cell.offsetLeft - table.clientWidth / 3;
+  }, []);
   if (!question) return null;
   const { asks, candidates } = question;
   const isAsked = new Set(candidates.map(({ cell }) => cell));
@@ -66,11 +74,12 @@ export function SheetQuestion({ unclear, number, problem, onBack, onOtherFile }:
         <Help question={question} />
       </div>
       {unclear.around.length > 0 && (
-        <div className="grid min-w-0 gap-1">
+        <div ref={piece} className="grid min-w-0 gap-1">
           <SheetPiece
             cells={unclear.around}
             label={t("sheet.ask.around")}
             extras={(cell) => ({
+              ...(isAsked.has(cell) && { "data-asked": true }),
               className: isAsked.has(cell)
                 ? "bg-sky-100 outline-2 -outline-offset-2 outline-sky-700 dark:bg-sky-900/60 dark:outline-sky-300"
                 : "",
