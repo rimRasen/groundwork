@@ -20,7 +20,7 @@ import { type SelfReview, storeSelfReview } from "../self-review/self-review.js"
 import { storedSettings } from "../sheets/sheet-words.js";
 import type { FileSheet } from "./excel.js";
 import { readUpload, type ToRead } from "./sheet-reading.js";
-import { rulesNotApplying, shownSheet } from "./shown-sheet.js";
+import { notOnSheet, shownSheet } from "./shown-sheet.js";
 
 type WorkItem = typeof workItems.$inferSelect;
 
@@ -108,7 +108,7 @@ export function readForUpload(
   db: Database,
   person: Person,
   sheets: FileSheet[],
-  how: Pick<ToRead, "anyLayout" | "answers">,
+  how: Pick<ToRead, "anyLayout" | "answers" | "askAgain">,
   id?: string,
 ): Promise<WorkpaperContent> {
   return asPerson(db, person, async (tx) => {
@@ -432,7 +432,7 @@ export function readWorkItem(db: Database, junior: Person, id: string) {
         ? { type: "email" as const, content: current.content as EmailContent | null }
         : {
             ...{ type: "workpaper" as const, ...shownSheet(sheet) },
-            ...(sheet?.layout ? { notApplying: await rulesNotApplying(tx, junior, sheet) } : {}),
+            ...(sheet?.layout ? await notOnSheet(tx, junior, sheet) : {}),
           };
     return {
       id,

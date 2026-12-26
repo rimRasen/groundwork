@@ -4,10 +4,15 @@
  * Whatever stays open is asked, and then nothing is stored. Pure.
  */
 import {
+  type Asked,
+  cellName,
+  isSignOff,
   looksLikeOurs,
   type OpenQuestion,
   OUR_SETTINGS,
+  placeOf,
   readSheetWith,
+  type SheetCell,
   type SheetChoice,
   SheetChoiceSchema,
   type SheetReading,
@@ -15,6 +20,7 @@ import {
   type StoredAnswer,
   stillSaid,
   storedSheet,
+  valueAt,
   type WorkpaperContent,
 } from "@groundwork/core";
 import { z } from "zod";
@@ -23,8 +29,11 @@ import { asTemplate, type FileSheet, notTheTemplate } from "./excel.js";
 
 /** Each answer makes the reader start again, so there can't be any number of them. */
 const MOST_ANSWERS = 30;
-/** How many cells that nobody could place come with the questions. */
-const MOST_UNUSED = 2_000;
+/** How many cells that nobody could place come with the questions, and how many around them. */
+const MOST_CELLS = 2_000;
+/** With so many rows above and below, people find the place of a question on their sheet. */
+const ROWS_AROUND = 3;
+const MOST_LETTERS = 200;
 
 /** The fields of a form that say how to read its file. */
 export const HowToRead = {
@@ -53,6 +62,18 @@ export type ToRead = {
   words?: SheetWords | undefined;
   /** What was answered about the version before. */
   earlier?: StoredAnswer[] | undefined;
+  /** Those answers don't count any more: one of them was wrong. */
+  askAgain?: boolean | undefined;
+};
+
+export type CellSaying = { cell: string; value: string | number | null };
+/** An open question, with the firm's word for each part it is about (M17.6). */
+export type AskedQuestion = Omit<OpenQuestion, "asks"> & {
+  asks: (Asked & {
+    word?: string | undefined;
+    /** Its value has two cells: the initials and the date. */
+    isSignOff: boolean;
+  })[];
 };
 
 export function readUpload(sheets: FileSheet[], how: ToRead): WorkpaperContent {
@@ -77,16 +98,18 @@ export function readUpload(sheets: FileSheet[], how: ToRead): WorkpaperContent {
   return finished(read);
 }
 
-type Asked = {
-  questions: OpenQuestion[];
+type Unclear = {
+  questions: AskedQuestion[];
+  /** What stands around the first question, by rows, so that people recognise the place. */
+  around: CellSaying[];
   sheet: string | null;
   so_far: Extract<SheetReading["answer"], { answer: "ask" }>["so_far"] | null;
-  unused: { cell: string; value: string | number | null }[];
+  unused: CellSaying[];
 };
 type Read =
   | { kind: "read"; content: WorkpaperContent }
   /** `unknown`: not one word of the firm's is where a table could begin. */
-  | ({ kind: "ask" | "unknown" } & Asked)
+  | ({ kind: "ask" | "unknown" } & Unclear)
   | { kind: "refused"; why: string };
 
 function finished(read: Read): WorkpaperContent {
@@ -94,17 +117,18 @@ function finished(read: Read): WorkpaperContent {
   if (read.kind === "refused") {
     throw new AppError("sheet_unreadable", 422, undefined, { why: read.why });
   }
-  const { questions, sheet, so_far: soFar, unused } = read;
+  const { questions, around, sheet, so_far: soFar, unused } = read;
   throw new AppError("sheet_unclear", 422, undefined, {
-    ...{ questions, sheet, soFar, unused: unused.slice(0, MOST_UNUSED) },
+    ...{ questions, around, sheet, soFar, unused: unused.slice(0, MOST_CELLS) },
   });
 }
 
 function readAny(
   sheets: FileSheet[],
   words: SheetWords,
-  { answers = [], earlier = [] }: ToRead,
+  { answers = [], askAgain = false, ...how }: ToRead,
 ): Read {
+  const earlier = askAgain ? [] : (how.earlier ?? []);
   const chosen = chooseSheet(sheets, words, answers, earlier);
   if ("kind" in chosen) return chosen;
   const { sheet, isUnknown, sheetAnswer } = chosen;
@@ -126,12 +150,54 @@ function readAny(
     const { questions, so_far, unused } = answer;
     const isStillUnknown = isUnknown && reading.used.length === 0;
     const kind = isStillUnknown ? "unknown" : "ask";
-    return { kind, questions, sheet: sheet.name, so_far, unused };
+    const [first] = questions;
+    return {
+      ...{ kind, sheet: sheet.name, so_far, unused },
+      questions: questions.map((one) => withWords(one, words)),
+      around: first ? cellsAround(sheet.cells, first, so_far.table?.header_row) : [],
+    };
   }
   const used = sheetAnswer ? [{ choice: sheetAnswer, said: [] }, ...reading.used] : reading.used;
   const content = storedSheet(sheet.cells, { ...reading, used }, sheet.name);
   if (!content) throw notTheTemplate([{ problem: "text_too_long" }]);
   return { kind: "read", content };
+}
+
+function withWords(question: OpenQuestion, words: SheetWords): AskedQuestion {
+  const { parts, columns, others } = words;
+  const all: Record<string, string[] | undefined> = {
+    ...{ ...others.parts, ...others.signoffs, ...others.columns, ...parts, ...columns },
+  };
+  const asks = question.asks.map((asked) => ({
+    ...asked,
+    word: all[asked.about]?.[0],
+    isSignOff: isSignOff(asked.about, words),
+  }));
+  return { ...question, asks };
+}
+
+/** The filled cells near the candidates of a question, with the headers of the table. */
+function cellsAround(
+  cells: SheetCell[][],
+  { candidates }: OpenQuestion,
+  header: number | undefined,
+): CellSaying[] {
+  const rows = new Set(header ? [header] : []);
+  for (const { cell } of candidates) {
+    const { row } = placeOf(cell);
+    for (let near = row - ROWS_AROUND; near <= row + ROWS_AROUND; near++) rows.add(near);
+  }
+  return [...rows]
+    .sort((a, b) => a - b)
+    .flatMap((row) =>
+      (cells[row - 1] ?? []).flatMap((_, column) => {
+        const cell = cellName({ row, column: column + 1 });
+        const value = valueAt(cells, cell);
+        if (value === null || value === "") return [];
+        return [{ cell, value: typeof value === "string" ? value.slice(0, MOST_LETTERS) : value }];
+      }),
+    )
+    .slice(0, MOST_CELLS);
 }
 
 const wrongAnswer = () => new AppError("invalid_input", 422, undefined, { fields: ["answers"] });
@@ -175,11 +241,17 @@ function chooseSheet(
   }
   if (named) throw wrongAnswer();
   return {
-    ...{ kind: known.length > 0 ? "ask" : "unknown", sheet: null, so_far: null, unused: [] },
+    ...{ kind: known.length > 0 ? "ask" : "unknown", sheet: null, so_far: null },
+    ...{ unused: [], around: [] },
     questions: [
       {
         ...{ about: ["sheet"], why: "several_sheets", candidates: [], options },
-        asks: [{ about: "sheet", wants: "sheet", from: "none", can_be_absent: false }],
+        asks: [
+          {
+            ...{ about: "sheet", wants: "sheet", from: "none", can_be_absent: false },
+            isSignOff: false,
+          },
+        ],
       },
     ],
   };

@@ -7,7 +7,7 @@ export type {
   SheetParts,
   SignOff,
 } from "./answer.js";
-export { type SheetChoice, SheetChoiceSchema } from "./choices.js";
+export { type Asked, isSignOff, type SheetChoice, SheetChoiceSchema } from "./choices.js";
 export { cellName, columnName, placeOf, type SheetCell } from "./grid.js";
 export {
   type OpenQuestion,
@@ -15,6 +15,7 @@ export {
   readSheetWith,
   type SheetReading,
   stillSaid,
+  valueAt,
 } from "./read-sheet.js";
 export {
   OUR_SETTINGS,
