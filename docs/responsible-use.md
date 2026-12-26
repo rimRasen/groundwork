@@ -63,7 +63,7 @@ The system sends no alerts about a junior, ranks nobody, and has no feature that
 
 | What | How long |
 |---|---|
-| Text of work, quotes, conversations, dispute reasons, notes | Closed after 90 days without activity, cleared 90 days later: **about 180 days after the last activity**. The junior can't close or delete work earlier |
+| Text of work, quotes, conversations, dispute reasons, notes | Closed after 90 days without activity, cleared 90 days later: **about 180 days after the last activity**. The junior can delete a draft only until its first check, and can't close work earlier |
 | Results per rule, skill events, months, reports with comments, questions, view log, password resets | Until the account is deleted. **No other limit** |
 | Sign-in sessions, with browser and, behind a proxy, IP address | Valid for 7 days, renewed by use. An expired row can stay until the account is deleted |
 | Made-up examples | No limit |

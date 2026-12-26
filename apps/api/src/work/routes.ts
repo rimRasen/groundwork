@@ -21,6 +21,7 @@ import {
 import {
   createEmail,
   createWorkpaper,
+  deleteDraft,
   listEngagements,
   listWorkItems,
   readWorkItem,
@@ -54,7 +55,13 @@ const NewWorkpaper = z.object({
   file,
   aiAssisted: z.stringbool().optional(),
 });
-const WorkpaperChange = z.object({ file });
+/** `evenIfOtherReference`: the junior was told that the file has another reference. */
+const WorkpaperChange = z.object({
+  file,
+  evenIfOtherReference: z.stringbool().optional(),
+  /** The version this one follows on. A file somebody just chose replaces any version. */
+  updatedAt: z.iso.datetime().optional(),
+});
 const read = async (upload: File) => readWorkpaper(new Uint8Array(await upload.arrayBuffer()));
 
 export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: Background) {
@@ -93,8 +100,9 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
       return c.json(await createWorkpaper(db, c.var.person, { ...item, content }), 201);
     })
     .put("/work-items/:id/workpaper", junior, uploadLimit, form(WorkpaperChange), async (c) => {
-      const content = await read(c.req.valid("form").file);
-      return c.json(await replaceWorkpaper(db, c.var.person, c.req.param("id"), content));
+      const { file, ...options } = c.req.valid("form");
+      const content = await read(file);
+      return c.json(await replaceWorkpaper(db, c.var.person, c.req.param("id"), content, options));
     })
     .get("/work-items/:id", junior, async (c) =>
       c.json(await readWorkItem(db, c.var.person, c.req.param("id"))),
@@ -102,6 +110,10 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
     .put("/work-items/:id", junior, body(EmailChange), async (c) =>
       c.json(await saveEmail(db, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
+    .delete("/work-items/:id", junior, async (c) => {
+      await deleteDraft(db, c.var.person, c.req.param("id"));
+      return c.json({ deleted: true as const });
+    })
     .post("/work-items/:id/check", junior, body(ToCheck), async (c) =>
       c.json(await check(c.var.person, c.req.param("id"), "check", c.req.valid("json"))),
     )

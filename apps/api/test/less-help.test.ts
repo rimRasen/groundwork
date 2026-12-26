@@ -1,5 +1,5 @@
 /** Help that fades (M6.7): what is held back, what never is, and that nothing else changes. */
-import type { EmailContent, Rule } from "@groundwork/core";
+import type { EmailContent, Rule, WorkpaperContent } from "@groundwork/core";
 import { and, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CheckView } from "../src/checker/check-view.js";
@@ -7,6 +7,7 @@ import * as s from "../src/db/schema.js";
 import { loadRegister } from "../src/firm/register.js";
 import { playbook, register } from "../src/labelled/work.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
+import { replaceWorkpaper } from "../src/work/work-items.js";
 import { fakeJudge } from "./fakes.js";
 import { createTestFirm } from "./firm.js";
 import { addDrafts, makeReliable } from "./reliable.js";
@@ -462,7 +463,25 @@ describe("a workpaper", () => {
     ]);
     // Its two problems: a reference in B12 and a tick mark in F12.
     expect(view).toMatchObject({ findings: [], hidden: 1 });
-    expect((await showEverything(id)).findings).toHaveLength(2);
+
+    // A new version doesn't tell either (M3.10).
+    const { content } = await read<{ content: WorkpaperContent }>(
+      await call("GET", `/work-items/${id}`),
+    );
+    content.header.client = "Tidewater";
+    const junior = {
+      user: { id: firm.ids.junior, name: "junior", email: "" },
+      organization: { id: firm.organizationId, name: "" },
+      role: "junior" as const,
+    };
+    await replaceWorkpaper(firm.main.db, junior, id, content);
+    const later = await read<{ newVersion: { stillThere: unknown[] } }>(
+      await call("GET", `/work-items/${id}/check`),
+    );
+    expect(later).toMatchObject({ findings: [], hidden: 1, newVersion: { stillThere: [] } });
+    const all = await showEverything(id);
+    expect(all.findings).toHaveLength(2);
+    expect(all).toMatchObject({ newVersion: { stillThere: [{}, {}] } });
   });
 });
 

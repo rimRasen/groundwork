@@ -1,6 +1,6 @@
 # Workpaper Standard (WPS)
 
-Quillmont & Ashe LLP (fictional) · Version 2.2 · Owner: Priya Nair, Quality and Learning
+Quillmont & Ashe LLP (fictional) · Version 2.3 · Owner: Priya Nair, Quality and Learning
 
 A workpaper is the record of one piece of audit work. Another auditor who was not on the engagement must be able to read it and understand what was done, why, by whom, when, who reviewed it, and what was concluded. This standard covers balance workpapers prepared in the firm's spreadsheet template.
 
@@ -45,6 +45,12 @@ Where a source reference points to another workpaper, it must be a reference tha
 ### 3.4 Agreement to the trial balance
 The `Per trial balance` row shows the balance from the trial balance (B-1). The `Total` of the per-audit column must agree to it; any unreconciled difference must be shown, not hidden.
 
+### 3.5 Items tested
+Where only some items of a balance are tested, the workpaper says which ones, how they were chosen, and how many there are in all, so that a colleague could pull out the same items again (for example "All 9 invoices above €5,000 out of 212 in the December ledger" or "Every tenth line of count sheets 1 to 30, 40 of 400 lines"). This may stand anywhere on the sheet, or in a workpaper that the sheet names. "A sample" or "five invoices" alone is not enough. Where every item was tested, saying so is enough.
+
+### 3.6 Reports from the client
+A listing or report that the client prepared (an ageing, a stock listing, a list of open items) is tested before the work relies on it: is anything missing from it, and are its entries right? The workpaper says how that was tested (for example "The total agrees to the trial balance, and we agreed 20 entries to their invoices") or names the workpaper where it was done. Who provided a report and how many entries it has is not a test. The trial balance, the client's ledgers, count sheets and documents from third parties are not reports in this sense.
+
 ## 4. Tick marks
 
 ### 4.1 Every tick mark is explained
@@ -83,6 +89,13 @@ The conclusion says whether the objective was met, in terms of the objective (fo
 ### 6.3 Exceptions are explained
 Every exception (an `X` tick, a non-zero difference, or an unreconciled difference) is quantified and explained in the conclusion, with what was done about it. The conclusion must be consistent with the exceptions: a workpaper with an unexplained difference cannot conclude that the balance is fairly stated.
 
+### 6.4 The conclusion goes no further than the work
+The conclusion covers only the amount and the assertion that the recorded work supports. If part of the balance was not tested, the conclusion says so, and names the workpaper that covers the rest if there is one.
+
+- **Amount.** Items picked by hand, such as the largest ones, say nothing about the others. A sample drawn at random or at a fixed interval can stand for the whole.
+- **Assertion.** Taking entries from the client's ledger and agreeing them to documents shows that they exist. It cannot show that something is missing. For completeness the test starts outside the ledger, for example from suppliers' statements or later payments.
+- **Record.** A call, a meeting or a document counts only when the sheet, or a workpaper it names, says with whom or which one, and when.
+
 ## 7. Preparer's checklist
 
 Before asking for review, the preparer confirms:
@@ -92,14 +105,17 @@ Before asking for review, the preparer confirms:
 - [ ] Every line has a source reference (3.2)
 - [ ] Every workpaper cross-reference exists in the engagement index (3.3)
 - [ ] Total agrees to the trial balance, or the difference is shown (3.4)
+- [ ] Items tested can be found again (3.5), and reports from the client were tested before use (3.6)
 - [ ] Every tick mark is in the legend, and the legend describes procedures (4.1, 4.2)
 - [ ] Totals foot and lines cross-foot (5.1, 5.2)
 - [ ] Conclusion present, answers the objective, explains every exception (6.1–6.3)
+- [ ] Conclusion covers only what the recorded work supports (6.4)
 
 ## 8. Changes
 
 | Version | Change |
 |---|---|
+| 2.3 | Items tested can be found again (3.5), reports from the client are tested before use (3.6), the conclusion goes no further than the work (6.4) |
 | 2.2 | Legend entries must describe procedures (4.2) |
 | 2.1 | Reviewer must differ from preparer (2.3) |
 | 2.0 | Spreadsheet template introduced |

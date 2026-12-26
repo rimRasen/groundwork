@@ -225,6 +225,61 @@ describe("submitting", () => {
   });
 });
 
+describe("deleting a draft started by mistake", () => {
+  const remove = async (id: string, who: Who = "junior") => {
+    const res = await firm.call(who, "DELETE", `/work-items/${id}`);
+    return [res.status, await res.json()];
+  };
+  const refused = (status: number, code: string) => [status, { error: { code } }];
+
+  it("takes the text with it, and nothing else", async () => {
+    const [id, other] = [await newId(), await newId()];
+    await save(id, email("changed"));
+    expect(await remove(id)).toEqual([200, { deleted: true }]);
+    expect(await revisions(id)).toEqual([]);
+    expect(await remove(id)).toEqual(refused(404, "work_item_not_found"));
+    expect((await read(other)).state).toBe("draft");
+  });
+
+  it("is refused once it was checked, also after the text changed", async () => {
+    const id = await newId();
+    await check(id);
+    expect(await remove(id)).toEqual(refused(409, "checked_work_stays"));
+    await save(id, email("changed"));
+    expect((await read(id)).state).toBe("draft");
+    expect(await remove(id)).toEqual(refused(409, "checked_work_stays"));
+    await firm.call("junior", "POST", `/work-items/${id}/submit`);
+    expect(await remove(id)).toEqual(refused(409, "already_submitted"));
+    expect(await revisions(id)).toHaveLength(2);
+  });
+
+  it("and a check at the same moment: one of them wins, never both", async () => {
+    for (let round = 0; round < 5; round++) {
+      const id = await newId();
+      const [removed, checked] = await Promise.all([
+        remove(id),
+        check(id).then(
+          () => true,
+          () => false,
+        ),
+      ]);
+      expect(removed).toEqual(
+        checked ? refused(409, "checked_work_stays") : [200, { deleted: true }],
+      );
+    }
+  });
+
+  it("is only for the junior whose it is", async () => {
+    const id = await newId();
+    expect(await remove(id, "otherJunior")).toEqual(refused(404, "work_item_not_found"));
+    for (const who of ["manager", "admin"] as const) {
+      expect(await remove(id, who)).toEqual(refused(403, "forbidden"));
+    }
+    expect(await remove("not-an-id")).toEqual(refused(404, "work_item_not_found"));
+    expect((await read(id)).state).toBe("draft");
+  });
+});
+
 describe("an item the retention job closed", () => {
   it("shows as closed, without its text, and can't be changed", async () => {
     const id = await newId();

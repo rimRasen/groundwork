@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
-import { type EmailContent, type Location, parsePlaybookYaml, type Rule } from "@groundwork/core";
+import {
+  type EmailContent,
+  type Location,
+  parsePlaybookYaml,
+  type Rule,
+  type WorkpaperContent,
+} from "@groundwork/core";
 import { describe, expect, it } from "vitest";
-import { hint, nextLevel, type Topic } from "./hints.js";
+import { hint, nextLevel, opening, type Topic } from "./hints.js";
 import { type MentorWork, namePlaces, type Place, sentences } from "./place.js";
 
 const { rules } = parsePlaybookYaml(
@@ -38,7 +44,10 @@ const marked = (quote: string, location: Location = "email.body", body = BODY): 
   if (start < 0) throw new Error(`"${quote}" isn't in the body`);
   return { location, quote, span: { start, end: start + quote.length } };
 };
-const sheet = { type: "workpaper" } as MentorWork;
+const sheet = {
+  type: "workpaper",
+  content: { header: { title: "", objective: "" } } as WorkpaperContent,
+} as MentorWork;
 const cells = (location: Location, list: string[], quote?: string): Place => ({
   location,
   span: { cells: list },
@@ -158,7 +167,7 @@ describe("the hint ladder", () => {
       section: topic().section,
     });
     expect(hint(3, topic()).text).toBe(
-      "Here is one that works: “Could you send the December 2026 statements for both current accounts by Friday 15 January?” Client emails get passed on, so each one has to hold up without you there to explain it. Next time you write to a client, check this before you send it.",
+      "Here is one that works: “Could you send the December 2026 statements for both current accounts by Friday 15 January?” Without a date, nobody can say when it is late. Next time you write to a client, look for what you need, for which period, by which day.",
     );
   });
 
@@ -173,18 +182,19 @@ describe("the hint ladder", () => {
     expect(nextLevel(0, without.rule)).toBe(2);
   });
 
-  it("asks at every level when the checker isn't sure", () => {
+  it("asks at every level when the checker isn't sure, and says so only at the start", () => {
     const rule = { ...ruleOf("COMM-STR-02"), questions };
+    const unsure = topic({ rule, unsure: true });
+    expect(opening(unsure).text).toMatch(/^I'm not sure about this one\. Could .*\? If you see/);
     for (const level of [0, 1, 2, 3] as const) {
-      const text = hint(level, topic({ rule, unsure: true }))?.text;
-      expect(text).toMatch(/^I'm not sure about this one\. (How|Could|Would) .*\?/);
+      expect(hint(level, unsure)?.text).toMatch(/^(How|Could|Would) .*\?/);
     }
   });
 
   it("puts an example of several lines on its own", () => {
     const { text } = hint(3, topic({ rule: ruleOf("COMM-STR-05") }));
     expect(text).toMatch(
-      /^Here is one that works:\n\nLena Fischer\nAudit Intern\n.*\n.*0321\n\nClient/,
+      /^Here is one that works:\n\nLena Fischer\nAudit Intern\n.*\n.*0321\n\nThe client/,
     );
   });
 
@@ -197,9 +207,10 @@ describe("the hint ladder", () => {
         // The example is what the message shows, not one of its sentences.
         const length = (level: 0 | 2 | 3) =>
           sentences(hint(level, about).text.replace("“An example.” ", "")).length;
-        // The fixed opening of an uncertain finding comes on top.
-        expect(length(0) - (unsure ? 1 : 0), rule.id).toBe(1);
-        expect(length(2) - (unsure ? 1 : 0), rule.id).toBe(1);
+        expect(length(0), rule.id).toBe(1);
+        expect(length(2), rule.id).toBe(1);
+        // The two fixed sentences around the opening of an uncertain finding come on top.
+        expect(sentences(opening(about).text), rule.id).toHaveLength(unsure ? 3 : 1);
         expect(length(3), rule.id).toBeLessThanOrEqual(4);
       }
     }

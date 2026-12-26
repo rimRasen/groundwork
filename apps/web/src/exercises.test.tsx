@@ -2,7 +2,7 @@
  * and every kind of result (M15.2). The real API takes part in e2e/exercises.spec.ts. */
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Exercise, Problem, Review } from "./components/exercises/exercises";
@@ -86,7 +86,11 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   if (path === "/me/judgment") return Response.json(judgment);
   if (path === "/exercises") {
     const draft = { id: "X1", type: "email", title: "The list", engagement: "TWB-FY26" };
-    return Response.json({ drafts: [{ ...draft, state: "finished", finishedAt: null }] });
+    const rest = { state: "finished", finishedAt: null };
+    const sheets = ["XW07", "XW10"].map((id) => ({
+      ...{ id, type: "workpaper", title: "Payables", engagement: "TWB-FY26", ...rest },
+    }));
+    return Response.json({ drafts: [{ ...draft, ...rest }, ...sheets] });
   }
   if (path === "/exercises/X1") return Response.json(exercise);
   if (method !== "GET") {
@@ -254,6 +258,7 @@ describe("the result", () => {
     expect(found.getByText(/compares only the places, not your reasons/)).toBeInTheDocument();
     expect(found.getByText(/because of Northgate/)).toBeInTheDocument();
     expect(found.getByText("The problem: No other clients")).toBeInTheDocument();
+    expect(found.getByText("Read the rule")).toHaveAttribute("href", "/playbook/X");
     expect(found.getByText("Ben would wonder what others hear about him.")).toBeInTheDocument();
     const fine = screen.getByRole("region", { name: "Marked, but no problem planted" });
     expect(fine).toHaveTextContent("because of Dear Ben,");
@@ -272,7 +277,7 @@ describe("the result", () => {
     expect(missed.getByText("Take another look at the first paragraph.")).toBeInTheDocument();
     await user.click(missed.getByRole("button", { name: "Go to this place" }));
     expect(document.activeElement).toHaveTextContent(NORTHGATE);
-    await user.click(missed.getByRole("button", { name: "Another hint" }));
+    await user.click(missed.getByRole("button", { name: "Give me a hint" }));
     expect(await missed.findByText("Who else reads this?")).toBeInTheDocument();
     expect(requests).toEqual([[path, { level: 1 }]]);
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
@@ -289,7 +294,7 @@ describe("the result", () => {
     answers["PUT /draft-reviews/review/problems/p/level"] = () =>
       Response.json(finished("send", [], [{ ...before, level: 1, nextLevel: 2, messages }]));
     const user = await open(finished("send", [], [before]));
-    await user.click(screen.getByRole("button", { name: "Another hint" }));
+    await user.click(screen.getByRole("button", { name: "Give me a hint" }));
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Who else reads this?"));
   });
 
@@ -316,9 +321,22 @@ describe("the list", () => {
     expect(screen.getByText(/^Only you can see what you do here/)).toBeVisible();
   });
 
+  it("tells drafts with the same title apart, by a number that says nothing else", async () => {
+    await visit("/exercises");
+    const links = (await screen.findAllByRole("rowheader")).map(
+      (row) => within(row).getByRole("link").textContent,
+    );
+    expect(links).toEqual(["Email 1: The list", "Workpaper 7: Payables", "Workpaper 10: Payables"]);
+    cleanup();
+    // The same number on its own page, so that it can be found again.
+    await open(null);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Email 1: The list");
+    expect(document.title).toBe("Email 1: The list · Groundwork");
+  });
+
   it("has no numbers before that", async () => {
     await visit("/exercises");
-    expect(await screen.findByRole("link", { name: "The list" })).toBeVisible();
+    expect(await screen.findByRole("link", { name: "Email 1: The list" })).toBeVisible();
     expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
   });
 });

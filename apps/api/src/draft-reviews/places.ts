@@ -49,9 +49,9 @@ export function readPlace(
   return { location: place.location, span: { start, end }, quote };
 }
 
-type InSheet = { location: Location; value: string };
+export type InSheet = { location: Location; value: string };
 /** Every cell that the page shows, empty ones too, but not the headings of the table. */
-function cellsOf(sheet: WorkpaperContent): Map<string, InSheet> {
+export function cellsOf(sheet: WorkpaperContent): Map<string, InSheet> {
   const cells = new Map<string, InSheet>();
   const add = (row: number, location: Location, values: (string | number | null)[]) => {
     values.forEach((value, i) => {

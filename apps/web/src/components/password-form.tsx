@@ -10,6 +10,8 @@ import { errorText } from "@/error-text";
 type Props = {
   /** Tells a password manager whose password this is. */
   email: string;
+  /** The password is still the one an admin set. */
+  isFirst?: boolean;
   onDone: () => void;
 };
 
@@ -20,7 +22,7 @@ async function send(form: FormData) {
   await answer(api.me.password.$post({ json: { currentPassword, newPassword } }));
 }
 
-export function PasswordForm({ email, onDone }: Props) {
+export function PasswordForm({ email, isFirst = false, onDone }: Props) {
   const { t } = useTranslation();
   const form = useRef<HTMLFormElement>(null);
   const change = useMutation({
@@ -34,7 +36,10 @@ export function PasswordForm({ email, onDone }: Props) {
   const code = error instanceof ApiError ? error.code : undefined;
   /** At the field it is about. */
   const wrong = {
-    current: code === "wrong_password" ? t("password.wrong.current") : undefined,
+    current:
+      code === "wrong_password"
+        ? t(isFirst ? "password.first.wrong" : "password.wrong.current")
+        : undefined,
     new:
       code === "same_password"
         ? t("password.wrong.same")
@@ -57,7 +62,7 @@ export function PasswordForm({ email, onDone }: Props) {
     <form ref={form} onSubmit={onSubmit} className="grid gap-4">
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       <TextField
-        label={t("password.current")}
+        label={t(isFirst ? "password.first.current" : "password.current")}
         name="current"
         type="password"
         autoComplete="current-password"

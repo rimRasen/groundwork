@@ -80,12 +80,12 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   await expect(page.getByText(/1 problem that you didn't mark would still/)).toBeVisible();
   const found = region(page, "What you found");
   await expect(found).toContainText("Not the firm's wording");
-  await expect(found).toContainText("The firm's disclaimer is agreed wording.");
+  await expect(found).toContainText("The firm uses one agreed sentence.");
   await expect(region(page, "Marked, but no problem planted")).toContainText("Should be Ms Moore");
 
   const missed = region(page, "What you missed");
   await expect(missed).not.toContainText("The problem:");
-  await missed.getByRole("button", { name: "Another hint" }).click();
+  await missed.getByRole("button", { name: "Give me a hint" }).click();
   await expect(missed).toContainText("What would the client understand from this sentence?");
   await missed.getByRole("button", { name: "Another hint" }).click();
   await expect(missed).toContainText("of the Client Communication Standard is about this.");
@@ -132,7 +132,7 @@ test("a workpaper on a phone: found beside the wrong cell, missed, and again", a
   const missed = region(page, "What you missed");
   await missed.getByRole("button", { name: "Go to this place" }).click();
   await expect(cell("B7")).toBeFocused();
-  for (const step of ["Another hint", "Another hint", "Show me what was wrong"]) {
+  for (const step of ["Give me a hint", "Another hint", "Show me what was wrong"]) {
     await missed.getByRole("button", { name: step }).click();
   }
   const consequence = "The sheet claims a second person has reviewed it";

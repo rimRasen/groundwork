@@ -26,6 +26,7 @@ import {
   whereRefused,
 } from "./rule-form";
 import {
+  hasWholeRule,
   PLAYBOOK,
   type Playbook,
   type Rule,
@@ -73,7 +74,10 @@ export function EditRule({ rule, playbook, onDone, onCancel }: Props) {
         return t(text, { version: saved.version });
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
-        if (error.code === "rule_changed") setNewest(await client.fetchQuery(ruleQuery(id)));
+        if (error.code === "rule_changed") {
+          const now = await client.fetchQuery(ruleQuery(id));
+          if (hasWholeRule(now)) setNewest(now);
+        }
         if (error.code !== "invalid_input") throw error;
         throw new ApiError(error.code, whereRefused(error.fields, typed, opened.rule));
       }

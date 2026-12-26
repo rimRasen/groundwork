@@ -32,15 +32,19 @@ const said = (text: string, part: Partial<Thread["messages"][number]> = {}) => (
   createdAt: new Date().toISOString(),
   ...part,
 });
+const PLACES = [finding("Thx", "one"), finding("Hurry up", "two", { kind: "question" })];
 const thread = (id: string, part: Partial<Thread> = {}): Thread => ({
   id,
   state: "open",
   kind: "problem",
   level: 0,
   nextLevel: 1,
+  exampleFirst: false,
   pending: false,
   outcome: null,
   dispute: null,
+  // Where the newest check, or an earlier one, found it: beside "Thx" or "Hurry up".
+  places: PLACES.filter((place) => place.threadId === id).map(({ threadId: _, ...place }) => place),
   messages: part.state === "waiting" ? [] : [said(`Take another look at ${id}.`)],
   section: null,
   rule: null,
@@ -53,11 +57,12 @@ const viewOf = (threads: Thread[], part: Partial<CheckView> = {}): CheckView => 
   status: "done",
   startedAt: NOW.toISOString(),
   finishedAt: NOW.toISOString(),
-  findings: [finding("Thx", "one"), finding("Hurry up", "two", { kind: "question" })],
+  findings: PLACES,
   threads,
   selfReview: null,
   lessHelp: [],
   hidden: 0,
+  newVersion: null,
   ...part,
 });
 
@@ -229,14 +234,29 @@ describe("the list of conversations", () => {
     expect(unfolded()).toEqual(["two"]);
   });
 
+  it("are one step away from the work, because on a phone they are below it", async () => {
+    await open(viewOf([one(), two()]));
+    await user.click(screen.getByRole("button", { name: "Go to conversation 1" }));
+    expect(inside("one").getByRole("button", { expanded: true })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: /^“Hurry up” in the message/ }));
+    await user.click(screen.getByRole("button", { name: "Go to conversation 2" }));
+    expect(inside("two").getByRole("button", { expanded: true })).toHaveFocus();
+  });
+
   it("folds closed ones to one line, which can be read again", async () => {
     const createdAt = new Date(2026, 11, 8, 9, 0).toISOString();
     const messages = [said("Take another look at one.", { createdAt }), said("That works now.")];
     const closed = thread("one", { state: "closed", outcome: "fixed_after_flag", messages });
     await open(viewOf([two(), closed], { findings: [finding("Hurry up", "two")] }));
-    expect(conversation("one")).toHaveTextContent(/^1Problem 1Fixed$/);
+    expect(conversation("one")).toHaveTextContent(/^1“Thx” in the messageFixed$/);
     await user.click(inside("one").getByRole("button"));
     expect(inside("one").getByText("That works now.")).toBeVisible();
+  });
+
+  it("are called by their place also while a new check hasn't found it yet", async () => {
+    const running = { status: "running", finishedAt: null, findings: [] as Finding[] } as const;
+    await open(viewOf([thread("one", { pending: true })], running));
+    expect(conversation("one")).toHaveTextContent("“Thx” in the message");
   });
 
   it("says what to do before a check, and is honest when nothing was found", async () => {
@@ -245,6 +265,47 @@ describe("the list of conversations", () => {
     checked = viewOf([], { findings: [] });
     await user.click(screen.getByRole("button", { name: "Check my work" }));
     expect(await panel().findByText("Nothing found in this check.")).toBeVisible();
+  });
+});
+
+describe("after the worked example", () => {
+  const part = { state: "closed", outcome: "revealed", level: 3, nextLevel: null } as const;
+  const shown = () => thread("one", { ...part, rule: RULE });
+  const order = () =>
+    [...document.querySelectorAll("[data-thread]")].map((one) => one.getAttribute("data-thread"));
+  const third = (more: Partial<Thread> = {}) => thread("three", { nextLevel: null, ...more });
+
+  it("the conversation stays where the junior reads it, and still counts", async () => {
+    await open(viewOf([one(), two(), third({ state: "waiting" })]));
+    expect(panel().getByText("2 open, 1 waiting")).toBeVisible();
+    // The API puts closed ones last, and opens the next.
+    answers["POST /threads/one/short-on-time"] = () => json(viewOf([two(), third(), shown()]));
+    await press("one", "Short on time: show me the fix");
+    await waitFor(() => expect(conversation("one")).toHaveTextContent("Example shown"));
+    expect(order()).toEqual(["one", "two", "three"]);
+    // All three places still have to be changed.
+    expect(panel().getByText("3 open")).toBeVisible();
+  });
+
+  it("the order is the same after a reload, with the waiting ones last", async () => {
+    const earlier = said("Take another look.", {
+      createdAt: new Date(2026, 11, 8, 9).toISOString(),
+    });
+    const waiting = third({ state: "waiting" });
+    await open(viewOf([two(), waiting, { ...shown(), messages: [earlier] }]));
+    expect(order()).toEqual(["one", "two", "three"]);
+    expect(unfolded()).toEqual(["two"]);
+    expect(panel().getByText("2 open, 1 waiting")).toBeVisible();
+  });
+
+  it("it stops counting once a check finds it fixed, or the work is submitted", async () => {
+    const findings = [finding("Hurry up", "two")];
+    const { unmount } = await open(viewOf([two(), shown()], { findings }));
+    expect(panel().getByText("1 open")).toBeVisible();
+    unmount();
+    state = "submitted";
+    await open(viewOf([shown()], { trigger: "submit" }));
+    expect(panel().getByText("0 open")).toBeVisible();
   });
 });
 
@@ -285,7 +346,7 @@ describe("hints", () => {
     const question = said("What would the reader think?", { level: 1 });
     const level1 = thread("one", { level: 1, nextLevel: 2, messages: [flag, question] });
     answers["PUT /threads/one/level"] = () => json(viewOf([level1, two()]));
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     await waitFor(() => expect(conversation("one")).toHaveTextContent("What would the reader"));
     expect(bodies.at(-1)).toEqual({ level: 1 });
     expect(news()).toBe("“Thx” in the message: What would the reader think?");
@@ -321,6 +382,54 @@ describe("hints", () => {
     await waitFor(() => expect(document.activeElement).toHaveTextContent("Here is one that works"));
   });
 
+  it("offer the example beside the question when the rule comes up for the first time", async () => {
+    const first = thread("one", { exampleFirst: true });
+    await open(viewOf([first, two()]));
+    const buttons = inside("one").getAllByRole("button");
+    const names = buttons.map((button) => button.textContent);
+    expect(names).toEqual(expect.arrayContaining(["Think it through", "Show me an example"]));
+    expect(names).not.toContain("Another hint");
+    expect(names).not.toContain("Give me a hint");
+    // Neither looks like the better choice, and nobody else learns of it.
+    const [think, example] = ["Think it through", "Show me an example"].map((name) =>
+      inside("one").getByRole("button", { name }),
+    );
+    expect(think?.className).toBe(example?.className);
+    expect(conversation("one")).toHaveTextContent("no manager or admin sees which one you choose");
+
+    const question = said("What would the reader think?", { level: 1 });
+    const level1 = thread("one", {
+      level: 1,
+      nextLevel: 2,
+      messages: [...first.messages, question],
+    });
+    answers["PUT /threads/one/level"] = () => json(viewOf([level1, two()]));
+    await press("one", "Think it through");
+    await waitFor(() => expect(conversation("one")).toHaveTextContent("What would the reader"));
+    expect(bodies.at(-1)).toEqual({ level: 1 });
+    expect(inside("one").getByRole("button", { name: "Another hint" })).toBeVisible();
+    expect(inside("one").queryByRole("button", { name: "Show me an example" })).toBeNull();
+  });
+
+  it("go straight to the example when that is what they choose", async () => {
+    const first = thread("one", { exampleFirst: true });
+    await open(viewOf([first, two()]));
+    const example = said("Here is one that works.", { level: 3 });
+    const level3 = thread("one", { level: 3, nextLevel: null, rule: RULE, state: "closed" });
+    Object.assign(level3, { outcome: "revealed", messages: [...first.messages, example] });
+    answers["PUT /threads/one/level"] = () => json(viewOf([two(), level3]));
+    await press("one", "Show me an example");
+    expect(await inside("one").findByText(`The rule: ${RULE.title}`)).toBeVisible();
+    expect(bodies.at(-1)).toEqual({ level: 3 });
+    expect(unfolded()).toEqual(["one"]);
+    // The example ends the help, not the work.
+    expect(conversation("one")).toHaveTextContent("Now change your work, then check it again.");
+    fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
+    await wait(2_000);
+    expect(conversation("one")).not.toHaveTextContent("Now change your work");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
+  });
+
   it("say so when the problem at that place was changed, until the next check", async () => {
     await open(viewOf([one(), two()]));
     fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
@@ -335,7 +444,7 @@ describe("hints", () => {
     answers["PUT /threads/one/level"] = refuse(409, "thread_closed");
     const closed = thread("one", { state: "closed", outcome: "fine_as_it_is" });
     checked = viewOf([two(), closed]);
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     expect(await inside("one").findByRole("alert")).toHaveTextContent(
       "has changed in the meantime",
     );
@@ -512,7 +621,7 @@ describe("typing back", () => {
     const messages = [said("Take another look at one."), said("Who reads it?", { level: 1 })];
     const next = thread("one", { level: 1, nextLevel: 2, messages });
     answers["PUT /threads/one/level"] = () => json(viewOf([next, two()], running));
-    await press("one", "Another hint");
+    await press("one", "Give me a hint");
     expect(await inside("one").findByText("Who reads it?")).toBeVisible();
     poll.release(viewOf([one(), two()], running));
     await wait();
@@ -534,6 +643,15 @@ it("keeps the help readable after submitting", async () => {
   if (!mark) throw new Error("no mark");
   await user.click(mark);
   expect(unfolded()).toEqual(["one"]);
-  expect(inside("one").getByRole("button", { name: "Another hint" })).toBeVisible();
+  expect(inside("one").getByRole("button", { name: "Give me a hint" })).toBeVisible();
   expect(inside("one").queryByLabelText("Your reply")).toBeNull();
+});
+
+it("asks for no change after the example once the work is submitted", async () => {
+  state = "submitted";
+  const closed = thread("one", { state: "closed", outcome: "revealed", level: 3, rule: RULE });
+  await open(viewOf([closed], { trigger: "submit", findings: [finding("Thx", "one")] }));
+  await user.click(inside("one").getByRole("button", { name: /Thx/ }));
+  expect(conversation("one")).toHaveTextContent(`The rule: ${RULE.title}`);
+  expect(conversation("one")).not.toHaveTextContent("Now change your work");
 });

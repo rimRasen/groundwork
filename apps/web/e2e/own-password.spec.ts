@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 const RESET =
   /^Priya Nair \(admin\) set a new first password for you on \d+ \w+ \d{4}, \d\d:\d\d\.$/;
-/** The same as in apps/api/scripts/seed.ts, for people who don't exist. */
+/** The same as in apps/api/scripts/demo-password.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 const [FIRST, OWN, SECOND_FIRST] = ["first-from-admin", "chosen-by-myself", "second-from-admin"];
 
@@ -16,7 +16,7 @@ async function signIn(page: Page, email: string, password: string) {
 async function choose(page: Page, current: string, own: string) {
   await expect(page.getByRole("heading", { name: "Choose your own password" })).toBeFocused();
   await expect(page.getByRole("navigation")).toHaveCount(0);
-  await page.getByLabel("Current password").fill(current);
+  await page.getByLabel("Password from your admin").fill(current);
   await page.getByLabel("New password, at least 12 characters").fill(own);
   await page.getByLabel("New password again").fill(own);
   await page.keyboard.press("Enter");

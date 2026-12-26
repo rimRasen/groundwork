@@ -32,10 +32,11 @@ function workOf({ work }: ItemPlan, { name, initials }: Profile, broken: Set<str
   };
 }
 
-/** Every rule that applies, and whether the work breaks it. */
+/** Every rule that is on and applies, and whether the work breaks it. */
 async function check(work: Work) {
   const found: Record<string, boolean> = {};
   for (const rule of playbook.rules) {
+    if (!rule.enabled) continue;
     if (rule.check.type === "ai_judged") {
       if (!ruleApplies(rule, work)) continue;
       const { kind } = await judge(ai, rule, work);
@@ -53,7 +54,10 @@ describe.each(PROFILES)("the work of $name", (profile) => {
 
   it("breaks exactly the planned rules, and the same rules apply as planned", async () => {
     for (const item of items) {
-      const planned = item.opportunities.map((one) => [one.rule, one.broken]);
+      const planned = [...item.opportunities, ...item.unscored].map((one) => [
+        one.rule,
+        one.broken,
+      ]);
       const work = workOf(item, profile, brokenRules(item));
       expect(await check(work), item.key).toEqual(Object.fromEntries(planned));
       if (work.type === "workpaper") WorkpaperContentSchema.parse(work.content);

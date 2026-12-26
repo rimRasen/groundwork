@@ -1,6 +1,6 @@
 # Prepared questions: the review (M5.1, D-023)
 
-**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The 34 approved questions are in `data/firm/playbook.yaml`. COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
+**Status: drafted by an AI (Claude), reviewed by Rasen on 2026-12-23.** The approved questions are in `data/firm/playbook.yaml`. The questions of the three rules added later (WP-EVID-01, WP-EVID-02, WP-CONC-04; D-030) and the new one for WP-ACC-01 were approved on 2026-12-25. COMM-CONF-01 and WP-SIGN-01 have none on purpose: the mentor skips level 1 for them and goes from the flag to the section.
 
 ## How to review
 1. Read only the question, not the rule. Ask: **could someone fix the work from this question alone?** If yes, it leaks: reject or rewrite it.
@@ -57,13 +57,16 @@ One or two per rule, each one sentence that ends with a question mark, at most 1
 | WP-SIGN-02 Reviewer fields used correctly | filled by the preparer, or dated too early | What would the next person who opens this sheet believe has already happened? | doesn't say who should fill it in | yes |
 | WP-TICK-01 Every tick mark is in the legend | symbol without an explanation | What could a new colleague tell about this line from the sheet alone? | doesn't mention the mark or the legend | yes |
 | WP-TICK-02 Legend entries describe procedures | vague words such as "checked" | What would a reviewer learn from this entry? | doesn't say that it should describe work done | yes |
-| WP-ACC-01 Totals foot | total equals the sum of the lines | If a reviewer picked one number on this sheet to test first, would you be happy with this one? | doesn't mention adding up; used in M2.1 without leaking | yes |
+| WP-ACC-01 Totals foot | total equals the sum of the lines | What would a reviewer do to find out whether this figure holds? | asks how it would be checked, not what is wrong; replaces “If a reviewer picked one number on this sheet to test first, would you be happy with this one?”, which was vague | yes |
 | WP-ACC-02 Lines cross-foot | difference = per client − per audit | What would this line tell a reviewer who reads it from left to right? | doesn't say which number is off or how it is calculated | yes |
 | WP-ACC-03 Total agrees to the trial balance | total against trial balance, difference shown | What would a reviewer ask you first about this part of the sheet? | doesn't say that two numbers differ | yes |
 | WP-CONC-01 Conclusion present | conclusion isn't blank | What would somebody with one minute for this sheet take away from it? | doesn't mention an ending or a conclusion | yes |
 | WP-CONC-02 Conclusion answers the objective | says whether the objective was met | What could a partner decide after reading only this part? | doesn't mention the objective, the amount or the wording | yes |
 | WP-CONC-03 Exceptions are explained | every difference explained in the conclusion | Which questions would a reviewer still have after reading this part? | doesn't say that something in the table is left out | yes |
 | | | What would a reader who skips the table believe about this balance? | names the table, not the exception; **borderline** | yes |
+| WP-EVID-01 Tested items can be found again | which items were tested, how chosen, out of how many | Could a colleague repeat exactly this test tomorrow? | doesn't mention items or a selection | yes |
+| WP-EVID-02 Client reports are tested before use | whether a client's report was tested before relying on it | What does everything on this line depend on? | doesn't mention the report or a test | yes |
+| WP-CONC-04 Conclusion goes no further than the work | amount and assertion covered by the recorded work | If somebody asked you to show what this sentence rests on, what would you show them? | doesn't say that something isn't covered | yes |
 
 ## Where a question can't do much
 - **COMM-CONF-01 and COMM-DIS-01 need fixed wording.** No question can lead to the exact words; at best it leads to the idea. The section has the words. For COMM-CONF-01 every clearer question I tried ("What would a stranger do if this reached them by mistake?") practically quoted the notice. Leaving it without a question is reasonable.

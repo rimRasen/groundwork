@@ -1,7 +1,7 @@
 /** A junior reviews AI drafts through HTTP (M15.2): what they get when, and what is stored. */
 import { readFileSync } from "node:fs";
 import { count, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import * as s from "../src/db/schema.js";
 import type { ReviewView } from "../src/draft-reviews/view.js";
 import { answerOf, draftOf, exerciseIds } from "../src/exercises/exercises.js";
@@ -15,12 +15,22 @@ const { db } = firm.owner;
 const standard = (file: string) =>
   readFileSync(new URL(`../../../data/firm/${file}`, import.meta.url), "utf8");
 
+// Reviews played through for every draft: slow on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
+
 beforeAll(async () => {
   await firm.setUp();
-  await loadPlaybook(db, firm.organizationId, playbook, {
-    CCS: standard("client-communication-standard.md"),
-    WPS: standard("workpaper-standard.md"),
-  });
+  // A firm that uses every rule, also those that our own playbook has switched off.
+  const rules = playbook.rules.map((rule) => ({ ...rule, enabled: true }));
+  await loadPlaybook(
+    db,
+    firm.organizationId,
+    { ...playbook, rules },
+    {
+      CCS: standard("client-communication-standard.md"),
+      WPS: standard("workpaper-standard.md"),
+    },
+  );
 });
 afterAll(() => firm.tearDown());
 beforeEach(async () => {

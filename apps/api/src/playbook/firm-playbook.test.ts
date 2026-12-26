@@ -36,7 +36,7 @@ describe("the fictional firm's playbook (data/firm/playbook.yaml)", () => {
       .filter((cells) => cells[5] === "yes")
       .map((cells) => cells[3]);
     const used = playbook.rules.flatMap((rule) => rule.questions ?? []);
-    expect(used).toHaveLength(34);
+    expect(used).toHaveLength(37);
     expect([...used].sort()).toEqual([...approved].sort());
   });
 });

@@ -2,9 +2,11 @@
  * What the page makes of the conversations with the mentor (M5.6). Pure. The API decides what
  * is said and when; this only says how a conversation and its marks look.
  */
-import type { CheckView, Finding } from "./use-check";
+import type { CheckView } from "./use-check";
 
 export type Thread = CheckView["threads"][number];
+/** Where a check found the problem. */
+export type FoundPlace = Thread["places"][number];
 
 /**
  * What a finding's mark does, by the state of its conversation (docs/design/screens.md):
@@ -22,6 +24,27 @@ export function standingOf(thread: Thread | undefined): Standing {
   if (outcome === "fine_as_it_is" || outcome === "disputed_upheld") return "settled";
   if (dispute === "open") return "disputed";
   return state === "waiting" ? "waits" : "asks";
+}
+
+/** The junior still has to change the text, or to check whether the change works. Reading the
+ * worked example isn't the end of it. */
+export const needsChange = (thread: Thread, isFound: boolean) =>
+  thread.state === "open" || (thread.state === "closed" && outcomeOf(thread, isFound) === "shown");
+
+/**
+ * As the panel shows them: by their number, so nothing moves while somebody reads it, and
+ * the ones that wait below the others. The API has the closed ones last.
+ */
+export const inOrder = (threads: Thread[], numbers: ReadonlyMap<string, number> | undefined) => {
+  const waits = ({ state }: Thread) => Number(state === "waiting");
+  const number = ({ id }: Thread) => numbers?.get(id) ?? 0;
+  return threads.toSorted((a, b) => waits(a) - waits(b) || number(a) - number(b));
+};
+
+/** What the button to the next hint says, by its key. The first one can't be "another". */
+export function hintButton<Last extends string>(level: number, next: number, last: Last) {
+  if (next === 3) return last;
+  return level === 0 ? "work.mentor.firstHint" : "work.mentor.hint";
 }
 
 /** How a mark is drawn, beside what it marks. */
@@ -57,8 +80,6 @@ export type Remembered = {
   view: CheckView;
   /** Never changes while the page is open, although the API's order does. */
   numbers: ReadonlyMap<string, number>;
-  /** Where each problem was found last. A new check needs a while to find it again. */
-  places: ReadonlyMap<string, Finding[]>;
   /** What the mentor has said since the answer before this one. */
   news: { threadId: string; text: string }[];
 };
@@ -73,11 +94,6 @@ export function lookBack(before: Remembered | undefined, view: CheckView): Remem
   for (const { id } of [...view.threads].sort(byOpening)) {
     if (!numbers.has(id)) numbers.set(id, numbers.size + 1);
   }
-  const places = new Map(before?.places);
-  for (const { id } of view.threads) {
-    const found = view.findings.filter((finding) => finding.threadId === id);
-    if (found.length > 0) places.set(id, found);
-  }
   const known = new Set(
     before?.view.threads.flatMap(({ messages }) => messages.map(({ id }) => id)),
   );
@@ -86,7 +102,7 @@ export function lookBack(before: Remembered | undefined, view: CheckView): Remem
       .filter(({ id, author }) => author === "mentor" && !known.has(id))
       .map(({ text }) => ({ threadId, text: text ?? "" })),
   );
-  return { view, numbers, places, news };
+  return { view, numbers, news };
 }
 
 /** The mentor has finished with it since then, so it folds. One that shows the example or was

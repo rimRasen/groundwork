@@ -12,6 +12,8 @@ export const api = hc<AppType>(API_BASE_URL);
 /** Where an uploaded file doesn't follow the workpaper template. */
 export type FileIssue = { cell?: string; problem: string; expected?: string };
 
+export type References = { now: string; uploaded: string };
+
 /** An answer that isn't a success. `code` is the API's, or one of our own (see `errorText`). */
 export class ApiError extends Error {
   override readonly name = "ApiError";
@@ -23,6 +25,8 @@ export class ApiError extends Error {
     readonly issues: readonly FileIssue[] = [],
     /** For `copied_from_work`: the words that repeat someone's work. */
     readonly repeated: readonly string[] = [],
+    /** For `other_reference`: the workpaper reference stored now, and the one in the file. */
+    readonly references?: References,
   ) {
     super(code);
   }
@@ -38,8 +42,8 @@ export async function answer<T>(request: Promise<Answer<T>>): Promise<T> {
   if (res.ok) return res.json();
   // A proxy in front of the API can answer with something other than JSON.
   const body = (await res.json().catch(() => undefined)) as
-    | { error?: { code?: string; fields?: string[]; issues?: FileIssue[]; repeated?: string[] } }
+    | { error?: Partial<Pick<ApiError, "code" | "fields" | "issues" | "repeated" | "references">> }
     | undefined;
-  const { code = "unreachable", fields, issues, repeated } = body?.error ?? {};
-  throw new ApiError(code, fields, issues, repeated);
+  const { code = "unreachable", fields, issues, repeated, references } = body?.error ?? {};
+  throw new ApiError(code, fields, issues, repeated, references);
 }

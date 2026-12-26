@@ -8,7 +8,7 @@ clean:
   - [Workpaper ref, F-1]
   - [Title, "Trade payables: lead schedule"]
   - [Objective, "To confirm that trade payables at 31 December 2026 are complete by agreeing the main supplier groups to the purchase ledger and supplier statements, and accruals to the search for unrecorded liabilities."]
-  - [Prepared by, SW, 14.01.2027]
+  - [Prepared by, SW, 04.02.2027]
   - [Reviewed by]
   - []
   - [Description, Source ref, Per client, Per audit, Difference, Tick]
@@ -29,7 +29,7 @@ clean:
   - [T, Agreed to the trial balance (B-1)]
   - []
   - [Conclusion]
-  - ["The three main supplier groups agree to supplier statements, and the remaining balances agree to the purchase ledger. Based on the work performed, trade payables of €119,500 at 31 December 2026 are complete."]
+  - ["The three main supplier groups agree to supplier statements, and the remaining balances agree to the purchase ledger. For the other suppliers (€7,800), completeness rests on the search in F-2. Based on the work performed, trade payables of €119,500 at 31 December 2026 are complete."]
 plants:
   - rule: WP-REF-04
     subtlety: subtle

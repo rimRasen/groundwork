@@ -10,11 +10,20 @@ import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { buildWorkbook } from "../../scripts/build-workpapers.js";
 import { labelledDir, loadHeldOut, loadLabelledEmails, loadLabelledWorkpapers } from "./format.js";
+import { unlabelledRules } from "./work.js";
 
 const playbook = parsePlaybookYaml(
   readFileSync(new URL("../../../../data/firm/playbook.yaml", import.meta.url), "utf8"),
 );
 const rules = new Map(playbook.rules.map((rule) => [rule.id, rule]));
+
+/**
+ * Rules without any label yet (D-030): nobody knows how often the checker is right about them.
+ * They must stay unscored. Once they have labels, take them out here, and the coverage below
+ * is asked of them like of every other rule.
+ */
+const WITHOUT_LABELS = ["WP-CONC-04", "WP-EVID-01", "WP-EVID-02"];
+const labelledRules = playbook.rules.filter(({ id }) => !WITHOUT_LABELS.includes(id));
 const emails = loadLabelledEmails();
 const workpapers = loadLabelledWorkpapers();
 const items = [
@@ -75,9 +84,15 @@ describe("labelled set: labels", () => {
 });
 
 describe("labelled set: coverage", () => {
-  it("has at least 3 violating and 3 correct examples of every rule", () => {
+  it("lacks exactly the rules named above, and only a model judges those", () => {
+    const missing = unlabelledRules(playbook.rules);
+    expect(missing.map(({ id }) => id).sort()).toEqual(WITHOUT_LABELS);
+    for (const { check, id } of missing) expect(check.type, id).toBe("ai_judged");
+  });
+
+  it("has at least 3 violating and 3 correct examples of every other rule", () => {
     const gaps: string[] = [];
-    for (const rule of playbook.rules) {
+    for (const rule of labelledRules) {
       const applied = items.filter((i) => i.labels.opportunities.includes(rule.id));
       const violating = applied.filter((i) =>
         i.labels.violations.some((v) => v.rule === rule.id),
@@ -101,8 +116,8 @@ describe("labelled set: tuning and held-out part (M1.5)", () => {
     }
   });
 
-  it("has enough examples of every AI-judged rule, in total and held out", () => {
-    const judged = playbook.rules.filter((rule) => rule.check.type === "ai_judged");
+  it("has enough examples of every other AI-judged rule, in total and held out", () => {
+    const judged = labelledRules.filter((rule) => rule.check.type === "ai_judged");
     expect(judged).toHaveLength(8);
     for (const { id } of judged) {
       const applied = items.filter((i) => i.labels.opportunities.includes(id));

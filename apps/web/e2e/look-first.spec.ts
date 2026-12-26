@@ -64,10 +64,20 @@ test("two of three problems spotted: it says so, and the third is open", async (
   // Of the three conversations, the one about the missed problem is unfolded.
   const open = mentor(page)
     .locator("[data-thread]")
-    .filter({ has: page.getByRole("button", { name: "Another hint" }) });
+    .filter({ has: page.getByRole("button", { name: "Think it through" }) });
   await expect(open).toHaveCount(1);
   await expect(open).toContainText("“C-2” in the message");
   await expect(mentor(page).locator("[data-thread]")).toHaveCount(3);
+
+  // The first time a rule comes up, the example is one of two ways to start (D-030).
+  const whole = mentor(page).locator("[data-thread]").filter({ hasText: "haven't talked about" });
+  await whole.getByRole("button").first().click();
+  await expect(whole.getByRole("button", { name: "Think it through" })).toBeVisible();
+  await page.reload();
+  await whole.getByRole("button").first().click();
+  await whole.getByRole("button", { name: "Show me an example" }).click();
+  await expect(mentor(page).getByText("The rule: Draft figures carry")).toBeVisible();
+  await expect(mentor(page).getByText("look for every amount: is it final?").last()).toBeVisible();
 
   // The second check has nothing to compare.
   const box = page.getByLabel("Message");

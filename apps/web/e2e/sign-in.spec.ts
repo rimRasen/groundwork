@@ -1,7 +1,7 @@
 /** Signing in as the demo people that `pnpm seed people` creates (M3.2). */
 import { expect, type Page, test } from "@playwright/test";
 
-/** The same as in apps/api/scripts/seed.ts, for people who don't exist. */
+/** The same as in apps/api/scripts/demo-password.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 
 async function signIn(page: Page, who: string, password = DEMO_PASSWORD) {
@@ -14,13 +14,13 @@ const roles = [
   {
     who: "lena",
     label: "Lena Fischer · Junior",
-    pages: ["My work", "Exercises", "My progress", "What my manager sees", "Reports"],
+    pages: ["My work", "Exercises", "Playbook", "My progress", "What my manager sees", "Reports"],
     others: ["/people", "/team"],
   },
   {
     who: "maya",
     label: "Maya Okafor · Manager",
-    pages: ["Team", "Reports"],
+    pages: ["Team", "Playbook", "Reports"],
     others: ["/people", "/work"],
   },
   {

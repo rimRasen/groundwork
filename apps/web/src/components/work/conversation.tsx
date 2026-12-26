@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { errorText } from "@/error-text";
 import { cn } from "@/lib/utils";
-import { outcomeOf, type Thread } from "./conversations";
+import { hintButton, outcomeOf, type Thread } from "./conversations";
 import { StandardText } from "./standard-text";
 import type { Check, CheckView } from "./use-check";
 import { useKeptText } from "./use-kept-text";
@@ -30,6 +30,10 @@ type Props = {
   isFound: boolean;
   /** It was found, and then the junior changed that place. */
   isChanged: boolean;
+  /** Not only that place: the whole work was replaced. */
+  isReplaced?: boolean | undefined;
+  /** Where it is in the new version, if a line was added or removed above it. */
+  movedTo?: string | undefined;
   check: Check;
   /** Folds or unfolds it. */
   onToggle: () => void;
@@ -64,6 +68,8 @@ export function Conversation(props: Props) {
     send.reset();
     step.mutate(request);
   };
+  const goTo = (level: 1 | 2 | 3) =>
+    take(() => answer(actions.level.$put({ param, json: { level } })));
   const say = (event: FormEvent) => {
     event.preventDefault();
     if (send.isPending || !reply.trim()) return;
@@ -109,7 +115,7 @@ export function Conversation(props: Props) {
       ref={box}
       data-thread={id}
       className={cn(
-        "grid gap-2 border-t px-4 py-3 first:border-t-0",
+        "grid scroll-mt-14 gap-2 border-t px-4 py-3 first:border-t-0",
         isClosed && "text-muted-foreground",
       )}
     >
@@ -144,6 +150,9 @@ export function Conversation(props: Props) {
       {!isUnfolded && isOpen && !isChanged && flag && (
         <p className="line-clamp-1 text-muted-foreground">{flag}</p>
       )}
+      {props.movedTo && (isOpen || isUnfolded) && (
+        <p>{t("work.mentor.moved", { cells: props.movedTo })}</p>
+      )}
       {/* The mentor says it too. The junior asked, so the answer isn't hidden by folding it. */}
       {isDecided && !isUnfolded && (
         <p className="text-foreground">{t(`work.mentor.decided.${dispute}`)}</p>
@@ -160,7 +169,12 @@ export function Conversation(props: Props) {
           )}
         </>
       )}
-      {isChanged && (isOpen || isUnfolded) && <p>{t("work.mentor.changed")}</p>}
+      {isChanged && (isOpen || isUnfolded) && (
+        <p>{t(props.isReplaced ? "work.mentor.replaced" : "work.mentor.changed")}</p>
+      )}
+      {isUnfolded && tag === "shown" && !isChanged && !check.isLocked && (
+        <p>{t("work.mentor.yourTurn")}</p>
+      )}
       {isReadAgain && <p className="text-muted-foreground">{t("work.mentor.again")}</p>}
 
       {isUnfolded && isOpen && (
@@ -192,29 +206,34 @@ export function Conversation(props: Props) {
         {send.isPending && t("work.mentor.typing")}
       </p>
       {isUnfolded && nextLevel && !isDisputing && (
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="aria-disabled:opacity-50"
-            aria-disabled={step.isPending}
-            onClick={() =>
-              take(() => answer(actions.level.$put({ param, json: { level: nextLevel } })))
-            }
-          >
-            {t(nextLevel === 3 ? "work.mentor.example" : "work.mentor.hint")}
-          </Button>
-          {isOpen && thread.kind === "question" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="aria-disabled:opacity-50"
-              aria-disabled={step.isPending}
-              onClick={() => take(() => answer(actions["fine-as-it-is"].$post({ param })))}
-            >
-              {t("work.mentor.fine")}
-            </Button>
+        <div className="grid gap-2">
+          {thread.exampleFirst && (
+            <p className="text-muted-foreground">{t("work.mentor.firstTime.about")}</p>
           )}
+          <div className="flex flex-wrap gap-2">
+            {thread.exampleFirst ? (
+              <>
+                <StepButton isBusy={step.isPending} onClick={() => goTo(nextLevel)}>
+                  {t("work.mentor.firstTime.think")}
+                </StepButton>
+                <StepButton isBusy={step.isPending} onClick={() => goTo(3)}>
+                  {t("work.mentor.firstTime.example")}
+                </StepButton>
+              </>
+            ) : (
+              <StepButton isBusy={step.isPending} onClick={() => goTo(nextLevel)}>
+                {t(hintButton(level, nextLevel, "work.mentor.example"))}
+              </StepButton>
+            )}
+            {isOpen && thread.kind === "question" && (
+              <StepButton
+                isBusy={step.isPending}
+                onClick={() => take(() => answer(actions["fine-as-it-is"].$post({ param })))}
+              >
+                {t("work.mentor.fine")}
+              </StepButton>
+            )}
+          </div>
         </div>
       )}
 
@@ -260,6 +279,20 @@ export function Conversation(props: Props) {
     </li>
   );
 }
+
+type StepButtonProps = { isBusy: boolean; onClick: () => void; children: ReactNode };
+/** All ways to go on look the same, so none seems to be the better one. */
+const StepButton = ({ isBusy, onClick, children }: StepButtonProps) => (
+  <Button
+    variant="outline"
+    size="sm"
+    className="text-foreground aria-disabled:opacity-50"
+    aria-disabled={isBusy}
+    onClick={onClick}
+  >
+    {children}
+  </Button>
+);
 
 type LinkButtonProps = { onClick: () => void; className?: string; children: ReactNode };
 /** Quiet, but always there. */

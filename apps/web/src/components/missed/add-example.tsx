@@ -82,7 +82,7 @@ export function AddExample({ missed, title, rules, onDone }: DecideProps) {
           ) : (
             <>
               <p className="text-sm">{t("missed.example.sheet")}</p>
-              <FileField error={error} onChoose={setFile} />
+              <FileField error={error} onChoose={(chosen) => setFile(chosen?.file)} />
               <TextField
                 label={t("missed.example.cells")}
                 name="cells"

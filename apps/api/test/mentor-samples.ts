@@ -8,7 +8,7 @@ import { type Rule, runRule, type Work } from "@groundwork/core";
 import { locate, materialOf } from "../src/checker/material.js";
 import { loadLabelledEmails, loadLabelledWorkpapers } from "../src/labelled/format.js";
 import { emailWork, playbook, workpaperWork } from "../src/labelled/work.js";
-import { type Hint, hint, type Topic } from "../src/mentor/hints.js";
+import { type Hint, hint, opening, type Topic } from "../src/mentor/hints.js";
 import type { Place } from "../src/mentor/place.js";
 import type { AnswerKind, ReplyInput } from "../src/mentor/reply.js";
 import { readSection } from "../src/mentor/section.js";
@@ -153,12 +153,18 @@ function findPlaces(rule: Rule, work: Work, quote = ""): Place[] {
   return outcome.problems;
 }
 
+/** Not a first encounter: then the question comes first. */
+function ladderOf(topic: Topic): Hint[] {
+  const start = opening(topic);
+  const rest = ([1, 2, 3] as const).filter((level) => level > start.level);
+  return [start, ...rest.flatMap((level) => hint(level, topic) ?? [])];
+}
+
 export async function ladders(): Promise<Ladder[]> {
   return Promise.all(
     FINDINGS.map(async ({ item }) => {
       const topic = await topicFor(item);
-      const all = ([0, 1, 2, 3] as const).flatMap((level) => hint(level, topic) ?? []);
-      return { item, topic, hints: all };
+      return { item, topic, hints: ladderOf(topic) };
     }),
   );
 }
@@ -169,9 +175,9 @@ export async function replyInput({ item, level, typed }: Typed): Promise<ReplyIn
 }
 
 export function inputFor(topic: Topic, level: ReplyInput["level"], typed: string): ReplyInput {
-  const conversation = ([0, 1, 2] as const).flatMap((shown) => {
-    const message = shown <= level ? hint(shown, topic) : undefined;
-    return message ? [{ author: "mentor" as const, text: message.text }] : [];
-  });
+  const shown = ladderOf(topic).filter((one) => one.level <= level);
+  // A conversation at level 0 always has its flag.
+  const messages = shown.length > 0 ? shown : [hint(0, topic)];
+  const conversation = messages.map(({ text }) => ({ author: "mentor" as const, text }));
   return { ...topic, level, conversation, typed };
 }

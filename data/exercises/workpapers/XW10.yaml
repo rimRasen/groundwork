@@ -1,0 +1,44 @@
+id: XW10
+type: workpaper
+note: "A test that starts from the ledger, and a conclusion that nothing is missing."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, F-1]
+  - [Title, "Trade payables: lead schedule"]
+  - [Objective, "To confirm that the amounts owed to suppliers at 31 December 2026 exist by agreeing every open invoice in the purchase ledger to its supporting documents."]
+  - [Prepared by, OH, 15.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Flour suppliers", "Purchase ledger p.1, 14 open invoices", 48700, 48700, 0, I]
+  - ["Dairy and egg suppliers", "Purchase ledger p.2, 22 open invoices", 27600, 27600, 0, I]
+  - ["Packaging suppliers", "Purchase ledger p.2, 6 open invoices", 12300, 12300, 0, I]
+  - ["Other suppliers (31)", "Purchase ledger p.3, 45 open invoices", 7800, 7800, 0, I]
+  - [Total, "", 96400, 96400, 0, ^]
+  - [Per trial balance, B-1, "", 96400, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [I, "Took every open invoice from the purchase ledger and agreed it to the supplier invoice and the goods received note"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["All 87 open invoices in the purchase ledger agree to supplier invoices and goods received notes. Based on the work performed, the amounts owed to suppliers of €96,400 at 31 December 2026 exist."]
+plants:
+  - rule: WP-CONC-04
+    subtlety: subtle
+    changes:
+      - { cell: B5, find: exist by agreeing, put: are complete by agreeing }
+      - { cell: A24, find: at 31 December 2026 exist., put: at 31 December 2026 are complete. }
+    places:
+      - location: wp.conclusion
+        cells: [A24]
+        words: Based on the work performed, the amounts owed to suppliers of €96,400 at 31 December 2026 are complete.
+    accept: # the test that can't show it
+      - { location: wp.legend, cells: [B19] }
+    consequence: >-
+      An invoice that the client never entered can't be found by looking through what was entered. The client could
+      owe its suppliers more than its accounts say, and this sheet would tell everyone that nothing is missing.

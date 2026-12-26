@@ -12,7 +12,8 @@ Part of [api.md](../api.md).
 | `POST /work-items/workpaper` | built | form: `engagement`, `file` (.xlsx, 2 MB), `aiAssisted?` (`"true"`) | 201 `{ id }` | upload errors |
 | `GET /work-items/:id` | built | | `{ id, type, content, state, engagement: { code, client }, aiAssisted, revision, updatedAt, submittedAt }` | |
 | `PUT /work-items/:id` | built | `{ content, updatedAt, aiAssisted? }`; leaving `aiAssisted` out keeps it | `{ revision, updatedAt }` | 409 `not_an_email`, `changed_elsewhere` |
-| `PUT /work-items/:id/workpaper` | built | form: `file` | `{ revision }` | 409 `not_a_workpaper`, upload errors |
+| `PUT /work-items/:id/workpaper` | built | form: `file`, `evenIfOtherReference?` (`"true"`), `updatedAt?` | `{ revision, updatedAt }` | 409 `not_a_workpaper`, 409 `changed_elsewhere` only with `updatedAt`, 409 `other_reference` with `references: { now, uploaded }`: the sheet has another workpaper reference, and the junior hasn't said that they mean it. Upper case and spaces don't matter, and a missing reference isn't another one. Upload errors |
+| `DELETE /work-items/:id` | built | | `{ deleted: true }` | 409 `checked_work_stays`: only a draft of which no version was ever checked |
 | `POST /work-items/:id/submit` | built | `{ selfReview?, evenIfHeldBack? }` | `CheckView` | 409 `problems_held_back`; see below |
 | `POST /work-items/:id/check` | built | `{ selfReview? }` | `CheckView` | with `selfReview`: 409 `already_checked`, `changed_elsewhere` |
 | `POST /work-items/:id/show-everything` | built | | `CheckView` with nothing held back, now and later | 404 `not_checked_yet` |
@@ -24,7 +25,7 @@ Part of [api.md](../api.md).
 - **`content` of an email:** `{ to, subject, body, attachments }`. `to` is `{ type: "client", client, name }` or `{ type: "internal", name }`; attachments are file names. Limits: subject 300, body 20,000 characters, 20 attachments. **Of a workpaper:** the parsed sheet (`packages/core/src/work/workpaper.ts`).
 - **`state`:** `draft`, `checked` (the current text has been checked), `submitted`, `closed`. Editing a checked item makes it `draft` again. Only the nightly job closes items (M3.8).
 - **`revision`** goes up with the first save after a check.
-- **`updatedAt` is the version.** Saving an email sends the `updatedAt` it is based on, as `GET` or the last `PUT` answered it. If a newer one is stored, the answer is 409 `changed_elsewhere` and nothing changes. The item is locked while this is decided, so only one of two saves in the same moment wins. It has milliseconds and goes up by at least one with every save. A new workpaper file replaces the sheet without this question.
+- **`updatedAt` is the version.** Saving an email sends the `updatedAt` it is based on, as `GET` or the last `PUT` answered it. If a newer one is stored, the answer is 409 `changed_elsewhere` and nothing changes. The item is locked while this is decided, so only one of two saves in the same moment wins. It has milliseconds and goes up by at least one with every save. A workpaper file that somebody just chose replaces the sheet without this question. One that arrives by itself (M3.9) sends `updatedAt` too. The same sheet as the stored one is accepted with any version: it overwrites nothing, and can be one whose answer got lost.
 - **`selfReview`** is what the junior marked before the first check (M5.8): `{ updatedAt, looksClean, marks: [{ location, span }] }`. It can be skipped: then nothing is sent and nothing is recorded.
   - It comes with the first check, or with submitting if that is the first check, and is stored in the same transaction. A request of its own could be about a text that changes before the check.
   - `updatedAt` is the version that was marked. If a newer one is stored: 409 `changed_elsewhere`, and nothing is checked.
@@ -73,6 +74,7 @@ One shape for everything the workspace needs. Every action on a conversation ans
   status: "running" | "done" | "failed",
   startedAt, finishedAt,
   findings: [{ id, threadId, kind, location, span, quote }],
+  newVersion: { updatedAt, stillThere: [{ findingId, cells }] } | null,
   threads: [Thread],                 // open first, then waiting, then the rest
   selfReview: {                      // only in the first check, and only if the junior looked first
     looksClean,
@@ -90,4 +92,5 @@ One shape for everything the workspace needs. Every action on a conversation ans
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
-- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.
+- **`newVersion`** (M3.10, [marks.md](../marks.md)) is there when a workpaper has a newer version than the checked one. `updatedAt` says which version it is about, `stillThere` which findings still stand in it and in which cells. A finding that isn't in it may be corrected or not. For an email it is always `null`.
+- If `revision` is older than the item's, the text has changed since. For an email, the web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.

@@ -4,6 +4,7 @@ import { MonthOf } from "@/components/manager-view/month-of";
 import { monthSearch, teamQuery } from "@/components/manager-view/queries";
 import { PageTitle } from "@/components/page-title";
 import { TeamView } from "@/components/team/team-view";
+import { WaitingForYou } from "@/components/waiting";
 import { onlyFor } from "@/session";
 
 /** The manager's month at a glance, and the way to each junior's page. */
@@ -19,6 +20,7 @@ function TeamPage() {
   return (
     <div className="grid gap-4">
       <PageTitle tab={t("nav.team")}>{t("nav.team")}</PageTitle>
+      <WaitingForYou />
       <MonthOf query={teamQuery(month)} month={month} loading={t("team.loading")}>
         {(shown) => <TeamView {...shown} chosen={month} />}
       </MonthOf>

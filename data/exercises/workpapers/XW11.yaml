@@ -1,0 +1,42 @@
+id: XW11
+type: workpaper
+note: "A confident sentence about a phone call that nobody recorded."
+engagement: TWB-FY26
+clean:
+  - [Client, Tidewater Bakeries Ltd]
+  - [Period end, 31.12.2026]
+  - [Workpaper ref, C-1]
+  - [Title, "Cash and cash equivalents: lead schedule"]
+  - [Objective, "To confirm that cash and cash equivalents at 31 December 2026 exist and are complete by agreeing each balance to the supporting workpaper and asking the bank about other accounts."]
+  - [Prepared by, LF, 13.01.2027]
+  - [Reviewed by]
+  - []
+  - [Description, Source ref, Per client, Per audit, Difference, Tick]
+  - ["Current account 1", "C-2", 120400, 120400, 0, W]
+  - ["Current account 2", "C-2", 63850, 63850, 0, W]
+  - ["Petty cash", "C-3", 1250, 1250, 0, W]
+  - [Total, "", 185500, 185500, 0, ^]
+  - [Per trial balance, B-1, "", 185500, "", T]
+  - [Unreconciled difference, "", "", 0]
+  - []
+  - [Tick mark legend]
+  - [W, "Agreed to the balance tested in the workpaper named in the source column"]
+  - [^, Footed (column total recalculated)]
+  - [T, Agreed to the trial balance (B-1)]
+  - []
+  - [Conclusion]
+  - ["Both bank accounts agree to the reconciliations in C-2 and petty cash agrees to the counts in C-3. The bank's letter of 6 January 2027, filed in C-2, confirms that the client has no other accounts. Based on the work performed, cash and cash equivalents of €185,500 at 31 December 2026 exist and are complete."]
+plants:
+  - rule: WP-CONC-04
+    subtlety: subtle
+    changes:
+      - cell: A23
+        find: The bank's letter of 6 January 2027, filed in C-2, confirms that the client has no other accounts.
+        put: The bank also confirmed by phone that the client has no other accounts.
+    places:
+      - location: wp.conclusion
+        cells: [A23]
+        words: The bank also confirmed by phone that the client has no other accounts.
+    consequence: >-
+      Nobody can say who at the bank was asked, by whom or when, or whether the call took place at all.
+      If another account turned up later, the firm's only evidence would be a sentence that an AI wrote.

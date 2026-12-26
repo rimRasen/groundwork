@@ -44,13 +44,18 @@ const label = z.enum([
   ...(["strong", "strong_or_developing", "developing", "developing_or_needs_work"] as const),
   ...(["needs_work", "early_signal", "not_enough_evidence"] as const),
 ]);
+/**
+ * The later months with their label and likely range (D-033). A manager may have both, since
+ * they follow from the numbers beside them, and without those there is no period at all.
+ */
+const LaterMonths = Period.extend({ range: Range, label });
 const Statement = z.strictObject({
   ...{ skill: Skill, ...numbers, label, reason: z.enum(["level", "change"]) },
   hardForMany: z.boolean(),
   change: z
     .strictObject({
       label: z.enum(["improving", "slipping"]),
-      ...{ before: Period.nullable(), now: Period.nullable() },
+      ...{ before: Period.nullable(), now: LaterMonths.nullable() },
     })
     .nullable(),
 });
@@ -120,6 +125,11 @@ async function freeze(juniorId: string, key: string, all: [number, number][]) {
       ...{ problems, opportunities, trend: "no_clear_change" as const },
     })),
   );
+}
+/** Instead of the usual months of these skills. */
+async function refreeze(all: Record<string, [number, number][]>) {
+  await db.delete(s.skillSnapshots).where(inFirm(s.skillSnapshots));
+  for (const [key, months] of Object.entries(all)) await freeze(firm.ids.junior, key, months);
 }
 const five = (one: [number, number]) => Array.from({ length: 5 }, () => one);
 const inFirm = (
@@ -295,11 +305,6 @@ describe("a report", () => {
 
 describe("a month with fewer than 5 checks", () => {
   const HIDDEN = { problems: null, rate: null, range: null };
-  /** Instead of the usual months of these skills. */
-  const refreeze = async (all: Record<string, [number, number][]>) => {
-    await db.delete(s.skillSnapshots).where(inFirm(s.skillSnapshots));
-    for (const [key, months] of Object.entries(all)) await freeze(firm.ids.junior, key, months);
-  };
   const upTo = async (back: number, from = FROM) =>
     (await read(await draft({ from, to: addMonths(TO, -back) }))).skills[0];
 
@@ -389,6 +394,98 @@ describe("a month with fewer than 5 checks", () => {
       expect(skills[0]?.months.map((one) => one.problems)).toEqual([5, 5, 5, null]);
     }
     expect(await stored(id)).toEqual(row);
+  });
+});
+
+// --- The later months of a change (D-033) ----------------------------------------------------
+
+describe("a statement that rests on a change", () => {
+  const months = (back: number, to = back) => ({
+    ...{ from: addMonths(TO, -back), to: addMonths(TO, -to) },
+  });
+  const CHANGED: Record<string, [number, number][]> = {
+    "comm.clarity": [
+      [6, 14],
+      [6, 13],
+      [6, 13],
+      [3, 20],
+      [3, 20],
+    ],
+    "comm.tone": [
+      [1, 20],
+      [1, 20],
+      [0, 20],
+      [4, 10],
+      [4, 10],
+    ],
+    "wp.sources": five([0, 20]),
+  };
+  const LATER = {
+    strengths: { ...months(1, 0), problems: 6, opportunities: 40, label: "strong_or_developing" },
+    support: { ...months(1, 0), problems: 8, opportunities: 20, label: "developing_or_needs_work" },
+  };
+
+  it("has the later months with their own label, for the manager and the junior", async () => {
+    await refreeze(CHANGED);
+    const id = await draft();
+    await json(await share(id));
+    const report = await read(id);
+    expect(report.strengths).toMatchObject([
+      {
+        ...{ skill: { id: "comm.clarity" }, reason: "change", problems: 24, opportunities: 80 },
+        label: "developing_or_needs_work",
+        change: { label: "improving", before: { problems: 18, opportunities: 40 } },
+      },
+      // Nothing changed here, so there is nothing to add.
+      { skill: { id: "wp.sources" }, reason: "level", change: null },
+    ]);
+    expect(report.strengths[0]?.change?.now).toMatchObject(LATER.strengths);
+    expect(report.needsSupport).toMatchObject([
+      {
+        ...{ skill: { id: "comm.tone" }, reason: "change", problems: 10, opportunities: 80 },
+        label: "strong_or_developing",
+        change: { label: "slipping", before: { problems: 2, opportunities: 60 } },
+      },
+    ]);
+    expect(report.needsSupport[0]?.change?.now).toMatchObject(LATER.support);
+    expect(await read(id, "junior")).toEqual(report);
+  });
+
+  it("has them in a final report too, whose stored content has no such label", async () => {
+    await refreeze(CHANGED);
+    const id = await draft();
+    await json(await share(id));
+    await json(await done(id));
+    await json(await finalize(id));
+    const row = await stored(id);
+    const { strengths } = (row?.content ?? {}) as Partial<Report>;
+    // Exactly what reports from before this change have stored.
+    expect(Object.keys(strengths?.[0]?.change?.now ?? {}).sort()).toEqual([
+      ...["from", "opportunities", "problems", "rate", "to"],
+    ]);
+    for (const who of ["manager", "junior"] as const) {
+      const report = await read(id, who);
+      expect(Report.safeParse(report).error?.issues ?? []).toEqual([]);
+      expect(report.strengths[0]?.change?.now).toMatchObject(LATER.strengths);
+      expect(report.needsSupport[0]?.change?.now).toMatchObject(LATER.support);
+    }
+    expect(await stored(id)).toEqual(row);
+  });
+
+  it("doesn't label later months whose number isn't told", async () => {
+    await refreeze({
+      "comm.clarity": [
+        [10, 20],
+        [9, 20],
+        [9, 20],
+        [1, 20],
+        [0, 3],
+      ],
+    });
+    const { strengths } = await read(await draft());
+    expect(strengths).toMatchObject([
+      { reason: "change", problems: null, change: { before: { problems: 28 }, now: null } },
+    ]);
   });
 });
 

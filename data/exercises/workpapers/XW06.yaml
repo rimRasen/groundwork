@@ -29,7 +29,7 @@ clean:
   - [T, Agreed to the trial balance (B-1)]
   - []
   - [Conclusion]
-  - ["All four customers replied directly to us. The reply from Old Mill Markets is €600 lower than the ledger, which is the whole unreconciled difference: the customer's payment of 30 December 2026 reached the bank on 4 January 2027. We agreed the payment to the January bank statement, and no adjustment is proposed. Based on the work performed, trade receivables of €148,000 at 31 December 2026 exist, apart from this €600 timing difference."]
+  - ["We asked the four largest of 37 customers, and all four replied directly to us. The reply from Old Mill Markets is €600 lower than the ledger, which is the whole unreconciled difference: the customer's payment of 30 December 2026 reached the bank on 4 January 2027. We agreed the payment to the January bank statement, and no adjustment is proposed. Based on the work performed, the four confirmed balances exist at 31 December 2026, apart from this €600 timing difference. They cover €116,400 of trade receivables of €148,000; the remaining €31,600 was only agreed to D-2, so this sheet doesn't conclude on it."]
 plants:
   - rule: WP-CONC-03
     subtlety: subtle
@@ -41,11 +41,12 @@ plants:
         find: ", apart from this €600 timing difference."
         put: "."
     places:
-      - location: wp.conclusion
-        cells: [A27]
-        words: "Based on the work performed, trade receivables of €148,000 at 31 December 2026 exist."
-    accept: # the exception itself, and the difference it leaves
+      - location: wp.lines
+        cells: [A12]
+        words: Old Mill Markets
+    accept: # the exception itself, the conclusion that skips it, and the difference it leaves
       - { location: wp.lines, cells: [E12, F12] }
+      - { location: wp.conclusion, cells: [A27] }
       - { location: wp.totals, cells: [D17] }
     consequence: >-
       A customer says it owes €600 less than the client claims, and the conclusion doesn't mention it.

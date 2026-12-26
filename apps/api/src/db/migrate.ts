@@ -11,14 +11,20 @@ import { createDatabase } from "./client.js";
 
 export const migrationsFolder = fileURLToPath(new URL("../../drizzle", import.meta.url));
 
+/**
+ * Whoever comes second waits: two processes at once would get in each other's way, and
+ * PostgreSQL would refuse one ("tuple concurrently updated"). The lock belongs to this one
+ * connection, so it ends with it, also when the process is killed.
+ */
 export async function runMigrations(ownerUrl: string, appUrl: string): Promise<void> {
-  const { db, close } = createDatabase(ownerUrl, { maxConnections: 1 });
+  const { db, sql, close } = createDatabase(ownerUrl, { maxConnections: 1 });
   try {
+    await sql`select pg_advisory_lock(hashtext('groundwork-migrate'))`;
     await migrate(db, { migrationsFolder });
+    await setUpJobs(ownerUrl, appUrl);
   } finally {
     await close();
   }
-  await setUpJobs(ownerUrl, appUrl);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

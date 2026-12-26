@@ -24,14 +24,16 @@ export function EmailText({ content, marks = [], onChoose, field }: Props) {
     ));
   const { data: engagements = [] } = useQuery(engagementsQuery);
   const { to, subject, body, attachments } = content;
-  const place =
+  const name = to.name.trim() || t("work.email.noName");
+  const recipient =
     to.type === "internal"
-      ? t("work.email.toColleague")
-      : t("work.email.toClient", {
+      ? t("work.email.sentToColleague", { name })
+      : t("work.email.sentToClient", {
+          name,
           client: engagements.find(({ client }) => client === to.client)?.clientName ?? to.client,
         });
   const parts = [
-    [t("work.email.to"), `${to.name.trim() || t("work.email.noName")} (${place})`],
+    [t("work.email.to"), recipient],
     [t("work.email.subject"), show("subject", subject || t("work.untitled.email"))],
     [
       t("work.email.attachmentsShort"),

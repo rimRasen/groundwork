@@ -148,6 +148,25 @@ async function touch(tx: Transaction, id: string, aiAssisted?: boolean): Promise
   return item.updatedAt;
 }
 
+/**
+ * A draft started by mistake. Only while no version of it was ever checked: evidence,
+ * conversations, disputes and reports all begin with a check. The item stays locked, so a
+ * check can't start in between.
+ */
+export function deleteDraft(db: Database, junior: Person, id: string) {
+  return asPerson(db, junior, async (tx) => {
+    await lockDraft(tx, id);
+    const [checked] = await tx
+      .select({ id: checks.id })
+      .from(checks)
+      .innerJoin(workItemRevisions, eq(workItemRevisions.id, checks.revisionId))
+      .where(eq(workItemRevisions.workItemId, id))
+      .limit(1);
+    if (checked) throw new AppError("checked_work_stays", 409);
+    await tx.delete(workItems).where(eq(workItems.id, id));
+  });
+}
+
 export type EmailChange = {
   content: EmailContent;
   /** The version the change was made on. */
@@ -169,18 +188,45 @@ export function saveEmail(db: Database, junior: Person, id: string, change: Emai
   });
 }
 
-/** Uploading the file again: a new revision once the last one was checked. */
+/** One that is missing isn't another one: the check says so if the sheet needs it. */
+export function isSameReference(now: string, uploaded: string) {
+  const [a, b] = [now, uploaded].map((one) => one.replace(/\s/g, "").toLowerCase());
+  return !a || !b || a === b;
+}
+
+export type ReplaceOptions = {
+  evenIfOtherReference?: boolean | undefined;
+  updatedAt?: string | undefined;
+};
+
+/**
+ * Uploading the file again: a new revision once the last one was checked. A sheet with another
+ * reference is probably another workpaper, so it is refused unless `evenIfOtherReference` says
+ * that the junior means it. With `updatedAt`, the version this one follows on (M3.9), nothing
+ * that was changed elsewhere is overwritten. The same sheet again overwrites nothing: it can be
+ * one whose answer got lost.
+ */
 export function replaceWorkpaper(
   db: Database,
   junior: Person,
   id: string,
   content: WorkpaperContent,
+  { evenIfOtherReference = false, updatedAt }: ReplaceOptions = {},
 ) {
   return asPerson(db, junior, async (tx) => {
     const item = await lockDraft(tx, id);
     if (item.type !== "workpaper") throw new AppError("not_a_workpaper", 409);
-    await touch(tx, id);
-    return { revision: await saveContent(tx, item, content) };
+    const stored = (await currentRevision(tx, id)).content as WorkpaperContent;
+    const isNewest = !updatedAt || item.updatedAt.getTime() === Date.parse(updatedAt);
+    if (!isNewest && !isDeepStrictEqual(stored, content)) {
+      throw new AppError("changed_elsewhere", 409);
+    }
+    const references = { now: stored.header.reference, uploaded: content.header.reference };
+    if (!evenIfOtherReference && !isSameReference(references.now, references.uploaded)) {
+      throw new AppError("other_reference", 409, undefined, { references });
+    }
+    const version = await touch(tx, id);
+    return { revision: await saveContent(tx, item, content), updatedAt: version };
   });
 }
 

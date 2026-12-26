@@ -2,36 +2,39 @@
 import { Fragment, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Conversation } from "./conversation";
-import { outcomeOf, type Thread } from "./conversations";
+import { type FoundPlace, needsChange } from "./conversations";
 import { LessHelp } from "./less-help";
 import { LookFirstStep } from "./look-first-step";
 import { LookResult } from "./look-result";
-import type { Check, Finding } from "./use-check";
+import type { Check } from "./use-check";
 import { type Conversations, isBeside } from "./use-conversations";
 import type { LookFirst } from "./use-look-first";
 
 /** How the panel finds its way in the work. */
 export type Work = {
   /** Where these findings are, never what they are about. */
-  nameOf: (findings: Finding[]) => string;
+  nameOf: (places: FoundPlace[]) => string;
   /** The marks that still stand, by their finding. */
   marked: { id: string }[];
   /** Puts the focus on the finding's mark. */
   goTo: (findingId: string) => void;
   /** Only brings it into sight. */
   show: (findingId: string) => void;
+  /** The whole work was replaced since the check. Where a mark is gone, nobody knows whether the
+   * junior changed that very place. */
+  isReplaced?: boolean;
+  /** The cells of these findings in a newer version, if they have other addresses there. The
+   * mentor's messages keep the old ones. */
+  movedTo?: (places: FoundPlace[]) => string | undefined;
 };
-
-/** The junior still has to change the text, or has to check whether the change works. */
-const needsChange = (thread: Thread) =>
-  thread.state === "open" || (thread.state === "closed" && outcomeOf(thread, true) === "shown");
 
 type Props = { check: Check; conversations: Conversations; look: LookFirst; work: Work };
 
 export function MentorPanel({ check, conversations, look, work }: Props) {
   const { t } = useTranslation();
   const { view } = check;
-  const { threads, unfolded, chosenInWork, news, numberOf, placesOf, isFound } = conversations;
+  const { threads, unfolded, chosenInWork, news, open, numberOf, placesOf, isFound } =
+    conversations;
   const panel = useRef<HTMLElement>(null);
 
   // A mark was chosen: its conversation comes into sight. On a phone the panel is below the
@@ -60,8 +63,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
       ? work.nameOf(places)
       : t("work.mentor.name", { number: numberOf(id) });
   };
-  const count = (state: string) => threads.filter((thread) => thread.state === state).length;
-  const [open, waiting] = [count("open"), count("waiting")];
+  const waiting = threads.filter(({ state }) => state === "waiting").length;
   const firstWaiting = threads.find((thread) => thread.state === "waiting")?.id;
   const lessHelp = view?.lessHelp ?? [];
   const isNothing =
@@ -142,7 +144,9 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
                 name={nameOf(id)}
                 isUnfolded={id === unfolded}
                 isFound={isFound(id)}
-                isChanged={isFound(id) && !mark && needsChange(thread)}
+                isChanged={isFound(id) && !mark && needsChange(thread, true)}
+                isReplaced={work.isReplaced}
+                movedTo={work.movedTo?.(placesOf(id))}
                 check={check}
                 onToggle={() => {
                   conversations.choose(id === unfolded ? null : id);

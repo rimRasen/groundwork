@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
+import { JumpTo } from "@/components/jump-to";
 import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
 import { AnswerQuestions } from "@/components/questions/answer";
@@ -49,11 +51,18 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
   const { person } = Route.useRouteContext();
   const isManager = person.role === "manager";
   const { junior, to: month } = report;
+  const mine = useRef<HTMLDivElement>(null);
   const title = t("reports.title", { name: junior.name });
   return (
     <>
       <PageTitle tab={title}>{title}</PageTitle>
       <Paper report={report} readAt={readAt} />
+      {!isManager && report.state !== "final" && (
+        <p className="max-w-3xl text-sm print:hidden">
+          {t("reports.yourPart.about")}{" "}
+          <JumpTo target={() => mine.current}>{t("reports.yourPart.go")}</JumpTo>
+        </p>
+      )}
       <ReportView report={report} firm={person.organization.name} />
       <div className="grid gap-6 print:hidden">
         <Link
@@ -77,14 +86,16 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
           </>
         ) : (
           <>
-            <AskAboutNumber
-              skills={report.skills}
-              months={monthsText(t, report)}
-              about={{ reportId: report.id }}
-              isOver={report.state === "final"}
-              isDone={report.doneAt !== null}
-            />
-            <MyComments report={report} />
+            <div ref={mine} className="grid gap-6">
+              <AskAboutNumber
+                skills={report.skills}
+                months={monthsText(t, report)}
+                about={{ reportId: report.id }}
+                isOver={report.state === "final"}
+                isDone={report.doneAt !== null}
+              />
+              <MyComments report={report} />
+            </div>
             <SeenBy report={report.id} />
           </>
         )}

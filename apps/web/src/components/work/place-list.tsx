@@ -11,7 +11,7 @@ export type PlaceItem = {
 };
 
 /** Two findings at the same place are one line. */
-export function PlaceList({ places }: { places: PlaceItem[] }) {
+export function PlaceList({ places, label }: { places: PlaceItem[]; label: string }) {
   const { t } = useTranslation();
   if (places.length === 0) return null;
   const lines = new Map<string, PlaceItem & { count: number }>();
@@ -20,7 +20,7 @@ export function PlaceList({ places }: { places: PlaceItem[] }) {
     lines.set(place.key, { ...place, count });
   }
   return (
-    <ul aria-label={t("work.check.places.label")} className="grid justify-items-start gap-1">
+    <ul aria-label={label} className="grid justify-items-start gap-1">
       {[...lines.values()].map(({ key, name, unsure, count, goTo }) => (
         <li key={key} className="flex max-w-full flex-wrap items-baseline gap-x-2">
           <button

@@ -1,7 +1,9 @@
 /** Which skills a readiness report names, and on what evidence (M7.4). */
 import { describe, expect, it } from "vitest";
+import { labelOf } from "./estimate.js";
 import type { Month } from "./periods.js";
-import { readinessOf } from "./readiness.js";
+import { readinessOf, tellChange } from "./readiness.js";
+import { tellablePeriods } from "./small-counts.js";
 
 /** Months from July 2026 on, each as [problems, opportunities]. */
 const months = (...counts: [number, number][]) =>
@@ -126,5 +128,95 @@ describe("a change within the period", () => {
   it("doesn't depend on the order in which the months come", () => {
     const some = months([10, 20], [8, 20], [1, 20], [1, 20]);
     expect(readinessOf([...some].reverse())).toEqual(readinessOf(some));
+  });
+});
+
+/** D-033: a statement that rests on a change is read with the later months first. */
+describe("what is told of a change", () => {
+  const changeOf = (...counts: [number, number][]) => {
+    const all = months(...counts);
+    const { list, statement } = readinessOf(all);
+    const { change, label } = statement;
+    if (!change) throw new Error("no change");
+    return { list, label, change, told: tellChange(change, tellablePeriods(all)) };
+  };
+
+  it("a strength has the label of its later months beside the whole period's", () => {
+    const { list, label, told } = changeOf([9, 20], [9, 20], [3, 20], [3, 20]);
+    expect([list, label]).toEqual(["strengths", "developing_or_needs_work"]);
+    expect(told).toMatchObject({
+      before: { from: "2026-07", to: "2026-08", problems: 18, opportunities: 40 },
+      now: { from: "2026-09", to: "2026-10", problems: 6, opportunities: 40, rate: 0.15 },
+    });
+    expect(told.now?.label).toBe("strong_or_developing");
+    expect(told.now?.range?.low).toBeCloseTo(0.08, 2);
+    expect(told.now?.range?.high).toBeCloseTo(0.26, 2);
+  });
+
+  it("so has a skill that needs support", () => {
+    const { list, label, told } = changeOf([1, 30], [1, 30], [4, 10], [4, 10]);
+    expect([list, label]).toEqual(["needsSupport", "strong_or_developing"]);
+    expect(told.now).toMatchObject({ problems: 8, opportunities: 20 });
+    expect(told.now?.label).toBe("developing_or_needs_work");
+  });
+
+  it("a half whose number isn't told has no label either", () => {
+    const { list, told } = changeOf([10, 20], [9, 20], [1, 20], [0, 3]);
+    expect(list).toBe("strengths");
+    expect(told).toMatchObject({ label: "improving", before: { problems: 19 }, now: null });
+  });
+
+  it("the label says nothing that the told numbers don't", () => {
+    let seed = 11;
+    const next = (below: number) => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return Math.floor((seed / 2_147_483_648) * below);
+    };
+    // Every way the small months can have gone, for months that a reader sees in full otherwise.
+    const waysOf = (amounts: number[], big: number[]) =>
+      amounts.reduce<[number, number][][]>(
+        (ways, checks, i) =>
+          ways.flatMap((way) =>
+            (checks < 5 ? Array.from({ length: checks + 1 }, (_, k) => k) : [big[i] ?? 0]).map(
+              (problems): [number, number][] => [...way, [problems, checks]],
+            ),
+          ),
+        [[]],
+      );
+    let [labels, wouldTell] = [0, 0];
+    for (let round = 0; round < 400; round++) {
+      const amounts = Array.from({ length: 5 }, () => [1, 2, 3, 4, 20, 20, 20][next(7)] ?? 0);
+      const big = amounts.map((checks, i) => (i < 3 ? 12 - next(8) : next(4)) * (checks / 20));
+      const isTold = tellablePeriods(months(...amounts.map((n): [number, number] => [0, n])));
+      /** For all that a reader is told already: the labels that come with it. */
+      const seen = new Map<string, { told: Set<string>; naive: Set<string> }>();
+      for (const way of waysOf(amounts, big)) {
+        const all = months(...way);
+        const { list, statement } = readinessOf(all);
+        if (statement.reason !== "change" || !statement.change) continue;
+        const totals = all.flatMap((first, i) =>
+          all.slice(i).map((last) => {
+            const inside = all.filter((one) => one.month >= first.month && one.month <= last.month);
+            return isTold({ from: first.month, to: last.month })
+              ? inside.reduce((sum, one) => sum + one.problems, 0)
+              : null;
+          }),
+        );
+        const known = JSON.stringify([totals, list, statement.label]);
+        const entry = seen.get(known) ?? { told: new Set(), naive: new Set() };
+        seen.set(known, entry);
+        const { now } = tellChange(statement.change, isTold);
+        entry.told.add(`${now?.label} ${now?.range?.low} ${now?.range?.high}`);
+        entry.naive.add(labelOf(statement.change.now));
+        if (now) labels++;
+      }
+      for (const { told, naive } of seen.values()) {
+        expect(told.size, `${amounts}`).toBe(1);
+        if (naive.size > 1) wouldTell++;
+      }
+    }
+    // Hiding every label would pass too, and so would months where none gives anything away.
+    expect(labels).toBeGreaterThan(100);
+    expect(wouldTell).toBeGreaterThan(5);
   });
 });

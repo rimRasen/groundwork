@@ -72,7 +72,7 @@ function open(path: string) {
 }
 const heading = (name: string) => screen.findByRole("heading", { level: 1, name });
 const field = {
-  current: () => screen.getByLabelText("Current password"),
+  current: () => screen.getByLabelText(/^(Current password|Password from your admin)$/),
   new: () => screen.getByLabelText("New password, at least 12 characters"),
   repeat: () => screen.getByLabelText("New password again"),
 };
@@ -104,6 +104,8 @@ describe("signing in with a first password", () => {
     await userEvent.type(screen.getByLabelText("Password"), `${FIRST}{Enter}`);
     await waitFor(async () => expect(await heading(CHOOSE)).toHaveFocus());
     expect(screen.getByText(/The admin who gave you your password knows it/)).toBeVisible();
+    // Somebody new doesn't think of it as their current one.
+    expect(screen.getByLabelText("Password from your admin")).toBeVisible();
     expect(screen.queryByRole("navigation")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
     await choose(FIRST, OWN);
@@ -140,7 +142,7 @@ describe("signing in with a first password", () => {
     expect(sent).toEqual([]);
     await choose("not-my-password", OWN);
     await waitFor(() => expect(field.current()).toHaveFocus());
-    expect(field.current()).toHaveAccessibleDescription("This isn't your current password.");
+    expect(field.current()).toHaveAccessibleDescription("This isn't the password from your admin.");
     await choose(FIRST, FIRST);
     await waitFor(() => expect(field.new()).toHaveFocus());
     expect(field.new()).toHaveAccessibleDescription(/differs from the current one/);
@@ -180,6 +182,7 @@ it("the password can be changed later, from beside the person's name", async () 
   open("/people");
   await userEvent.click(await screen.findByRole("link", { name: "Change password" }));
   await heading("Change your password");
+  expect(screen.getByLabelText("Current password")).toBeVisible();
   await choose(FIRST, OWN);
   await waitFor(() => expect(screen.getByText(/^Your password was changed/)).toHaveFocus());
   expect(password).toBe(OWN);

@@ -854,6 +854,118 @@ describe("questions in the database", () => {
   });
 });
 
+// --- What waits for a person ----------------------------------------------------------------
+
+describe("what waits, on the page a person opens first", () => {
+  type Waiting = { waiting: { kind: string; count: number }[] };
+  const waiting = async (who: Who) => (await json<Waiting>(await get(who, "/me/waiting"))).waiting;
+  const JUNIOR = () => ({ id: firm.ids.junior, name: "junior" });
+
+  it("is nothing at first, and not for admins", async () => {
+    for (const who of ["junior", "otherJunior", "manager", "otherManager"] as const) {
+      expect(await waiting(who)).toEqual([]);
+    }
+    await refused(await get("admin", "/me/waiting"), 403, "forbidden");
+  });
+
+  it("tells the managers about a question until one has answered, without its words", async () => {
+    await asked({ month: FROM });
+    const second = await asked();
+    // Exactly these fields: no text, no skill and no number.
+    expect(await waiting("manager")).toEqual([
+      { kind: "question", count: 2, junior: JUNIOR(), month: FROM },
+    ]);
+    expect(await waiting("otherManager")).toEqual([]);
+    expect(await waiting("junior")).toEqual([]);
+    const [first] = await idsOn(`/me/manager-view?month=${FROM}`);
+    await json(await reply(first ?? ""));
+    expect(await waiting("manager")).toEqual([
+      { kind: "question", count: 1, junior: JUNIOR(), month: TO },
+    ]);
+    await json(await reply(second));
+    expect(await waiting("manager")).toEqual([]);
+  });
+
+  it("tells the junior about an answer, for a week", async () => {
+    const id = await asked({ month: FROM });
+    await json(await reply(id));
+    expect(await waiting("junior")).toEqual([{ kind: "question_answered", count: 1, month: FROM }]);
+    expect(await waiting("otherJunior")).toEqual([]);
+    await db
+      .update(s.numberQuestions)
+      .set({ answeredAt: sql`now() - interval '7 days 1 minute'` })
+      .where(eq(s.numberQuestions.id, id));
+    expect(await waiting("junior")).toEqual([]);
+  });
+
+  it("tells the junior about a shared report until they are done, never about a draft", async () => {
+    const reportId = await draft();
+    expect(await waiting("junior")).toEqual([]);
+    expect(await waiting("manager")).toEqual([]);
+    await share(reportId);
+    const line = { kind: "report_shared", count: 1, reportId };
+    expect(await waiting("junior")).toEqual([line]);
+    await comment(reportId);
+    expect(await waiting("junior")).toEqual([line]);
+    await done(reportId);
+    expect(await waiting("junior")).toEqual([]);
+    await done(reportId, false);
+    expect(await waiting("junior")).toEqual([line]);
+  });
+
+  /** The line and the step have the same rule, written twice. */
+  it("tells the managers about a report exactly when they can make it final", async () => {
+    const canBeFinal = async (id: string, expected: boolean) => {
+      const line = { kind: "report_ready", count: 1, junior: JUNIOR(), reportId: id };
+      const found = (await waiting("manager")).filter((one) => one.kind === "report_ready");
+      expect(found).toEqual(expected ? [line] : []);
+      expect((await finalize(id)).status).toBe(expected ? 200 : 409);
+      expect((await waiting("manager")).filter((one) => one.kind === "report_ready")).toEqual([]);
+    };
+    const start = async () => {
+      await db.delete(s.readinessReports);
+      await db.delete(s.numberQuestions);
+      return commented();
+    };
+    const setAsked = (interval: string) =>
+      db.update(s.numberQuestions).set({ createdAt: sql.raw(`now() - interval '${interval}'`) });
+
+    // 7 days are over; only shared; done.
+    await canBeFinal(await start(), true);
+    const fresh = await draft();
+    await share(fresh);
+    await canBeFinal(fresh, false);
+    await done(fresh);
+    await canBeFinal(fresh, true);
+    // A question about one of its months; about another; too old to hold it; answered.
+    const held = await start();
+    const question = await asked({ month: FROM });
+    await canBeFinal(held, false);
+    await json(await reply(question));
+    await canBeFinal(held, true);
+    const other = await start();
+    await asked({ month: EARLIER });
+    await canBeFinal(other, true);
+    const old = await start();
+    await asked();
+    await setAsked("20 days");
+    await canBeFinal(old, true);
+    // Asked after they were done.
+    const late = await start();
+    await done(late);
+    await asked();
+    await canBeFinal(late, true);
+  });
+
+  it("isn't a look at anybody's page", async () => {
+    await commented();
+    await asked();
+    await waiting("manager");
+    expect(await logged()).toEqual([]);
+    expect((await views()).views).toEqual([]);
+  });
+});
+
 // --- Deleted accounts -----------------------------------------------------------------------
 
 describe("a deleted account", () => {

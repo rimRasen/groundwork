@@ -3,6 +3,7 @@
  * What is wrong in a missed problem comes step by step, with the mentor's hints. It is not in
  * the API's answer before.
  */
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
@@ -11,6 +12,7 @@ import { amount } from "@/dates";
 import { goToShown } from "../marking/marked-work";
 import { nameOf, partName } from "../marking/places";
 import { Section, Steps } from "../work/conversation";
+import { hintButton } from "../work/conversations";
 import {
   type Exercise,
   type Problem,
@@ -206,7 +208,7 @@ function Missed({ problem, reviewId, step }: MissedProps) {
           aria-disabled={step.isPending}
           onClick={() => take(nextLevel)}
         >
-          {t(nextLevel === 3 ? "exercises.result.next" : "work.mentor.hint")}
+          {t(hintButton(level ?? 0, nextLevel, "exercises.result.next"))}
         </Button>
       )}
       <Solution problem={problem} />
@@ -240,6 +242,13 @@ function Solution({ problem: { solution } }: { problem: Problem }) {
       <div className="grid gap-1">
         <p className="font-medium">{t("exercises.result.problem", { title: rule.title })}</p>
         <p>{rule.statement}</p>
+        <Link
+          to="/playbook/$id"
+          params={{ id: rule.id }}
+          className="w-fit underline underline-offset-4"
+        >
+          {t("exercises.result.readRule")}
+        </Link>
       </div>
       {changes.map((change) => (
         <dl key={JSON.stringify(change)} className="grid gap-1">

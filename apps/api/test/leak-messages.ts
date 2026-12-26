@@ -7,6 +7,7 @@
  */
 import type { Topic } from "../src/mentor/hints.js";
 import { namePlaces } from "../src/mentor/place.js";
+import { reasons } from "../src/mentor/reasons.js";
 import type { AnswerKind, ReplyInput } from "../src/mentor/reply.js";
 import { hints, replies } from "../src/mentor/words.js";
 import { type Finding, inputFor, topicOf } from "./mentor-samples.js";
@@ -825,20 +826,26 @@ export async function inputOf({
 }
 export const RULES = Object.keys(FINDINGS);
 
-/** Every fixed sentence in words.ts that isn't part of the worked example, for one finding. */
+/** Every fixed sentence the mentor can say about one finding, without the rule's own reason. */
 export function fixedSentences({ rule, work, section, places }: ReplyInput): string[] {
-  const { offTopic, offer, ...others } = replies;
+  const { offTopic, offer, risk, riskUnsure, wrongAbout, ...others } = replies;
   const place = namePlaces(places, work);
   const where = [section.section, section.document.name] as const;
+  const about = reasons[rule.id]?.about;
   return [
     ...Object.values(others),
     ...Object.values(offer),
     offTopic[work.type](place),
+    risk(section.section),
+    riskUnsure(section.section),
+    ...(about ? [wrongAbout(about)] : []),
     hints.flag(place),
+    hints.newHere,
     hints.pointer(...where),
     hints.unsure.opening,
+    hints.unsure.fine,
     hints.unsure.flag(place),
-    hints.unsure.pointer(...where),
+    hints.unsure.pointer(place, ...where),
     // Level 3 around the example. They are general, so they may not be refused either.
     hints.example,
     hints.unsure.example,

@@ -180,7 +180,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("the manager and the junior", () => {
   const drawn = async (who: Who) => {
     open(who);
-    await screen.findByText("Ben Clarke (Someone at Tidewater)");
+    await screen.findByText("Ben Clarke, Tidewater");
     const html = (await shared()).outerHTML.replace(/_r_\w+_/g, "id");
     cleanup();
     return html;
@@ -196,6 +196,11 @@ describe("the manager and the junior", () => {
     open("junior");
     await screen.findByRole("heading", { level: 1, name: "What my manager sees" });
     expect(screen.getByText(/This is the page your manager opens about you/)).toBeVisible();
+    // The team page is one click away, not another paragraph before the numbers.
+    const team = screen.getByText(/^Your manager also has a page about the whole team/);
+    expect(team).not.toBeVisible();
+    await userEvent.click(screen.getByText("What else your manager sees"));
+    expect(team).toBeVisible();
   });
 });
 
@@ -238,6 +243,29 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     expect((await region("Sign-offs")).getByText("No checks")).toBeVisible();
     expect(screen.queryByText(/so far/)).toBeNull();
     expect(tone.queryByText(/%/)).toBeNull();
+  });
+
+  it("has one line before the numbers, with the explanations folded behind it", async () => {
+    open(who);
+    const shown = within(await shared());
+    const line = shown.getByText(/^These numbers don't rank anyone/);
+    expect(line).toBeVisible();
+    for (const what of [/different work/, /few checks/, /No clear change yet/, /why/]) {
+      expect(line).toHaveTextContent(what);
+    }
+    const [number] = shown.getAllByText(/^3 of 20 checks found a problem/);
+    expect(line.compareDocumentPosition(number as HTMLElement)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const folded = [/^First drafts of November 2026/, /^The rate counts/, /^A trend compares/];
+    for (const text of folded) {
+      expect(shown.getByText(text)).not.toBeVisible();
+    }
+    await userEvent.click(shown.getByText("How to read this"));
+    for (const text of folded) {
+      expect(shown.getByText(text)).toBeVisible();
+    }
+    expect(shown.getAllByText(/^Measured before Groundwork's help/)[0]).toBeVisible();
   });
 
   it("says what the numbers can't tell", async () => {

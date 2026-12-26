@@ -1,11 +1,11 @@
-/** Everything one version of a rule says, for reading. */
+/** Everything one version of a rule says, for managers and admins to read. */
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { LoadError } from "@/components/load-error";
 import { nameOfPlace, settingsOf } from "./labels";
-import { type Rule, type Skill, sectionQuery } from "./rules";
+import { type Rule, type RuleText, type Skill, sectionQuery } from "./rules";
 
 type Props = {
   rule: Rule;
@@ -19,7 +19,7 @@ export function RuleFacts({ rule, skills, withSection = false }: Props) {
   const { check, applies_when: applies, questions = [] } = rule;
   const settings = settingsOf(t, rule);
   return (
-    <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-[11rem_1fr]">
+    <Facts>
       <Fact name={t("playbook.fields.statement")}>{rule.statement}</Fact>
       <Fact name={t("playbook.fields.skill")}>
         {skills.find(({ id }) => id === rule.skill)?.name ?? rule.skill}
@@ -65,11 +65,15 @@ export function RuleFacts({ rule, skills, withSection = false }: Props) {
         </Fact>
       ))}
       <Fact name={t("playbook.place")}>{nameOfPlace(t, rule)}</Fact>
-    </dl>
+    </Facts>
   );
 }
 
-function Fact({ name, children }: { name: string; children: ReactNode }) {
+export const Facts = ({ children }: { children: ReactNode }) => (
+  <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-[11rem_1fr]">{children}</dl>
+);
+
+export function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 sm:col-span-2 sm:grid-cols-subgrid">
       <dt className="font-medium">{name}</dt>
@@ -78,7 +82,7 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function Source({ source }: Pick<Rule, "source">) {
+export function Source({ source }: Pick<RuleText, "source">) {
   const { t } = useTranslation();
   const { data, error, refetch } = useQuery(sectionQuery(source));
   const missing = error instanceof ApiError && error.code === "section_not_found";

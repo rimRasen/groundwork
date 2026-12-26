@@ -21,7 +21,7 @@ export function Managers({ junior, managers, onDone }: Props) {
   const assigned = managers.filter((manager) => junior.managerIds.includes(manager.id));
   const others = managers.filter((manager) => !junior.managerIds.includes(manager.id));
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-lg:justify-end">
       {assigned.length === 0 && (
         <span className="text-muted-foreground">{t("people.managers.nobody")}</span>
       )}

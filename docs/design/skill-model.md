@@ -153,6 +153,7 @@ Every number has a one-sentence explanation, the same for juniors and managers:
 - Two bands: "Strong or Developing: more checks will narrow this down."
 - No band: "Early signal: more checks are needed to say how strong this is."
 - Beside every first-draft rate, for juniors and managers: "Measured before Groundwork's help. Other tools may have been used."
+- In a report, a skill named because of a change (D-033): the later months first, then the whole period, each with its months, label and numbers. "Later months: September to October 2026" and "Whole period: July to October 2026".
 - Coaching (junior only): "You fixed **6 of 8** problems yourself this month."
 
 ## Worked examples

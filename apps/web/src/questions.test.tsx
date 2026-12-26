@@ -171,6 +171,28 @@ describe("asking", () => {
     await region(QUESTIONS);
   });
 
+  it("is within reach from above the numbers, on the page and on a report", async () => {
+    open("junior");
+    await press("Ask about a number");
+    expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
+    cleanup();
+    open("junior", "/reports/r1");
+    await press("Go to your part");
+    expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
+    expect(screen.getByText(/^You can ask about a number, add comments/)).toBeVisible();
+    // Nothing of this is left to do once it is final, and none of it is the manager's.
+    cleanup();
+    report = { ...report, state: "final", finalizedAt: "2026-12-06T10:00:00.000Z" };
+    open("junior", "/reports/r1");
+    await screen.findByText(/^Final since/);
+    expect(screen.queryByRole("button", { name: "Go to your part" })).toBeNull();
+    cleanup();
+    report = { ...report, state: "commented", finalizedAt: null };
+    open("manager", "/reports/r1");
+    await region("Next step");
+    expect(screen.queryByRole("button", { name: "Go to your part" })).toBeNull();
+  });
+
   it("about a report names the report, until it is final", async () => {
     open("junior", "/reports/r1");
     await press("Question a number");
@@ -218,7 +240,9 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager");
     await press(ANSWER);
-    expect(dialog().getByText(/^You can't change an answer/)).toBeVisible();
+    expect(dialog().getByText(/^You can't change an answer/)).toHaveTextContent(
+      "You can't change an answer afterwards. Lena Fischer can ask again.",
+    );
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
     await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
     expect(await screen.findByText(/^Answered\. Lena Fischer can read it/)).toHaveFocus();
@@ -282,6 +306,7 @@ describe("who opened it", () => {
       "Maya Okafor, on 1 December 2025",
     ]);
     expect(seen.queryByRole("button")).toBeNull();
+    await userEvent.click(seen.getByText("What is in this list"));
     expect(seen.getByText(/^Not in this list: the page about the whole team/)).toBeVisible();
   });
 
