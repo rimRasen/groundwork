@@ -4,7 +4,14 @@
  * here until somebody decides that a manager may see it.
  */
 import { readFileSync } from "node:fs";
-import { addMonths, lastFinishedMonth, type Month, parsePlaybookYaml } from "@groundwork/core";
+import {
+  addMonths,
+  lastFinishedMonth,
+  type Month,
+  parsePlaybookYaml,
+  SheetLayoutSchema,
+  WorkpaperContentSchema,
+} from "@groundwork/core";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -91,6 +98,18 @@ const ManagerView = z.strictObject({
       content: z.unknown(),
     }),
   ),
+  /** Workpapers in another layout (M17.5): the sheet and where its parts are, never what the
+   * junior was asked about it or answered. */
+  sharedSheets: z
+    .array(
+      z.strictObject({
+        ...{ id: z.uuid(), type: z.literal("workpaper"), title: z.string(), note: z.string() },
+        sheet: WorkpaperContentSchema.omit({ layout: true }).extend({
+          layout: SheetLayoutSchema.omit({ answers: true, unused: true }),
+        }),
+      }),
+    )
+    .optional(),
   questions: z.array(
     z.strictObject({
       ...{ id: z.uuid(), skill: Skill.shape.skill, from: MonthText, to: MonthText },

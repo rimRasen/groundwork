@@ -32,7 +32,7 @@ function withoutOpen(parts: SheetParts, open: Set<string>): SheetParts {
   };
 }
 
-function unusedCells({ grid, show }: Desk, workpaper: SheetParts): Found[] {
+export function unusedCells({ grid, show }: Desk, workpaper: SheetParts): Found[] {
   const { table, ...parts } = workpaper;
   const headers = Object.values(table?.columns ?? {}).map((name) => `${name}${table?.header_row}`);
   const used = new Set([...headers, ...cellsIn(parts)]);

@@ -5,11 +5,15 @@
  * missing is the checker's job. Only a sheet that isn't the template is refused.
  */
 import { z } from "zod";
+import { SheetLayoutSchema } from "./layout.js";
 
 const text = z.string().max(5_000);
 const amount = z.number().nullable();
-/** The sheet row, so findings can point at cells. The columns are fixed: see COLUMNS. */
+/** The sheet row, so findings can point at cells. The columns are those of our template (see
+ * COLUMNS), unless `layout` says otherwise: ask `placesOf` for a cell. */
 const row = z.number().int().positive();
+/** 0 when the sheet doesn't have this part, which only a layout of its own allows. */
+const rowOfPart = z.number().int().nonnegative();
 const signoff = z.strictObject({ initials: text, date: text });
 
 export const WorkpaperContentSchema = z.strictObject({
@@ -35,16 +39,18 @@ export const WorkpaperContentSchema = z.strictObject({
     )
     .min(1),
   totals: z.strictObject({
-    row,
+    row: rowOfPart,
     per_client: amount,
     per_audit: amount,
     difference: amount,
     tick: text,
   }),
-  trial_balance: z.strictObject({ row, reference: text, amount, tick: text }),
-  unreconciled: z.strictObject({ row, amount }),
+  trial_balance: z.strictObject({ row: rowOfPart, reference: text, amount, tick: text }),
+  unreconciled: z.strictObject({ row: rowOfPart, amount }),
   legend: z.array(z.strictObject({ row, symbol: text, meaning: text })),
-  conclusion: z.strictObject({ row, text }),
+  conclusion: z.strictObject({ row: rowOfPart, text }),
+  /** Only for a sheet that isn't in our template (M17.5). */
+  layout: SheetLayoutSchema.optional(),
 });
 export type WorkpaperContent = z.infer<typeof WorkpaperContentSchema>;
 

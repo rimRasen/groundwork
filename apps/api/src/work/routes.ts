@@ -11,19 +11,21 @@ import type { Database } from "../db/client.js";
 import { body, form, maxSize, type SignedIn, signedIn } from "../http.js";
 import { showEverything } from "../mentor/conversations.js";
 import { SelfReview } from "../self-review/self-review.js";
-import { MAX_FILE_BYTES, readWorkpaper } from "./excel.js";
+import { MAX_FILE_BYTES, readSheets } from "./excel.js";
 import {
   listSharedExamples,
   NewSharedExample,
   shareExample,
   unshareExample,
 } from "./shared-examples.js";
+import { HowToRead } from "./sheet-reading.js";
 import {
   createEmail,
   createWorkpaper,
   deleteDraft,
   listEngagements,
   listWorkItems,
+  readForUpload,
   readWorkItem,
   replaceWorkpaper,
   type StartOptions,
@@ -54,6 +56,7 @@ const NewWorkpaper = z.object({
   engagement: z.string(),
   file,
   aiAssisted: z.stringbool().optional(),
+  ...HowToRead,
 });
 /** `evenIfOtherReference`: the junior was told that the file has another reference. */
 const WorkpaperChange = z.object({
@@ -61,13 +64,14 @@ const WorkpaperChange = z.object({
   evenIfOtherReference: z.stringbool().optional(),
   /** The version this one follows on. A file somebody just chose replaces any version. */
   updatedAt: z.iso.datetime().optional(),
+  ...HowToRead,
 });
-const read = async (upload: File) => readWorkpaper(new Uint8Array(await upload.arrayBuffer()));
+const sheetsIn = async (upload: File) => readSheets(new Uint8Array(await upload.arrayBuffer()));
 
 export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: Background) {
   const junior = signedIn(auth, "junior");
   // Some room for the other fields; the file itself is measured when it is read.
-  const uploadLimit = maxSize(MAX_FILE_BYTES + 10_000);
+  const uploadLimit = maxSize(MAX_FILE_BYTES + 60_000);
   /** Answers once the exact checks are stored. The model goes on in the background. */
   const check = async (
     person: Person,
@@ -95,14 +99,18 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
       c.json(await createEmail(db, c.var.person, c.req.valid("json")), 201),
     )
     .post("/work-items/workpaper", junior, uploadLimit, form(NewWorkpaper), async (c) => {
-      const { file, ...item } = c.req.valid("form");
-      const content = await read(file);
+      const { file, anyLayout, answers, ...item } = c.req.valid("form");
+      const sheets = await sheetsIn(file);
+      const content = await readForUpload(db, c.var.person, sheets, { anyLayout, answers });
       return c.json(await createWorkpaper(db, c.var.person, { ...item, content }), 201);
     })
     .put("/work-items/:id/workpaper", junior, uploadLimit, form(WorkpaperChange), async (c) => {
-      const { file, ...options } = c.req.valid("form");
-      const content = await read(file);
-      return c.json(await replaceWorkpaper(db, c.var.person, c.req.param("id"), content, options));
+      const { file, anyLayout, answers, ...options } = c.req.valid("form");
+      const sheets = await sheetsIn(file);
+      const id = c.req.param("id");
+      const how = { anyLayout, answers };
+      const content = await readForUpload(db, c.var.person, sheets, how, id);
+      return c.json(await replaceWorkpaper(db, c.var.person, id, content, options));
     })
     .get("/work-items/:id", junior, async (c) =>
       c.json(await readWorkItem(db, c.var.person, c.req.param("id"))),

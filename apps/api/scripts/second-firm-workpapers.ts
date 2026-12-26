@@ -40,6 +40,8 @@ const Words = z.strictObject({
     ...{ follow_up: z.string(), partner_review: z.string() },
   }),
   marks: z.record(z.string(), z.string()),
+  exception_marks: z.array(z.string()),
+  always_there: z.array(z.string()),
 });
 export const words = Words.parse(parse(readFileSync(join(secondFirmDir, "words.yaml"), "utf8")));
 

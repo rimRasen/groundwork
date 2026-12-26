@@ -7,7 +7,13 @@
  * conversations, events or months. The junior sees every report about their work. A manager
  * gets no answer but "sent", because what became of it would say something about the junior.
  */
-import type { EmailContent, Location, Work, WorkpaperContent } from "@groundwork/core";
+import {
+  type EmailContent,
+  type Location,
+  valuesOf,
+  type Work,
+  type WorkpaperContent,
+} from "@groundwork/core";
 import { and, asc, desc, eq, lte, ne, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiClient } from "../ai/client.js";
@@ -29,6 +35,8 @@ import {
 } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { latestVersions } from "../playbook/playbook.js";
+import { storedSettings } from "../sheets/sheet-words.js";
+import { sheetForOthers } from "../work/shown-sheet.js";
 import { containsName, copiedFrom, textsIn } from "./copied.js";
 import {
   EmailExample,
@@ -200,6 +208,12 @@ function wordsAt(type: Work["type"], content: unknown, { location, span }: Store
 type MissedWork =
   | { type: "email"; content: EmailContent | null }
   | { type: "workpaper"; content: WorkpaperContent | null };
+/** As it goes out: a sheet that isn't in our template under another name. */
+type ShownWork =
+  | { type: "email"; content: EmailContent | null }
+  | ({ type: "workpaper" } & ReturnType<typeof sheetForOthers>);
+const shown = (work: MissedWork): ShownWork =>
+  work.type === "email" ? work : { type: work.type, ...sheetForOthers(work.content) };
 const work = sql<MissedWork>`(
   select to_jsonb(w) from app_missed_work(${missedProblems.id}) w)`;
 const isGone = sql`(select w.content is null from app_missed_work(${missedProblems.id}) w)`;
@@ -254,7 +268,7 @@ export function listMissed(
       ...row,
       location: row.location as Location | null,
       status: status === "expired" ? ("expired" as const) : row.status,
-      ...work,
+      ...shown(work),
     }));
     return { items, next: rows.length > limit ? (items.at(-1)?.id ?? null) : null };
   });
@@ -299,15 +313,17 @@ export async function decideMissed(
 }
 
 /** The same with an uploaded sheet as the example. */
-export function decideMissedWorkpaper(
+export async function decideMissedWorkpaper(
   db: Database,
   ai: AiClient,
   admin: Person,
   id: string,
   { rule, content, ...input }: DecisionOnWorkpaper,
 ) {
+  const settings = await asPerson(db, admin, (tx) => storedSettings(tx, admin.organization.id));
+  const firm = settings && { required: settings.required, marks: settings.marks };
   return addExample(db, ai, admin, id, rule, "workpaper", (one) =>
-    workpaperExample(content, input, one),
+    workpaperExample(content, input, one, firm),
   );
 }
 
@@ -335,8 +351,7 @@ async function addExample(
     if (about.type !== type) throw invalid("example");
     const version = await ruleFor(tx, admin, about, rule);
     const example = build(version.rule);
-    const { content, context } = example.work;
-    await refuseCopies(tx, admin, about, textsIn([content, context]));
+    await refuseCopies(tx, admin, about, textsOf(example.work));
     return { example, version };
   });
 
@@ -358,6 +373,13 @@ async function addExample(
     });
     return { ...decided, ruleApplied };
   });
+}
+
+/** What an admin made up: not where it stands in a sheet, nor the firm's own marks. */
+function textsOf({ type, content, context }: Work): string[] {
+  if (type === "email") return textsIn([content, context]);
+  const { engagementIndex, staffInitials } = context;
+  return textsIn([valuesOf(content), engagementIndex, staffInitials]);
 }
 
 /** The work a report is about, locked like in a dispute, if it can still be decided. */
@@ -444,7 +466,7 @@ async function versionInCheck(tx: Transaction, checkId: string, ruleId: string) 
 /** What an admin writes stays when the work is gone, so it may not repeat it (copied.ts). */
 async function refuseCopies(tx: Transaction, admin: Person, about: About, texts: string[]) {
   const { content, engagement, client, junior } = about;
-  const work = textsIn(content);
+  const work = textsIn(about.type === "email" ? content : valuesOf(content as WorkpaperContent));
   const recipient =
     about.type === "email"
       ? (content as EmailContent).to.name

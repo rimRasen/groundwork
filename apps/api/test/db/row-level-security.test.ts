@@ -1,4 +1,5 @@
 /** Who can read and write what, proven against PostgreSQL itself as the app role (D-013). */
+import { OUR_SETTINGS } from "@groundwork/core";
 import { eq, getTableColumns, getTableName, is, sql } from "drizzle-orm";
 import { type PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { afterAll, describe, expect, it } from "vitest";
@@ -517,6 +518,55 @@ describe("a password reset (D-032)", () => {
         ])
           expect(await refused(tx, by(f, who), change), who).toMatch(/permission denied/);
       }
+    }));
+});
+
+describe("the firm's words for its sheets (M17.5)", () => {
+  const { words, required, marks } = OUR_SETTINGS;
+  const own = (organizationId: string, changedBy: string) => ({
+    ...{ organizationId, changedBy, changedAt: new Date(), words, required, marks },
+  });
+
+  it("are read by everybody in the firm, and by nobody else", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      for (const who of ["junior", "otherJunior", "manager", "admin"] as const) {
+        expectAll(await visible(tx, f, f.people[who], [s.sheetWords]), true);
+      }
+      expectAll(await visible(tx, f, f.people.outsider, [s.sheetWords]), false);
+      await as(tx, { userId: f.people.outsider, organizationId: f.otherOrg.id }, async () => {
+        expect(await count(tx, s.sheetWords)).toBe(0);
+      });
+    }));
+
+  it.each(["junior", "otherJunior", "manager", "otherManager", "outsider"] as const)(
+    "can't be changed, deleted or added by the %s",
+    (who) =>
+      inRollback(async (tx) => {
+        const f = await seed(tx);
+        const actor = { userId: f.people[who], organizationId: f.org.id };
+        await as(tx, actor, async () => {
+          const change = { required: [], changedBy: actor.userId };
+          expect(await tx.update(s.sheetWords).set(change).returning()).toEqual([]);
+          expect(await tx.delete(s.sheetWords).returning()).toEqual([]);
+        });
+        await tx.delete(s.sheetWords);
+        const add = (inner: Tx) => inner.insert(s.sheetWords).values(own(f.org.id, actor.userId));
+        expect(await refused(tx, actor, add)).toMatch(/row-level security/);
+      }),
+  );
+
+  it("are changed by an admin of the firm, in their own name only", () =>
+    inRollback(async (tx) => {
+      const f = await seed(tx);
+      const admin = { userId: f.people.admin, organizationId: f.org.id };
+      const change = (changedBy: string) => (inner: Tx) =>
+        inner.update(s.sheetWords).set({ required: [], changedBy });
+      expect(await refused(tx, admin, change(f.people.admin))).toBeUndefined();
+      expect(await refused(tx, admin, change(f.people.junior))).toMatch(/row-level security/);
+      const elsewhere = (inner: Tx) =>
+        inner.insert(s.sheetWords).values(own(f.otherOrg.id, f.people.admin));
+      expect(await refused(tx, admin, elsewhere)).toMatch(/row-level security/);
     }));
 });
 

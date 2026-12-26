@@ -38,6 +38,7 @@ import {
   setFirstPassword,
 } from "./people/people.js";
 import { playbookRoutes } from "./playbook/routes.js";
+import { sheetRoutes } from "./sheets/routes.js";
 import { workRoutes } from "./work/routes.js";
 
 export type AppDeps = {
@@ -120,6 +121,7 @@ export function createApp(deps: AppDeps) {
       return c.json({ assigned: false as const });
     })
     .route("/", playbookRoutes(db, auth))
+    .route("/", sheetRoutes(db, auth))
     .route("/", workRoutes(db, auth, ai, background))
     .route("/", mentorRoutes(db, auth, ai))
     .route("/", progressRoutes(db, auth))

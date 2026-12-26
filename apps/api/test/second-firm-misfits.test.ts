@@ -1,6 +1,6 @@
 /**
- * Where Groundwork doesn't fit the second firm TODAY (M17.1). Each test states what happens now,
- * not what should happen: whoever repairs one (mostly M17.2) turns its test around. The list with
+ * Where Groundwork doesn't fit the second firm (M17.1). Each test states what happens now, not
+ * what should happen: whoever repairs one turns its test around, and says so in its name. The list with
  * what it would take: docs/research/second-firm.md, by the same numbers.
  */
 import { readFileSync } from "node:fs";
@@ -11,17 +11,16 @@ import {
   PlaybookError,
   parsePlaybookYaml,
   parseRule,
-  parseWorkpaper,
   type Rule,
   ruleApplies,
   runRule,
   type WorkpaperContent,
-  WorkpaperContentSchema,
   type WorkpaperWork,
 } from "@groundwork/core";
 import ExcelJS from "exceljs";
 import { beforeAll, describe, expect, it } from "vitest";
 import { read } from "../scripts/firms.js";
+import { secondFirmSettings } from "../scripts/second-firm-settings.js";
 import { buildSecondFirm, sheetFile } from "../scripts/second-firm-workpapers.js";
 import { locate, materialOf } from "../src/checker/material.js";
 import type { AppError } from "../src/errors.js";
@@ -31,7 +30,8 @@ import { namePlaces } from "../src/mentor/place.js";
 import { INSTRUCTIONS as MENTOR } from "../src/mentor/prompt.js";
 import { reasons } from "../src/mentor/reasons.js";
 import { placeOfCells } from "../src/missed/place.js";
-import { readWorkpaper } from "../src/work/excel.js";
+import { readSheets, readWorkpaper } from "../src/work/excel.js";
+import { readUpload } from "../src/work/sheet-reading.js";
 
 const playbook = parsePlaybookYaml(read("data/second-firm/playbook.yaml"));
 const rule = (id: string) => {
@@ -63,11 +63,25 @@ beforeAll(async () => {
     if (first) contents.set(id, await readWorkpaper(readFileSync(sheetFile(first.file))));
   }
 });
+/** The same work in this firm's own layout. */
+const own = new Map<string, WorkpaperContent>();
+beforeAll(async () => {
+  for (const { id, own: file } of files) {
+    if (id !== "TQ10") own.set(id, await readOwn(readFileSync(sheetFile(file.file))));
+  }
+});
+const { words, ...firmSettings } = secondFirmSettings();
+const readOwn = async (bytes: Uint8Array) =>
+  readUpload(await readSheets(bytes), { words, anyLayout: true });
+const ownOf = (id: string) => structuredClone(own.get(id)) as WorkpaperContent;
 const contentOf = (id: string): WorkpaperContent =>
   structuredClone(contents.get(id)) as WorkpaperContent;
 const sheetWork = (content: WorkpaperContent): WorkpaperWork => ({
   ...{ type: "workpaper", content },
-  context: { engagementIndex: ["1000.1", "2100.1", "2100.2"], staffInitials: ["ITB", "CJN"] },
+  context: {
+    ...{ engagementIndex: ["1000.1", "2100.1", "2100.2"], staffInitials: ["ITB", "CJN"] },
+    firm: firmSettings,
+  },
 });
 const cellsFound = (id: string, content: WorkpaperContent) => {
   const outcome = runRule(rule(id), sheetWork(content));
@@ -111,16 +125,21 @@ it("0: the firm's email rules by code do fit: a good email of this firm has no f
 });
 
 describe("uploading", () => {
-  const own = files.map(({ id, own }) => [id, own] as const);
+  const sheets = files.map(({ id, own }) => [id, own] as const);
 
-  it.each(own)("1: %s is refused because its sheet isn't called WP", async (_, { file }) => {
+  it.each(sheets)("1, repaired: %s is read, whatever its sheet is called", async (_, { file }) => {
+    const read = readOwn(readFileSync(sheetFile(file)));
+    if (file.startsWith("TQ10"))
+      await expect(read).rejects.toMatchObject({ code: "sheet_unclear" });
+    else expect((await read).layout?.sheet).toBe("Testwork");
+    // A page that can't ask gets the same refusal as before.
     expect(await refusalOf(readFileSync(sheetFile(file)))).toEqual({
       code: "not_the_template",
       issues: [{ problem: "sheet_missing", expected: "WP" }],
     });
   });
 
-  it("2: with the sheet renamed, every label and section of ours is asked for", async () => {
+  it("2, repaired: only a page that knows just our template asks for our labels", async () => {
     const book = new ExcelJS.Workbook();
     await book.xlsx.readFile(sheetFile("TQ01.xlsx"));
     const sheet = book.getWorksheet("Testwork");
@@ -131,16 +150,14 @@ describe("uploading", () => {
     expect([count("label_expected"), count("section_missing")]).toEqual([13, 5]);
   });
 
-  it("3: a seventh column is never looked at, nor a word of the firm's own", () => {
-    const cells = [["Client"], ["Period end"], ["Workpaper ref"], ["Title"], ["Purpose"]];
-    const result = parseWorkpaper(cells);
-    expect(result.ok ? [] : result.issues).toContainEqual({
-      ...{ cell: "A5", problem: "label_expected", expected: "Objective" },
-    });
-    expect(read("packages/core/src/work/workpaper.ts")).toContain("The table's columns, A to F.");
+  it("3, repaired: the seventh column and the firm's own words are read", () => {
+    const { layout, header } = ownOf("TQ01");
+    expect(layout?.columns.follow_up).toEqual({ letter: "G", word: "Follow-up" });
+    expect(layout?.parts.objective).toMatchObject({ word: "Purpose", cells: ["B6"] });
+    expect(header.objective).not.toBe("");
   });
 
-  it("4: a real date becomes day.month.year, whatever the firm's sheet shows", async () => {
+  it("4, repaired: a real date is its day, written the way the firm writes it", async () => {
     const book = new ExcelJS.Workbook();
     await book.xlsx.readFile(sheetFile("TQ03-first-layout.xlsx"));
     const cell = book.getWorksheet("WP")?.getCell("C6");
@@ -148,12 +165,21 @@ describe("uploading", () => {
     // Not `numFmt`: cells read from a file share their style.
     if (cell) cell.style = { numFmt: "mm/dd/yyyy" };
     const { signoff } = await readWorkpaper(new Uint8Array(await book.xlsx.writeBuffer()));
+    // In our template, which this file is, the day still comes first.
     expect(signoff.preparer.date).toBe("28.01.2027");
+
+    await book.xlsx.readFile(sheetFile("TQ03.xlsx"));
+    const date = book.getWorksheet("Testwork")?.getCell("C19");
+    if (date) date.value = new Date("2027-01-08T00:00:00Z");
+    const read = await readOwn(new Uint8Array(await book.xlsx.writeBuffer()));
+    expect(read.signoff.preparer.date).toBe("01/08/2027");
+    expect(read.layout?.days.preparer).toBe("2027-01-08");
   });
 
-  it("5: the parts this firm has and ours doesn't have no place in a workpaper", () => {
-    const content = { ...contentOf("TQ01"), performance_materiality: 90000 };
-    expect(WorkpaperContentSchema.safeParse(content).success).toBe(false);
+  it("5, partly repaired: the firm's own parts are kept and shown, but no rule can be about one", () => {
+    const { own } = ownOf("TQ01").layout ?? {};
+    expect(own?.fields.performance_materiality).toMatchObject({ label: "A9", cells: ["B9"] });
+    expect(own?.signoffs).toHaveProperty("partner_review");
     expect(Object.keys(LOCATIONS).filter((name) => /material|sample|partner/.test(name))).toEqual(
       [],
     );
@@ -161,56 +187,54 @@ describe("uploading", () => {
 });
 
 describe("checks", () => {
-  it("6: a review in the right order is a critical finding, with the month first", () => {
-    const content = contentOf("TQ03");
+  it("6, repaired: a review in the right order is no finding, with the month first", () => {
+    const content = ownOf("TQ03");
+    Object.assign(content.layout?.days ?? {}, { preparer: "2027-01-28", reviewer: "2027-02-02" });
     content.signoff.preparer.date = "01/28/2027";
-    content.signoff.reviewer.date = "02/02/2027";
-    expect(cellsFound("TW-REV-01", content)).toEqual(["C7"]);
-  });
-
-  it("6: a review before the work was finished isn't noticed, with the month first", () => {
-    const content = contentOf("TQ03");
-    content.signoff.preparer.date = "02/03/2027";
-    content.signoff.reviewer.date = "01/12/2027";
+    content.signoff.reviewer = { initials: "CJN", date: "02/02/2027" };
     expect(cellsFound("TW-REV-01", content)).toEqual([]);
+    // And one before the work was finished is noticed.
+    Object.assign(content.layout?.days ?? {}, { reviewer: "2027-01-12" });
+    expect(cellsFound("TW-REV-01", content)).toEqual(["C20"]);
   });
 
-  it("7: this firm's right adjustments are findings, because the sign is ours", () => {
-    const content = contentOf("TQ02");
-    for (const line of content.lines) line.difference = -(line.difference ?? 0);
-    expect(cellsFound("TW-ADJ-01", content)).toEqual(["E11"]);
+  it("7, repaired: the difference has the firm's sign", () => {
+    expect(ownOf("TQ02").layout?.difference_is).toBe("per_audit - per_client");
+    expect(ownOf("TQ02").lines.some(({ difference }) => difference)).toBe(true);
+    expect(cellsFound("TW-ADJ-01", ownOf("TQ02"))).toEqual([]);
+    const wrong = ownOf("TQ02");
+    for (const line of wrong.lines) line.difference = -(line.difference ?? 0);
+    expect(cellsFound("TW-ADJ-01", wrong)).toHaveLength(1);
   });
 
-  it("8: a reference such as 3100.7 isn't seen as one, so the rule never applies", () => {
-    const content = contentOf("TQ05");
-    expect(content.lines[1]?.source).toBe("3100.7");
-    expect(cellsFound("TW-XREF-01", content)).toBe("not_applicable");
-    // The check itself would find it.
-    const always: Rule = { ...rule("TW-XREF-01"), applies_when: { scope: "item", when: [] } };
-    const outcome = runRule(always, sheetWork(content));
-    expect(outcome).toMatchObject({ kind: "applied", problems: [{ quote: "3100.7" }] });
+  it("8, repaired: a reference looks as the rule about it says", () => {
+    expect(contentOf("TQ05").lines[1]?.source).toBe("3100.7");
+    expect(cellsFound("TW-XREF-01", contentOf("TQ05"))).toEqual(["B11"]);
+    expect(cellsFound("TW-XREF-01", ownOf("TQ05"))).toEqual(["C13"]);
   });
 
-  it("9: without a legend on the sheet, every mark counts as unknown", () => {
-    const content = { ...contentOf("TQ01"), legend: [] };
+  it("9, repaired: without a legend, the marks are those of the firm's own list", () => {
     const byLegend: Rule = {
       ...rule("TW-MARK-01"),
       check: { type: "deterministic", function: "tick_marks_in_legend", params: {} },
     };
-    const outcome = runRule(byLegend, sheetWork(content));
-    expect(outcome.kind === "applied" && outcome.problems).toHaveLength(5);
-    // And there is no setting for the firm's own list.
-    expect(accepts("TW-MARK-01", "tick_marks_in_legend", {})).toBe(true);
+    const found = (id: string) => {
+      const outcome = runRule(byLegend, sheetWork(ownOf(id)));
+      return outcome.kind === "applied" ? outcome.problems : outcome.kind;
+    };
+    expect(found("TQ01")).toEqual([]);
+    expect(found("TQ06")).toMatchObject([{ span: { cells: ["A13"] }, quote: "✓" }]);
+    // The list belongs to the firm and not to the rule.
     expect(accepts("TW-MARK-01", "tick_marks_in_legend", { marks: ["BS", "CF"] })).toBe(false);
   });
 
-  it("10: only the mark X counts as an exception, not this firm's N", () => {
-    const content = contentOf("TQ01");
+  it("10, repaired: the firm says which of its marks is an exception", () => {
+    const content = ownOf("TQ01");
     const [line] = content.lines;
     if (line) line.tick = "BS N";
-    expect(ruleApplies(rule("TW-EXC-01"), sheetWork(content))).toBe(false);
-    if (line) line.tick = "BS X";
     expect(ruleApplies(rule("TW-EXC-01"), sheetWork(content))).toBe(true);
+    if (line) line.tick = "BS X";
+    expect(ruleApplies(rule("TW-EXC-01"), sheetWork(content))).toBe(false);
   });
 
   it("11, repaired: settings name parts, wherever this firm's sheet has them", () => {
@@ -222,13 +246,13 @@ describe("checks", () => {
     expect(accepts("TW-SUP-01", "lines_have_source", {})).toBe(true);
   });
 
-  it("12: findings name the cells of our sheet, also for the parts at the top", () => {
-    const content = contentOf("TQ06");
-    expect(cellsFound("TW-ID-01", content)).toEqual(["B3"]);
-    expect(cellsFound("TW-REV-01", content)).toEqual(["B7"]);
-    // Somebody who reports a missed problem in the seventh column of a line is told it isn't there.
-    expect(placeOfCells(content, ["F10"])).toBeDefined();
-    expect(placeOfCells(content, ["G10"])).toBeUndefined();
+  it("12, repaired: findings and reports name the cells of the firm's own sheet", () => {
+    const content = ownOf("TQ06");
+    expect(cellsFound("TW-ID-01", content)).toEqual(["G2"]);
+    expect(cellsFound("TW-RES-01", content)).toEqual(["B5"]);
+    // The seventh column of a line can be reported too.
+    expect(placeOfCells(content, ["G13"])).toMatchObject({ location: "wp.lines" });
+    expect(placeOfCells(content, ["J13"])).toBeUndefined();
   });
 
   it("13: what the firm asks for and no check can say", () => {
@@ -265,11 +289,13 @@ describe("emails", () => {
 });
 
 describe("the mentor", () => {
-  it("17: looks for a missing result at the end of the sheet, where this firm has the sign-off", () => {
-    const places = [{ location: "wp.conclusion" as const, span: { cells: ["B5"] } }];
-    expect(namePlaces(places, { type: "workpaper", content: contentOf("TQ06") })).toBe(
-      "the end of this sheet",
-    );
+  it("17, repaired: looks for a missing result where this firm has it", () => {
+    const placeIn = (content: WorkpaperContent, cell: string) => {
+      const places = [{ location: "wp.conclusion" as const, span: { cells: [cell] } }];
+      return namePlaces(places, { type: "workpaper", content });
+    };
+    expect(placeIn(ownOf("TQ06"), "B5")).toBe("cell B5 in the header");
+    expect(placeIn(contentOf("TQ06"), "A23")).toBe("the end of this sheet");
   });
 
   it("18: has only general sentences for a firm's own rule, and no question", () => {
@@ -294,14 +320,24 @@ describe("the AI prompts", () => {
     }
   });
 
-  it("21: show every sheet with our labels and order, also parts that it doesn't have", () => {
-    const { text } = materialOf(sheetWork({ ...contentOf("TQ01"), legend: [] }));
-    const at = ["Objective:", "Per client | Per audit", "Tick mark legend:", "Conclusion:"].map(
-      (label) => text.indexOf(label),
-    );
-    expect(at.every((place) => place >= 0)).toBe(true);
+  it("21, repaired: show a sheet with its own labels and order, and only what it has", () => {
+    const { text } = materialOf(sheetWork(ownOf("TQ01")));
+    const at = [
+      ...["Client: ", "Result: ", "Purpose: ", "Performance materiality"],
+      "Mark | Item | Support | Per support | Per books | Adjustment needed | Follow-up",
+      ...["Total: ", "Prepared: "],
+    ].map((label) => text.indexOf(label));
+    expect(
+      at.every((place) => place >= 0),
+      text,
+    ).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect(text).not.toMatch(/Purpose:|Per books|Result:/);
+    expect(text).not.toMatch(/Objective:|Per audit|legend|Conclusion:/i);
+    // A quote is found in the firm's own cell.
+    const quote = ownOf("TQ01").conclusion.text;
+    expect(locate(materialOf(sheetWork(ownOf("TQ01"))), quote, "wp.conclusion")).toMatchObject({
+      span: { cells: ["B5"] },
+    });
   });
 });
 

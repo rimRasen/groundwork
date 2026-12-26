@@ -7,7 +7,9 @@ import type { Auth } from "../auth/auth.js";
 import type { Database } from "../db/client.js";
 import { Queue } from "../disputes/disputes.js";
 import { body, form, maxSize, query, type SignedIn, signedIn } from "../http.js";
-import { MAX_FILE_BYTES, readWorkpaper } from "../work/excel.js";
+import { MAX_FILE_BYTES, readSheets } from "../work/excel.js";
+import { HowToRead } from "../work/sheet-reading.js";
+import { readForUpload } from "../work/work-items.js";
 import { WorkpaperExample } from "./example.js";
 import {
   Decision,
@@ -21,12 +23,12 @@ import {
   reportShared,
 } from "./missed.js";
 
-const WithSheet = WorkpaperExample.extend({ rule: z.string(), file: z.file() });
+const WithSheet = WorkpaperExample.extend({ rule: z.string(), file: z.file(), ...HowToRead });
 
 export function missedRoutes(db: Database, auth: Auth, ai: AiClient) {
   const admin = signedIn(auth, "admin");
   const junior = signedIn(auth, "junior");
-  const uploadLimit = maxSize(MAX_FILE_BYTES + 10_000);
+  const uploadLimit = maxSize(MAX_FILE_BYTES + 60_000);
   return new Hono<SignedIn>()
     .get("/work-items/:id/missed-problems", junior, async (c) =>
       c.json(await listReportsAbout(db, c.var.person, c.req.param("id"))),
@@ -48,8 +50,9 @@ export function missedRoutes(db: Database, auth: Auth, ai: AiClient) {
       c.json(await decideMissed(db, ai, c.var.person, c.req.param("id"), c.req.valid("json"))),
     )
     .put("/admin/missed-problems/:id/workpaper", admin, uploadLimit, form(WithSheet), async (c) => {
-      const { file, ...input } = c.req.valid("form");
-      const content = await readWorkpaper(new Uint8Array(await file.arrayBuffer()));
+      const { file, anyLayout, answers, ...input } = c.req.valid("form");
+      const sheets = await readSheets(new Uint8Array(await file.arrayBuffer()));
+      const content = await readForUpload(db, c.var.person, sheets, { anyLayout, answers });
       const id = c.req.param("id");
       return c.json(await decideMissedWorkpaper(db, ai, c.var.person, id, { ...input, content }));
     });

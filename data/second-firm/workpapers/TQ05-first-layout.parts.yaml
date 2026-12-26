@@ -90,6 +90,6 @@ findings:
       - C13
       - D14
   - rule: TW-XREF-01
-    today: missed
+    today: found
     cells:
       - B11

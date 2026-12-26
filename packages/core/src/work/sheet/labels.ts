@@ -7,6 +7,8 @@ import type { SheetWords } from "./words.js";
 export type Labels = {
   /** The one place of this part's label. Without one, says so or asks. */
   find: (name: string) => Place | undefined;
+  /** Where the word stands, wherever that is: for a part whose value a person pointed at. */
+  word: (name: string) => Place | undefined;
   isLabel: (place: Place) => boolean;
   /** A row that ends any text above it: of the table, or with a label. */
   isBoundary: (row: number) => boolean;
@@ -19,7 +21,7 @@ export type Labels = {
 const TABLE_ROWS = ["trial_balance", "unreconciled"];
 
 export function labelsOf(desk: Desk, table: Table, words: SheetWords): Labels {
-  const { grid, labelAt, ask, show } = desk;
+  const { grid, labelAt, ask, show, choices } = desk;
   const { header, end } = table;
   const description = table.columns.get("description");
   const notFound: string[] = [];
@@ -33,7 +35,8 @@ export function labelsOf(desk: Desk, table: Table, words: SheetWords): Labels {
   }
   /** "Client" as the source of a line says where a figure is from. */
   const isTableValue = ({ row, column }: Place) => tableRows.has(row) && column !== description;
-  const isLabel = (place: Place) => labelAt(place) !== undefined && !isTableValue(place);
+  const isLabel = (place: Place) =>
+    labelAt(place) !== undefined && !isTableValue(place) && !choices.isValue(place);
 
   const places = new Map<string, Place[]>();
   const inTable = new Map<string, Place[]>();
@@ -41,7 +44,7 @@ export function labelsOf(desk: Desk, table: Table, words: SheetWords): Labels {
     if (row === header) continue;
     for (const column of grid.filled(row)) {
       const name = labelAt({ row, column });
-      if (!name) continue;
+      if (!name || choices.isValue({ row, column })) continue;
       const list = isLabel({ row, column }) ? places : inTable;
       const known = list.get(name);
       if (known) known.push({ row, column });
@@ -54,7 +57,12 @@ export function labelsOf(desk: Desk, table: Table, words: SheetWords): Labels {
     found.some(({ row }) => row > header && row < end) ? [name, "lines"] : [name];
 
   function find(name: string): Place | undefined {
-    const [place, ...more] = places.get(name) ?? [];
+    if (choices.isAbsent(name)) {
+      notFound.push(name);
+      return undefined;
+    }
+    const [chosen] = choices.cells(name, "label") ?? [];
+    const [place, ...more] = chosen ? [chosen] : (places.get(name) ?? []);
     if (!place) {
       const elsewhere = inTable.get(name);
       if (elsewhere) {
@@ -79,6 +87,8 @@ export function labelsOf(desk: Desk, table: Table, words: SheetWords): Labels {
   const left = ({ row, column }: Place, by: number) => ({ row, column: column - by });
   return {
     ...{ find, isLabel, notFound },
+    word: (name) =>
+      choices.cells(name, "label")?.[0] ?? places.get(name)?.[0] ?? inTable.get(name)?.[0],
     isBoundary: (row) =>
       tableRows.has(row) || grid.filled(row).some((column) => isLabel({ row, column })),
     isValue: (place) =>

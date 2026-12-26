@@ -4,7 +4,7 @@
  *   pnpm seed people            the admin, manager and juniors
  *   pnpm seed register          clients, engagements, workpaper index and staff
  *   pnpm seed playbook [file]   the rules (default data/firm/playbook.yaml)
- *   pnpm seed firm              all three
+ *   pnpm seed firm              all of them
  *   pnpm seed second-firm       a second firm that works differently (data/second-firm/README.md)
  *   pnpm seed history           a separate, simulated firm: juniors with months of work
  *   pnpm seed history --remove  deletes that firm again

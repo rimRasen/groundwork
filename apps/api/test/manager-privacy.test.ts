@@ -206,6 +206,8 @@ const calls = (): Record<string, Call[]> => {
     "GET /admin/disputes": one("/admin/disputes", 403),
     "PUT /admin/disputes/:id": one(`/admin/disputes/${work.id}`, 403, { decision: "upheld" }),
     "GET /admin/rules/health": one("/admin/rules/health", 403),
+    "GET /admin/sheet-words": one("/admin/sheet-words", 403),
+    "PUT /admin/sheet-words": one("/admin/sheet-words", 403, {}),
     "GET /admin/missed-problems": one("/admin/missed-problems", 403),
     "PUT /admin/missed-problems/:id": one(`/admin/missed-problems/${work.id}`, 403, {}),
     "PUT /admin/missed-problems/:id/workpaper": one(

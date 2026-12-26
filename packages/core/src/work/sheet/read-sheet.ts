@@ -2,15 +2,16 @@
  * Reads any firm's workpaper by its labels (M17.2; docs/research/second-firm.md). It finds the
  * parts wherever they stand and says in which cells. A wrong reading would coach a junior about a
  * mistake they didn't make, so whatever the cells leave open is a question, never a best guess.
- * Nothing uses it yet: uploads still go through parseWorkpaper (M17.5).
+ * What people answer goes back in through `readSheetWith` (M17.5).
  */
 import type { FoundDate, Question, SheetAnswer, SheetParts } from "./answer.js";
 import { readField, readLegend, readSignOff } from "./blocks.js";
+import { type Asked, askedOf, fits, isSignOff, type SheetChoice, withSettings } from "./choices.js";
 import { orderOf, readingsOf } from "./dates.js";
 import { asText, type Desk, deskFor } from "./desk.js";
-import { cellName, columnName, type SheetCell } from "./grid.js";
+import { cellName, columnName, placeOf, type SheetCell } from "./grid.js";
 import { labelsOf } from "./labels.js";
-import { answerOf } from "./result.js";
+import { answerOf, unusedCells } from "./result.js";
 import {
   askForNumbers,
   askForShifted,
@@ -21,7 +22,7 @@ import {
   readTrialBalance,
   readUnreconciled,
 } from "./rows.js";
-import { headerRows, readTable, type Table } from "./table.js";
+import { headerRows, perhapsHeaders, readTable, type Table } from "./table.js";
 import { DATE_FORMS, DIFFERENCES, SHEET_COLUMNS, type SheetWords } from "./words.js";
 
 const NOTHING: SheetParts = {
@@ -32,8 +33,13 @@ const NOTHING: SheetParts = {
 };
 
 /** `cells[0]` is row 1, and each row begins with column A. Missing cells count as empty. */
-export function readSheet(cells: SheetCell[][], words: SheetWords): SheetAnswer {
-  const desk = deskFor(cells, words);
+export function readSheet(
+  cells: SheetCell[][],
+  firmWords: SheetWords,
+  choices: readonly SheetChoice[] = [],
+): SheetAnswer {
+  const words = withSettings(firmWords, choices);
+  const desk = deskFor(cells, words, choices);
   const [header, ...more] = headerRows(desk);
   if (header === undefined) return { answer: "refused", why: "no_table" };
   if (more.length > 0) {
@@ -53,7 +59,7 @@ export function readSheet(cells: SheetCell[][], words: SheetWords): SheetAnswer 
     if (!table.columns.has("description")) return { answer: "refused", why: "no_table" };
     if (!hasAmounts) return { answer: "refused", why: "no_amounts" };
   }
-  const lines = lineRows(sheet);
+  const lines = lineRows(sheet, words);
   if (table.total !== undefined && lines.length === 0)
     return { answer: "refused", why: "no_lines" };
 
@@ -89,6 +95,97 @@ export function readSheet(cells: SheetCell[][], words: SheetWords): SheetAnswer 
   const isMissing = (name: string) => !table.columns.has(name);
   const missing = [...SHEET_COLUMNS, ...Object.keys(others.columns)].filter(isMissing);
   return answerOf(desk, workpaper, [...labels.notFound, ...missing]);
+}
+
+export type OpenQuestion = Question & { asks: Asked[] };
+/** What came of a sheet and the answers to its questions. */
+export type SheetReading = {
+  answer: Exclude<SheetAnswer, { answer: "ask" }> | AskAnswer;
+  /** The answers that were asked for, in the order they counted, with what the cells said. */
+  used: { choice: SheetChoice; said: Question["candidates"] }[];
+  /** The others. The sheet asks nothing that they answer. */
+  left: SheetChoice[];
+  /** The direction of the difference and the order of dates that this sheet was read with. */
+  settings: Pick<SheetWords, "difference_is" | "dates">;
+};
+type AskAnswer = Omit<Extract<SheetAnswer, { answer: "ask" }>, "questions"> & {
+  questions: OpenQuestion[];
+};
+
+/**
+ * Reads a sheet with a person's answers. After each one it reads again, because an answer can
+ * settle other questions or raise a new one. So an answer counts only where it was asked for:
+ * nobody can move a part that the reader is sure about.
+ */
+export function readSheetWith(
+  cells: SheetCell[][],
+  words: SheetWords,
+  choices: readonly SheetChoice[],
+): SheetReading {
+  const used: SheetReading["used"] = [];
+  let left = [...choices];
+  for (;;) {
+    const chosen = used.map(({ choice }) => choice);
+    const answer = readOrAsk(cells, words, chosen);
+    const { difference_is, dates } = withSettings(words, chosen);
+    const rest = { used, left, settings: { difference_is, dates } };
+    if (answer.answer !== "ask") return { answer, ...rest };
+    const questions = answer.questions.map((one) => ({ ...one, asks: askedOf(one, words) }));
+    const [next] = left.flatMap((choice) => {
+      const question = questions.find((one) =>
+        one.asks.some((asked) => fits(choice, asked, one, cells.length) && hasForm(choice, words)),
+      );
+      return question ? [{ choice, said: whatWasSaid(cells, choice, question) }] : [];
+    });
+    if (!next) return { answer: { ...answer, questions }, ...rest };
+    used.push(next);
+    left = left.filter((choice) => choice !== next.choice);
+  }
+}
+
+const valueAt = (cells: SheetCell[][], cell: string) => {
+  const { row, column } = placeOf(cell);
+  const value = cells[row - 1]?.[column - 1] ?? null;
+  return typeof value === "number" ? value : value === null ? null : asText(value).trim();
+};
+
+/** The cells an answer rests on. Which rows are lines is a choice among all that were offered,
+ * and so is "none of them". */
+function whatWasSaid(cells: SheetCell[][], choice: SheetChoice, { candidates }: Question) {
+  if ("option" in choice) return [];
+  const named = "cells" in choice ? choice.cells.filter((cell) => cell !== null) : [];
+  const isAmongAll = named.length === 0 || choice.wants === "lines";
+  const all = isAmongAll ? candidates.map(({ cell }) => cell) : named;
+  return all.map((cell) => ({ cell, value: valueAt(cells, cell) }));
+}
+
+/** Whether every cell that an earlier answer rests on still says the same. */
+export const stillSaid = (cells: SheetCell[][], { said }: SheetReading["used"][number]) =>
+  said.every(({ cell, value }) => valueAt(cells, cell) === value);
+
+/** Initials and date are two cells, of which each can be blank. No other part has blanks. */
+function hasForm(choice: SheetChoice, words: SheetWords): boolean {
+  if (choice.wants !== "value" || !("cells" in choice)) return true;
+  if (isSignOff(choice.about, words)) return choice.cells.length === 2;
+  return !choice.cells.includes(null);
+}
+
+/** A sheet whose header has none of the firm's words can still be one: a person has to say. */
+function readOrAsk(cells: SheetCell[][], words: SheetWords, used: SheetChoice[]): SheetAnswer {
+  const answer = readSheet(cells, words, used);
+  if (answer.answer !== "refused" || answer.why !== "no_table") return answer;
+  const desk = deskFor(cells, words, used);
+  if (headerRows(desk).length > 0) return answer;
+  const question = perhapsHeaders(desk);
+  return question
+    ? {
+        answer: "ask",
+        questions: [question],
+        so_far: NOTHING,
+        not_found: [],
+        unused: unusedCells(desk, NOTHING),
+      }
+    : answer;
 }
 
 function tableOf({ header, columns }: Table): SheetParts["table"] {

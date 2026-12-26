@@ -11,6 +11,7 @@ import {
   runRule,
   type Work,
   type WorkpaperContent,
+  type WorkpaperContext,
   type WorkpaperWork,
 } from "@groundwork/core";
 import { z } from "zod";
@@ -83,6 +84,7 @@ export function workpaperExample(
   content: WorkpaperContent,
   { cells, references, initials }: WorkpaperExample,
   rule: Rule,
+  firm?: WorkpaperContext["firm"],
 ): Example {
   const list = (text: string) =>
     text
@@ -92,7 +94,11 @@ export function workpaperExample(
   const work: WorkpaperWork = {
     type: "workpaper",
     content,
-    context: { engagementIndex: list(references), staffInitials: list(initials) },
+    context: {
+      engagementIndex: list(references),
+      staffInitials: list(initials),
+      ...(firm ? { firm } : {}),
+    },
   };
   const named = cellsFrom(cells);
   if (named.length === 0) return { work, expected: { location: rule.location } };

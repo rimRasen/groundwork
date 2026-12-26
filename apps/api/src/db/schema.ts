@@ -6,7 +6,14 @@
  * 0001 (`app_role()`, `app_manages()`, ...), which read the user and organization the API
  * sets for each request. The database, not the API, decides which rows a person can see.
  */
-import { type Location, type Problem, type Rule, type Work, withPartNames } from "@groundwork/core";
+import {
+  type Location,
+  type Problem,
+  type Rule,
+  type SheetSettings,
+  type Work,
+  withPartNames,
+} from "@groundwork/core";
 import { type SQL, sql } from "drizzle-orm";
 import {
   boolean,
@@ -341,6 +348,32 @@ export const firmStaff = pgTable(
     userId: uuid().references(() => users.id, { onDelete: "cascade" }),
   },
   (t) => [unique().on(t.organizationId, t.initials), ...sharedPolicies()],
+);
+
+/**
+ * How the firm's workpapers are read (M17.5, docs/design/sheets.md): its words for the parts of a
+ * sheet, never where they stand. No row: our template. A wrong word would misread the sheets of
+ * the whole firm, so only an admin writes them, in their own name.
+ */
+export const sheetWords = pgTable(
+  "sheet_words",
+  {
+    organizationId: organizationId().primaryKey(),
+    words: jsonb().$type<SheetSettings["words"]>().notNull(),
+    /** The parts and columns that every sheet has to have. */
+    required: jsonb().$type<SheetSettings["required"]>().notNull(),
+    marks: jsonb().$type<SheetSettings["marks"]>(),
+    changedBy: uuid().references(() => users.id, { onDelete: "set null" }),
+    changedAt: at().notNull(),
+  },
+  () => {
+    const byThemselves = sql`${isAdmin} and changed_by = app_user_id()`;
+    return [
+      read("members_read", sql`${inOrganization}`),
+      pgPolicy("admins_add", { for: "insert", withCheck: byThemselves }),
+      pgPolicy("admins_change", { for: "update", using: isAdmin, withCheck: byThemselves }),
+    ];
+  },
 );
 
 // --- Playbook (docs/design/playbook.md) ------------------------------------------------
@@ -1184,6 +1217,10 @@ export const NOT_WORK_TEXT = [
   "engagement_workpapers.title",
   "firm_staff.name",
   "firm_staff.initials",
+  // Labels and tick marks of the firm's sheets, which an admin writes.
+  "sheet_words.words",
+  "sheet_words.required",
+  "sheet_words.marks",
   "playbook_documents.key",
   "playbook_documents.path",
   "playbook_documents.name",

@@ -1,6 +1,6 @@
 # The words this firm uses for the parts of a workpaper: which label stands for which part.
-# Words only, never positions. scripts/second-firm-workpapers.ts writes the sheets with them.
-# An input for M17.2 to try, not a decided format.
+# Words only, never positions. scripts/second-firm-workpapers.ts writes the sheets with them, and
+# `pnpm seed second-firm` stores them for the firm (scripts/second-firm-settings.ts).
 
 parts:
   client: Client
@@ -25,7 +25,12 @@ difference_is: per_audit - per_client
 # Month first. 01/08/2027 is January 8.
 dates: month/day/year
 
-# On the sheet, but Groundwork has no part for them today.
+# Every sheet has to have these (Testwork Manual, 2 and 5), blank or not. Without one, the rule
+# about it has a finding. The purpose isn't among them: some of the firm's old sheets have none.
+always_there:
+  [client, title, reference, period_end, conclusion, preparer, reviewer, trial_balance, source, tick, difference]
+
+# On the sheet, but Groundwork has no part for them: read and shown under these names.
 no_part_today:
   work_done: Work done
   population: Population
@@ -48,3 +53,5 @@ marks:
   "N": See Follow-up
   F: Column added up
   GL: Agreed to the general ledger
+# Which of them mark an exception.
+exception_marks: ["N"]

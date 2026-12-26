@@ -28,6 +28,7 @@ The policies look the role up in `members` through `app_role()`. The role is nev
 | `number_questions` | read, ask | read, answer once | no | no |
 | `password_resets` | read, whatever their role | no | add | no |
 | `organizations`, `members`, `manager_assignments`, `clients`, `engagements`, `engagement_workpapers`, `firm_staff`, `playbook_documents`, `playbook_sections`, `skills`, `rules`, `rule_versions` | read | read | read, write (not `organizations`) | read |
+| `sheet_words` (M17.5) | read | read | read, write | read |
 | `users` | read colleagues | read colleagues | read, delete | read colleagues |
 
 - **Another organization** sees nothing in any table.
@@ -81,6 +82,7 @@ draft_reviews ─┬─ draft_review_marks          (practice: connected to noth
 - **Nothing counts twice:** unique indexes allow one `first_draft` event per rule and work item, and each outcome once per thread. Repeating a step is harmless.
 - **Events are well-formed:** a coaching event has an outcome and no result; the others have a result and no outcome.
 - **Signed reports:** `engagements.audit_report_signed_on` (D-022).
+- **Words for sheets (M17.5):** `sheet_words` has at most one row per organization: its words for the parts of a workpaper, the parts that must be there, its tick marks. No row means our template. Only an admin writes it, in their own name; the name goes with their account, the words stay. What a stored sheet holds: [sheets.md](sheets.md).
 - **Shared examples:** `shared_examples` holds the choice and the note, once per work item. The work stays in its last revision, which submitting has locked, so there is no second copy.
 - **Missed problems:** `missed_problems` holds the place, the note and the decision. The marked words are read from the revision, so there is no second copy. `checker_examples` holds the made-up examples that the checker failed: the work with its context (`work`), the problem it should have found (`expected`) and the rule version that failed. That is one row per example in the checker's own format, so an export is a plain select. It has no link to the report or the junior, and stays when either is deleted.
 - **AI-assisted mark:** `work_items.ai_assisted`, junior-only like the rest of the item (D-020).

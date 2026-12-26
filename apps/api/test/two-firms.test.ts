@@ -159,10 +159,26 @@ describe.each([
   });
 });
 
+it("stores the second firm's words for its sheets, and none for the first", async () => {
+  const rows = await owner.db
+    .select({ firm: s.organizations.slug, words: s.sheetWords.words, marks: s.sheetWords.marks })
+    .from(s.sheetWords)
+    .innerJoin(s.organizations, eq(s.organizations.id, s.sheetWords.organizationId))
+    .where(inArray(s.sheetWords.organizationId, ids));
+  expect(rows).toMatchObject([
+    {
+      firm: SECOND_FIRM.organization.slug,
+      words: { parts: { objective: ["Purpose"] }, dates: "month/day/year" },
+      marks: { exceptions: ["N"] },
+    },
+  ]);
+});
+
 it("changes nothing when it is seeded again", async () => {
   const counts = async () => {
     const tables = [s.members, s.rules, s.ruleVersions, s.clients, s.engagements, s.firmStaff];
     const all = [...tables, s.engagementWorkpapers, s.managerAssignments, s.playbookSections];
+    all.push(s.sheetWords as never);
     return Promise.all(
       all.map((table) => owner.db.$count(table, inArray(table.organizationId, ids))),
     );

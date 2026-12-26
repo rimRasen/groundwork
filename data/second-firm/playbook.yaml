@@ -305,7 +305,8 @@ rules:
     severity: major
     source: { document: TWM, section: "2.2" }
     applies_to: workpaper
-    applies_when: { when: [has_conclusion] }
+    # Some of the firm's old sheets have no purpose.
+    applies_when: { when: [has_conclusion], judged: The workpaper states a purpose. }
     check:
       type: ai_judged
       criterion: >-
@@ -360,7 +361,6 @@ rules:
     severity: major
     source: { document: TWM, section: "3.2" }
     applies_to: workpaper
-    # Never holds for this firm today: the condition only knows references such as C-2.
     applies_when: { when: [has_workpaper_references] }
     check:
       type: deterministic
