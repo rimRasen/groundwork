@@ -25,4 +25,10 @@ export {
   type SheetSettings,
   SheetSettingsSchema,
 } from "./settings.js";
-export { type SheetWords, SheetWordsSchema } from "./words.js";
+export {
+  asLabel,
+  SHEET_COLUMNS,
+  SHEET_PARTS,
+  type SheetWords,
+  SheetWordsSchema,
+} from "./words.js";

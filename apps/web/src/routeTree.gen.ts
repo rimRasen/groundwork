@@ -20,6 +20,7 @@ import { Route as SignedInMissedRouteImport } from './routes/_signed-in/missed'
 import { Route as SignedInPasswordRouteImport } from './routes/_signed-in/password'
 import { Route as SignedInPeopleRouteImport } from './routes/_signed-in/people'
 import { Route as SignedInProgressRouteImport } from './routes/_signed-in/progress'
+import { Route as SignedInSheetWordsRouteImport } from './routes/_signed-in/sheet-words'
 import { Route as SignedInExercisesIndexRouteImport } from './routes/_signed-in/exercises/index'
 import { Route as SignedInExercisesIdRouteImport } from './routes/_signed-in/exercises/$id'
 import { Route as SignedInPlaybookIndexRouteImport } from './routes/_signed-in/playbook/index'
@@ -84,6 +85,11 @@ const SignedInPeopleRoute = SignedInPeopleRouteImport.update({
 const SignedInProgressRoute = SignedInProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInSheetWordsRoute = SignedInSheetWordsRouteImport.update({
+  id: '/sheet-words',
+  path: '/sheet-words',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInExercisesIndexRoute = SignedInExercisesIndexRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/password': typeof SignedInPasswordRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
+  '/sheet-words': typeof SignedInSheetWordsRoute
   '/exercises/$id': typeof SignedInExercisesIdRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
   '/playbook/health': typeof SignedInPlaybookHealthRoute
@@ -175,6 +182,7 @@ export interface FileRoutesByTo {
   '/password': typeof SignedInPasswordRoute
   '/people': typeof SignedInPeopleRoute
   '/progress': typeof SignedInProgressRoute
+  '/sheet-words': typeof SignedInSheetWordsRoute
   '/': typeof SignedInIndexRoute
   '/exercises/$id': typeof SignedInExercisesIdRoute
   '/playbook/$id': typeof SignedInPlaybookIdRoute
@@ -200,6 +208,7 @@ export interface FileRoutesById {
   '/_signed-in/password': typeof SignedInPasswordRoute
   '/_signed-in/people': typeof SignedInPeopleRoute
   '/_signed-in/progress': typeof SignedInProgressRoute
+  '/_signed-in/sheet-words': typeof SignedInSheetWordsRoute
   '/_signed-in/': typeof SignedInIndexRoute
   '/_signed-in/exercises/$id': typeof SignedInExercisesIdRoute
   '/_signed-in/playbook/$id': typeof SignedInPlaybookIdRoute
@@ -226,6 +235,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/people'
     | '/progress'
+    | '/sheet-words'
     | '/exercises/$id'
     | '/playbook/$id'
     | '/playbook/health'
@@ -248,6 +258,7 @@ export interface FileRouteTypes {
     | '/password'
     | '/people'
     | '/progress'
+    | '/sheet-words'
     | '/'
     | '/exercises/$id'
     | '/playbook/$id'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/_signed-in/password'
     | '/_signed-in/people'
     | '/_signed-in/progress'
+    | '/_signed-in/sheet-words'
     | '/_signed-in/'
     | '/_signed-in/exercises/$id'
     | '/_signed-in/playbook/$id'
@@ -372,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInProgressRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signed-in/sheet-words': {
+      id: '/_signed-in/sheet-words'
+      path: '/sheet-words'
+      fullPath: '/sheet-words'
+      preLoaderRoute: typeof SignedInSheetWordsRouteImport
+      parentRoute: typeof SignedInRoute
+    }
     '/_signed-in/exercises/': {
       id: '/_signed-in/exercises/'
       path: '/exercises'
@@ -459,6 +478,7 @@ interface SignedInRouteChildren {
   SignedInPasswordRoute: typeof SignedInPasswordRoute
   SignedInPeopleRoute: typeof SignedInPeopleRoute
   SignedInProgressRoute: typeof SignedInProgressRoute
+  SignedInSheetWordsRoute: typeof SignedInSheetWordsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInExercisesIdRoute: typeof SignedInExercisesIdRoute
   SignedInPlaybookIdRoute: typeof SignedInPlaybookIdRoute
@@ -480,6 +500,7 @@ const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInPasswordRoute: SignedInPasswordRoute,
   SignedInPeopleRoute: SignedInPeopleRoute,
   SignedInProgressRoute: SignedInProgressRoute,
+  SignedInSheetWordsRoute: SignedInSheetWordsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInExercisesIdRoute: SignedInExercisesIdRoute,
   SignedInPlaybookIdRoute: SignedInPlaybookIdRoute,

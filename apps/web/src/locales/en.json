@@ -27,7 +27,8 @@
     "who": "{{name}} · {{role}}",
     "signOut": "Sign out",
     "missed": "Missed problems",
-    "password": "Change password"
+    "password": "Change password",
+    "sheetWords": "Workpaper words"
   },
   "login": {
     "title": "Sign in",
@@ -1817,6 +1818,100 @@
       "wrong": "Is something read wrongly?",
       "wrongWord": "Compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version. If your firm uses a word that Groundwork doesn't know, tell an admin.",
       "wrongAnswer": "If you gave a wrong answer, upload the file again and choose there to be asked everything again. Otherwise compare the labels and headers on your sheet with the words above, correct them in your spreadsheet, and upload a new version."
+    }
+  },
+  "sheetWords": {
+    "loading": "Loading your firm's words…",
+    "about": "Every firm writes other labels and headers on its workpapers. Write down here which words your firm uses, and Groundwork finds the parts of a sheet by them, wherever they stand. If juniors are asked about the same word again and again, add it here: then nobody is asked about it any more.",
+    "when": "Words, dates and the direction of the difference count for every sheet that anybody in your firm uploads from now on. Sheets that are already here aren't read again.",
+    "whenRules": "What always has to be there and the tick marks count from the next check on, also for sheets that are already here.",
+    "never": "Your firm hasn't changed anything yet. These are the words of the workpaper template.",
+    "changed": "Last changed: {{when}}",
+    "changedBy": "Last changed by {{name}}: {{when}}",
+    "someone": "Somebody else",
+    "saved": "Saved. These words count for every sheet uploaded from now on.",
+    "submit": "Save for the whole firm",
+    "ask": "It isn't always the same: ask for each sheet",
+    "required": "Always has to be there",
+    "requiredFor": "{{what}}: always has to be there",
+    "remove": "Remove",
+    "sections": {
+      "columns": "The headers of the table",
+      "parts": "The labels around the table",
+      "difference": "The difference",
+      "dates": "Dates",
+      "marks": "Tick marks",
+      "own": "What only your firm has"
+    },
+    "columnsAbout": "Write each header exactly as it is on your sheets; capital letters don't matter. If your firm writes it in more than one way, put each on a line of its own. Leave out what your sheets don't have. If something always has to be there and isn't, the check tells the junior.",
+    "partsAbout": "Here too: one word or label on each line, and nothing for what your sheets don't have.",
+    "examples": {
+      "description": "For example: Description, Item",
+      "source": "For example: Source ref, Support",
+      "per_client": "What the client's books say. For example: Per client, Per books",
+      "per_audit": "What your own work came to. For example: Per audit, Per support",
+      "difference": "For example: Difference, Adjustment needed",
+      "tick": "For example: Tick, Mark",
+      "client": "For example: Client, Customer",
+      "title": "What the workpaper is about. For example: Title, Account",
+      "reference": "For example: Workpaper ref, W/P",
+      "period_end": "For example: Period end, As of",
+      "objective": "For example: Objective, Purpose",
+      "conclusion": "For example: Conclusion, Result",
+      "preparer": "For example: Prepared by",
+      "reviewer": "For example: Reviewed by",
+      "totals": "The row that adds up the lines. For example: Total",
+      "trial_balance": "The row below the total. For example: Per trial balance, Per G/L",
+      "unreconciled": "What is left over against the trial balance. For example: Unreconciled difference",
+      "legend": "The heading above the marks and what they mean. For example: Tick mark legend"
+    },
+    "difference": {
+      "label": "How does your firm work it out?",
+      "clientFirst": "The client's amount minus your own: client 100, own work 90 gives 10",
+      "auditFirst": "Your own amount minus the client's: client 100, own work 90 gives -10"
+    },
+    "dates": {
+      "label": "How does your firm write 4 March 2027?",
+      "dots": "04.03.2027",
+      "dayFirst": "04/03/2027 (the day first)",
+      "monthFirst": "03/04/2027 (the month first)"
+    },
+    "marks": {
+      "legend": "Every sheet explains its own marks. The mark X stands for an exception.",
+      "firms": "My firm has standard marks, and they aren't explained on the sheets.",
+      "exceptionAbout": "An exception is something that didn't agree. Some rules are only about sheets that have one.",
+      "symbol": "Mark",
+      "meaning": "What it means",
+      "exception": "It marks an exception",
+      "add": "Add a mark",
+      "remove": "Remove the mark {{mark}}"
+    },
+    "own": {
+      "about": "Labels and columns that Groundwork doesn't know, such as “Sample size”. They are read and shown under your word, but no rule is about them. Without them here, juniors see them under “Not used”.",
+      "word": "Your word for it",
+      "kind": "What it is",
+      "parts": "A label with a value",
+      "signoffs": "A sign-off with initials and a date",
+      "columns": "A column of the table",
+      "add": "Add one",
+      "remove": "Remove {{word}}"
+    },
+    "wrong": {
+      "above": "Nothing was saved yet. Look at the fields marked above.",
+      "needed": "Without this, no sheet can be read. Write at least one word.",
+      "neededAmount": "Without at least one of the two amounts, no sheet can be read.",
+      "requiredWord": "This always has to be there, but it has no word, so every sheet would have a problem. Write a word, or take the mark away.",
+      "sameWord": "“{{word}}” stands for something else on this page already. Each word can mean only one thing.",
+      "sameMark": "This mark is there already.",
+      "badMark": "A mark is one sign or one short word, without spaces, commas or slashes.",
+      "noMarks": "Add at least one mark, or choose that every sheet explains its own.",
+      "other": "Nothing was saved. Something is too long: use up to 200 characters for a word and 500 for the meaning of a mark."
+    },
+    "conflict": {
+      "title": "{{name}} saved other words while you were working. Yours aren't saved yet.",
+      "about": "Changed there: {{sections}}. What you typed is still here. Save it, and it takes the place of that version, or go on from the newest one, and what you typed is lost.",
+      "useNewest": "Go on from the newest version",
+      "submit": "Save mine instead"
     }
   }
 }
