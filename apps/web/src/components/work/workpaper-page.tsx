@@ -110,11 +110,14 @@ export function WorkpaperPage({
       const held = drawn.current.find(({ cells }) => cells.includes(cell));
       await readAgain();
       requestAnimationFrame(() => {
+        const { activeElement } = document;
+        // Somebody went on elsewhere in the meantime.
+        if (activeElement !== focused && activeElement !== document.body) return;
         // A mark that stays keeps the focus, also in another row. One that goes gives it away.
         const now = drawn.current.find(({ id }) => id === held?.id);
         const place = now?.cells[held?.cells.indexOf(cell) ?? 0];
         if (place) cellAt(place)?.focus();
-        else if (held || document.activeElement === document.body) followLine.current?.focus();
+        else if (held || activeElement === document.body) followLine.current?.focus();
       });
     },
   });

@@ -36,8 +36,8 @@ const isReplyDue = ({ threads }: CheckView) =>
     return isAsked && Date.now() - Date.parse(last.createdAt) < REPLY_MS;
   });
 
-/** The newest check. Like the work itself, it is never read again behind the page's back. */
 const readCheck = (id: string) => answer(item.check.$get({ param: { id } }));
+/** The newest check. Like the work itself, it is never read again behind the page's back. */
 const checkQuery = (id: string) =>
   queryOptions({
     queryKey: ["check", id],
