@@ -4,7 +4,7 @@ import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
 import { answer, api } from "@/api";
 
-type Item = InferResponseType<(typeof api)["work-items"][":id"]["$get"], 200>;
+export type Item = InferResponseType<(typeof api)["work-items"][":id"]["$get"], 200>;
 export type EmailItem = Extract<Item, { type: "email" }>;
 export type WorkpaperItem = Extract<Item, { type: "workpaper" }>;
 export type EmailContent = NonNullable<EmailItem["content"]>;

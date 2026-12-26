@@ -62,6 +62,7 @@ const viewOf = (threads: Thread[], part: Partial<CheckView> = {}): CheckView => 
   selfReview: null,
   lessHelp: [],
   hidden: 0,
+  newVersion: null,
   ...part,
 });
 

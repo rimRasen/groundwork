@@ -21,7 +21,7 @@ const SILENT: Less = {
 const viewOf = (part: Partial<CheckView> = {}): CheckView => ({
   ...{ checkId: "check", revision: 1, trigger: "check", status: "done" },
   ...{ startedAt: AT, finishedAt: AT, findings: [], threads: [], selfReview: null },
-  ...{ lessHelp: [COUNTED, SILENT], hidden: 2 },
+  ...{ lessHelp: [COUNTED, SILENT], hidden: 2, newVersion: null },
   ...part,
 });
 /** Everything shown: one problem. */

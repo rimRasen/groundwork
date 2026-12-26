@@ -20,8 +20,12 @@ export type Work = {
   goTo: (findingId: string) => void;
   /** Only brings it into sight. */
   show: (findingId: string) => void;
-  /** The whole work was replaced since the check, so nobody knows which places are different. */
+  /** The whole work was replaced since the check. Where a mark is gone, nobody knows whether the
+   * junior changed that very place. */
   isReplaced?: boolean;
+  /** The cells of these findings in a newer version, if they have other addresses there. The
+   * mentor's messages keep the old ones. */
+  movedTo?: (places: FoundPlace[]) => string | undefined;
 };
 
 type Props = { check: Check; conversations: Conversations; look: LookFirst; work: Work };
@@ -142,6 +146,7 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
                 isFound={isFound(id)}
                 isChanged={isFound(id) && !mark && needsChange(thread, true)}
                 isReplaced={work.isReplaced}
+                movedTo={work.movedTo?.(placesOf(id))}
                 check={check}
                 onToggle={() => {
                   conversations.choose(id === unfolded ? null : id);

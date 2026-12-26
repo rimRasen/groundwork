@@ -59,6 +59,9 @@ export function CheckPanel({ kind, state, check, found, places, actions }: Props
       count > 0 && t(then ? `${then}.marked` : "work.check.marked", { count }),
       unsure > 0 && t(then ? "work.check.then.unsure" : "work.check.unsure", { count: unsure }),
       count < found && kind === "email" && t("work.check.gone", { count: found - count }),
+      // Another version of a workpaper (M3.10): what its marks mean, and what a missing one doesn't.
+      isOld && kind === "workpaper" && count > 0 && t("work.check.stay"),
+      isOld && kind === "workpaper" && count < found && t("work.check.left"),
       getsLess && t("work.check.lessHelp"),
     ];
   };

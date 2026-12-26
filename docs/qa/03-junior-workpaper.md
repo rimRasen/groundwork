@@ -11,7 +11,8 @@ Sign in as `omar@quillmont.example`. The files are in `data/labelled/workpapers/
 | 4 | Choose cell F12, with the mouse or with the arrow keys and Enter | Its conversation is open |
 | 5 | "Give me a hint" (or "Think it through"), then "Another hint" in the first one | A question, then section 3.3 of the standard. Not the answer |
 | 5b | "Upload a new version", choose `W01.xlsx`, which has another reference | It says which two references they are, and that the file would take the place of this work. Nothing is replaced until "Replace it anyway". Choose another file instead |
-| 6 | "Upload a new version", choose `W05.xlsx` (the corrected sheet) | "This is the new version." No marks. Each conversation says that it was in the version before |
+| 5c | In a copy of `W10.xlsx`, write a source in B12 and add a row with a description above row 10. "Upload a new version", choose it | B12's mark is gone. The other two are on B12 and F13 now, because their lines moved. Below the sheet: not checked yet, the marks are from the last check, a missing one doesn't say it is right. Reload: the same |
+| 6 | "Upload a new version", choose `W05.xlsx` (the corrected sheet) | "This is the new version." No marks, because each of the three cells is different. Each conversation says that it was in the version before |
 | 7 | "Check my work" | Three times "Fixed", "0 open" |
 | 7b | In Chrome or Edge: copy `W10.xlsx` to your Documents. "Upload a new version", tick "Follow this file", choose the copy, "Upload" | A box above the sheet names the file and the time of the last version |
 | 7c | Open the copy in Excel or LibreOffice, change an amount, save | The new amount is on the page within a few seconds. Nothing is checked, and what you do on the page isn't disturbed |

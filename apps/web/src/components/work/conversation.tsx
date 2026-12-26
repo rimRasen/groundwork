@@ -32,6 +32,8 @@ type Props = {
   isChanged: boolean;
   /** Not only that place: the whole work was replaced. */
   isReplaced?: boolean | undefined;
+  /** Where it is in the new version, if a line was added or removed above it. */
+  movedTo?: string | undefined;
   check: Check;
   /** Folds or unfolds it. */
   onToggle: () => void;
@@ -147,6 +149,9 @@ export function Conversation(props: Props) {
 
       {!isUnfolded && isOpen && !isChanged && flag && (
         <p className="line-clamp-1 text-muted-foreground">{flag}</p>
+      )}
+      {props.movedTo && (isOpen || isUnfolded) && (
+        <p>{t("work.mentor.moved", { cells: props.movedTo })}</p>
       )}
       {/* The mentor says it too. The junior asked, so the answer isn't hidden by folding it. */}
       {isDecided && !isUnfolded && (
