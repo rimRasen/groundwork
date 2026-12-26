@@ -7,6 +7,7 @@
  *   visible, but which of them matters isn't ("Should you mention Northgate here?").
  * - What stands elsewhere in the work isn't free. A missing figure is often two rows below.
  */
+import { valuesOf } from "@groundwork/core";
 import { namePlaces, sentences } from "./place.js";
 import { reasons } from "./reasons.js";
 import type { ReplyInput } from "./reply.js";
@@ -206,7 +207,7 @@ function textOf(work: ReplyInput["work"]): string {
     if (typeof value === "string") texts.push(value);
     else if (value && typeof value === "object") for (const v of Object.values(value)) collect(v);
   };
-  collect(work.content);
+  collect(valuesOf(work.content));
   return plain(texts.join("\n"));
 }
 

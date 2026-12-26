@@ -11,11 +11,14 @@ import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
   type CheckFunction,
+  followCell,
+  type InSheet,
+  placesOf,
   type Rule,
   ruleApplies,
+  valuesOf,
   type WorkpaperContent,
 } from "@groundwork/core";
-import { cellsOf } from "../draft-reviews/places.js";
 
 type Sheet = WorkpaperContent;
 export type Found = {
@@ -27,18 +30,18 @@ export type Found = {
 };
 
 /** What a rule looks at besides the cells it marks: that has to say the same too. `cells` are
- * the marked ones, by their address in this version. */
-type Sees = (sheet: Sheet, cells: string[], params: Record<string, unknown>) => unknown;
+ * the marked ones, as they are in this version. */
+type Sees = (sheet: Sheet, cells: InSheet[], params: Record<string, unknown>) => unknown;
 
 /** Nothing but the marked cells. */
 const itsCells: Sees = () => null;
 /** Everything the sheet says, wherever the rows are. For every rule without an entry below. */
 const wholeSheet: Sees = (sheet) =>
-  JSON.stringify(sheet, (key, value) => (key === "row" ? undefined : value));
+  JSON.stringify(valuesOf(sheet), (key, value) => (key === "row" ? undefined : value));
 
-const AMOUNTS = { C: "per_client", D: "per_audit", E: "difference" } as const;
-const amountIn = (cell: string) => AMOUNTS[cell.charAt(0) as keyof typeof AMOUNTS];
-const rowOf = (cell: string) => Number(cell.slice(1));
+const AMOUNTS = ["per_client", "per_audit", "difference"] as const;
+/** The column of a total. */
+const amountIn = ({ part }: InSheet) => AMOUNTS.find((name) => part === `totals.${name}`);
 
 /** The rules that code checks, by their function (packages/core/src/checks/workpaper.ts). */
 export const CHECKED_BY_CODE: Partial<Record<CheckFunction, Sees>> = {
@@ -53,11 +56,14 @@ export const CHECKED_BY_CODE: Partial<Record<CheckFunction, Sees>> = {
   tick_marks_in_legend: ({ legend }) => legend.map(({ symbol }) => symbol),
   // A total is corrected by changing, adding or removing a line above it.
   totals_foot: ({ lines }, cells) =>
-    cells.map((cell) => lines.map((line) => line[amountIn(cell)] ?? 0)),
+    cells.map((cell) => {
+      const amount = amountIn(cell);
+      return amount && lines.map((line) => line[amount] ?? 0);
+    }),
   // Any of the three amounts can be the wrong one. The difference is the marked one.
   lines_cross_foot: ({ lines }, cells) =>
     cells.map((cell) => {
-      const line = lines.find(({ row }) => row === rowOf(cell));
+      const line = lines.find(({ row }) => row === cell.row);
       return [line?.per_client, line?.per_audit];
     }),
   // Showing the difference is right too.
@@ -81,7 +87,7 @@ export const JUDGED_BY_MODEL: Record<string, { words?: string; sees: Sees }> = {
     words: "3fccf26e55ad",
     sees: ({ legend }, cells) =>
       cells.map((cell) => {
-        const entry = legend.find(({ row }) => row === rowOf(cell));
+        const entry = legend.find(({ row }) => row === cell.row);
         return [entry?.symbol, entry?.meaning];
       }),
   },
@@ -121,22 +127,22 @@ function whatItSees({ rule, location }: Found): Sees {
 /** The problems that still stand, with their cells in `now`. */
 export function stillThere(found: Found[], was: Sheet, now: Sheet) {
   const rows = followRows(was, now);
-  const [before, after] = [cellsOf(was), cellsOf(now)];
+  const [before, after] = [placesOf(was), placesOf(now)];
   return found.flatMap((finding) => {
     const { id, rule, span } = finding;
     // Without cells of its own nobody can say which ones would show that it is still there.
     if (!span || !("cells" in span) || span.cells.length === 0) return [];
-    const cells = span.cells.flatMap((cell) => {
-      const row = rows.get(rowOf(cell));
-      const moved = `${cell.charAt(0)}${row}`;
-      const [old, current] = [before.get(cell), after.get(moved)];
-      return row && old && current && old.value === current.value ? [moved] : [];
+    const pairs = span.cells.flatMap((cell) => {
+      const old = before.at.get(cell);
+      const current = after.at.get((old && followCell(old, after, rows)) ?? "");
+      return old && current && old.value === current.value ? [{ old, current }] : [];
     });
-    if (cells.length < span.cells.length || !stillApplies(rule, now)) return [];
+    if (pairs.length < span.cells.length || !stillApplies(rule, now)) return [];
     const params = rule.check.type === "deterministic" ? rule.check.params : {};
     const sees = whatItSees(finding);
-    const isSame = isDeepStrictEqual(sees(was, span.cells, params), sees(now, cells, params));
-    return isSame ? [{ findingId: id, cells }] : [];
+    const [old, current] = [pairs.map((one) => one.old), pairs.map((one) => one.current)];
+    const isSame = isDeepStrictEqual(sees(was, old, params), sees(now, current, params));
+    return isSame ? [{ findingId: id, cells: current.map(({ cell }) => cell) }] : [];
   });
 }
 
@@ -149,12 +155,9 @@ const stillApplies = (rule: Rule, content: Sheet) =>
     context: { engagementIndex: [content.header.reference], staffInitials: [] },
   }) !== false;
 
-/** Which row each row became. One that isn't in it is gone, or nobody can tell where it is. */
-function followRows(was: Sheet, now: Sheet): Map<number, number> {
-  const fixed = [1, 2, 3, 4, 5, 6, 7].map((row) => [row, row] as const);
-  const single = (["totals", "trial_balance", "unreconciled", "conclusion"] as const).map(
-    (part) => [was[part].row, now[part].row] as const,
-  );
+/** Which row each line and legend entry became. One that isn't in it is gone, or nobody can tell
+ * where it is. All other parts are there once, wherever they stand. */
+function followRows(was: Sheet, now: Sheet) {
   const line = ({ row, description, ...rest }: Sheet["lines"][number]): Named => ({
     ...{ row, name: description, rest },
     // A line that was split in two keeps its name on one of them, with a part of the amount.
@@ -163,12 +166,10 @@ function followRows(was: Sheet, now: Sheet): Map<number, number> {
   const entry = ({ row, symbol, meaning }: Sheet["legend"][number]): Named => ({
     ...{ row, name: symbol, rest: meaning, amount: null },
   });
-  return new Map([
-    ...fixed,
-    ...single,
-    ...followNamed(was.lines.map(line), now.lines.map(line)),
-    ...followNamed(was.legend.map(entry), now.legend.map(entry)),
-  ]);
+  return {
+    lines: new Map(followNamed(was.lines.map(line), now.lines.map(line))),
+    legend: new Map(followNamed(was.legend.map(entry), now.legend.map(entry))),
+  };
 }
 
 type Named = { row: number; name: string; amount: unknown; rest: unknown };

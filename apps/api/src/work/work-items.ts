@@ -17,6 +17,10 @@ import { AppError } from "../errors.js";
 import { decideHelp, giveAllHelp } from "../fading/less-help.js";
 import { loadThreads } from "../mentor/threads.js";
 import { type SelfReview, storeSelfReview } from "../self-review/self-review.js";
+import { storedSettings } from "../sheets/sheet-words.js";
+import type { FileSheet } from "./excel.js";
+import { readUpload, type ToRead } from "./sheet-reading.js";
+import { rulesNotApplying, shownSheet } from "./shown-sheet.js";
 
 type WorkItem = typeof workItems.$inferSelect;
 
@@ -92,6 +96,33 @@ export function createWorkpaper(db: Database, junior: Person, input: NewWorkpape
   return asPerson(db, junior, async (tx) => {
     const engagementId = await findEngagement(tx, input.engagement);
     return createItem(tx, junior, { ...input, type: "workpaper", engagementId });
+  });
+}
+
+/**
+ * Reads an uploaded file with the firm's words. For another version of a workpaper also with what
+ * the junior answered about the version before (D-039). An item they can't see has no answers
+ * here, and is refused where it would be changed.
+ */
+export function readForUpload(
+  db: Database,
+  person: Person,
+  sheets: FileSheet[],
+  how: Pick<ToRead, "anyLayout" | "answers">,
+  id?: string,
+): Promise<WorkpaperContent> {
+  return asPerson(db, person, async (tx) => {
+    const settings = await storedSettings(tx, person.organization.id);
+    const [before] = z.uuid().safeParse(id).success
+      ? await tx
+          .select({ content: workItemRevisions.content })
+          .from(workItemRevisions)
+          .where(eq(workItemRevisions.workItemId, id as string))
+          .orderBy(desc(workItemRevisions.number))
+          .limit(1)
+      : [];
+    const earlier = (before?.content as WorkpaperContent | null | undefined)?.layout?.answers;
+    return readUpload(sheets, { ...how, words: settings?.words, earlier });
   });
 }
 
@@ -395,10 +426,14 @@ export function readWorkItem(db: Database, junior: Person, id: string) {
     if (!found) throw new AppError("work_item_not_found", 404);
     const current = await currentRevision(tx, id);
     // Written by this service only, always from checked content of the item's type.
+    const sheet = current.content as WorkpaperContent | null;
     const work =
       found.item.type === "email"
         ? { type: "email" as const, content: current.content as EmailContent | null }
-        : { type: "workpaper" as const, content: current.content as WorkpaperContent | null };
+        : {
+            ...{ type: "workpaper" as const, ...shownSheet(sheet) },
+            ...(sheet?.layout ? { notApplying: await rulesNotApplying(tx, junior, sheet) } : {}),
+          };
     return {
       id,
       ...work,

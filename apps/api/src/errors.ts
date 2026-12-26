@@ -3,7 +3,7 @@
  * place that turns them into HTTP responses. Responses carry codes, never sentences:
  * the web app translates codes into text.
  */
-import type { TemplateIssue } from "@groundwork/core";
+import type { OpenQuestion, SheetParts, TemplateIssue } from "@groundwork/core";
 import { DrizzleQueryError } from "drizzle-orm";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 
@@ -16,6 +16,15 @@ export type ErrorDetails = {
   repeated?: string[];
   /** The workpaper reference stored now and the one in the file, for other_reference. */
   references?: { now: string; uploaded: string };
+  /** What a person has to say before the sheet can be read, for sheet_unclear. */
+  questions?: OpenQuestion[];
+  /** The sheet the questions are about. Null while that is the question. */
+  sheet?: string | null;
+  /** Only for showing beside the questions: any of it can still turn out to be wrong. */
+  soFar?: SheetParts | null;
+  unused?: { cell: string; value: string | number | null }[];
+  /** Why no question can help, for sheet_unreadable. */
+  why?: string;
 };
 export type FileIssue =
   | TemplateIssue
