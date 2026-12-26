@@ -64,7 +64,7 @@ Open problems, with how much they hurt and a proposal: [known-issues.md](known-i
 | V | On a phone the buttons of "People" and "Rule health" were out of sight |
 | W | "My work" had no search and no filter |
 | X | Five paragraphs stood before the first number about the team, and many before a junior's |
-| Y | The page "Playbook" said that everyone can read it, but only admins had it. Now managers do too; for juniors see known issue 19 |
+| Y | The page "Playbook" said that everyone can read it, but only admins had it. Now managers do too, and since D-036 juniors, without the examples and how a rule is checked |
 
 Q to Y were fixed after the walkthrough. Their new steps were tested automatically and looked at in the browser at both widths; the scripts weren't run again as a whole.
 

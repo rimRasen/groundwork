@@ -31,7 +31,7 @@ Read **What these numbers can't tell** before you talk about them. The numbers d
 *Who sees it:* the junior reads the same page under **What my manager sees**, and that you opened it.
 
 ## Read the firm's rules
-**Playbook** has the rules that work is checked against, with their examples and the section of the standard. Only an admin can change them. Juniors don't have this page, because its questions and examples are the mentor's hints.
+**Playbook** has the rules that work is checked against, with their examples and the section of the standard. Only an admin can change them. Juniors can read the rules too, but without the examples, the guiding questions and how a rule is checked: the mentor works with those.
 
 ## Answer a question about a number
 **Waiting for you** on **Team** says who asked. Follow the line, then **Answer**, and **Send the answer**. You can't change an answer afterwards, but the junior can ask again. A question can hold back a report about its months for up to 10 working days.

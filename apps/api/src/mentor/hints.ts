@@ -79,10 +79,15 @@ export function opening(topic: Topic, said: readonly (string | null)[] = []): Hi
   return { ...start, text: `${words.unsure.opening} ${text} ${words.unsure.fine}` };
 }
 
-/** What only level 3 says about the rule. */
-export function whyAndNext({ id, applies_to: type }: Rule): string[] {
+/** Why the firm asks for this. Also in the junior's playbook (D-036). */
+export const whyItMatters = ({ id, applies_to: type }: Rule): string =>
+  reasons[id]?.why ?? words.why[type];
+
+/** What a conversation says about the rule only at level 3. */
+export function whyAndNext(rule: Rule): string[] {
+  const { id, applies_to: type } = rule;
   const own = reasons[id];
-  return own ? [own.why, words.lookFor[type](own.lookFor)] : [words.why[type], words.tryNext[type]];
+  return [whyItMatters(rule), own ? words.lookFor[type](own.lookFor) : words.tryNext[type]];
 }
 
 function workedExample({ rule, unsure, work }: Topic): string {

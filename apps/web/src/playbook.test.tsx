@@ -4,7 +4,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Rule } from "./components/playbook/rules";
+import type { Rule, RuleForJuniors } from "./components/playbook/rules";
 import { createApp } from "./router";
 
 const SUBJECT: Rule = {
@@ -33,6 +33,14 @@ const TONE: Rule = {
 };
 const skill = (id: string, name: string) => ({ id, name, area: "Emails", description: "Writing." });
 
+/** What the API leaves out for a junior (D-036); its own tests hold it to that. */
+const forJunior = (rule: Rule): RuleForJuniors => {
+  const { applies_when: _w, check: _c, location: _l, examples: _e, questions: _q, ...rest } = rule;
+  const { enabled: _, ...read } = rest;
+  return read;
+};
+const REASON = "The code is what finds this email in three months.";
+
 type Version = { version: number; scored: boolean; createdAt: string; rule: Rule };
 type Stored = { enabled: boolean; versions: Version[] };
 
@@ -54,6 +62,9 @@ const ruleNow = (id: string) => {
   const { enabled, versions } = stored[id] ?? expect.fail(`no ${id}`);
   const [newest = expect.fail()] = versions;
   const { version, scored, rule } = newest;
+  if (role === "junior") {
+    return { id, enabled, version, scored, reason: REASON, rule: forJunior(rule) };
+  }
   return { id, enabled, version, scored, rule };
 };
 
@@ -84,7 +95,12 @@ async function pretendApi(input: RequestInfo | URL, init?: RequestInit): Promise
   const [, id = "", last] = /\/playbook\/rules\/([^/]+)(\/enabled)?$/.exec(path) ?? [];
   const rule = stored[id];
   if (!rule) return refuse(404, "rule_not_found");
-  if (!path.startsWith("/admin")) return json({ ...ruleNow(id), versions: rule.versions });
+  if (!path.startsWith("/admin")) {
+    const versions = rule.versions.map((one) =>
+      role === "junior" ? { ...one, rule: forJunior(one.rule) } : one,
+    );
+    return json({ ...ruleNow(id), versions });
+  }
   if (refusal) return json({ error: refusal.error }, refusal.status);
   if (last) {
     rule.enabled = body.enabled;
@@ -169,13 +185,20 @@ describe("the list of rules", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/team"));
   });
 
-  // Its rules have the examples that the mentor shows as the last hint.
-  it.each(["junior"] as const)("isn't open to a %s, nor is a rule", async (who) => {
-    role = who;
-    for (const path of ["/playbook", `/playbook/${SUBJECT.id}`]) {
-      const { router } = open(path);
-      await waitFor(() => expect(router.state.location.pathname).not.toMatch(/^\/($|playbook)/));
-    }
+  it("can be read by a junior, without how a rule is checked (D-036)", async () => {
+    role = "junior";
+    stored[TONE.id] = { ...(stored[TONE.id] as Stored), enabled: false };
+    open("/playbook");
+    await userEvent.click(await screen.findByRole("link", { name: "Playbook" }));
+    const group = async (name: string) => within(await screen.findByRole("region", { name }));
+    const texts = (cells: HTMLElement[]) => cells.map((cell) => cell.textContent);
+    const structure = await group("Email structure");
+    expect(texts(structure.getAllByRole("columnheader"))).toEqual(["Rule", "Severity", "State"]);
+    expect(texts(structure.getAllByRole("cell"))).toEqual(["Minor", "Checked"]);
+    const tone = await group("Professional tone");
+    expect(texts(tone.getAllByRole("cell"))).toEqual(["Major", "Not checked now"]);
+    expect(screen.queryByRole("link", { name: "See how each rule does" })).toBeNull();
+    expect(screen.queryByText(/Juniors/)).toBeNull();
   });
 });
 
@@ -206,6 +229,47 @@ describe("the page of a rule", () => {
     expect(first).toHaveTextContent(/Version 1/);
     await userEvent.click(versions.getByText("Read version 1"));
     expect(versions.getByText(SUBJECT.title)).toBeVisible();
+  });
+
+  it("tells a junior what the rule asks for, why, and where it stands (D-036)", async () => {
+    newVersion(SUBJECT.id, { ...SUBJECT, examples: { good: "[Y] New", bad: "New" } });
+    newVersion(SUBJECT.id, { ...SUBJECT, title: "Subject has the code" });
+    role = "junior";
+    open(`/playbook/${SUBJECT.id}`);
+    await heading("Subject has the code");
+    expect(screen.getByText("COMM-STR-01 · Version 3 · Emails")).toBeVisible();
+    expect(screen.getByText(/^You get coaching on this rule, but/)).toBeVisible();
+    const details = within(screen.getByRole("region", { name: "The rule in detail" }));
+    expect(details.getAllByRole("term").map((term) => term.textContent)).toEqual([
+      ...["Requirement", "Why it matters", "Skill", "Severity", "Source"],
+    ]);
+    expect(details.getByText(SUBJECT.statement)).toBeVisible();
+    expect(details.getByText(REASON)).toBeVisible();
+    await userEvent.click(await details.findByText("Read the section"));
+    expect(details.getByText("Start with the code.")).toBeVisible();
+    expect(screen.getAllByText(/the mentor can go through an example with you/)).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+
+    // Version 2 changed only an example, and that isn't on this page.
+    const versions = within(screen.getByRole("region", { name: "Versions" }));
+    const [, second, first] = versions
+      .getAllByRole("listitem")
+      .filter((li) => li.matches("ol > li"));
+    expect(second).toHaveTextContent("What the rule asks for is the same as in version 1.");
+    expect(first).not.toHaveTextContent(/Changed|the same|Not scored/);
+    await userEvent.click(versions.getByText("Read version 1"));
+    expect(within(first as HTMLElement).getByText(SUBJECT.title)).toBeVisible();
+  });
+
+  it("tells a junior in a sentence that a rule is switched off", async () => {
+    stored[SUBJECT.id] = { ...(stored[SUBJECT.id] as Stored), enabled: false };
+    role = "junior";
+    open(`/playbook/${SUBJECT.id}`);
+    await heading(SUBJECT.title);
+    expect(screen.getByText(/^This rule is switched off for now/)).toBeVisible();
+    expect(screen.queryByText(/You get coaching on this rule|When this comes up/)).toBeNull();
+    expect(screen.getByText(SUBJECT.statement)).toBeVisible();
   });
 
   it("says so when there is no such rule", async () => {
@@ -355,8 +419,8 @@ describe("editing a rule", () => {
     expect(screen.queryByLabelText(/Pattern/)).not.toBeInTheDocument();
     await userEvent.click(await button("Save as version 2"));
     await screen.findByText("Saved as version 2.");
-    expect(ruleNow(TONE.id).rule.check).toMatchObject({
-      criterion: "The email is polite, neutral and short.",
+    expect(ruleNow(TONE.id).rule).toMatchObject({
+      check: { criterion: "The email is polite, neutral and short." },
     });
   });
 });

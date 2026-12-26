@@ -3,12 +3,14 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
 import { dayOf } from "@/dates";
+import { FactsForJuniors } from "./facts-for-juniors";
 import { namesOfParts } from "./labels";
 import { RuleFacts } from "./rule-facts";
 import { changedParts } from "./rule-form";
-import type { RuleWithVersions, Skill } from "./rules";
+import { isWhole, type RuleText, type RuleWithVersions, type Skill } from "./rules";
 
-type Props = { versions: RuleWithVersions["versions"]; skills: readonly Skill[] };
+type Version = Omit<RuleWithVersions["versions"][number], "rule"> & { rule: RuleText };
+type Props = { versions: readonly Version[]; skills: readonly Skill[] };
 
 export function RuleVersions({ versions, skills }: Props) {
   const { t } = useTranslation();
@@ -28,13 +30,19 @@ export function RuleVersions({ versions, skills }: Props) {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-medium">{t("playbook.versions.name", { version })}</span>
                 <time dateTime={createdAt}>{dayOf(createdAt)}</time>
-                <span className="text-muted-foreground">
-                  {t(scored ? "playbook.scored" : "playbook.notScored")}
-                </span>
+                {isWhole(rule) && (
+                  <span className="text-muted-foreground">
+                    {t(scored ? "playbook.scored" : "playbook.notScored")}
+                  </span>
+                )}
                 {i === 0 && <Badge variant="outline">{t("playbook.versions.now")}</Badge>}
               </div>
               {parts.length > 0 && (
                 <p>{t("playbook.versions.changed", { parts: namesOfParts(t, parts) })}</p>
+              )}
+              {/* A junior isn't told of a change in what the page doesn't have. */}
+              {before && parts.length === 0 && (
+                <p>{t("playbook.versions.same", { version: before.version })}</p>
               )}
               {i > 0 && (
                 <details>
@@ -43,7 +51,11 @@ export function RuleVersions({ versions, skills }: Props) {
                   </summary>
                   <div className="grid gap-4 pt-3">
                     <p className="font-medium">{rule.title}</p>
-                    <RuleFacts rule={rule} skills={skills} />
+                    {isWhole(rule) ? (
+                      <RuleFacts rule={rule} skills={skills} />
+                    ) : (
+                      <FactsForJuniors rule={rule} skills={skills} />
+                    )}
                   </div>
                 </details>
               )}

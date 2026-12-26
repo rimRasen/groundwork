@@ -5,7 +5,8 @@
  * asks for an entry for every rule in data/firm/playbook.yaml.
  */
 export type Reason = {
-  /** A whole sentence. Only shown with the worked example. */
+  /** A whole sentence. The mentor says it only with the worked example, but juniors can read
+   * it in the playbook too (D-036). */
   why: string;
   /** Follows "… look for". Only shown with the worked example. */
   lookFor: string;

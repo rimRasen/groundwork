@@ -2,7 +2,7 @@
 
 [All guides](../USER_GUIDE.md) · Words in **bold** are on the screen exactly like that.
 
-Your pages: **My work**, **Exercises**, **My progress**, **What my manager sees** and **Reports**.
+Your pages: **My work**, **Exercises**, **Playbook**, **My progress**, **What my manager sees** and **Reports**.
 
 ## Check an email
 1. **My work**, **Write an email**, choose the engagement, **Start writing**.
@@ -41,6 +41,11 @@ The help comes in steps, and you decide when to take the next one: where the pro
 The mentor never changes your work. Change it yourself, then press **Check my work** again. The conversation says **Fixed** when the problem is gone. At most three conversations are open at a time; the next one opens when one is done.
 
 *Who sees it:* only you. No manager or admin sees your conversations, how many hints you took, or that you were short on time.
+
+## Read the firm's rules
+**Playbook** has every rule that your work is checked against. Open one for what it asks for, **Why it matters** and **Read the section** of the firm's standard. **Versions** lists what the rule said before.
+
+**Not checked now** means that the rule is switched off, so new checks leave it out. For examples, work through a problem with the mentor.
 
 ## Say that a finding is wrong
 **I think this is wrong**, give a reason if you like, **Send to an admin**. The mentor stops asking about it. When the admin has decided, a line on **My work** says so, and the conversation says **You were right** or **Answered**. You can do this once for each problem, and the decision is final.

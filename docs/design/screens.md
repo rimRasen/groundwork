@@ -21,7 +21,7 @@ The endpoints are in [api.md](api.md), the mentor's words in [mentor-policy.md](
 | [Team](screens/team.html) | manager | M7.2 | `GET /team/overview`, `GET /me/waiting`, `GET /playbook/hard-for-everyone` |
 | [Junior detail](screens/junior-detail.html) | manager; the junior as "What my manager sees" | M7.3 | manager: `GET /team/juniors/:id`, `PUT /number-questions/:id/answer`, `POST /team/juniors/:id/reports`; junior: `GET /me/manager-view`, `GET` and `DELETE /me/shared-examples`, `GET /me/views`, `POST /me/number-questions` |
 | [Readiness report](screens/report.html) | manager, junior | M7.6 | `GET /reports`, `GET` and `DELETE /reports/:id`, `POST /reports/:id/share`, `PUT /reports/:id/comments`, `PUT /reports/:id/done`, `POST /reports/:id/finalize` |
-| [Playbook](screens/playbook.html) | admin; managers read it | M3.4, M9.3 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
+| [Playbook](screens/playbook.html) | admin; managers and juniors read it | M3.4, M9.3 | `GET /playbook`, `GET /playbook/rules/:id`, `GET /playbook/sections/...`, `GET /playbook/hard-for-everyone`, `POST` and `PUT /admin/playbook/rules`, `PUT .../enabled` |
 | Disputes (not drawn) | admin | M8.3 | `GET /admin/disputes`, `PUT /admin/disputes/:id` |
 | Missed problems (not drawn) | admin; the junior and a manager report from the work's page and the junior's page | M8.4 | [missed-problems.md](api/missed-problems.md) |
 | Rule health (not drawn), from the playbook | admin | M8.3 | `GET /admin/rules/health`, `PUT .../enabled` |
@@ -73,7 +73,10 @@ One quiet line under the title of the page a person opens first. Without news it
 ## The playbook (M9.3)
 
 - **Managers read it,** without the switches, "Edit" and the numbers of "Rule health".
-- **Juniors have no page for it.** A rule's example is what the mentor shows as the last hint. They read the sections through the mentor.
+- **Juniors read it too** (D-036): what a rule asks for, why it matters, its skill, severity and section, and every version of that. Not the examples, the questions and how it is checked, which the API doesn't send them. One sentence says that the mentor can go through an example with them; nothing says that something is missing.
+- **A version that changed only what a junior doesn't get** says "What the rule asks for is the same as in version 1."
+- **A rule that is off** says "Not checked now" in a junior's list and in a sentence on its page.
+- **No link from a conversation.** Only the result of a finished review of an AI draft links to the rule, where the rule is named already.
 
 ## Following a saved workpaper (M3.9)
 

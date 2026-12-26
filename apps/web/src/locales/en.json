@@ -122,7 +122,16 @@
     }
   },
   "playbook": {
-    "about": "The firm's standards as rules. Managers can read them, and only admins change them. Juniors don't have this page, because its questions and examples are the mentor's hints.",
+    "about": "The firm's standards as rules. Everyone can read them, and only admins change them. Juniors don't get the examples, the guiding questions and how a rule is checked, because the mentor works with those.",
+    "junior": {
+      "about": "The rules that your work is checked against, with the reason for each and where it stands in the firm's standards.",
+      "reason": "Why it matters",
+      "on": "Checked",
+      "off": "Not checked now",
+      "offAbout": "This rule is switched off for now, so new checks of your work leave it out.",
+      "notScoredAbout": "You get coaching on this rule, but it doesn't count in your numbers until its check is shown to be reliable.",
+      "mentor": "When this comes up in your work, the mentor can go through an example with you."
+    },
     "loading": "Loading the playbook…",
     "opening": "Opening the rule…",
     "noRules": "There are no rules for this skill yet.",
@@ -214,6 +223,7 @@
       "name": "Version {{version}}",
       "now": "Now used",
       "changed": "Changed: {{parts}}",
+      "same": "What the rule asks for is the same as in version {{version}}.",
       "read": "Read version {{version}}"
     },
     "parts": {
@@ -1092,6 +1102,7 @@
     },
     "result": {
       "title": "What was in this draft",
+      "readRule": "Read the rule",
       "fine": "Nothing was wrong with this draft.",
       "fineUnmarked": "You marked nothing, and that is a good result. Knowing when a draft is fine is part of reviewing.",
       "fineMarked": "No problem was planted at the places you marked.",

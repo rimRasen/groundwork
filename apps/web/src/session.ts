@@ -16,11 +16,11 @@ export const NAVIGATION = {
   junior: [
     { to: "/work", label: "nav.work" },
     { to: "/exercises", label: "nav.exercises" },
+    { to: "/playbook", label: "nav.playbook" },
     { to: "/progress", label: "nav.progress" },
     { to: "/manager-view", label: "nav.managerView" },
     { to: "/reports", label: "nav.reports" },
   ],
-  // Not for juniors: a rule's examples are what the mentor shows as the last hint.
   manager: [
     { to: "/team", label: "nav.team" },
     { to: "/playbook", label: "nav.playbook" },
