@@ -258,6 +258,7 @@ describe("the result", () => {
     expect(found.getByText(/compares only the places, not your reasons/)).toBeInTheDocument();
     expect(found.getByText(/because of Northgate/)).toBeInTheDocument();
     expect(found.getByText("The problem: No other clients")).toBeInTheDocument();
+    expect(found.getByText("Read the rule")).toHaveAttribute("href", "/playbook/X");
     expect(found.getByText("Ben would wonder what others hear about him.")).toBeInTheDocument();
     const fine = screen.getByRole("region", { name: "Marked, but no problem planted" });
     expect(fine).toHaveTextContent("because of Dear Ben,");

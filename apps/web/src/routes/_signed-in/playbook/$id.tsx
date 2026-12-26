@@ -6,16 +6,15 @@ import { ApiError } from "@/api";
 import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
 import { EditRule } from "@/components/playbook/edit-rule";
+import { FactsForJuniors } from "@/components/playbook/facts-for-juniors";
 import { RuleFacts } from "@/components/playbook/rule-facts";
 import { RuleSwitch } from "@/components/playbook/rule-switch";
 import { RuleVersions } from "@/components/playbook/rule-versions";
-import { playbookQuery, ruleQuery } from "@/components/playbook/rules";
+import { hasWholeRule, playbookQuery, ruleQuery } from "@/components/playbook/rules";
 import { Button } from "@/components/ui/button";
-import { onlyFor } from "@/session";
 
 /** One rule: what it says, its history, and for an admin the form to edit it. */
 export const Route = createFileRoute("/_signed-in/playbook/$id")({
-  beforeLoad: ({ context }) => onlyFor(context.person, "admin", "manager"),
   component: () => {
     const { id } = Route.useParams();
     // Another rule starts afresh, without this one's form or message.
@@ -52,10 +51,11 @@ function RulePage({ id }: { id: string }) {
     const retry = () => void Promise.all([one.refetch(), all.refetch()]);
     return error ? <LoadError error={error} onRetry={retry} /> : <p>{t("playbook.opening")}</p>;
   }
-  if (editing) {
+  const whole = hasWholeRule(rule) ? rule : undefined;
+  if (editing && whole) {
     return (
       <EditRule
-        rule={rule}
+        rule={whole}
         playbook={playbook}
         onCancel={() => setEditing(false)}
         onDone={(text) => {
@@ -65,15 +65,15 @@ function RulePage({ id }: { id: string }) {
       />
     );
   }
-  const { title, applies_to: work, check } = rule.rule;
+  const { title, applies_to: work } = rule.rule;
   const kinds = [
     rule.id,
     t("playbook.versions.name", { version: rule.version }),
-    t(`playbook.checkTypes.${check.type}`),
+    ...(whole ? [t(`playbook.checkTypes.${whole.rule.check.type}`)] : []),
     t(`playbook.workTypes.${work}`),
-    t(rule.scored ? "playbook.scored" : "playbook.notScored"),
-    // An admin has the switch.
-    ...(isAdmin ? [] : [t(rule.enabled ? "playbook.on" : "playbook.off")]),
+    ...(whole ? [t(rule.scored ? "playbook.scored" : "playbook.notScored")] : []),
+    // An admin has the switch, and a junior a sentence.
+    ...(whole && !isAdmin ? [t(rule.enabled ? "playbook.on" : "playbook.off")] : []),
   ];
   return (
     <div className="grid gap-6">
@@ -98,16 +98,31 @@ function RulePage({ id }: { id: string }) {
       {notice && <Notice key={title} text={notice} />}
       {error && <LoadError error={error} onRetry={() => void one.refetch()} />}
       {isAdmin && <RuleSwitch rule={rule} title={title} />}
-      {!rule.scored && (
-        <p className="text-sm text-muted-foreground">{t("playbook.notScoredAbout")}</p>
+      {hasWholeRule(rule) ? (
+        <>
+          {!rule.scored && <Aside>{t("playbook.notScoredAbout")}</Aside>}
+          <section aria-label={t("playbook.details")}>
+            <RuleFacts rule={rule.rule} skills={playbook.skills} withSection />
+          </section>
+        </>
+      ) : (
+        <>
+          {!rule.enabled && <Aside>{t("playbook.junior.offAbout")}</Aside>}
+          {rule.enabled && !rule.scored && <Aside>{t("playbook.junior.notScoredAbout")}</Aside>}
+          <section aria-label={t("playbook.details")}>
+            <FactsForJuniors rule={rule.rule} skills={playbook.skills} now={rule} />
+          </section>
+          {rule.enabled && <Aside>{t("playbook.junior.mentor")}</Aside>}
+        </>
       )}
-      <section aria-label={t("playbook.details")}>
-        <RuleFacts rule={rule.rule} skills={playbook.skills} withSection />
-      </section>
       <RuleVersions versions={rule.versions} skills={playbook.skills} />
     </div>
   );
 }
+
+const Aside = ({ children }: { children: string }) => (
+  <p className="text-sm text-muted-foreground">{children}</p>
+);
 
 /** What was just done. It takes the focus, because the button that was used is gone. */
 function Notice({ text }: { text: string }) {

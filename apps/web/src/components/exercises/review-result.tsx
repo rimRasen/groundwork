@@ -3,6 +3,7 @@
  * What is wrong in a missed problem comes step by step, with the mentor's hints. It is not in
  * the API's answer before.
  */
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { answer, api } from "@/api";
@@ -241,6 +242,13 @@ function Solution({ problem: { solution } }: { problem: Problem }) {
       <div className="grid gap-1">
         <p className="font-medium">{t("exercises.result.problem", { title: rule.title })}</p>
         <p>{rule.statement}</p>
+        <Link
+          to="/playbook/$id"
+          params={{ id: rule.id }}
+          className="w-fit underline underline-offset-4"
+        >
+          {t("exercises.result.readRule")}
+        </Link>
       </div>
       {changes.map((change) => (
         <dl key={JSON.stringify(change)} className="grid gap-1">

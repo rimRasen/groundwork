@@ -4,7 +4,7 @@
  * over keeps its exact value, so saving without a change makes no new version.
  */
 import type en from "@/locales/en.json";
-import type { Rule } from "./rules";
+import type { Rule, RuleText } from "./rules";
 
 type ExactCheck = Extract<Rule["check"], { type: "deterministic" }>;
 export type ParamName = keyof (typeof en)["playbook"]["params"];
@@ -216,5 +216,7 @@ const PARTS = [
 export const partOf = (path: string) => PARTS.find((part) => part === path.split(".")[0]);
 
 /** The database keeps the keys of an object in one order, so equal parts have equal text. */
-export const changedParts = (before: Rule, after: Rule): Part[] =>
-  PARTS.filter((part) => JSON.stringify(before[part]) !== JSON.stringify(after[part]));
+export const changedParts = (before: RuleText, after: RuleText): Part[] => {
+  const textOf = (rule: Partial<Rule>, part: Part) => JSON.stringify(rule[part]);
+  return PARTS.filter((part) => textOf(before, part) !== textOf(after, part));
+};

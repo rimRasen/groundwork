@@ -14,7 +14,7 @@ const roles = [
   {
     who: "lena",
     label: "Lena Fischer · Junior",
-    pages: ["My work", "Exercises", "My progress", "What my manager sees", "Reports"],
+    pages: ["My work", "Exercises", "Playbook", "My progress", "What my manager sees", "Reports"],
     others: ["/people", "/team"],
   },
   {

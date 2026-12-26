@@ -67,3 +67,30 @@ test("an admin edits a rule, sees the new version in the history, and switches t
   }
   expect(await read(page)).toMatchObject({ enabled: true, rule: before.rule });
 });
+
+test("a junior reads a rule and its section, and the answer has no more than the page (D-036)", async ({
+  page,
+}) => {
+  await page.goto("/playbook");
+  await page.getByLabel("Email").fill("lena@quillmont.example");
+  await page.getByLabel("Password").fill("groundwork-demo");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Playbook" })).toBeVisible();
+  await page
+    .getByRole("region", { name: "Confidentiality" })
+    .getByRole("link", { name: "No other clients named" })
+    .click();
+  const details = page.getByRole("region", { name: "The rule in detail" });
+  await expect(details.getByRole("term")).toHaveText([
+    ...["Requirement", "Why it matters", "Skill", "Severity", "Source"],
+  ]);
+  await details.getByText("Read the section").click();
+  await expect(details.locator("details p").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
+
+  const res = await page.request.get("/api/playbook/rules/COMM-CONF-02");
+  const text = await res.text();
+  for (const held of ["examples", "questions", "check", "applies_when", "location"]) {
+    expect(text).not.toContain(`"${held}"`);
+  }
+});

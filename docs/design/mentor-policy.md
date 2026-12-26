@@ -82,7 +82,7 @@ Not a leak: naming the place, the reader, a possible effect, or the section. "Wh
 **How leaks are caught**
 1. Prepared questions are reviewed by a person before a rule uses them.
 2. Generated replies are checked by code: they may not contain the corrected text, a missing figure, or the telling words of the rule and its examples. A reply that does is replaced by a template.
-   The mentor's own sentences pass, and every one below level 3 went through the same code in a test (D-030). A rule's own reason isn't one of them: said early, it is a leak.
+   The mentor's own sentences pass, and every one below level 3 went through the same code in a test (D-030). A rule's own reason isn't one of them: said early in a conversation, it is a leak. In the playbook juniors can read the reason of every rule (D-036): there it doesn't tell which rule a finding is about.
 3. A model may give a second opinion, but never decides alone. It missed too much in M2.1.
 
 ## When the mentor speaks

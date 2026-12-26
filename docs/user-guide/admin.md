@@ -26,7 +26,7 @@ Your own password changes with **Change password** at the top.
 In the person's row **Delete**, type their name, **Delete everything**. This removes the account and everything that belongs to it: work, conversations, skills and reports, final ones too. It can't be undone. You can't delete yourself.
 
 ## Change a rule
-**Playbook** has the firm's standards as rules. Managers can read them, juniors can't. Open one, then **Edit**.
+**Playbook** has the firm's standards as rules. Managers can read them. Juniors can too, without the examples, the guiding questions and how a rule is checked. Open one, then **Edit**.
 
 - Saving makes a new version. Results from before keep the version they were made with.
 - Changing what the rule asks or how it is checked makes it **Not scored**: juniors are still coached on it, but it counts in no number until the check was measured again. A new title, severity, source or guiding question doesn't do that. The app has no button for scoring a rule.

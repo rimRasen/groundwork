@@ -1,10 +1,12 @@
 /** The playbook in the database and over the API (M3.3). */
 import { readFileSync } from "node:fs";
-import { parsePlaybookYaml, type Rule } from "@groundwork/core";
+import { parsePlaybookYaml, type Rule, RuleSchema } from "@groundwork/core";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "../src/db/schema.js";
 import { loadRegister, parseRegister } from "../src/firm/register.js";
+import { reasons } from "../src/mentor/reasons.js";
+import { hints } from "../src/mentor/words.js";
 import { loadPlaybook } from "../src/playbook/playbook.js";
 import { createTestFirm } from "./firm.js";
 
@@ -234,6 +236,99 @@ describe("prepared questions", () => {
       expect(forJunior).toContain(rule.statement);
       expect(await text("manager", path)).toContain(questions[0]);
       expect(await text("admin", path)).toContain(questions[0]);
+    }
+  });
+});
+
+describe("what a junior reads of a rule (D-036)", () => {
+  const RULE = ["applies_to", "id", "severity", "skill", "source", "statement", "title"];
+  const HELD_BACK = ["applies_when", "check", "enabled", "examples", "location", "questions"];
+  const NOW = ["enabled", "id", "reason", "rule", "scored", "version"];
+  const VERSION = ["createdAt", "rule", "scored", "version"];
+  const keys = (value: object) => Object.keys(value).sort();
+  type ForJunior = Listed & { reason: string };
+  type WithVersions = ForJunior & { versions: { version: number; rule: Rule }[] };
+  const read = async <T>(who: "junior" | "manager" | "admin", path: string) => {
+    const res = await firm.call(who, "GET", path);
+    expect(res.status).toBe(200);
+    return (await res.json()) as T;
+  };
+
+  // `enabled` is always true inside of a rule; whether it is on stands beside it.
+  it("was decided for every field a rule can have: a new one fails here until it is", () => {
+    expect(keys(RuleSchema.shape)).toEqual([...RULE, ...HELD_BACK].sort());
+  });
+
+  it("is a list of fields, for every rule and every version, whatever is stored", async () => {
+    const id = "COMM-STR-03";
+    const { rule, version } = await get(id);
+    const examples = { good: "A good one of before.", bad: "A bad one of before." };
+    const saved = { version, rule: { ...rule, examples } };
+    expect((await firm.call("admin", "PUT", `/admin/playbook/rules/${id}`, saved)).status).toBe(
+      200,
+    );
+    // Fields that nobody has decided on yet, in the rule and in its source.
+    await firm.owner.db.execute(sql`
+      update rule_versions
+      set content = jsonb_set(content || '{"new_field": "secret"}', '{source,page}', '"secret"')
+      from rules where rules.id = rule_versions.rule_id and rules.key = ${id}
+        and rules.organization_id = ${firm.organizationId}`);
+
+    const { rules } = await read<{ rules: ForJunior[] }>("junior", "/playbook");
+    expect(rules.length).toBeGreaterThanOrEqual(playbook.rules.length);
+    for (const one of rules) {
+      expect(keys(one)).toEqual(NOW);
+      expect(keys(one.rule)).toEqual(RULE);
+      expect(keys(one.rule.source)).toEqual(["document", "section"]);
+    }
+    const one = await read<WithVersions>("junior", `/playbook/rules/${id}`);
+    expect(keys(one)).toEqual([...NOW, "versions"].sort());
+    expect(one.versions.map((v) => v.version)).toEqual([version + 1, version]);
+    for (const old of [one, ...one.versions]) {
+      expect(keys(old.rule)).toEqual(RULE);
+      expect(keys(old.rule.source)).toEqual(["document", "section"]);
+    }
+    for (const old of one.versions) expect(keys(old)).toEqual(VERSION);
+    const { title, statement, severity, source } = rule;
+    expect(one.rule).toMatchObject({ title, statement, severity, source });
+  });
+
+  it("has no example and nothing of the check anywhere in the answer", async () => {
+    const all = JSON.stringify(await read("junior", "/playbook"));
+    for (const { examples, check } of playbook.rules) {
+      const judged = check.type === "ai_judged" ? [check.criterion] : [check.function];
+      for (const text of [examples.good, examples.bad, ...judged]) {
+        expect(all).not.toContain(JSON.stringify(text).slice(1, -1));
+      }
+    }
+  });
+
+  it("says why the rule matters, in the mentor's words", async () => {
+    const { rules } = await read<{ rules: ForJunior[] }>("junior", "/playbook");
+    const reasonOf = (id: string) => rules.find((one) => one.id === id)?.reason;
+    for (const { id } of playbook.rules) expect(reasonOf(id)).toBe(reasons[id]?.why);
+    // An admin added this one, so nobody wrote a reason for it.
+    expect(reasonOf("COMM-TONE-90")).toBe(hints.why.email);
+  });
+
+  it("says whether the rule is on", async () => {
+    const set = (enabled: boolean) =>
+      firm.call("admin", "PUT", "/admin/playbook/rules/WP-REF-01/enabled", { enabled });
+    await set(false);
+    const off = await read<WithVersions>("junior", "/playbook/rules/WP-REF-01");
+    expect([off.enabled, off.versions.length]).toEqual([false, 1]);
+    await set(true);
+  });
+
+  it("changes nothing for managers and admins", async () => {
+    for (const who of ["manager", "admin"] as const) {
+      const { rules } = await read<{ rules: Listed[] }>(who, "/playbook");
+      const one = await read<WithVersions>(who, "/playbook/rules/WP-SIGN-01");
+      const stored = playbook.rules.find(({ id }) => id === "WP-SIGN-01");
+      expect(one.rule).toEqual({ ...stored, enabled: true });
+      expect(one.versions[0]?.rule).toEqual(one.rule);
+      expect(rules.find(({ id }) => id === "WP-SIGN-01")?.rule).toEqual(one.rule);
+      expect(keys(one)).toEqual(["enabled", "id", "rule", "scored", "version", "versions"]);
     }
   });
 });
