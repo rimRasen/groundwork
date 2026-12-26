@@ -4,8 +4,8 @@ import { CHECK_PARAMS } from "../playbook/params.js";
 import type { WorkpaperContent } from "../work/workpaper.js";
 import type { Problem, WorkpaperCheck } from "./types.js";
 
-/** The amount columns by their letter. */
-const AMOUNTS = { C: "per_client", D: "per_audit", E: "difference" } as const;
+/** The column of each amount in our sheet. */
+const COLUMN_OF = { per_client: "C", per_audit: "D", difference: "E" } as const;
 /** Where each header field is filled in. */
 const HEADER_CELLS = {
   client: "B1",
@@ -100,14 +100,14 @@ const tickMarksInLegend: WorkpaperCheck = ({ content }, _params, location) => {
 };
 
 const totalsFoot: WorkpaperCheck = ({ content }, params, location) => {
-  const { columns, tolerance } = CHECK_PARAMS.totals_foot.parse(params);
-  return columns
-    .filter((column) => {
-      const total = content.totals[AMOUNTS[column]];
-      const sum = content.lines.reduce((all, line) => all + (line[AMOUNTS[column]] ?? 0), 0);
+  const { amounts, tolerance } = CHECK_PARAMS.totals_foot.parse(params);
+  return amounts
+    .filter((amount) => {
+      const total = content.totals[amount];
+      const sum = content.lines.reduce((all, line) => all + (line[amount] ?? 0), 0);
       return total === null || differ(total, sum, tolerance);
     })
-    .map((column) => at(location, [`${column}${content.totals.row}`]));
+    .map((amount) => at(location, [`${COLUMN_OF[amount]}${content.totals.row}`]));
 };
 
 const linesCrossFoot: WorkpaperCheck = ({ content }, params, location) => {
@@ -120,10 +120,10 @@ const linesCrossFoot: WorkpaperCheck = ({ content }, params, location) => {
 };
 
 const agreesToTrialBalance: WorkpaperCheck = ({ content }, params, location) => {
-  const { total_column, tolerance } = CHECK_PARAMS.agrees_to_trial_balance.parse(params);
+  const { total: compared, tolerance } = CHECK_PARAMS.agrees_to_trial_balance.parse(params);
   const { totals, trial_balance, unreconciled } = content;
-  const total = totals[AMOUNTS[total_column]];
-  const totalCell = `${total_column}${totals.row}`;
+  const total = totals[compared];
+  const totalCell = `${COLUMN_OF[compared]}${totals.row}`;
   const balanceCell = `D${trial_balance.row}`;
   if (trial_balance.amount === null) return [at(location, [balanceCell])];
   if (total === null) return [at(location, [totalCell])];

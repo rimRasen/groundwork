@@ -27,7 +27,7 @@ The numbers are the tests' names: `apps/api/test/second-firm-misfits.test.ts`, a
 | 8 | References such as 2100.2 | **The rule never applies**: the condition knows only C-2. The check itself takes a pattern | `core/checks/conditions.ts` | Use the rule's own pattern | none |
 | 9 | Standard marks, no legend | Every mark is unknown; no setting for a list. An AI-judged rule stands in | `tickMarksInLegend` | A firm-wide legend | none |
 | 10 | N marks an exception | Only X does | `conditions.ts` | The exception marks as data | none |
-| 11 | Settings that name parts | They name our columns, C, D and E | `core/playbook/params.ts`, `web/components/playbook/rule-form.ts` | Part names; old rules stay readable. **Contract** | M17.2 |
+| 11 | Settings that name parts | **Repaired:** they name `per_client`, `per_audit`, `difference`; older rules are translated | `core/playbook/part-names.ts` | – | M17.5 |
 | 12 | Findings at its cells | B1 to B7 and A to F are written into the code, in six files | `core/checks/workpaper.ts`, `api/checker/material.ts`, `api/checker/still-there.ts`, `api/missed/place.ts`, `api/draft-reviews/places.ts`, `web/components/work/marked-cells.ts` | Take the cells from the reader | M17.2 |
 | 13 | No files in emails; two reviews; an entry above the posting threshold; sample size = lines | No check can say it | `core/playbook/vocabulary.ts` | New check functions, or AI-judged once 5 is done | none |
 | 14 | A finding about an attachment | A model can't quote its name, so the rule counts as not checked | `api/checker/material.ts` | Names of files as quotable words | none |

@@ -40,11 +40,12 @@ export const CHECK_PARAMS = {
     emoji: z.boolean().default(false),
     repeated_punctuation: z.boolean().default(false),
   }),
-  // The workpaper template fixes the columns, so naming another one is a mistake.
+  // Settings name parts of a workpaper, never columns: firms' sheets differ (D-038). Older rules
+  // named the columns of our sheet; part-names.ts translates them.
   header_complete: z.strictObject({
     fields: z.array(z.enum(["client", "period_end", "reference", "title", "objective"])).min(1),
   }),
-  lines_have_source: z.strictObject({ column: z.literal("B").default("B") }),
+  lines_have_source: z.strictObject({}),
   cross_references_exist: z.strictObject({
     ref_pattern: pattern,
     index: z.literal("engagement_index").default("engagement_index"),
@@ -53,16 +54,14 @@ export const CHECK_PARAMS = {
     initials_from: z.literal("firm_staff").default("firm_staff"),
   }),
   reviewer_signoff_valid: z.strictObject({ preparer_may_not_fill: z.boolean().default(true) }),
-  tick_marks_in_legend: z.strictObject({ column: z.literal("F").default("F") }),
-  totals_foot: z.strictObject({ columns: z.array(z.enum(["C", "D", "E"])).min(1), tolerance }),
-  lines_cross_foot: z.strictObject({
-    client: z.literal("C").default("C"),
-    audit: z.literal("D").default("D"),
-    difference: z.literal("E").default("E"),
+  tick_marks_in_legend: z.strictObject({}),
+  totals_foot: z.strictObject({
+    amounts: z.array(z.enum(["per_client", "per_audit", "difference"])).min(1),
     tolerance,
   }),
+  lines_cross_foot: z.strictObject({ tolerance }),
   agrees_to_trial_balance: z.strictObject({
-    total_column: z.enum(["C", "D"]).default("D"),
+    total: z.enum(["per_client", "per_audit"]).default("per_audit"),
     tolerance,
   }),
   conclusion_present: z.strictObject({ min_words: z.number().int().positive().default(1) }),
