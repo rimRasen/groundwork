@@ -16,7 +16,7 @@ The whole project as a list of small, self-contained pieces of work.
 | [M0](milestones/M0.md) | Foundation | 7 |
 | [M1](milestones/M1.md) | Ground truth | 5 |
 | [M2](milestones/M2.md) | Contracts and the risky spike | 9 |
-| [M3](milestones/M3.md) | Core platform | 9 |
+| [M3](milestones/M3.md) | Core platform | 10 |
 | [M4](milestones/M4.md) | Checker | 7 |
 | [M5](milestones/M5.md) | Guided coaching | 8 |
 | [M6](milestones/M6.md) | Skills and progression | 8 |

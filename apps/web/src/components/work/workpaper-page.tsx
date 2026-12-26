@@ -1,7 +1,7 @@
 /** One workpaper: the uploaded sheet to read, and ways to bring a new version of it: uploading
  * it again, or following the file (M3.9). */
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { Sharing } from "@/components/manager-view/sharing";
@@ -11,7 +11,7 @@ import { listOf } from "@/dates";
 import type { FoundPlace } from "./conversations";
 import { FollowLine } from "./follow-line";
 import { ItemFrame } from "./item-frame";
-import { markedCells } from "./marked-cells";
+import { isCompared, isNewer, type MarkedCells, markedCells, marksOn } from "./marked-cells";
 import { Sheet } from "./sheet";
 import { NewVersion } from "./upload-workpaper";
 import { useCheck } from "./use-check";
@@ -19,12 +19,17 @@ import { useConversations } from "./use-conversations";
 import { isInTheMiddle, useFollowing } from "./use-following";
 import { useLookFirst } from "./use-look-first";
 import {
+  type Item,
   isLocked,
   readItem,
   type WorkpaperContent,
   type WorkpaperItem,
   workItemQuery,
 } from "./work-items";
+
+const cellsIn = (places: { cells: string[] }[]) => [
+  ...new Set(places.flatMap(({ cells }) => cells)),
+];
 
 export function WorkpaperPage({
   item,
@@ -46,7 +51,19 @@ export function WorkpaperPage({
     if (replaced) notice.current?.focus();
   }, [replaced]);
   const { queryKey } = workItemQuery(item.id);
-  const readAgain = () => queryClient.refetchQueries({ queryKey });
+  async function readAgain(): Promise<void> {
+    const stored = await readItem(item.id).catch(() => undefined);
+    if (stored) await takeIn(stored);
+    // Says why it can't be read.
+    else await queryClient.refetchQueries({ queryKey });
+  }
+  /** Shows what is stored, together with the marks that still stand in it (M3.10). */
+  function takeIn(stored: Item): Promise<void> {
+    return check.takeIn(
+      () => queryClient.setQueryData(queryKey, stored),
+      (view) => stored.type !== "workpaper" || isCompared(view, stored),
+    );
+  }
   async function onDone() {
     await readAgain();
     setReplaced({});
@@ -70,12 +87,14 @@ export function WorkpaperPage({
       if (stored.updatedAt === version && stored.type === "workpaper" && stored.content) {
         return preparedOf(version, stored.content);
       }
-      queryClient.setQueryData(queryKey, stored);
+      await takeIn(stored);
       throw new ApiError("changed_elsewhere");
     },
     onAnswer: look.clear,
     onChecked: readAgain,
   });
+  /** The marks on the page, for what happens after the next one is drawn. */
+  const drawn = useRef<MarkedCells[]>([]);
   const { following, isOn } = useFollowing({
     ...{ personId, item },
     hold: () => {
@@ -85,27 +104,34 @@ export function WorkpaperPage({
       return isRunning || look.isMarking || isInTheMiddle() ? "busy" : undefined;
     },
     readAgain: async () => {
-      const wasInSheet = sheet.current?.contains(document.activeElement);
+      const focused = document.activeElement;
+      if (!sheet.current?.contains(focused)) return readAgain();
+      const cell = focused?.closest<HTMLElement>("[data-cell]")?.dataset.cell ?? "";
+      const held = drawn.current.find(({ cells }) => cells.includes(cell));
       await readAgain();
-      // The marks are gone, and the focus with them.
-      if (!wasInSheet) return;
       requestAnimationFrame(() => {
-        if (document.activeElement === document.body) followLine.current?.focus();
+        // A mark that stays keeps the focus, also in another row. One that goes gives it away.
+        const now = drawn.current.find(({ id }) => id === held?.id);
+        const place = now?.cells[held?.cells.indexOf(cell) ?? 0];
+        if (place) cellAt(place)?.focus();
+        else if (held || document.activeElement === document.body) followLine.current?.focus();
       });
     },
   });
-  // A new version is another sheet: nobody checked it yet, so nothing in it is marked.
-  const isOld = item.state === "draft" || check.view?.revision !== item.revision;
+  const isOld = isNewer(check.view, item);
   const conversations = useConversations(check);
-  const marks = conversations.dress(
-    check.view && !isOld ? markedCells(check.view.findings, content) : [],
-  );
+  const placed = marksOn(check.view, item, content);
+  const marks = conversations.dress(placed);
+  useLayoutEffect(() => {
+    drawn.current = marks;
+  });
+  const placedOf = (findings: FoundPlace[]) =>
+    placed.filter(({ id }) => findings.some((one) => one.id === id));
   const nameOf = (cells: string[]) =>
     t("work.check.places.cells", { count: cells.length, cells: listOf(cells) });
-  const cellOf = (findingId: string) => {
-    const [cell] = marks.find(({ id }) => id === findingId)?.cells ?? [];
-    return sheet.current?.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
-  };
+  const cellAt = (cell: string | undefined) =>
+    sheet.current?.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
+  const cellOf = (findingId: string) => cellAt(marks.find(({ id }) => id === findingId)?.cells[0]);
   const places = marks.filter(conversations.isListed).map(({ id, kind, cells }) => ({
     key: [kind, ...cells].join(),
     name: nameOf(cells),
@@ -131,8 +157,19 @@ export function WorkpaperPage({
         places,
         work: {
           nameOf: (findings: FoundPlace[]) => {
-            const cells = markedCells(findings, content).flatMap((mark) => mark.cells);
-            return nameOf([...new Set(cells)]);
+            const still = placedOf(findings);
+            if (still.length > 0) return nameOf(cellsIn(still));
+            const name = nameOf(cellsIn(markedCells(findings, content)));
+            // Its address can be another line's in this version.
+            return isOld ? t("work.check.places.earlier", { name }) : name;
+          },
+          movedTo: (findings) => {
+            const still = placedOf(findings);
+            const were = cellsIn(
+              markedCells(findings, content).filter(({ id }) => still.some((one) => one.id === id)),
+            );
+            const now = cellsIn(still);
+            return isOld && now.join() !== were.join() ? listOf(now) : undefined;
           },
           marked: marks,
           isReplaced: isOld,

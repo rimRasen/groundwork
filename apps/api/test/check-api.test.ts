@@ -399,10 +399,10 @@ describe("what a finding reveals", () => {
     expect(Object.keys(check).sort()).toEqual(
       [
         ...["checkId", "revision", "trigger", "status", "startedAt", "finishedAt"],
-        ...["findings", "threads", "selfReview", "lessHelp", "hidden"],
+        ...["findings", "threads", "selfReview", "lessHelp", "hidden", "newVersion"],
       ].sort(),
     );
-    expect(check).toMatchObject({ selfReview: null, hidden: 0 });
+    expect(check).toMatchObject({ selfReview: null, hidden: 0, newVersion: null });
     expect(check.findings.length).toBeGreaterThan(3);
     for (const { quote, location, kind, ...finding } of check.findings) {
       expect(Object.keys(finding).sort()).toEqual(["id", "span", "threadId"]);

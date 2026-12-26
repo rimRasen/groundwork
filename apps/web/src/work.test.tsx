@@ -89,6 +89,7 @@ const checkOf = (findings: Finding[], part: Partial<CheckView> = {}): CheckView 
   selfReview: null,
   lessHelp: [],
   hidden: 0,
+  newVersion: null,
   ...part,
 });
 
@@ -942,6 +943,42 @@ describe("following the file of a workpaper", () => {
     await heading("C-2 Bank, fixed");
   });
 
+  it.each([
+    ["keeps the focus on a mark that stays, also in another row", "B10", "B11"],
+    ["puts the focus on its own line when the mark is gone", "C12", null],
+  ])("%s", async (_, cell, now) => {
+    checked = checkOf([
+      finding({ id: "source", location: "wp.lines", span: { cells: ["B10"] } }),
+      finding({ id: "total", location: "wp.totals", span: { cells: ["C12"] } }),
+    ]);
+    await follow({ state: "checked" });
+    const at = (name: string) => document.querySelector<HTMLElement>(`[data-cell="${name}"]`);
+    await waitFor(() => expect(at(cell)).toHaveAttribute("data-kind"));
+    act(() => at(cell)?.focus());
+    expect(at(cell)).toHaveFocus();
+    const [first] = sheet.lines as [WorkpaperContent["lines"][number]];
+    const lines = [
+      { ...first, description: "Deposit" },
+      { ...first, row: 11 },
+    ];
+    const header = { ...sheet.header, title: "Bank, fixed" };
+    arrives("", { content: { ...sheet, header, lines }, state: "draft", revision: 2 });
+    const store = instead[PUT] as () => Response;
+    instead[PUT] = () => {
+      const answer = store();
+      const updatedAt = items[0]?.updatedAt ?? "";
+      const stillThere = [{ findingId: "source", cells: ["B11"] }];
+      checked = { ...(checked as CheckView), newVersion: { updatedAt, stillThere } };
+      return answer;
+    };
+    save("two");
+    await look();
+    await heading("C-2 Bank, fixed");
+    await wait(50);
+    if (now) expect(at(now)).toHaveFocus();
+    else expect(document.activeElement).toHaveAttribute("data-follow");
+  });
+
   it("checks the newest save, not the one before", async () => {
     await follow();
     arrives("Bank, fixed");
@@ -1373,10 +1410,10 @@ describe("marks", () => {
     expect(document.activeElement).toHaveAttribute("data-field", "body");
   });
 
-  it("are on the cells of a sheet, until there is a new version", async () => {
+  it("are on the cells of a sheet", async () => {
     items = [paper({ state: "checked" })];
     checked = checkOf([
-      finding({ location: "wp.lines", span: { cells: ["B10"] } }),
+      finding({ id: "source", location: "wp.lines", span: { cells: ["B10"] } }),
       finding({ location: "wp.totals", span: { cells: ["D12", "D13"] }, kind: "question" }),
     ]);
     open("/work/paper");
@@ -1395,11 +1432,16 @@ describe("marks", () => {
     expect(document.activeElement).toHaveAttribute("data-cell", "D12");
     expect(document.activeElement).toHaveTextContent("0 (look at this again, not sure)");
 
+    // The API's answer is about another version than this one: then nothing is marked.
     await user.click(button("Upload a new version"));
     await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "wp.xlsx"));
     items = [paper({ revision: 2 })];
+    checked.newVersion = {
+      updatedAt: later(item().updatedAt),
+      stillThere: [{ findingId: "source", cells: ["B10"] }],
+    };
     await user.click(button("Upload"));
-    expect(await screen.findByText("This version hasn't been checked yet.")).toBeVisible();
+    expect(await screen.findByText(/^This version hasn't been checked yet\./)).toBeVisible();
     expect(cells()).toEqual([]);
   });
 
@@ -1419,5 +1461,113 @@ describe("marks", () => {
     open("/work/paper");
     expect(await screen.findByText(/^This was in the version before\./)).toBeVisible();
     expect(screen.queryByText(/You changed this place/)).toBeNull();
+  });
+});
+
+describe("the marks of a sheet after a new version (M3.10)", () => {
+  /** The same sheet with a line above the others. */
+  const longer: WorkpaperContent = {
+    ...sheet,
+    lines: [
+      { ...(sheet.lines[0] as WorkpaperContent["lines"][number]), description: "Deposit" },
+      { ...(sheet.lines[0] as WorkpaperContent["lines"][number]), row: 11 },
+    ],
+  };
+  const talk = (id: string, cells: string[]): CheckView["threads"][number] => ({
+    ...{ id, state: "open", kind: "problem", level: 0, nextLevel: 1 },
+    ...{ exampleFirst: false, pending: false, outcome: null, dispute: null },
+    ...{ section: null, rule: null },
+    places: [{ id, kind: "problem", location: "wp.lines", span: { cells }, quote: null }],
+    messages: [
+      {
+        ...{ id: `said ${id}`, author: "mentor", level: 0, source: "template" },
+        ...{ text: "Take another look.", createdAt: NOW.toISOString() },
+      },
+    ],
+  });
+  const found = (id: string, cells: string[]) =>
+    finding({ id, threadId: id, location: "wp.lines", span: { cells } });
+  const start = () => {
+    items = [paper({ state: "checked" })];
+    checked = checkOf([found("source", ["B10"]), found("total", ["C12"])], {
+      threads: [talk("source", ["B10"]), talk("total", ["C12"])],
+    });
+  };
+  /** What the API then holds: the line without a source is one row lower, the total has changed. */
+  const change = () => {
+    const updatedAt = later(items[0]?.updatedAt ?? "");
+    items = [paper({ content: longer, state: "draft", revision: 2, updatedAt })];
+    checked = {
+      ...(checked as CheckView),
+      newVersion: { updatedAt, stillThere: [{ findingId: "source", cells: ["B11"] }] },
+    };
+  };
+  const marked = () =>
+    [...document.querySelectorAll("[data-cell][data-kind]")].map((cell) =>
+      cell.getAttribute("data-cell"),
+    );
+  const news = () => document.querySelector('[aria-label="Check"] [aria-live]')?.textContent;
+  const uploadNew = async () => {
+    await user.click(await button("Upload a new version"));
+    await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "wp.xlsx"));
+    change();
+    await user.click(await button("Upload"));
+    await screen.findByText("This is the new version.");
+  };
+  const NEWS =
+    /^This version hasn't been checked yet\. There is 1 thing to look at again\. The marks are from your last check.* Where a mark is gone, something changed or moved\. That doesn't say it is right now/;
+
+  it("stay where the API still finds the same, and say that nothing was checked", async () => {
+    start();
+    open("/work/paper");
+    await waitFor(() => expect(marked()).toEqual(["B10", "C12"]));
+    await uploadNew();
+    expect(marked()).toEqual(["B11"]);
+    expect(news()).toMatch(NEWS);
+    // The conversations say the same: one goes on, the other was in the version before.
+    expect(screen.getByRole("button", { name: /^1 ?Cell B11$/ })).toBeVisible();
+    expect(screen.getByRole("button", { name: /^2 ?Cell C12 in an earlier/ })).toBeVisible();
+    // The mentor's words name the old address.
+    expect(screen.getByText("In your new version this is at B11.")).toBeVisible();
+    expect(screen.getAllByText(/^This was in the version before\./)).toHaveLength(1);
+    await user.click(await button("Go to this place"));
+    expect(document.activeElement).toHaveAttribute("data-cell", "B11");
+    expect(requests).not.toContain("POST /work-items/paper/check");
+  });
+
+  it("never stand in the new sheet at an old place, not even for a moment", async () => {
+    start();
+    open("/work/paper");
+    await waitFor(() => expect(marked()).toEqual(["B10", "C12"]));
+    const seen = new Set<string>();
+    const observer = new MutationObserver(() => {
+      const isNew = screen.queryByText("Deposit") !== null;
+      seen.add(`${isNew ? "new" : "old"} ${marked()}`);
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    await uploadNew();
+    observer.disconnect();
+    expect([...seen].sort()).toEqual(["new B11", "old B10,C12"]);
+  });
+
+  it("are the same after a reload", async () => {
+    start();
+    change();
+    open("/work/paper");
+    await waitFor(() => expect(marked()).toEqual(["B11"]));
+    expect(news()).toMatch(NEWS);
+  });
+
+  it("go when the check can't be read again, and the new version is there all the same", async () => {
+    start();
+    open("/work/paper");
+    await waitFor(() => expect(marked()).toEqual(["B10", "C12"]));
+    instead["GET /work-items/paper/check"] = refuse(500, "internal_error");
+    await uploadNew();
+    expect(screen.getByText("Deposit")).toBeVisible();
+    expect(marked()).toEqual([]);
+    delete instead["GET /work-items/paper/check"];
+    await user.click(await button("Try again"));
+    await waitFor(() => expect(marked()).toEqual(["B11"]));
   });
 });

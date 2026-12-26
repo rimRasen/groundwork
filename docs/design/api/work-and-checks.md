@@ -74,6 +74,7 @@ One shape for everything the workspace needs. Every action on a conversation ans
   status: "running" | "done" | "failed",
   startedAt, finishedAt,
   findings: [{ id, threadId, kind, location, span, quote }],
+  newVersion: { updatedAt, stillThere: [{ findingId, cells }] } | null,
   threads: [Thread],                 // open first, then waiting, then the rest
   selfReview: {                      // only in the first check, and only if the junior looked first
     looksClean,
@@ -91,4 +92,5 @@ One shape for everything the workspace needs. Every action on a conversation ans
 - **`threadId`** is `null` only for a check from before conversations existed (M5.2). Checking a changed text gives them.
 - **`finishedAt`** is `null` while a check runs, and stays `null` when it counts as `failed` because nobody ended it.
 - **`findings`** come in the order of the work: by part, then by place. The order says nothing about the rules. They are those of this check only. `kind` is `problem`, or `question` when the checker isn't sure. `span` is `{ start, end }` in the subject or body, or `{ cells: ["B11"] }`. It is `null` when something is missing and there are no words to mark: then the whole `location` is marked.
-- If `revision` is older than the item's, the text has changed since. The web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.
+- **`newVersion`** (M3.10, [marks.md](../marks.md)) is there when a workpaper has a newer version than the checked one. `updatedAt` says which version it is about, `stillThere` which findings still stand in it and in which cells. A finding that isn't in it may be corrected or not. For an email it is always `null`.
+- If `revision` is older than the item's, the text has changed since. For an email, the web app then looks for `quote`, and marks nothing if it is gone or there more than once. While the page is open it follows each edit instead, so words that were removed and typed again aren't marked.

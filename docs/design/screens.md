@@ -83,9 +83,18 @@ Only in browsers that can do it (Chrome and Edge). Elsewhere nothing mentions it
 - **One quiet box above the sheet:** which file, when the last version came, "Stop following". It is read out politely and never takes the focus.
 - **A check stays a click.** "Check my work" takes the newest save first. If that isn't possible, nothing is checked and the box says why. "Submit" never takes along a save that the junior hasn't seen here.
 - **A version waits** while a dialog is open, a check is running, or somebody is typing on the page. Half a reply doesn't get lost when it comes in. It also waits when the junior marked places before the first check, because those marks belong to the sheet on the page: then "Take the new version" decides.
-- **What a new version does** is the same as after an upload: no marks, and each conversation says that it was in the version before.
+- **What a new version does** is the same as after an upload (next section).
 - **What goes wrong is one line,** and the last good version stays. A file that is locked, half written or missing is tried again for about 10 seconds before anything is said. Another reference asks: "Replace it anyway".
 - **It ends** with "Stop following", submitting, signing out, closing the tab, or a change from elsewhere. Then the box says so, and nothing was overwritten. On another page of ours it pauses.
+
+## Marks after a new version (M3.10)
+
+Which marks stay, and why: [marks.md](marks.md).
+
+- **A mark stays** where nothing it is about has changed, and moves along with its line. The others go.
+- **The page says what that means,** below the sheet: this version hasn't been checked, the marks are from the last check, and a mark that is gone doesn't say that the place is right now. No number of marks that went, no praise.
+- **The focus** stays on a mark that stays, also in another row. If the mark goes, a followed file's box gets it; after an upload the sentence "This is the new version."
+- **Unchanged:** conversations, less help, submitting, and what a manager sees.
 
 ## The mentor panel
 
@@ -98,7 +107,7 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 - **The next step says what it is.** "Give me a hint" while there was none, then "Another hint", "Show me a worked example" for level 3, so nobody sees the answer by accident.
 - **The first time a rule comes up** (D-030), two equal buttons take the place of "Give me a hint": "Think it through" and "Show me an example", under one sentence that says that no manager or admin sees the choice.
 - **After the worked example** the panel says that the work still has to be changed and checked again, as long as the place is as it was.
-- **After a new version of a workpaper** nobody knows which cells are different, so a conversation says that it was in the version before, not that the junior changed that place.
+- **After a new version of a workpaper** a conversation whose mark is gone says that it was in the version before, not that the junior changed that place. One whose line moved says where it is now, because the mentor's messages keep the old address.
 - **On a phone** choosing a mark doesn't move the page, because somebody may be typing. "Go to conversation 2" in the bar that stays in sight leads there.
 - **Before submitting,** the dialog says how many places are still marked. It doesn't hold anything back.
 - **Replies written by AI say so.** Everything else is prepared text.
@@ -136,7 +145,7 @@ Only before the first check, in the mentor panel. Never a dialog, and "Check my 
 3. **Check** with the marks, or skip them. "Check my work" and "Submit" take marks along that were made.
 4. **Result,** once the check is complete: "You spotted 2 of 3", then what was spotted, what wasn't marked, and what was marked but not flagged. The last is never called wrong, and leads to "Did Groundwork miss something?". Later checks don't show it.
 
-- While the junior writes on, a mark moves along with its words and goes once they change; the panel says so. A new version of a workpaper has no marks. Marks survive a reload in the same tab.
+- While the junior writes on, a mark moves along with its words and goes once they change; the panel says so. A new version of a workpaper has none of these marks. Marks survive a reload in the same tab.
 - A mark counts as in "Reviewing an AI draft" below. One difference: the check doesn't know which words were changed, so where a required text was reworded, only "something is missing" finds it.
 
 ## Less help (M6.7)

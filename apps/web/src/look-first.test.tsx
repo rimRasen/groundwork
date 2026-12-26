@@ -60,6 +60,7 @@ const viewOf = (selfReview: Review | null, part: Partial<CheckView> = {}): Check
   selfReview,
   lessHelp: [],
   hidden: 0,
+  newVersion: null,
   ...part,
 });
 const mark = (words: string, threadIds: string[] | null): Mark => {
