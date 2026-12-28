@@ -95,7 +95,9 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   await disputed.getByRole("button", { name: "I think this is wrong" }).click();
   await page.keyboard.type("They told Ben themselves.");
   await disputed.getByRole("button", { name: "Send to an admin" }).click();
-  await expect(disputed).toContainText("Thanks. Someone will look at it. You can carry on.");
+  await expect(disputed).toContainText(
+    "An admin will look at this. You can carry on with your work.",
+  );
   await expect(disputed).toContainText("With an admin");
 
   await check(page);

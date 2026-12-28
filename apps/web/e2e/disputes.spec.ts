@@ -72,7 +72,7 @@ for (const [decision, open, submit, answer] of [
     await expect(card.locator("mark")).toHaveText(["C-2", "B-1"]);
     await card.getByRole("button", { name: `${open}: ${title}` }).click();
     await admin.getByRole("dialog").getByRole("button", { name: submit }).click();
-    await expect(admin.getByText(/^Decided:/)).toBeFocused();
+    await expect(admin.getByText(/^You agreed with the junior about/)).toBeFocused();
     await expect(admin.getByText("Nothing to decide at the moment.")).toBeVisible();
 
     await admin.goto("/playbook");

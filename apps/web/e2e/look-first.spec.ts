@@ -77,7 +77,9 @@ test("two of three problems spotted: it says so, and the third is open", async (
   await whole.getByRole("button").first().click();
   await whole.getByRole("button", { name: "Show me an example" }).click();
   await expect(mentor(page).getByText("The rule: Draft figures carry")).toBeVisible();
-  await expect(mentor(page).getByText("look for every amount: is it final?").last()).toBeVisible();
+  await expect(
+    mentor(page).getByText("look for amounts that aren't final yet.").last(),
+  ).toBeVisible();
 
   // The second check has nothing to compare.
   const box = page.getByLabel("Message");

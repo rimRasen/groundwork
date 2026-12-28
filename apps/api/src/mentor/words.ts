@@ -27,7 +27,7 @@ export const places = {
     `${nth("sentence", index)} of ${nth("paragraph", paragraph)}`,
   objective: "the objective",
   conclusion: "the conclusion",
-  endOfSheet: "the end of this sheet",
+  endOfSheet: "the end of this workpaper",
   sections: {
     header: "the header",
     signoff: "the sign-off",
@@ -45,40 +45,39 @@ export const places = {
 export const hints = {
   flag: (place: string) => `Take another look at ${place}.`,
   /** The first time a rule comes up, when there is no place to point at. */
-  newHere: "There's one thing here that we haven't talked about yet.",
+  newHere: "Let's look at something we haven't talked about yet.",
   pointer: (section: string, document: string) =>
     `Section ${section} of the ${document} is about this.`,
-  example: "Here is one that works:",
+  example: "Here is an example that works:",
   unsure: {
     /** Around the first message of a conversation, and never again in it. */
-    opening: "I'm not sure about this one.",
+    opening: "I'm not sure that this is a problem.",
     /** Names the button. */
-    fine: "If you see it differently, “It's fine as it is” closes this.",
+    fine: "If you think it's right, choose “It's fine as it is”.",
     flag: (place: string) => `Could you look at ${place} again?`,
     pointer: (place: string, section: string, document: string) =>
-      `Could you read ${place} again together with section ${section} of the ${document}?`,
+      `Could you read ${place} again, along with section ${section} of the ${document}?`,
     example: "Would something like this work better?",
   },
   /** The example is about another part of the accounts than the junior's work. */
   otherArea: (area: string, shape: string | undefined, unsure: boolean) =>
-    `This one is about ${area}, but it is built the way yours ${unsure ? "could" : "should"} be${
+    `This example is about ${area}, but yours ${unsure ? "could" : "should"} have the same structure${
       shape ? `: ${shape}` : ""
     }.`,
   /** Followed by the rule's own `lookFor`. */
   lookFor: {
-    email: (what: string) => `Next time you write to a client, look for ${what}`,
-    workpaper: (what: string) => `On your next workpaper, look for ${what}`,
+    email: (what: string) => `In your next client email, look for ${what}`,
+    workpaper: (what: string) => `In your next workpaper, look for ${what}`,
   } satisfies Record<WorkType, (what: string) => string>,
   /** For a rule that has no reason of its own in reasons.ts, such as one an admin added. */
   why: {
-    email:
-      "Client emails get passed on, so each one has to hold up without you there to explain it.",
+    email: "Client emails are often forwarded, so each one has to make sense without you.",
     workpaper:
-      "Someone who wasn't on the job has to be able to follow this sheet without asking you.",
+      "A colleague who wasn't on the engagement has to understand this workpaper without asking you.",
   } satisfies Record<WorkType, string>,
   tryNext: {
-    email: "Next time you write to a client, check this before you send it.",
-    workpaper: "On your next workpaper, check this before you hand it in.",
+    email: "In your next client email, check this before you send it.",
+    workpaper: "In your next workpaper, check this before you submit it.",
   } satisfies Record<WorkType, string>,
 };
 
@@ -87,14 +86,14 @@ export const replies = {
   fixed: "That works now.",
   /** The model found a problem, and later doesn't, on text that didn't change. */
   fineAfterAll: "I looked at this again, and it's fine as it is.",
-  disputed: "Thanks. Someone will look at it. You can carry on.",
+  disputed: "An admin will look at this. You can carry on with your work.",
   /** What an admin decided. `goOn` only follows when there is something left to do. */
-  upheld: "You were right, this is fine as it is. Thanks for telling us.",
-  rejected: "Someone looked at this, and the rule does apply here. It was good to ask.",
+  upheld: "An admin agrees with you. This is fine as it is.",
+  rejected: "An admin looked at this, and the rule applies here. Asking doesn't count against you.",
   goOn: "Let's go on from here.",
   rightIdea: "Yes, that's it. Change it and check again.",
   /** For a finding the checker isn't certain about. */
-  rightIdeaUnsure: "Yes, that's worth a change. Make it and check again.",
+  rightIdeaUnsure: "Yes, that's worth changing. Change it and check again.",
   /** They named what can go wrong, but not yet what to do about it. */
   risk: (section: string) => `Yes, that's the risk. Section ${section} says how to prevent it.`,
   riskUnsure: (section: string) => `That could happen. Section ${section} says how to prevent it.`,
@@ -104,11 +103,12 @@ export const replies = {
   wrong: "That isn't what this is about.",
   /** The model's instructions (prompt.ts) still offer it this sentence. It is replaced. */
   oldRightIdeaUnsure: "That could be it. If you agree, change it and check again.",
-  doesntKnow: "No problem.",
+  doesntKnow: "That's fine.",
   cannotAnswer: "I can't answer that right now.",
   offTopic: {
-    email: (place: string) => `I can only help with this email. Back to ${place}?`,
-    workpaper: (place: string) => `I can only help with this workpaper. Back to ${place}?`,
+    email: (place: string) => `I can only help with this email. Shall we go back to ${place}?`,
+    workpaper: (place: string) =>
+      `I can only help with this workpaper. Shall we go back to ${place}?`,
   } satisfies Record<WorkType, (place: string) => string>,
   /** The offer of the next step, by the level it leads to. */
   offer: {

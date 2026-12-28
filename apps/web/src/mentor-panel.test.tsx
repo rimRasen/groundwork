@@ -367,7 +367,7 @@ describe("hints", () => {
     expect(inside("one").getByRole("button", { name: "Show me a worked example" })).toBeVisible();
     expect(conversation("one")).not.toHaveTextContent(RULE.statement);
 
-    const example = said("Here is one that works.", { level: 3 });
+    const example = said("Here is an example that works.", { level: 3 });
     const level3: Thread = { ...level2, level: 3, nextLevel: null, rule: RULE };
     Object.assign(level3, { state: "closed", outcome: "revealed" });
     level3.messages = [flag, question, pointer, example];
@@ -414,7 +414,7 @@ describe("hints", () => {
   it("go straight to the example when that is what they choose", async () => {
     const first = thread("one", { exampleFirst: true });
     await open(viewOf([first, two()]));
-    const example = said("Here is one that works.", { level: 3 });
+    const example = said("Here is an example that works.", { level: 3 });
     const level3 = thread("one", { level: 3, nextLevel: null, rule: RULE, state: "closed" });
     Object.assign(level3, { outcome: "revealed", messages: [...first.messages, example] });
     answers["PUT /threads/one/level"] = () => json(viewOf([two(), level3]));
@@ -470,7 +470,7 @@ describe("closing", () => {
 
   it("shows the fix at once, also on one that waits, and never asks back", async () => {
     await open(viewOf([one(), two({ state: "waiting", nextLevel: null })]));
-    const messages = [said("Here is one that works.", { level: 3 })];
+    const messages = [said("Here is an example that works.", { level: 3 })];
     const section = { document: "CCS", section: "5.2" };
     const part = { state: "closed", outcome: "short_on_time", level: 3 } as const;
     const shown = two({ ...part, nextLevel: null, messages, section, rule: RULE });

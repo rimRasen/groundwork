@@ -295,7 +295,7 @@ describe("the mentor", () => {
       return namePlaces(places, { type: "workpaper", content });
     };
     expect(placeIn(ownOf("TQ06"), "B5")).toBe("cell B5 in the header");
-    expect(placeIn(contentOf("TQ06"), "A23")).toBe("the end of this sheet");
+    expect(placeIn(contentOf("TQ06"), "A23")).toBe("the end of this workpaper");
   });
 
   it("18: has only general sentences for a firm's own rule, and no question", () => {

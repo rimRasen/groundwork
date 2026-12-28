@@ -81,7 +81,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.getByRole("button", { name: "Question a number" }).click();
   await theirs.getByLabel("Your question").fill("Why 13?");
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(theirs.getByText(/^Asked\./)).toBeFocused();
+  await expect(theirs.getByText(/^Your managers can read your question now/)).toBeFocused();
   await page.reload();
   await expect(page.getByText(/^junior questions a number here/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);

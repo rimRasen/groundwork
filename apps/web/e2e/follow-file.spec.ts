@@ -96,7 +96,7 @@ test("each save arrives by itself, however the program saves", async ({ page }) 
   await expect(cells).toContainText(changedLine(first, second));
 
   await page.getByRole("button", { name: "Stop following" }).click();
-  await expect(line(page)).toContainText("doesn't follow lead.xlsx any more");
+  await expect(line(page)).toContainText("Stopped following lead.xlsx");
 });
 
 /** A piece of the second sheet that the first one doesn't have. */
@@ -112,7 +112,7 @@ test("asks about another reference, and says when the file is gone", async ({ pa
   await uploadAndFollow(page, file.path);
   const heading = page.getByRole("heading", { level: 1 });
   file.swap("W03");
-  await expect(line(page)).toContainText("now says D-2, but this work is C-1", SOON);
+  await expect(line(page)).toContainText("says D-2, but this workpaper is C-1", SOON);
   await expect(heading).toContainText("C-1");
   await page.getByRole("button", { name: "Replace it anyway" }).click();
   await expect(heading).toContainText("D-2");

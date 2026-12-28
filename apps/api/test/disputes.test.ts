@@ -600,8 +600,9 @@ describe("a decision", () => {
   });
 });
 
-const UPHELD = "You were right, this is fine as it is. Thanks for telling us.";
-const REJECTED = "Someone looked at this, and the rule does apply here. It was good to ask.";
+const UPHELD = "An admin agrees with you. This is fine as it is.";
+const REJECTED =
+  "An admin looked at this, and the rule applies here. Asking doesn't count against you.";
 const GO_ON = `${REJECTED} Let's go on from here.`;
 
 describe("rejecting", () => {

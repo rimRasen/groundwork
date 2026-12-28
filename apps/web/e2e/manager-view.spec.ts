@@ -108,7 +108,7 @@ test("the junior sees who opened the page, and a manager answers their question"
   await theirs.getByLabel("Skill").selectOption("Disclaimers and assurance");
   await theirs.getByLabel("Your question").fill("Which three checks were these?");
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(theirs.getByText(/^Asked\./)).toBeFocused();
+  await expect(theirs.getByText(/^Your managers can read your question now/)).toBeFocused();
 
   await page.reload();
   await page.getByRole("button", { name: /^Answer the question about Disclaimers/ }).click();

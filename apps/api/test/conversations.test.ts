@@ -393,7 +393,9 @@ describe("the first time a rule comes up", () => {
     expect(view.threads).toMatchObject([
       { state: "closed", level: 3, outcome: "revealed", exampleFirst: false },
     ]);
-    expect(texts(view.threads[0] as Thread).at(-1)).toContain("references and words that only we");
+    expect(texts(view.threads[0] as Thread).at(-1)).toContain(
+      "references and terms that only the firm",
+    );
     expect(await act(thread.id, level(3))).toEqual(view);
     const events = await db
       .select({ kind: s.evidenceEvents.kind, outcome: s.evidenceEvents.outcome })
@@ -415,7 +417,7 @@ describe("the first time a rule comes up", () => {
     const first = await begin(NOWHERE);
     const [thread] = (await newest(first.id)).threads as [Thread];
     expect(thread).toMatchObject({ level: 0, nextLevel: 1, exampleFirst: true });
-    expect(texts(thread)).toEqual(["There's one thing here that we haven't talked about yet."]);
+    expect(texts(thread)).toEqual(["Let's look at something we haven't talked about yet."]);
     // The second time a flag would point at everything, so the question comes at once.
     const second = await begin(NOWHERE);
     const [next] = (await newest(second.id)).threads as [Thread];
@@ -979,7 +981,7 @@ describe("typing back", () => {
     expect(thread).toMatchObject({ state: "open", level: 0, nextLevel: 1 });
     // The model gets what was said before, and the new message only once.
     expect(asked).toHaveLength(1);
-    expect(asked[0]).toContain("that we haven't talked about yet.");
+    expect(asked[0]).toContain("something we haven't talked about yet.");
     expect(asked[0]?.split("Is it the greeting?")).toHaveLength(2);
   });
 
@@ -988,7 +990,7 @@ describe("typing back", () => {
     answer = () => ({ kind: "doesnt_know", reply: "" });
     const view = await act(id, type("no idea"));
     expect(threadIn(view, id)).toMatchObject({ level: 1, state: "open" });
-    expect(texts(threadIn(view, id)).at(-1)).toBe(`No problem. ${QUESTIONS["COMM-DIS-01"]?.[0]}`);
+    expect(texts(threadIn(view, id)).at(-1)).toBe(`That's fine. ${QUESTIONS["COMM-DIS-01"]?.[0]}`);
   });
 
   it("shows the worked example when they ask for the answer, and opens the next", async () => {
@@ -1136,7 +1138,7 @@ describe("fine as it is", () => {
     const { id, view } = await oneQuestion();
     const [thread] = view.threads as [Thread];
     expect(thread).toMatchObject({ kind: "question", state: "open" });
-    expect(texts(thread)[0]).toMatch(/^I'm not sure about this one\./);
+    expect(texts(thread)[0]).toMatch(/^I'm not sure that this is a problem\./);
     const closed = await act(thread.id, FINE);
     expect(closed.threads).toMatchObject([{ state: "closed", outcome: "fine_as_it_is" }]);
     expect(await act(thread.id, FINE)).toEqual(closed);
@@ -1342,7 +1344,7 @@ describe("who can take part", () => {
   );
 });
 
-const THANKS = "Thanks. Someone will look at it. You can carry on.";
+const THANKS = "An admin will look at this. You can carry on with your work.";
 const disputesOf = (view: View) =>
   db
     .select({

@@ -15,25 +15,37 @@ const ai = createAiClient({
 });
 
 describe("the ladder for 10 labelled findings", () => {
-  const FINE = "If you see it differently, “It's fine as it is” closes this.";
+  const FINE = "If you think it's right, choose “It's fine as it is”.";
   it("names the right place first, or asks at once when there is none", async () => {
     const flags = (await ladders()).map(({ item, hints }) => [item, hints[0]?.text]);
     expect(flags).toEqual([
-      ["E18", `I'm not sure about this one. Could you look at the first paragraph again? ${FINE}`],
+      [
+        "E18",
+        `I'm not sure that this is a problem. Could you look at the first paragraph again? ${FINE}`,
+      ],
       [
         "E04",
         "If this email were forwarded outside the client's company, what might a reader do with what it says?",
       ],
-      ["E07", `I'm not sure about this one. Could you look at the first paragraph again? ${FINE}`],
+      [
+        "E07",
+        `I'm not sure that this is a problem. Could you look at the first paragraph again? ${FINE}`,
+      ],
       ["E12", "Take another look at the first paragraph."],
       ["E14", "Take another look at the first paragraph."],
-      ["E42", `I'm not sure about this one. Could you look at the first paragraph again? ${FINE}`],
+      [
+        "E42",
+        `I'm not sure that this is a problem. Could you look at the first paragraph again? ${FINE}`,
+      ],
       ["W07", "Take another look at cell C12 in the totals."],
-      ["W08", `I'm not sure about this one. Could you look at the conclusion again? ${FINE}`],
+      [
+        "W08",
+        `I'm not sure that this is a problem. Could you look at the conclusion again? ${FINE}`,
+      ],
       ["W17", "Take another look at cell B10 in the table."],
       [
         "W19",
-        `I'm not sure about this one. Could you look at cell B20 in the legend again? ${FINE}`,
+        `I'm not sure that this is a problem. Could you look at cell B20 in the legend again? ${FINE}`,
       ],
     ]);
   });
