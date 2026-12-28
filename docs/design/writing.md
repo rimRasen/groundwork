@@ -1,6 +1,6 @@
 # How Groundwork writes
 
-For every text on the screen (`apps/web/src/locales/en.json`) and in the user guide. What the mentor says has its own rules in `mentor-policy.md`.
+For every text on the screen (`apps/web/src/locales/en.json`) and in the user guide. The mentor's fixed sentences follow it too, within the rules of `mentor-policy.md`: at most two sentences, and no word that gives the answer away too early.
 
 **The voice:** a calm, experienced colleague who respects your time. Direct, specific, never chatty, never defensive. It sounds the same on every page and for every role.
 
