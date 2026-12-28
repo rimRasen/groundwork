@@ -213,7 +213,7 @@ describe("a manager's page", () => {
     const button = { name: "Report a missed problem in “Ledger”" };
     await userEvent.click(await screen.findByRole("button", button));
     const form = await dialog();
-    expect(form.getByText(/Lena Fischer sees it too, word for word and with your/)).toBeVisible();
+    expect(form.getByText(/Lena Fischer sees it word for word, with your/)).toBeVisible();
     select(form.getByLabelText("Select the words"), span.start, span.end);
     await userEvent.type(form.getByLabelText("What is wrong?"), "One of ours");
     await userEvent.click(form.getByRole("button", { name: "Send to an admin" }));
@@ -291,7 +291,11 @@ describe("the admin's queue", () => {
     const form = await openDialog(name);
     expect(form.getByText(/You can't undo this/)).toBeVisible();
     await userEvent.click(form.getByRole("button", { name: submit }));
-    await waitFor(() => expect(screen.getByText(/^Decided:/)).toHaveFocus());
+    await waitFor(() =>
+      expect(
+        screen.getByText(/^(Noted that it was missed then|Decided that nothing was missed)/),
+      ).toHaveFocus(),
+    );
     expect(sent).toEqual([{ path: "/admin/missed-problems/one", body }]);
   });
 

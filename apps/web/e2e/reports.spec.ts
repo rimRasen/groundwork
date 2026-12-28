@@ -65,8 +65,8 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await expect(dialog.getByText(/You can't take this back/)).toBeVisible();
   await dialog.getByRole("button", { name: "Share with junior" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/^Shared\. junior can read/)).toBeFocused();
-  const waiting = page.getByText(/^junior hasn't said yet that they are done/);
+  await expect(page.getByText(SHARED_J)).toBeFocused();
+  const waiting = page.getByText(/^junior hasn't said they're done/);
   await expect(waiting).toBeVisible();
 
   await theirs.goto("/reports");
@@ -83,7 +83,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(theirs.getByText(/^Asked\./)).toBeFocused();
   await page.reload();
-  await expect(page.getByText(/^junior questions a number in these months/)).toBeVisible();
+  await expect(page.getByText(/^junior questions a number here/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);
   await page.getByRole("button", { name: /^Answer the question about/ }).click();
   await dialog.getByLabel("Your answer").fill("Ten of them were in one month.");
@@ -108,7 +108,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
   await expect(theirs.getByText(/^Your managers can read your question/)).toBeFocused();
   await page.reload();
-  await expect(page.getByText(/^junior has said that they are done/)).toBeVisible();
+  await expect(page.getByText(/^junior is done with this report/)).toBeVisible();
   await page.getByRole("button", { name: "Make final" }).click();
   await dialog.getByRole("button", { name: "Make final" }).click();
   await expect(page.getByText("The report is final.")).toBeFocused();
@@ -124,7 +124,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await expect(theirs.getByText(/^Printed from Groundwork/)).toBeVisible();
   await expect(theirs.getByText("Ten of them were in one month.")).toBeVisible();
   await expect(
-    theirs.getByText(/^Asked on .* not answered by the time this report became final\.$/),
+    theirs.getByText(/^Asked on .* Nobody had answered when the report became final\.$/),
   ).toBeVisible();
   await expect(
     theirs.getByText(/^These skills are about how work is written up\. They say nothing/),
@@ -210,7 +210,7 @@ test("a skill that changed is read with its later months first, by both and on p
   await page.getByRole("dialog").getByRole("button", { name: "Make the draft" }).click();
   await page.getByRole("button", { name: "Share with junior" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Share with junior" }).click();
-  await expect(page.getByText(/^Shared\. junior can read/)).toBeFocused();
+  await expect(page.getByText(SHARED_J)).toBeFocused();
   const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
   await signInAs(theirs, changed, "junior");
   await theirs.goto(page.url());

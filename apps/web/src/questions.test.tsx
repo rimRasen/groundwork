@@ -119,7 +119,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("the manager and the junior", () => {
   it.each([
-    ["the page", PAGE.manager, PAGE.junior, () => screen.findByRole("region", { name: /^Lena/ })],
+    [
+      "the page",
+      PAGE.manager,
+      PAGE.junior,
+      () => screen.findByRole("region", { name: /^Lena Fischer(?!'s)/ }),
+    ],
     ["a report", "/reports/r1", "/reports/r1", () => screen.findByRole("article")],
   ])("read the same questions and answers on %s", async (_name, theirs, mine, part) => {
     questions = [ANSWERED, { ...ASKED, id: "q2", skill: TICKS }];
@@ -179,7 +184,7 @@ describe("asking", () => {
     open("junior", "/reports/r1");
     await press("Go to your part");
     expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
-    expect(screen.getByText(/^you can ask about a number, comment/)).toBeVisible();
+    expect(screen.getByText(/you can ask about a number, comment/)).toBeVisible();
     // Nothing of this is left to do once it is final, and none of it is the manager's.
     cleanup();
     report = { ...report, state: "final", finalizedAt: "2026-12-06T10:00:00.000Z" };
@@ -198,7 +203,7 @@ describe("asking", () => {
     await press("Question a number");
     await userEvent.type(dialog().getByLabelText("Your question"), "Why?");
     await userEvent.click(dialog().getByRole("button", { name: "Ask" }));
-    await screen.findByText(/^Asked\./);
+    await screen.findByText(/^Your managers can read your question now/);
     expect(sent[0]?.body).toEqual({ reportId: "r1", skill: "comm.tone", text: "Why?" });
     cleanup();
     report = { ...report, state: "final", finalizedAt: "2026-12-09T10:00:00.000Z" };
@@ -245,7 +250,7 @@ describe("answering", () => {
     );
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
     await userEvent.click(dialog().getByRole("button", { name: "Send answer" }));
-    expect(await screen.findByText(/^Answered\. Lena Fischer can read it/)).toHaveFocus();
+    expect(await screen.findByText(/^Lena Fischer can read your answer now/)).toHaveFocus();
     expect(sent).toEqual([{ path: "/number-questions/q1/answer", body: { text: "I see." } }]);
     expect(screen.queryByRole("button", { name: ANSWER })).toBeNull();
   });
@@ -275,7 +280,7 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager", "/reports/r1");
     const next = await region("Next step");
-    expect(next.getByText(/^Lena Fischer questions a number in these months/)).toBeVisible();
+    expect(next.getByText(/^Lena Fischer questions a number here/)).toBeVisible();
     expect(next.queryByRole("button", { name: "Make final" })).toBeNull();
     await press(ANSWER);
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");

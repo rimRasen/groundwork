@@ -150,7 +150,9 @@ describe("what is held back", () => {
     const result = { spotted: 1, total: 2, missed: [] };
     checked = viewOf({ selfReview: { looksClean: false, marks: [], result } });
     await open();
-    expect(screen.getByText(/^Of the 2 you can be told about, you spotted 1\./)).toBeVisible();
+    expect(
+      screen.getByText(/^You spotted 1 of the 2 that Groundwork can tell you about\./),
+    ).toBeVisible();
     expect(screen.queryByText("You spotted 1 of 2 problems.")).toBeNull();
   });
 });
@@ -186,7 +188,7 @@ describe("submitting", () => {
     expect((await dialog()).getByText(/you'll hear before it's submitted/)).toBeVisible();
     await userEvent.click((await dialog()).getByRole("button", { name: "Submit" }));
     expect(await (await dialog()).findByRole("alert")).toHaveTextContent(
-      /problems that it hasn't shown you.*Nothing was submitted/,
+      /^Not submitted.*problems you haven't seen/,
     );
     await userEvent.click(
       (await dialog()).getByRole("button", { name: "Show me everything first" }),

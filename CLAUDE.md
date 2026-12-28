@@ -135,6 +135,7 @@ Spec: `docs/SPEC.md`. Terms: `docs/GLOSSARY.md`. Read any of these only when the
 - `packages/core` has no I/O and no Node-only imports, so it runs in browsers and add-ins.
 - Errors: domain errors in services; HTTP mapping only in the API's error handler. Log errors with `logError` or `reasonOf` (`apps/api/src/errors.ts`): a failed query's message contains people's work.
 - The user guide writes what is on the screen in bold, word for word, with "…" for a filled-in value, and uses bold for nothing else. `apps/web/src/user-guide.test.ts` compares it with `en.json`: after renaming a button, change the guide too. Say who sees something only after checking the code.
+- How the interface speaks: `docs/design/writing.md` (one word for one thing, short whole sentences, what a shorter text must still say). Read it before writing or changing any text people see.
 - No user-visible text hard-coded: interface text in `apps/web/src/locales/en.json` (English only, D-009), used with `t("key")`; keys are type-checked. The API returns codes plus data.
 - Config from environment variables, documented in `.env.example`: core API settings are validated at startup (`apps/api/src/config.ts`); LLM settings are separate (`apps/api/src/ai/settings.ts`), so scripts can use the AI client without a database. Secrets never in code, tests, logs or commits.
 - Tests next to the code (`*.test.ts`) or under `apps/api/test/`. Fictional data only.

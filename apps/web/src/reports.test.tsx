@@ -348,7 +348,7 @@ describe("a report", () => {
     open("manager");
     const strength = (await region("Strengths")).getByRole("listitem");
     expect(strength).toHaveTextContent(
-      /^Tick marksWhole period: November 2025 to January 2026Developing63 checks\. How many/,
+      /^Tick marksWhole period: November 2025 to January 2026Developing63 checks\. Problems are hidden/,
     );
     expect(strength).not.toHaveTextContent("Later months:");
     expect(strength).toHaveTextContent(
@@ -390,7 +390,7 @@ describe("a report", () => {
       needsSupport: [],
     };
     open("manager");
-    const why = /^83 checks\. How many found a problem isn't shown, because/;
+    const why = /^83 checks\. Problems are hidden, because/;
     const all = await region("All skills in these months");
     expect(all.getByText(why)).toBeVisible();
     expect(all.getByText("Developing")).toBeVisible();
@@ -415,7 +415,7 @@ describe("a report", () => {
     report = { ...report, skills, strengths: [], needsSupport: [] };
     open("manager");
     const all = await region("All skills in these months");
-    expect(all.getByText(/so there are no numbers/)).toBeVisible();
+    expect(all.getByText(/^There are no numbers, because no check has counted/)).toBeVisible();
     expect(all.getByText("Sign-offs")).toBeVisible();
     expect(screen.queryByText("Not enough evidence yet")).toBeNull();
   });
@@ -491,7 +491,7 @@ describe("the manager's steps", () => {
     expect(dialog.getByText(/gets no message/)).toBeVisible();
     expect(sent("POST")).toEqual([]);
     await userEvent.click(dialog.getByRole("button", { name: "Share with Lena Fischer" }));
-    expect(await screen.findByText(/^Shared\. Lena Fischer can read/)).toHaveFocus();
+    expect(await screen.findByText(/^Report shared\. Lena Fischer can read/)).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
   });
 
@@ -501,7 +501,7 @@ describe("the manager's steps", () => {
     open("manager");
     const from = new Date(Date.parse(sharedAt) + 7 * DAY);
     const day = from.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-    const line = await screen.findByText(/^Lena Fischer hasn't said yet that they are done/);
+    const line = await screen.findByText(/^Lena Fischer hasn't said they're done/);
     expect(line).toHaveTextContent(day);
     expect(screen.getByText(/has 7 days from sharing/)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
@@ -510,14 +510,14 @@ describe("the manager's steps", () => {
   it("isn't final after a comment alone, but once the junior is done", async () => {
     inState("commented", { comments: [COMMENT] });
     open("manager");
-    await screen.findByText(/^Lena Fischer hasn't said yet that they are done/);
+    await screen.findByText(/^Lena Fischer hasn't said they're done/);
     expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
     // Nobody presses it for them.
     expect(screen.queryByRole("button", { name: /done/ })).toBeNull();
     cleanup();
     inState("commented", { comments: [COMMENT], doneAt: ago(0) });
     open("manager");
-    expect(await screen.findByText(/^Lena Fischer has said that they are done/)).toBeVisible();
+    expect(await screen.findByText(/^Lena Fischer is done with this report/)).toBeVisible();
     expect(screen.getByText(/Read Lena Fischer's comments first/)).toBeVisible();
     expect(screen.getByRole("button", { name: "Make final" })).toBeVisible();
   });
@@ -530,10 +530,12 @@ describe("the manager's steps", () => {
   it("waits for a question up to its date, and then goes on without an answer", async () => {
     inState("commented", { comments: [COMMENT], doneAt: ago(1), questions: [question()] });
     open("manager");
-    const line = await screen.findByText(/^Lena Fischer questions a number in these months/);
+    const line = await screen.findByText(/^Lena Fischer questions a number here/);
     const until = new Date(ago(-3)).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
     expect(line).toHaveTextContent(until);
-    expect(screen.getByText(/^Asked on 4 February 2026, not answered yet\. Without/)).toBeVisible();
+    expect(
+      screen.getByText(/^Asked on 4 February 2026, no answer yet\. The report waits for one until/),
+    ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Make final" })).toBeNull();
     cleanup();
     report = { ...report, questions: [question({ holdsUntil: ago(1) })] };
@@ -549,7 +551,7 @@ describe("the manager's steps", () => {
     inState("commented", { comments: [COMMENT], doneAt: ago(1), questions });
     open("manager");
     expect(await screen.findByRole("button", { name: "Make final" })).toBeVisible();
-    expect(screen.getByText(/It was asked after Lena Fischer was done/)).toBeVisible();
+    expect(screen.getByText(/It came after Lena Fischer was done/)).toBeVisible();
     cleanup();
     inState("final", { doneAt: ago(1), finalizedAt: ago(0), questions });
     open("junior");
@@ -566,7 +568,9 @@ describe("the manager's steps", () => {
     const name = "Delete this draft";
     await userEvent.click(await screen.findByRole("button", { name }));
     const dialog = within(screen.getByRole("dialog"));
-    expect(dialog.getByText(/^One line stays under “Reports”, which Lena Fischer/)).toBeVisible();
+    expect(
+      dialog.getByText(/^Lena Fischer and their managers will still see .*under “Reports”/),
+    ).toBeVisible();
     expect(sent("DELETE")).toEqual([]);
     await userEvent.click(dialog.getByRole("button", { name }));
     const deleted = await region("Deleted drafts");
@@ -598,7 +602,7 @@ describe("the manager's steps", () => {
       return refuse(409, "report_not_a_draft");
     };
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
-    expect(await screen.findByText(/Already shared/)).toHaveFocus();
+    expect(await screen.findByText(/already shared/)).toHaveFocus();
     expect(screen.queryByRole("button", { name })).toBeNull();
   });
 
@@ -607,7 +611,7 @@ describe("the manager's steps", () => {
     try {
       inState("shared", { sharedAt: new Date(Date.now() - 7 * DAY + 60_000).toISOString() });
       open("manager");
-      await screen.findByText(/^Lena Fischer hasn't said yet/);
+      await screen.findByText(/^Lena Fischer hasn't said they're done/);
       await act(() => vi.advanceTimersByTimeAsync(61_000));
       expect(await screen.findByRole("button", { name: "Make final" })).toBeVisible();
     } finally {
@@ -634,14 +638,14 @@ describe("the manager's steps", () => {
     report = { ...report, comments: [{ ...COMMENT, text: "I see this differently." }] };
     const dialog = within(screen.getByRole("dialog"));
     await userEvent.click(dialog.getByRole("button", { name: "Make final" }));
-    expect(await screen.findByText(/^nothing was made final/)).toHaveFocus();
+    expect(await screen.findByText(/nothing was made final/)).toHaveFocus();
     expect(screen.getByText("I see this differently.")).toBeVisible();
     expect(sent("POST")).toEqual([]);
   });
 
   it.each([
-    ["share", "draft", "Share with Lena Fischer", "report_not_a_draft", /Already shared/],
-    ["finalize", "commented", "Make final", "report_final", /Already final/],
+    ["share", "draft", "Share with Lena Fischer", "report_not_a_draft", /already shared/],
+    ["finalize", "commented", "Make final", "report_final", /already final/],
     ["finalize", "commented", "Make final", "waiting_for_junior", /can't become final yet/],
   ] as const)("%s from %s refused elsewhere: %s, %s", async (step, state, name, code, text) => {
     inState(state, state === "draft" ? {} : { comments: [COMMENT], doneAt: ago(0) });
@@ -669,7 +673,7 @@ describe("the manager's steps", () => {
     act(() => void window.dispatchEvent(new Event("visibilitychange")));
     await waitFor(() => expect(screen.getByText(/^Shared with Lena/)).toBeInTheDocument());
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
-    expect(await screen.findByText(/Already shared/)).toHaveFocus();
+    expect(await screen.findByText(/already shared/)).toHaveFocus();
   });
 });
 
@@ -742,7 +746,7 @@ describe("the junior's comments", () => {
     // The boxes stay open until the report is final.
     expect(await box("Strengths")).toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "Take “I'm done” back" }));
-    expect(await screen.findByText(/^no longer see that you're done/)).toHaveFocus();
+    expect(await screen.findByText(/no longer see that you're done/)).toHaveFocus();
     expect(screen.getByRole("button", { name: "I'm done" })).toBeEnabled();
     expect(sent("PUT").map(({ path, body }) => [path, body])).toEqual([
       ["/reports/r1/done", { done: true }],
@@ -757,7 +761,7 @@ describe("the junior's comments", () => {
     await screen.findByRole("button", { name });
     inState("final", { finalizedAt: ago(0) });
     await userEvent.click(screen.getByRole("button", { name }));
-    expect(await screen.findByText(/Already final/)).toHaveFocus();
+    expect(await screen.findByText(/already final/)).toHaveFocus();
     expect(screen.queryByRole("button", { name })).toBeNull();
   });
 
@@ -779,7 +783,7 @@ describe("the junior's comments", () => {
     open("junior");
     await userEvent.click(await box("Strengths"));
     await userEvent.paste("x".repeat(2003));
-    expect(screen.getByText(/^This is 3 characters too long/)).toBeVisible();
+    expect(screen.getByText(/^3 characters too long/)).toBeVisible();
     expect(await box("Strengths")).toBeInvalid();
     expect(screen.getByRole("button", { name: "Save my comments" })).toBeDisabled();
   });
@@ -790,7 +794,9 @@ describe("the junior's comments", () => {
     await userEvent.type(await box("Strengths"), "From this tab");
     inState("commented", { comments: [COMMENT] });
     await save();
-    expect(await screen.findByText(/^Not saved yet/)).toHaveFocus();
+    expect(
+      await screen.findByText(/^Your comments were changed in another tab, so nothing was saved/),
+    ).toHaveFocus();
     expect(sent("PUT")).toEqual([]);
     expect((await region("Needs support")).getByText(/Only two clients/)).toBeVisible();
     expect(await box("Strengths")).toHaveValue("From this tab");
@@ -807,7 +813,7 @@ describe("the junior's comments", () => {
     await userEvent.type(await box("Strengths"), "Too late");
     inState("final", { finalizedAt: ago(0) });
     await save();
-    expect(await screen.findByText(/Already final/)).toHaveFocus();
+    expect(await screen.findByText(/already final/)).toHaveFocus();
     expect(screen.getByText("Too late")).toBeVisible();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect((await document_()).textContent).not.toContain("Too late");
@@ -885,7 +891,7 @@ describe("the list", () => {
 
     it("says first who sees it and what stays of a deleted one", async () => {
       const { router, dialog } = await start();
-      expect(await dialog.findByText(/^Only Lena Fischer's managers can see/)).toBeVisible();
+      expect(await dialog.findByText(/^Lena Fischer can't see the draft until/)).toBeVisible();
       // Lena is told when her page is opened, and this isn't that (M7.7).
       expect(requests.map(({ path }) => path)).not.toContain("/team/juniors/lena");
       expect(dialog.getByText(/You can delete the draft until it is shared/)).toBeVisible();
@@ -919,13 +925,13 @@ describe("the list", () => {
     it("says that a report would have no numbers", async () => {
       hasChecks = false;
       const { dialog } = await start();
-      expect(await dialog.findByText(/a report would have no numbers/)).toBeVisible();
+      expect(await dialog.findByText(/a report on them would have no numbers/)).toBeVisible();
     });
 
     it("isn't possible without a finished month", async () => {
       const { dialog } = await start("/reports");
       await userEvent.selectOptions(await dialog.findByLabelText("Junior"), "Tom Hale");
-      expect(await dialog.findByText(/^No finished month is recorded for Tom Hale/)).toBeVisible();
+      expect(await dialog.findByText(/^Tom Hale has no finished month recorded/)).toBeVisible();
       expect(dialog.getByRole("button", { name: "Make the draft" })).toBeDisabled();
     });
 

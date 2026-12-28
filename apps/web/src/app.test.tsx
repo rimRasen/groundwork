@@ -119,7 +119,7 @@ describe("signing in", () => {
     };
     open("/login");
     await fillIn("right-password");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach Groundwork.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Groundwork can't be reached.");
   });
 
   it("asks people without a session to sign in, then opens the page they wanted", async () => {

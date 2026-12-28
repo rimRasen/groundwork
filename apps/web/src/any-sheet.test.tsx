@@ -219,7 +219,7 @@ describe("how a sheet was read", () => {
     expect(
       shown.getByText(/^The conclusion \(your firm writes “Result”\): .*check will tell/),
     ).toBeVisible();
-    expect(shown.getByText(/^The objective .*doesn't have to be there/)).toBeVisible();
+    expect(shown.getByText(/^The objective .*it isn't required/)).toBeVisible();
     expect(shown.getByText("A1: Tessmer Quayle PLLC · Testwork")).toBeVisible();
     expect(shown.getByText("The purpose names the account")).toBeVisible();
   });

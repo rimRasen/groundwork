@@ -262,7 +262,7 @@ describe("the result", () => {
     expect(found.getByText("Ben would wonder what others hear about him.")).toBeInTheDocument();
     const fine = screen.getByRole("region", { name: "Marked, but no problem planted" });
     expect(fine).toHaveTextContent("because of Dear Ben,");
-    expect(screen.getByText(/^You'd fix it, which is right. /)).toBeInTheDocument();
+    expect(screen.getByText(/^You'd fix it, which is right\.$/)).toBeInTheDocument();
   });
 
   it("coaches a missed problem one step at a time", async () => {
@@ -300,7 +300,7 @@ describe("the result", () => {
 
   it("says when fixing only the marked places would not have been enough", async () => {
     await open(finished("fix", [], [problem("p", NORTHGATE)]));
-    expect(screen.getByText(/1 problem that you didn't mark would still/)).toBeInTheDocument();
+    expect(screen.getByText(/you'd have missed 1 problem/)).toBeInTheDocument();
   });
 });
 
@@ -315,8 +315,10 @@ describe("the list", () => {
     };
     await visit("/exercises");
     const numbers = within(await screen.findByRole("region", { name: TITLE }));
-    expect(numbers.getByText(/^From your first review of each of 5 drafts\./)).toBeVisible();
-    expect(numbers.getByText(/^You found 5 of 5 planted problems \(100%\)/)).toBeVisible();
+    expect(numbers.getByText(/^Based on your first review of 5 drafts\./)).toBeVisible();
+    expect(
+      numbers.getByText(/^You found 5 of 5 planted problems \(100%, likely between/),
+    ).toBeVisible();
     expect(numbers.getByText(/^In 0 of 5 drafts you marked something/)).toBeVisible();
     expect(screen.getByText(/^Only you see this, not even your manager/)).toBeVisible();
   });

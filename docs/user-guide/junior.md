@@ -7,7 +7,7 @@ Your pages: **My work**, **Exercises**, **Playbook**, **My progress**, **What my
 ## Check an email
 1. **My work**, **Write an email**, choose the engagement, **Start writing**.
 2. Write or paste the email. It saves by itself.
-3. If you like, look for problems yourself first: **Mark places**, choose the sentences you would look at again, then **Check with my marks**. Or say **I think it's clean**. After a complete check you see what you spotted. This is optional, and only you see it.
+3. If you like, look for problems yourself first: **Mark places**, choose the sentences you would look at again, then **Check with my marks**. Or say **I see no problems**. After a complete check you see what you spotted. This is optional, and only you see it.
 4. Otherwise press **Check my work**. Some results are there at once, others follow after a few seconds.
 
 The result stands below the text. Places to look at again are marked and numbered in the text. A dashed mark with a question mark means that Groundwork isn't sure.
@@ -16,13 +16,13 @@ The result stands below the text. Places to look at again are marked and numbere
 
 ## Check a workpaper
 1. **My work**, **Upload a workpaper**. The sheet can have your firm's own layout. If you have none, **Download the empty workpaper template** gives you one.
-2. If something isn't clear, such as two columns with the same header, Groundwork asks before it stores the file, one question at a time. Look at the part of your sheet that it shows, choose, **Go on**. **Back** returns to the question before.
-3. A sheet in its own layout has **How Groundwork read your sheet** above it. Look at it before the first check, first at the two amounts: if they are mixed up, everything about the difference is wrong. It also says what wasn't found, what Groundwork couldn't place (**Not used**) and which rules don't apply (**Not checked on this sheet**).
-4. **Check my work**. Cells are marked instead of sentences. What isn't on your sheet can't be marked: then the list says **Not on your sheet: …**.
-5. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Your earlier answers still count, unless you tick **Ask me everything again. My earlier answers about this sheet were wrong.** Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
+2. If something isn't clear, such as two columns with the same header, Groundwork asks before it stores the file, one question at a time. Look at the part of your sheet that it shows, choose, **Next**. **Back** returns to the question before.
+3. A sheet in its own layout has **How Groundwork read your workpaper** above it. Look at it before the first check, first at the two amounts: if they are mixed up, everything about the difference is wrong. It also says what wasn't found, what Groundwork couldn't place (**Not used**) and which rules don't apply (**Rules not checked**).
+4. **Check my work**. Cells are marked instead of sentences. What isn't on your sheet can't be marked: then the list says **Not in your workpaper: …**.
+5. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Your earlier answers still count, unless you tick **Ask me every question again**, for example because an earlier answer was wrong. Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
 6. In the new version, marks stay where nothing has changed, so you can go on to the next problem. They are from your last check. Where a mark is gone, something changed or moved, and that doesn't mean it is right now: check again to find out.
 
-Without uploading again: in Chrome and Edge you can tick **Follow this file: take each version I save** when you upload. Then save in your spreadsheet as usual: the new version is on the page a few seconds later, as long as that page is open. You still press **Check my work** yourself.
+Without uploading again: in Chrome and Edge you can tick **Follow this file and bring in every version I save** when you upload. Then save in your spreadsheet as usual: the new version is on the page a few seconds later, as long as that page is open. You still press **Check my work** yourself.
 - The page says which file it follows and when it last took a version. **Stop following** ends it. So does closing the tab, signing out or submitting.
 - If a save can't be used, the page says why and keeps the version before. If you marked places before the first check, it asks: **Take the new version**.
 - If a save raises a question, the version from before stays until you **Answer the question**.
@@ -81,7 +81,7 @@ Open something you submitted, **Share as an example**. Before anything is shared
 
 - A rate needs at least 5 checks.
 - Only rules whose checks were shown to be reliable count. If none has been, you see **No numbers yet**, however much you have done.
-- **Fixed by yourself**, **What you've made stick** and **How much help you get** are for you alone.
+- **Fixed by yourself**, **Rules that stayed fixed** and **How much help you get** are for you alone.
 
 When your first drafts have been reliable in a skill for weeks, new work gives you less help there: first only the number of problems, later nothing until you submit. The most serious problems are always marked, and **Show me everything** brings the rest back.
 

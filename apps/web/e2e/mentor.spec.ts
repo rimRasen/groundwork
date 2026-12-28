@@ -164,7 +164,7 @@ test("on a phone: from a mark to its conversation, the example, and submitting",
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("3 places are still marked.");
   await dialog.getByRole("button", { name: "Submit" }).click();
-  await expect(page.getByText(/^Submitted .* It can't be changed any more\.$/)).toBeVisible();
+  await expect(page.getByText(/^Submitted .* It can't be changed now\.$/)).toBeVisible();
 
   // Nobody is left without the help: it can still be read, and its button looks like one.
   const subject = "“Bank statements” in the subject";

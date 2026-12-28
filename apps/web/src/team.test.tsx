@@ -231,8 +231,8 @@ describe("before the table", () => {
       expect(line).toHaveTextContent(what);
     expect(line.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     const folded = [
-      ...[/^First drafts of November 2026/, /rank people/, /^A trend compares/],
-      ...[/^Each chart shows/, /^The rate counts/, /^“Not recorded” means/, /^If a rule is listed/],
+      ...[/^A trend compares/],
+      ...[/^Each chart shows/, /^The rate shows/, /“Not recorded” means/, /If a rule is listed/],
     ];
     for (const text of folded) {
       expect(screen.getByText(text)).not.toBeVisible();
@@ -315,7 +315,7 @@ describe("the month", () => {
 });
 
 describe("hard for everyone", () => {
-  const TITLE = "Rules that are hard for everyone";
+  const TITLE = "Rules that many juniors find hard";
   it("comes before the table, as a question to the standard and the training", async () => {
     hard = [{ id: "COMM-TONE-01", title: "Greets by name", skill: "comm.tone", juniors: 6 }];
     open();
@@ -353,7 +353,7 @@ describe("without numbers", () => {
     for (const junior of team.juniors) junior.skills = [NO_DISCLAIMERS, TONE, SIGNOFFS];
     open();
     const none = await region("No numbers yet");
-    expect(none.getByText(/in the six months up to November 2026/)).toBeVisible();
+    expect(none.getByText(/for the six months up to November 2026/)).toBeVisible();
     expect(none.getByText(/says nothing about how much or how well/)).toBeVisible();
     expect(none.getByText("Sign-offs")).toBeVisible();
     expect(screen.queryByRole("table")).toBeNull();

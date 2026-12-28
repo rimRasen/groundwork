@@ -39,16 +39,16 @@ There is no page to add a new rule.
 **Workpaper words** tells Groundwork how your firm labels its sheets, so that it finds each part wherever it stands. Every field has an example.
 
 - **The headers of the table** and **The labels around the table**: write each word as it is on your sheets, one on each line. Tick **Always has to be there** if a sheet without it has a problem.
-- **The difference** and **Dates**: choose how your firm does it. If it varies, choose **It isn't always the same: ask for each sheet**.
+- **The difference** and **Dates**: choose how your firm does it. If it varies, choose **Ask for each workpaper**.
 - **Tick marks**: list them if your firm has standard marks. Tick **It marks an exception** for those that say something didn't agree.
 - **What only your firm has**: labels that Groundwork doesn't know, such as a sample size. They are shown under your word, but no rule is about them.
 
 **Save for the whole firm**. Words, dates and the direction of the difference count for sheets uploaded from now on; sheets that are here already aren't read again. What always has to be there and the tick marks count from the next check on, for every sheet.
 
-If a junior is asked about the same word again and again, add it here. You aren't told about their questions, so they have to tell you. If somebody else saved while you were working, nothing is overwritten: you choose **Save mine instead** or **Go on from the newest version**.
+If a junior is asked about the same word again and again, add it here. You aren't told about their questions, so they have to tell you. If somebody else saved while you were working, nothing is overwritten: you choose **Save mine instead** or **Use the newest version**.
 
 ## See how the rules do
-**Playbook**, **See how each rule does**. A rule with many upheld disputes is wrong, not the juniors: rewrite it or switch it off. Where fewer than 5 juniors had a rule checked, how often it found something isn't shown, because that would say too much about one person.
+**Playbook**, **See rule health**. A rule with many upheld disputes is wrong, not the juniors: rewrite it or switch it off. Where fewer than 5 juniors had a rule checked, how often it found something isn't shown, because that would say too much about one person.
 
 ## Decide a dispute
 **Disputes**, **To decide**. You see the rule, the marked places, the text and the junior's reason.

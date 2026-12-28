@@ -61,3 +61,9 @@ For every text on the screen (`apps/web/src/locales/en.json`) and in the user gu
 - **Doubt stays doubt:** "may be a problem" never becomes "is a problem".
 
 Once in the place where it matters is enough.
+
+## Before a text is shortened
+- **An error keeps three things:** what happened, what is still safe ("The version you see here stays") and what to do next. "Choose a file of up to 2 MB" alone doesn't say that the file was too large.
+- **A caution that keeps people from misjudging somebody stays where everybody sees it,** not only in a folded part. "“No clear change yet” doesn't mean that nobody learned" is one.
+- **A shorter text claims no more than the longer one.** "None has yet" is more than "there were none", and "hard for everyone" more than "hard for at least half".
+- **If a test fails because of new wording,** first ask what the test protects. Change the quote in the test only if the new text still says it.

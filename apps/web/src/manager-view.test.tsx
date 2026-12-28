@@ -231,7 +231,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     open(who);
     const skill = await region("Disclaimers and assurance");
     expect(skill.getByText("Slipping")).toBeVisible();
-    expect(skill.getByText(/^Slipping: this is how it was recorded/)).toBeVisible();
+    expect(skill.getByText(/^Slipping\. Saved with this month's numbers/)).toBeVisible();
     expect(skill.queryByText(/No clear change/)).toBeNull();
   });
 
@@ -257,7 +257,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     expect(line.compareDocumentPosition(number as HTMLElement)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,
     );
-    const folded = [/^First drafts of November 2026/, /^The rate counts/, /^A trend compares/];
+    const folded = [/^The rate shows/, /^A trend compares/];
     for (const text of folded) {
       expect(shown.getByText(text)).not.toBeVisible();
     }
@@ -328,7 +328,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
       const none = await region("No numbers yet");
       expect(
         none.getByText(
-          /No check has counted for Lena Fischer in the six months up to November 2026/,
+          /There are no numbers for Lena Fischer in the six months up to November 2026/,
         ),
       ).toBeVisible();
       expect(none.getByText(/says nothing about how much or how well/)).toBeVisible();
@@ -428,7 +428,7 @@ describe("sharing", () => {
     await press("Share as an example");
     const box = await dialog();
     expect(box.getByText(/including any problems still in it/)).toBeVisible();
-    expect(box.getByText(/^doesn't see earlier versions/)).toBeVisible();
+    expect(box.getByText(/doesn't see earlier versions/)).toBeVisible();
     expect(box.getByText(/^Sharing also ends/)).toHaveTextContent(/text is deleted/);
     await userEvent.type(box.getByLabelText("Why this one? (optional)"), "Short and clear");
     const preview = within(box.getByRole("article", { name: "Confirmation letters" }));
@@ -444,7 +444,7 @@ describe("sharing", () => {
     await press("Share as an example");
     await userEvent.type((await dialog()).getByLabelText(/^Why this one/), "Short and clear");
     await press("Share with my manager");
-    await waitFor(() => expect(screen.getByText(/^Shared\. /)).toHaveFocus());
+    await waitFor(() => expect(screen.getByText(/^Shared with your manager\.$/)).toHaveFocus());
     expect(requests).toContainEqual({
       ...{ method: "POST", path: "/me/shared-examples" },
       body: { workItemId: "mail", note: "Short and clear" },
@@ -499,7 +499,7 @@ describe("sharing", () => {
     expect(note).toHaveValue("Too long");
     instead["POST /me/shared-examples"] = () => refuse(409, "text_cleared");
     await press("Share with my manager");
-    expect(await screen.findByRole("alert")).toHaveTextContent(/This work's text was deleted/);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/This text was deleted/);
   });
 
   it.each([

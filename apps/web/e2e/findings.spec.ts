@@ -32,7 +32,7 @@ async function check(page: Page, id: string) {
   await message(page).fill(email.body);
   await page.getByLabel(/^Attachments/).fill(email.attachments.join("\n"));
   await page.getByRole("button", { name: "Check my work" }).click();
-  await expect(result(page)).toContainText(/has been checked|didn't work/);
+  await expect(result(page)).toContainText(/Email checked|didn't finish/);
   return email;
 }
 

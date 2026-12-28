@@ -77,7 +77,7 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   await page.getByRole("button", { name: "Finish the review" }).click();
 
   await expect(page.getByText("You found 1 problem. You missed 1 problem.")).toBeVisible();
-  await expect(page.getByText(/1 problem that you didn't mark would still/)).toBeVisible();
+  await expect(page.getByText(/you'd have missed 1 problem/)).toBeVisible();
   const found = region(page, "What you found");
   await expect(found).toContainText("Not the firm's wording");
   await expect(found).toContainText("The firm uses one agreed sentence.");
@@ -102,8 +102,8 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   );
   // The first numbers (M15.3): counts, and no rate yet.
   const numbers = region(page, "How you review AI drafts");
-  await expect(numbers).toContainText("You found 1 of 2 planted problems. A rate is shown from 5");
-  await expect(numbers).toContainText("In 1 of 1 draft you marked something where no problem");
+  await expect(numbers).toContainText("You found 1 of 2 planted problems. A rate appears from 5");
+  await expect(numbers).toContainText("In 1 of 1 draft you marked something that was fine");
 });
 
 test("a workpaper on a phone: found beside the wrong cell, missed, and again", async ({ page }) => {

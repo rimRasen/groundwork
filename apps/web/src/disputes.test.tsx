@@ -122,7 +122,7 @@ describe("the dispute queue", () => {
     const one = await card();
     expect(one.getByText("COMM-CONF-03 · Version 1 · Disputed on 7 December 2026")).toBeVisible();
     expect(one.getByText("“Ben uses these names himself”", { exact: false })).toBeVisible();
-    expect(one.getByText(/2 places, marked below. Your decision is about all/)).toBeVisible();
+    expect(one.getByText(/marked 2 places below\. Your decision covers all/)).toBeVisible();
     const marks = [...document.querySelectorAll("article mark")].map((mark) => mark.textContent);
     expect(marks).toEqual(["C-2", "B-1"]);
     expect(screen.getByText(/a signature or initials may show it/)).toBeVisible();
@@ -220,7 +220,7 @@ describe("rule health", () => {
       ...["40", "20", "62 to decide", "4"],
       ...["4 of 20 (20%), likely between 9% and 38%", "3", "On"],
     ]);
-    expect(one.getByText("Hard for everyone in November 2026")).toBeVisible();
+    expect(one.getByText("Hard for many juniors in November 2026")).toBeVisible();
     expect(screen.getByText(/the real share can be higher/)).toBeInTheDocument();
   });
 

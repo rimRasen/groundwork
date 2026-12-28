@@ -64,7 +64,7 @@ describe("the firm's words", () => {
     const client = await screen.findByLabelText("The client");
     expect(client).toHaveValue("Client");
     expect(client).toHaveAccessibleDescription("For example: Client, Customer");
-    expect(screen.getByText(/upload.* from now on\. Sheets that are already here/)).toBeVisible();
+    expect(screen.getByText(/upload.* from now on\. Earlier ones aren't read again/)).toBeVisible();
     expect(screen.getByText(/hasn't changed them/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/per_client|per_audit|trial_balance|day\.month/);
   });
@@ -128,7 +128,9 @@ describe("the firm's words", () => {
     await save();
     const conflict = await screen.findByRole("alert");
     expect(conflict).toHaveFocus();
-    expect(conflict).toHaveTextContent(/^Ada saved other words .*Changed there: Dates\./);
+    expect(conflict).toHaveTextContent(
+      /^Ada saved changes .*so yours aren't saved.*They changed Dates\./,
+    );
     expect(client).toHaveValue("Client\nCustomer");
     await user.click(within(conflict).getByRole("button", { name: /newest version/ }));
     expect(screen.getByLabelText("The client")).toHaveValue("Client");

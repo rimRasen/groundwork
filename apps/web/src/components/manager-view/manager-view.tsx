@@ -74,6 +74,7 @@ export function ManagerView(shown: Shown<View>) {
       </Note>
       <Note title={t("managerView.limits.title")}>
         <p>{t("managerView.limits.why")}</p>
+        <p>{t("managerView.limits.compare")}</p>
         <p>{t("managerView.limits.chance")}</p>
         <p>{t("managerView.limits.scope")}</p>
         <p>{t("managerView.limits.never")}</p>

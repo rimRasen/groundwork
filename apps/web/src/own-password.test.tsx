@@ -273,7 +273,7 @@ describe("the people page", () => {
     await userEvent.click(openIt);
     const dialog = within(await screen.findByRole("dialog"));
     expect(dialog.getByText(/signed out everywhere/)).toBeVisible();
-    expect(dialog.getByText(/Jo will see that you did this, and when\./)).toBeVisible();
+    expect(dialog.getByText(/Jo sees that you did this, and when\./)).toBeVisible();
     await userEvent.type(dialog.getByLabelText(/New first password/), FIRST);
     expect(sent).toEqual([]);
     await userEvent.click(dialog.getByRole("button", { name: "Set password" }));

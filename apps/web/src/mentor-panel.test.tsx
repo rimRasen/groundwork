@@ -445,7 +445,9 @@ describe("hints", () => {
     const closed = thread("one", { state: "closed", outcome: "fine_as_it_is" });
     checked = viewOf([two(), closed]);
     await press("one", "Give me a hint");
-    expect(await inside("one").findByRole("alert")).toHaveTextContent("This conversation changed");
+    expect(await inside("one").findByRole("alert")).toHaveTextContent(
+      "This conversation has changed",
+    );
     expect(conversation("one")).toHaveTextContent("Fine as it is");
   });
 });
@@ -461,7 +463,7 @@ describe("closing", () => {
     await press("two", "It's fine as it is");
     await waitFor(() => expect(marks()).toEqual(["Thx"]));
     expect(places()).toBe("“Thx” in the message");
-    expect(screen.getByText(/There is 1 thing to look at again/)).toBeVisible();
+    expect(screen.getByText(/1 place is marked/)).toBeVisible();
     expect(screen.queryByText(/changed since the check/)).toBeNull();
     expect(unfolded()).toEqual(["one"]);
   });
@@ -515,7 +517,7 @@ describe("what an admin decided", () => {
     const closed = { state: "closed", outcome: "disputed_upheld", nextLevel: null } as const;
     await open(viewOf([two(), thread("one", { ...closed, dispute: "upheld" })]));
     expect(inside("one").getByText("You were right")).toBeVisible();
-    expect(inside("one").getByText(/agrees with you.*You don't need to change it/)).toBeVisible();
+    expect(inside("one").getByText(/agrees with you.*you don't need to change it/)).toBeVisible();
   });
 
   it("says that asking was fine, and lets the junior go on: the rule applies", async () => {

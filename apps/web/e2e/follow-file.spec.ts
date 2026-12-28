@@ -58,7 +58,7 @@ async function uploadAndFollow(page: Page, path: string, choose = () => drop(pag
   await page.getByLabel(/^Follow this file/).check();
   await choose();
   await page.getByRole("button", { name: "Upload", exact: true }).click();
-  await expect(line(page)).toContainText("Groundwork follows lead.xlsx");
+  await expect(line(page)).toContainText("Following lead.xlsx");
 }
 
 test("each save arrives by itself, however the program saves", async ({ page }) => {
