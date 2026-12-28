@@ -103,7 +103,7 @@ describe("signing in with a first password", () => {
     await userEvent.type(await screen.findByLabelText("Email"), "ada@firm.test");
     await userEvent.type(screen.getByLabelText("Password"), `${FIRST}{Enter}`);
     await waitFor(async () => expect(await heading(CHOOSE)).toHaveFocus());
-    expect(screen.getByText(/The admin who gave you your password knows it/)).toBeVisible();
+    expect(screen.getByText(/Your admin knows this password/)).toBeVisible();
     // Somebody new doesn't think of it as their current one.
     expect(screen.getByLabelText("Password from your admin")).toBeVisible();
     expect(screen.queryByRole("navigation")).toBeNull();
@@ -138,14 +138,16 @@ describe("signing in with a first password", () => {
     await heading(CHOOSE);
     await choose(FIRST, OWN, `${OWN}!`);
     await waitFor(() => expect(field.repeat()).toHaveFocus());
-    expect(field.repeat()).toHaveAccessibleDescription("The two new passwords aren't the same.");
+    expect(field.repeat()).toHaveAccessibleDescription("The new passwords don't match.");
     expect(sent).toEqual([]);
     await choose("not-my-password", OWN);
     await waitFor(() => expect(field.current()).toHaveFocus());
-    expect(field.current()).toHaveAccessibleDescription("This isn't the password from your admin.");
+    expect(field.current()).toHaveAccessibleDescription(
+      "That isn't the password your admin gave you.",
+    );
     await choose(FIRST, FIRST);
     await waitFor(() => expect(field.new()).toHaveFocus());
-    expect(field.new()).toHaveAccessibleDescription(/differs from the current one/);
+    expect(field.new()).toHaveAccessibleDescription(/not your current one/);
     expect(mustChoose).toBe(true);
   });
 
@@ -184,7 +186,7 @@ it("the password can be changed later, from beside the person's name", async () 
   await heading("Change your password");
   expect(screen.getByLabelText("Current password")).toBeVisible();
   await choose(FIRST, OWN);
-  await waitFor(() => expect(screen.getByText(/^Your password was changed/)).toHaveFocus());
+  await waitFor(() => expect(screen.getByText(/^Password changed/)).toHaveFocus());
   expect(password).toBe(OWN);
   expect(field.current()).toHaveValue("");
   expect(screen.getByRole("navigation", { name: "Main" })).toBeVisible();
@@ -192,12 +194,11 @@ it("the password can be changed later, from beside the person's name", async () 
 
 describe("when an admin set a new first password", () => {
   // The time is in the reader's own time zone.
-  const PRIYA =
-    /^Priya Raman \(admin\) set a new first password for you on 25 December 2026, \d\d:00\.$/;
+  const PRIYA = /^Priya Raman \(admin\) reset your password on 25 December 2026, \d\d:00\.$/;
   const NOBODY =
-    /^An admin who no longer has an account set a new first password for you on 3 February 2026, \d\d:00\.$/;
-  const ADVICE = /^If you didn't ask for this, talk to somebody you trust at your firm\.$/;
-  const TITLE = "New first passwords from an admin";
+    /^An admin who no longer has an account reset your password on 3 February 2026, \d\d:00\.$/;
+  const ADVICE = /^Didn't ask for this\? Tell someone you trust at your firm\.$/;
+  const TITLE = "Password resets";
   const two = [
     { admin: { name: "Priya Raman" }, at: "2026-12-25T12:00:00.000Z" },
     { admin: null, at: "2026-02-03T12:00:00.000Z" },
@@ -207,7 +208,7 @@ describe("when an admin set a new first password", () => {
     resets = two;
     open("/");
     await heading(CHOOSE);
-    const lines = screen.getAllByText(/set a new first password for you on/);
+    const lines = screen.getAllByText(/reset your password on/);
     expect(lines.map((line) => line.textContent)).toEqual([
       expect.stringMatching(PRIYA),
       expect.stringMatching(NOBODY),

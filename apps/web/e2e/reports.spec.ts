@@ -46,7 +46,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await page.goto("/reports");
   await page.getByRole("button", { name: "Make a report" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/You can delete it as long as nobody has shared it/)).toBeVisible();
+  await expect(dialog.getByText(/You can delete the draft until it is shared/)).toBeVisible();
   await dialog.getByRole("button", { name: "Make the draft" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Readiness report: junior");
   const skill = page.getByRole("region", { name: "All skills in these months" });
@@ -57,7 +57,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.goto("/reports");
   await expect(theirs.getByText(/^No report has been shared with you/)).toBeVisible();
   await theirs.goto(page.url());
-  await expect(theirs.getByRole("heading", { level: 1 })).toHaveText("This report isn't here");
+  await expect(theirs.getByRole("heading", { level: 1 })).toHaveText("Report not found");
 
   // With the keyboard alone.
   await page.getByRole("button", { name: "Share with junior" }).focus();
@@ -73,9 +73,9 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await theirs.getByRole("link", { name: /^junior, / }).click();
   await theirs.getByLabel("On “All skills in these months”").fill(COMMENT);
   await theirs.getByRole("button", { name: "Save my comments" }).click();
-  await expect(theirs.getByText(/^Saved\. Your managers can read/)).toBeFocused();
+  await expect(theirs.getByText(/^Saved\. Your managers can now read/)).toBeFocused();
   // A comment alone ends nothing.
-  await expect(theirs.getByText(/^Your comments are saved\. The report stays open/)).toBeVisible();
+  await expect(theirs.getByText(/^Saved\. The report stays open/)).toBeVisible();
 
   // A question holds the report back until it is answered.
   await theirs.getByRole("button", { name: "Question a number" }).click();
@@ -87,7 +87,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);
   await page.getByRole("button", { name: /^Answer the question about/ }).click();
   await dialog.getByLabel("Your answer").fill("Ten of them were in one month.");
-  await dialog.getByRole("button", { name: "Send the answer" }).click();
+  await dialog.getByRole("button", { name: "Send answer" }).click();
   await expect(page.getByText(/^Answered\./)).toBeFocused();
   await theirs.reload();
   const seen = theirs.getByRole("region", { name: "Who opened this report" });
@@ -101,17 +101,17 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await expect(waiting).toBeVisible();
   await expect(page.getByRole("button", { name: "Make final" })).toHaveCount(0);
   await theirs.getByRole("button", { name: "I'm done" }).click();
-  await expect(theirs.getByText(/^You have said that you are done/)).toBeFocused();
+  await expect(theirs.getByText(/^Your managers can now see that you're done/)).toBeFocused();
   // This one comes after it: it doesn't hold the report back, and is in it without an answer.
   await theirs.getByRole("button", { name: "Question a number" }).click();
   await theirs.getByLabel("Your question").fill("And since when?");
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(theirs.getByText(/^Asked\. Your/)).toBeFocused();
+  await expect(theirs.getByText(/^Your managers can read your question/)).toBeFocused();
   await page.reload();
   await expect(page.getByText(/^junior has said that they are done/)).toBeVisible();
   await page.getByRole("button", { name: "Make final" }).click();
   await dialog.getByRole("button", { name: "Make final" }).click();
-  await expect(page.getByText("This report is final now.")).toBeFocused();
+  await expect(page.getByText("The report is final.")).toBeFocused();
 
   await theirs.reload();
   await expect(theirs.getByText(/^Final since/)).toBeVisible();

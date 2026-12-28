@@ -68,11 +68,9 @@ function Numbers({ progress: { skills, coaching } }: { progress: Progress }) {
       <Note title={t("progress.how.title")}>
         <p>{t("progress.how.firstDraft")}</p>
         {some && <p>{t("progress.how.scored")}</p>}
-        <p>{t("progress.how.range")}</p>
         <p>{t("progress.how.trend")}</p>
       </Note>
       <Note title={t("progress.managers.title")}>
-        <p>{t("progress.managers.notThis")}</p>
         <p>{t("progress.managers.later")}</p>
         <p>{t("progress.managers.never")}</p>
         <Link to="/manager-view" className="w-fit underline underline-offset-4">

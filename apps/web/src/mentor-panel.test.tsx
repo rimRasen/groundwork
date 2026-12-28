@@ -261,10 +261,10 @@ describe("the list of conversations", () => {
 
   it("says what to do before a check, and is honest when nothing was found", async () => {
     await open();
-    expect(panel().getByText("Press “Check my work” when you want feedback.")).toBeVisible();
+    expect(panel().getByText("Press “Check my work” for feedback.")).toBeVisible();
     checked = viewOf([], { findings: [] });
     await user.click(screen.getByRole("button", { name: "Check my work" }));
-    expect(await panel().findByText("Nothing found in this check.")).toBeVisible();
+    expect(await panel().findByText("No problems found.")).toBeVisible();
   });
 });
 
@@ -311,16 +311,16 @@ describe("after the worked example", () => {
 
 describe("where the text goes", () => {
   const CHECKING =
-    "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it.";
+    "Checking or submitting sends the whole text, with names and amounts, to an AI service of Google.";
   const WRITING =
-    "What you write here goes to an AI service of Google, with this conversation and the words in your work that it is about.";
+    "An AI service of Google reads your reply, this conversation and the related words in your work.";
 
   it("is said before the first check, and tied to its button", async () => {
     textGoesTo = ["Google"];
     await open();
     // Beside "Check my work", and beside the buttons of the step before the first check.
     expect(screen.getAllByText(CHECKING)).toHaveLength(2);
-    for (const name of ["Check my work", "I think it's clean"]) {
+    for (const name of ["Check my work", "I see no problems"]) {
       const button = screen.getByRole("button", { name });
       expect(button).toHaveAccessibleDescription(CHECKING);
     }
@@ -395,7 +395,7 @@ describe("hints", () => {
       inside("one").getByRole("button", { name }),
     );
     expect(think?.className).toBe(example?.className);
-    expect(conversation("one")).toHaveTextContent("no manager or admin sees which one you choose");
+    expect(conversation("one")).toHaveTextContent("No manager or admin sees which you pick");
 
     const question = said("What would the reader think?", { level: 1 });
     const level1 = thread("one", {
@@ -423,18 +423,18 @@ describe("hints", () => {
     expect(bodies.at(-1)).toEqual({ level: 3 });
     expect(unfolded()).toEqual(["one"]);
     // The example ends the help, not the work.
-    expect(conversation("one")).toHaveTextContent("Now change your work, then check it again.");
+    expect(conversation("one")).toHaveTextContent("Now fix it in your work, then check again.");
     fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
     await wait(2_000);
-    expect(conversation("one")).not.toHaveTextContent("Now change your work");
-    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
+    expect(conversation("one")).not.toHaveTextContent("Now fix it in your work");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it's right.");
   });
 
   it("say so when the problem at that place was changed, until the next check", async () => {
     await open(viewOf([one(), two()]));
     fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
     await wait(2_000);
-    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it's right.");
     expect(conversation("one")).toHaveTextContent("“Thx” in the message");
     expect(conversation("two")).not.toHaveTextContent("Check again");
   });
@@ -445,9 +445,7 @@ describe("hints", () => {
     const closed = thread("one", { state: "closed", outcome: "fine_as_it_is" });
     checked = viewOf([two(), closed]);
     await press("one", "Give me a hint");
-    expect(await inside("one").findByRole("alert")).toHaveTextContent(
-      "has changed in the meantime",
-    );
+    expect(await inside("one").findByRole("alert")).toHaveTextContent("This conversation changed");
     expect(conversation("one")).toHaveTextContent("Fine as it is");
   });
 });
@@ -488,7 +486,7 @@ describe("closing", () => {
     await press("one", "I think this is wrong");
     const reason = inside("one").getByLabelText(/^Why\?/);
     expect(reason).toHaveFocus();
-    expect(reason).toHaveAccessibleDescription(/An admin of your firm reads this/);
+    expect(reason).toHaveAccessibleDescription(/An admin reads this/);
     answers["POST /threads/one/dispute"] = refuse(500, "internal_error");
     await user.keyboard("Our client writes like this");
     await press("one", "Send to an admin");
@@ -526,7 +524,7 @@ describe("what an admin decided", () => {
     expect(inside("one").getByText("Answered")).toBeVisible();
     // The mentor says it, so the page doesn't say it too, except while it is folded.
     expect(inside("one").getByText("The rule applies. Let's go on.")).toBeVisible();
-    expect(inside("one").queryByText(/It was fine to ask/)).toBeNull();
+    expect(inside("one").queryByText(/Asking never counts against you/)).toBeNull();
     expect(inside("one").getByRole("button", { name: /^Short on time/ })).toBeVisible();
     // One dispute per conversation.
     expect(inside("one").queryByRole("button", { name: "I think this is wrong" })).toBeNull();
@@ -653,5 +651,5 @@ it("asks for no change after the example once the work is submitted", async () =
   await open(viewOf([closed], { trigger: "submit", findings: [finding("Thx", "one")] }));
   await user.click(inside("one").getByRole("button", { name: /Thx/ }));
   expect(conversation("one")).toHaveTextContent(`The rule: ${RULE.title}`);
-  expect(conversation("one")).not.toHaveTextContent("Now change your work");
+  expect(conversation("one")).not.toHaveTextContent("Now fix it in your work");
 });

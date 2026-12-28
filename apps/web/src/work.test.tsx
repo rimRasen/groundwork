@@ -262,9 +262,9 @@ describe("my work", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
     instead = {};
     await user.click(await button("Try again"));
-    expect(await screen.findByText(/no work here yet/)).toBeVisible();
+    expect(await screen.findByText(/Nothing here yet/)).toBeVisible();
     // Nobody has told a new junior what this place is for.
-    expect(screen.getByText(/checks it against your firm's standards/)).toBeVisible();
+    expect(screen.getByText(/Write an email or upload a workpaper/)).toBeVisible();
   });
 
   it("starts an email to the client of the chosen engagement", async () => {
@@ -462,7 +462,7 @@ describe("the composer", () => {
     };
     await write("Written offline");
     await wait();
-    expect(screen.getByRole("alert")).toHaveTextContent("Your latest changes aren't saved.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Not saved yet.");
     expect(screen.getByText("Not saved")).toBeVisible();
     expect(await body()).toHaveValue("Written offline");
     instead = {};
@@ -493,14 +493,14 @@ describe("the composer", () => {
     signedIn = false;
     await write("Typed after the end");
     await wait();
-    expect(screen.getByRole("alert")).toHaveTextContent("Your session has ended");
+    expect(screen.getByRole("alert")).toHaveTextContent("Your session ended");
     await user.click(await button("Sign in"));
     expect(await screen.findByLabelText("Password")).toBeVisible();
     expect(router.state.location.search).toEqual({ redirect: "/work/mail", ended: true });
     await user.type(screen.getByLabelText("Email"), "jo@firm.test");
     await user.type(screen.getByLabelText("Password"), "right-password{Enter}");
     expect(await body()).toHaveValue("Typed after the end");
-    expect(screen.getByRole("status")).toHaveTextContent("Here is your text");
+    expect(screen.getByRole("status")).toHaveTextContent("Restored your unsaved text");
     await wait();
     expect(mail().body).toBe("Typed after the end");
   });
@@ -513,7 +513,7 @@ describe("the composer", () => {
     items = [item({ content: emailWith({ body: "From the other tab" }), updatedAt })];
     await write("From this tab");
     await wait();
-    expect(screen.getByRole("alert")).toHaveTextContent("changed somewhere else");
+    expect(screen.getByRole("alert")).toHaveTextContent("changed elsewhere");
     expect(screen.getByText("From the other tab")).toBeInTheDocument();
     expect(mail().body).toBe("From the other tab");
     await user.click(await button("Keep what I have here"));
@@ -593,7 +593,9 @@ describe("the composer", () => {
     items = [item({ state: "submitted" })];
     await write("Too late");
     await wait();
-    expect(screen.getByRole("alert")).toHaveTextContent("submitted or closed somewhere else");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "submitted or closed before your last changes saved",
+    );
     expect(screen.getByText("Too late")).toBeVisible();
     await user.click(await button("Delete my unsaved text"));
     expect(screen.queryByText("Too late")).toBeNull();
@@ -678,13 +680,13 @@ describe("a workpaper", () => {
         .getAllByRole("listitem")
         .map((li) => li.textContent),
     ).toEqual([
-      "A1 should say “Client”.",
-      "C10 should be a number.",
+      "Write “Client” in A1.",
+      "Write a number in C10.",
       expect.stringContaining("The section “Conclusion” is missing."),
-      "There should be a sheet named “WP”.",
-      "A10 should be the first line of the table. The table has no lines.",
+      "Add a sheet named “WP”.",
+      "The table has no lines. Start them in A10.",
       "A cell has too much text. Use up to 5,000 characters.",
-      "Something in B2 doesn't fit the template.",
+      "B2 doesn't fit the template.",
     ]);
     const field = screen.getByLabelText(/^File/);
     expect(field).toHaveFocus();
@@ -716,7 +718,7 @@ describe("a workpaper", () => {
     // The refusal was about the other file.
     expect(screen.queryByRole("alert")).toBeNull();
     await user.click(await button("Upload"));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("couldn't read"));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("can't read"));
     expect(requests).not.toContain("POST /work-items/workpaper");
   });
 
@@ -758,7 +760,7 @@ describe("a workpaper", () => {
     items = [paper({ content: { ...sheet, header: { ...sheet.header, title: "Bank, fixed" } } })];
     await user.click(await button("Upload"));
     await heading("C-2 Bank, fixed");
-    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    await waitFor(() => expect(screen.getByText("New version uploaded.")).toHaveFocus());
     expect(requests).toContain("PUT /work-items/paper/workpaper");
     unmount();
     items = [paper({ state: "submitted" })];
@@ -786,7 +788,7 @@ describe("a new version with another reference", () => {
     expect(lastForm).toBeUndefined();
     instead = {};
     await user.click(await button("Replace it anyway"));
-    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    await waitFor(() => expect(screen.getByText("New version uploaded.")).toHaveFocus());
     expect(lastForm?.get("evenIfOtherReference")).toBe("true");
   });
 
@@ -844,7 +846,7 @@ describe("following the file of a workpaper", () => {
     arrives("Bank", part);
     await user.click(await button("Upload"));
     await line();
-    await waitFor(() => expect(screen.getByText("This is the new version.")).toHaveFocus());
+    await waitFor(() => expect(screen.getByText("New version uploaded.")).toHaveFocus());
     expect(puts()).toBe(1);
     return opened;
   }
@@ -867,7 +869,7 @@ describe("following the file of a workpaper", () => {
     expect(await screen.findByLabelText(/^Follow this file/)).not.toBeChecked();
     await user.upload(screen.getByLabelText(/^File/), new File(["x"], "c2.xlsx"));
     await user.click(await button("Upload"));
-    await screen.findByText("This is the new version.");
+    await screen.findByText("New version uploaded.");
     expect(screen.queryByText(/[Ff]ollow/)).toBeNull();
     expect(window).toHaveProperty("showOpenFilePicker");
     expect(
@@ -917,7 +919,7 @@ describe("following the file of a workpaper", () => {
     arrives("Bank, fixed", { state: "draft", revision: 2 });
     save("two");
     await look();
-    expect(await screen.findByText(/^You saved a newer version\. It comes in/)).toBeVisible();
+    expect(await screen.findByText(/^You saved a newer version\. It appears/)).toBeVisible();
     expect(puts()).toBe(1);
     act(() => reply.blur());
     await look();
@@ -935,7 +937,7 @@ describe("following the file of a workpaper", () => {
     expect(puts()).toBe(1);
     await user.click(within(dialog).getByRole("button", { name: "Submit" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
-      /Close this window to let it in/,
+      /Close this window, look at the new version/,
     );
     expect(requests).not.toContain("POST /work-items/paper/submit");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -999,13 +1001,15 @@ describe("following the file of a workpaper", () => {
     save("broken");
     await look();
     expect(
-      await screen.findByText(/^Your last save wasn't taken: C10 should be a number\. The version/),
+      await screen.findByText(
+        /^Your last save didn't come in: C10 should be a number\. The version/,
+      ),
     ).toBeVisible();
     await user.click(await button("Check my work"));
     expect(await screen.findByRole("alert")).toHaveTextContent(/Your last save isn't here/);
     expect(requests).not.toContain("POST /work-items/paper/check");
     await user.click(await button("Stop following"));
-    expect(screen.getByText("Groundwork doesn't follow c2.xlsx any more.")).toBeVisible();
+    expect(screen.getByText("Stopped following c2.xlsx.")).toBeVisible();
     await user.click(await button("Check my work"));
     await waitFor(() => expect(requests).toContain("POST /work-items/paper/check"));
   });
@@ -1032,7 +1036,7 @@ describe("following the file of a workpaper", () => {
     save("two");
     await look();
     await heading("C-2 Other");
-    expect(screen.getByText(/changed somewhere else, for example in another tab/)).toBeVisible();
+    expect(screen.getByText(/changed elsewhere, for example in another tab/)).toBeVisible();
     save("three");
     await look();
     expect(puts()).toBe(2);
@@ -1058,9 +1062,7 @@ describe("following the file of a workpaper", () => {
     await user.click(await button("Submit"));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Submit" }));
-    expect(
-      await screen.findByText(/any more, because this work can't be changed now/),
-    ).toBeVisible();
+    expect(await screen.findByText(/because this work can't change any more/)).toBeVisible();
   });
 });
 
@@ -1085,7 +1087,7 @@ describe("checking and submitting", () => {
     await wait(0);
     expect(mail().body).toBe("Just typed");
     expect(requests.indexOf("PUT /work-items/mail")).toBeLessThan(requests.indexOf(POST_CHECK));
-    expect(result()).toHaveTextContent("Your email has been checked. There are 3 things");
+    expect(result()).toHaveTextContent("Email checked. 3 places are marked");
     expect(result()).toHaveTextContent("1 of them has a question mark");
     expect(screen.getByText("Checked")).toBeVisible();
   });
@@ -1106,11 +1108,11 @@ describe("checking and submitting", () => {
     open("/work/mail");
     await press();
     await wait(0);
-    expect(result()).toHaveTextContent("There is nothing to look at again.");
+    expect(result()).toHaveTextContent("Nothing is marked.");
     nextCheck = checkOf([], { status: "failed" });
     await press();
     await wait(0);
-    expect(result()).toHaveTextContent("Part of the check of your email didn't work");
+    expect(result()).toHaveTextContent("The check didn't finish");
     expect(result()).not.toHaveTextContent("nothing");
   });
 
@@ -1120,8 +1122,8 @@ describe("checking and submitting", () => {
     open("/work/mail");
     await press();
     await wait(0);
-    expect(result()).toHaveTextContent("Still reading your email.");
-    expect(result()).toHaveTextContent("There is 1 thing to look at again.");
+    expect(result()).toHaveTextContent("Still checking.");
+    expect(result()).toHaveTextContent("1 place is marked.");
     const asked = () => requests.filter((one) => one === "GET /work-items/mail/check").length;
     await wait(ASK_AGAIN_MS * 2);
     expect(asked()).toBe(2);
@@ -1137,7 +1139,7 @@ describe("checking and submitting", () => {
     checked = checkOf([], { status: "running", finishedAt: null });
     open("/work/mail");
     await body();
-    await waitFor(() => expect(result()).toHaveTextContent("Still reading"));
+    await waitFor(() => expect(result()).toHaveTextContent("Still checking"));
     checked = checkOf([finding()]);
     await wait(ASK_AGAIN_MS);
     await waitFor(() => expect(result()).toHaveTextContent("There is 1 thing"));
@@ -1189,7 +1191,7 @@ describe("checking and submitting", () => {
     items = [item({ content: other, updatedAt: later(item().updatedAt) })];
     await press("Submit");
     await confirm();
-    expect(await screen.findByText(/changed somewhere else/)).toBeVisible();
+    expect(await screen.findByText(/changed elsewhere/)).toBeVisible();
     expect(requests).not.toContain(POST_SUBMIT);
     await user.click(await button("Cancel"));
     expect(await body()).toHaveValue("From the other tab");
@@ -1255,7 +1257,7 @@ describe("checking and submitting", () => {
     open("/work/mail");
     await user.click(await button("Try the check again"));
     await wait(0);
-    expect(result()).toHaveTextContent("Your email has been checked.");
+    expect(result()).toHaveTextContent("Email checked.");
     expect(screen.queryByRole("button", { name: "Try the check again" })).toBeNull();
   });
 
@@ -1269,7 +1271,7 @@ describe("checking and submitting", () => {
     await press();
     await wait(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(result()).toHaveTextContent("Your email has been checked.");
+    expect(result()).toHaveTextContent("Email checked.");
   });
 
   it("checks and submits a workpaper, but not one that was replaced elsewhere", async () => {
@@ -1278,12 +1280,12 @@ describe("checking and submitting", () => {
     open("/work/paper");
     await press();
     await wait(0);
-    expect(result()).toHaveTextContent("Your workpaper has been checked. There is 1 thing");
+    expect(result()).toHaveTextContent("Workpaper checked. 1 place is marked");
     const content = { ...sheet, header: { ...sheet.header, title: "From another tab" } };
     items = [paper({ content, updatedAt: later(item().updatedAt) })];
     await press("Submit");
     await confirm();
-    expect(await screen.findByText(/changed somewhere else/)).toBeVisible();
+    expect(await screen.findByText(/changed elsewhere/)).toBeVisible();
     expect(requests).not.toContain("POST /work-items/paper/submit");
     await user.click(await button("Cancel"));
     await heading("C-2 From another tab");
@@ -1459,8 +1461,8 @@ describe("marks", () => {
       ],
     });
     open("/work/paper");
-    expect(await screen.findByText(/^This was in the version before\./)).toBeVisible();
-    expect(screen.queryByText(/You changed this place/)).toBeNull();
+    expect(await screen.findByText(/^This was in the last version\./)).toBeVisible();
+    expect(screen.queryByText(/You changed this/)).toBeNull();
   });
 });
 
@@ -1512,10 +1514,10 @@ describe("the marks of a sheet after a new version (M3.10)", () => {
     await user.upload(await screen.findByLabelText(/^File/), new File(["x"], "wp.xlsx"));
     change();
     await user.click(await button("Upload"));
-    await screen.findByText("This is the new version.");
+    await screen.findByText("New version uploaded.");
   };
   const NEWS =
-    /^This version hasn't been checked yet\. There is 1 thing to look at again\. The marks are from your last check.* Where a mark is gone, something changed or moved\. That doesn't say it is right now/;
+    /^This version hasn't been checked yet\. There is 1 thing to look at again\. Marks show only where nothing has changed since your check.* Where a mark is gone, something changed or moved\. Only a new check can say it's right/;
 
   it("stay where the API still finds the same, and say that nothing was checked", async () => {
     start();
@@ -1528,8 +1530,8 @@ describe("the marks of a sheet after a new version (M3.10)", () => {
     expect(screen.getByRole("button", { name: /^1 ?Cell B11$/ })).toBeVisible();
     expect(screen.getByRole("button", { name: /^2 ?Cell C12 in an earlier/ })).toBeVisible();
     // The mentor's words name the old address.
-    expect(screen.getByText("In your new version this is at B11.")).toBeVisible();
-    expect(screen.getAllByText(/^This was in the version before\./)).toHaveLength(1);
+    expect(screen.getByText("Now at B11 in your new version.")).toBeVisible();
+    expect(screen.getAllByText(/^This was in the last version\./)).toHaveLength(1);
     await user.click(await button("Go to this place"));
     expect(document.activeElement).toHaveAttribute("data-cell", "B11");
     expect(requests).not.toContain("POST /work-items/paper/check");

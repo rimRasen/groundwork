@@ -43,7 +43,6 @@ export function ManagerView(shown: Shown<View>) {
       ) : skills.some(hasEvidence) ? (
         <>
           <HowToRead>
-            <p>{t("managerView.window", { month })}</p>
             <p>{t("managerView.how.firstDraft")}</p>
             <p>{t("managerView.how.scored")}</p>
             <p>{t("progress.how.range")}</p>
@@ -75,7 +74,6 @@ export function ManagerView(shown: Shown<View>) {
       </Note>
       <Note title={t("managerView.limits.title")}>
         <p>{t("managerView.limits.why")}</p>
-        <p>{t("managerView.limits.compare")}</p>
         <p>{t("managerView.limits.chance")}</p>
         <p>{t("managerView.limits.scope")}</p>
         <p>{t("managerView.limits.never")}</p>

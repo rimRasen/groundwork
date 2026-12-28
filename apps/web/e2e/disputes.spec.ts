@@ -48,7 +48,7 @@ async function checkedEmail() {
 }
 
 for (const [decision, open, submit, answer] of [
-  ["upheld", "The junior is right about", "Yes, the junior is right", /agrees with you/],
+  ["upheld", "The junior is right about", "Yes, the junior is right", /An admin agrees with you/],
   ["rejected", "The rule applies here", "Yes, the rule applies", /It was good to ask/],
 ] as const) {
   test(`a junior asks, an admin decides (${decision}), the junior reads it`, async ({
@@ -76,7 +76,7 @@ for (const [decision, open, submit, answer] of [
     await expect(admin.getByText("Nothing to decide at the moment.")).toBeVisible();
 
     await admin.goto("/playbook");
-    await admin.getByRole("link", { name: "See how each rule does" }).click();
+    await admin.getByRole("link", { name: "See rule health" }).click();
     const row = admin.getByRole("row", { name: new RegExp(RULE) });
     // One junior's numbers are held back.
     await expect(row).toContainText("Fewer than 5 juniors");

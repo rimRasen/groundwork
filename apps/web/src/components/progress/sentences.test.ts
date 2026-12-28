@@ -39,7 +39,7 @@ describe("explainEstimate", () => {
       label: "Early signal",
       sentences: [
         "On first drafts, 3 of 20 checks for Disclaimers and assurance found a problem (15%). Likely between 6% and 32%.",
-        "Early signal: more checks are needed to say how strong this is.",
+        "Early signal. More checks are needed to say how strong this is.",
         "Improving: down from 50% in October.",
         MEASURED,
       ],
@@ -47,9 +47,9 @@ describe("explainEstimate", () => {
   });
 
   it.each([
-    [0, "No checks so far; a rate is shown from 5."],
-    [1, "Only 1 check so far; a rate is shown from 5."],
-    [3, "Only 3 checks so far; a rate is shown from 5."],
+    [0, "No checks yet. A rate appears from 5."],
+    [1, "Only 1 check so far. A rate appears from 5."],
+    [3, "Only 3 checks so far. A rate appears from 5."],
   ])("with %i checks says only that", (opportunities, sentence) => {
     const none = { problems: 0, rate: null, range: null, label: "not_enough_evidence" } as const;
     expect(explain({ ...none, opportunities })).toEqual({
@@ -64,7 +64,7 @@ describe("explainEstimate", () => {
   ] as const)("%s names both bands", (label, name) => {
     const said = explain({ label });
     expect(said.label).toBe(name);
-    expect(said.sentences[1]).toBe(`${name}: more checks will narrow this down.`);
+    expect(said.sentences[1]).toBe(`${name}. More checks will narrow this down.`);
   });
 
   it.each([
@@ -97,7 +97,7 @@ describe("explainEstimate", () => {
     "doesn't call a trend unclear when only its periods are missing: %s",
     (label, name) => {
       expect(trend(label, null)).toBe(
-        `${name}: this is how it was recorded with this month's numbers. There is no earlier rate to name, because a month behind it has fewer than 5 checks, or because the monthly counts shown here don't lead to it exactly.`,
+        `${name}. Saved with this month's numbers. No earlier rate is shown, because a month has fewer than 5 checks or the counts don't add up exactly.`,
       );
     },
   );
@@ -128,8 +128,8 @@ describe("explainLasting", () => {
       after: { opportunities: 12, problems: 0 },
     };
     expect(explainLasting(i18n.t, one)).toEqual([
-      "Before your latest problem with it: 4 of 10 first drafts had one.",
-      "Since that was coached on 12 October: none of 12, the latest on 3 December.",
+      "Before your latest problem with it, 4 of 10 first drafts had one.",
+      "Coached on 12 October. None of 12 first drafts since had it, the latest on 3 December.",
     ]);
   });
 });
@@ -145,7 +145,7 @@ describe("sayNumbers", () => {
     [{ opportunities: 1, problems: null, range: null }, "1 check, too few for a rate"],
     [
       { opportunities: 43, problems: null, range: null },
-      "43 checks. How many found a problem isn't shown, because that would say how a month with fewer than 5 checks went",
+      "43 checks. Problems are hidden, because they would reveal a month with fewer than 5 checks",
     ],
   ])("%o", (numbers, text) => expect(sayNumbers(i18n.t, numbers)).toBe(text));
 });
@@ -219,11 +219,11 @@ describe("explainJudgment", () => {
         spotting: { rules: 3, ...share(3, 6, 0.2, 0.8) },
       }),
     ).toEqual([
-      "You found 8 of 9 planted problems (89%). Likely between 63% and 97%.",
-      "In 1 of 10 drafts you marked something where no problem was planted (10%). Likely between 2% and 35%.",
-      "Taken together: you find problems clearly more often than you mark something without need.",
-      "When you were very sure, 8 of 8 marks were at a planted problem (100%, likely between 75% and 100%).",
-      "In your own first drafts you follow 3 of the rules that were broken here. Of the 6 problems planted against them, you found 3 (50%, likely between 20% and 80%).",
+      "You found 8 of 9 planted problems (89%, likely between 63% and 97%).",
+      "In 1 of 10 drafts you marked something that was fine (10%, likely between 2% and 35%).",
+      "You find problems clearly more often than you mark something without need.",
+      "8 of 8 “Very sure” marks hit a planted problem (100%, likely between 75% and 100%).",
+      "You follow 3 of the rules broken here well yourself, with problems in at most 1 of 10 checks over 90 days. Of 6 planted problems against them, you found 3 (50%, likely between 20% and 80%).",
       "“Follow” means a problem in at most 1 of 10 checks over the last 90 days. Following a rule and noticing when a draft breaks it are two different skills.",
     ]);
   });
@@ -232,20 +232,20 @@ describe("explainJudgment", () => {
     const all = say({ found: share(10, 10), falseAlarms: share(10, 10), tellsApart: false });
     expect(all[0]).toMatch(/^You found 10 of 10 planted problems/);
     expect(all[1]).toMatch(/^In 10 of 10 drafts you marked something where no problem/);
-    expect(all[2]).toMatch(/^Taken together, the two don't show clearly yet /);
+    expect(all[2]).toMatch(/^These numbers don't show yet whether you can tell /);
   });
 
   it("with little to go by gives counts and no rates", () => {
     expect(say({})).toEqual([
-      "None of these drafts had a planted problem. A rate for what you find is shown from 5 problems.",
-      "In 0 of 1 draft you marked something where no problem was planted. A rate is shown from 5 drafts.",
-      "You haven't marked anything as “Very sure” so far. Whether being sure means being right is shown from 5 such marks.",
+      "These drafts had no planted problems. A rate appears from 5.",
+      "In 0 of 1 draft you marked something that was fine. A rate appears from 5 drafts.",
+      "No “Very sure” marks yet. After 5, you'll see how often they're right.",
     ]);
     const some = say({
       found: share(2, 3),
       certainty: { ...NOTHING, sure: share(1, 1) },
     });
-    expect(some[0]).toBe("You found 2 of 3 planted problems. A rate is shown from 5 problems.");
+    expect(some[0]).toBe("You found 2 of 3 planted problems. A rate appears from 5 problems.");
     expect(some[2]).toMatch(/^You were very sure of 1 mark so far\. /);
     expect(some.join(" ")).not.toContain("%");
   });

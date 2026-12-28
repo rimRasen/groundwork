@@ -74,7 +74,7 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   await expect(message(page)).toBeFocused();
   await page.keyboard.type("Thank you");
   await expect(message(page)).toHaveValue(/Thank you for your help\./);
-  await expect(conversation(page, thx)).toContainText("Check again to see if it works now.");
+  await expect(conversation(page, thx)).toContainText("Check again to see if it's right.");
 
   // By short on time.
   const subject = "“Bank statements” in the subject";
@@ -159,7 +159,7 @@ test("on a phone: from a mark to its conversation, the example, and submitting",
   await conversation(page, thx)
     .getByRole("button", { name: /^Short on time/ })
     .click();
-  await expect(conversation(page, thx)).toContainText("Now change your work, then check it again.");
+  await expect(conversation(page, thx)).toContainText("Now fix it in your work, then check again.");
   await page.getByRole("button", { name: "Submit" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("3 places are still marked.");

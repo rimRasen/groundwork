@@ -65,7 +65,7 @@ describe("the firm's words", () => {
     expect(client).toHaveValue("Client");
     expect(client).toHaveAccessibleDescription("For example: Client, Customer");
     expect(screen.getByText(/upload.* from now on\. Sheets that are already here/)).toBeVisible();
-    expect(screen.getByText(/hasn't changed anything yet/)).toBeVisible();
+    expect(screen.getByText(/hasn't changed them/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/per_client|per_audit|trial_balance|day\.month/);
   });
 
@@ -85,7 +85,7 @@ describe("the firm's words", () => {
     await waitFor(() => expect(screen.getByLabelText("Your word for it")).toHaveFocus());
     await user.type(screen.getByLabelText("Your word for it"), "Sample size");
     await save();
-    await waitFor(() => expect(screen.getByText(/^Saved\. These words count/)).toHaveFocus());
+    await waitFor(() => expect(screen.getByText(/^Saved\. These words apply/)).toHaveFocus());
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({
       changedAt: null,
@@ -110,7 +110,7 @@ describe("the firm's words", () => {
     await user.clear(total);
     await save();
     expect(total).toHaveFocus();
-    expect(total).toHaveAccessibleDescription(/no sheet can be read/);
+    expect(total).toHaveAccessibleDescription(/no workpaper can be read/);
     expect(screen.getByRole("alert")).toHaveTextContent(/Nothing was saved/);
     expect(sent).toEqual([]);
   });

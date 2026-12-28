@@ -195,9 +195,9 @@ describe("the manager and the junior", () => {
     cleanup();
     open("junior");
     await screen.findByRole("heading", { level: 1, name: "What my manager sees" });
-    expect(screen.getByText(/This is the page your manager opens about you/)).toBeVisible();
+    expect(screen.getByText(/This is what your manager sees about you/)).toBeVisible();
     // The team page is one click away, not another paragraph before the numbers.
-    const team = screen.getByText(/^Your manager also has a page about the whole team/);
+    const team = screen.getByText(/^Your manager also has a team page/);
     expect(team).not.toBeVisible();
     await userEvent.click(screen.getByText("What else your manager sees"));
     expect(team).toBeVisible();
@@ -248,7 +248,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
   it("has one line before the numbers, with the explanations folded behind it", async () => {
     open(who);
     const shown = within(await shared());
-    const line = shown.getByText(/^These numbers don't rank anyone/);
+    const line = shown.getByText(/^Don't use these numbers to rank people/);
     expect(line).toBeVisible();
     for (const what of [/different work/, /few checks/, /No clear change yet/, /why/]) {
       expect(line).toHaveTextContent(what);
@@ -274,7 +274,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     expect(limits.getByText(/why/)).toBeVisible();
     expect(limits.getByText(/compare/)).toBeVisible();
     expect(limits.getByText(/by chance/)).toBeVisible();
-    expect(limits.getByText(/^Never on this page: a single mistake/)).toBeVisible();
+    expect(limits.getByText(/^This page never shows single problems/)).toBeVisible();
   });
 
   it("has no alarm, and no colour for good or bad", async () => {
@@ -310,7 +310,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     instead[`GET ${path}?month=2030-01`] = () =>
       refuse(422, "invalid_input", { fields: ["month"] });
     const router = open(who, `${PAGE[who]}?month=2030-01`);
-    expect(await screen.findByText(/This month isn't over yet/)).toBeVisible();
+    expect(await screen.findByText(/this month isn't over/)).toBeVisible();
     await userEvent.click(screen.getByRole("link", { name: "Show the last finished month" }));
     await shared();
     expect(router.state.location.search).toEqual({});
@@ -336,7 +336,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
       expect(screen.queryByText("Not enough evidence yet")).toBeNull();
       expect(screen.queryByText(/%/)).toBeNull();
       // Shared work is there all the same.
-      await region("Work that Lena Fischer chose to share");
+      await region("Work shared by Lena Fischer");
     });
 
     it("says that this month wasn't recorded, which isn't the same", async () => {
@@ -344,7 +344,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
       view.months = ["2026-10"];
       open(who);
       const none = await region("Nothing recorded for November 2026");
-      expect(none.getByText(/doesn't mean that nothing was checked/)).toBeVisible();
+      expect(none.getByText(/don't mean that nothing was checked/)).toBeVisible();
       expect(screen.getByLabelText("Month")).toHaveDisplayValue("November 2026");
       expect(screen.queryByRole("region", { name: "No numbers yet" })).toBeNull();
     });
@@ -353,7 +353,7 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
   describe("shared work", () => {
     it("is read as it was submitted, with the note, and without marks or a date", async () => {
       open(who);
-      const examples = await region("Work that Lena Fischer chose to share");
+      const examples = await region("Work shared by Lena Fischer");
       const mail = within(examples.getByRole("article", { name: "Confirmation letters" }));
       expect(mail.getByText("“I asked without sounding impatient.”")).toBeVisible();
       expect(mail.getByText(/three letters are missing/)).not.toBeVisible();
@@ -370,8 +370,8 @@ describe.each(["manager", "junior"] as const)("the page of the %s", (who) => {
     it("may be missing, which says nothing", async () => {
       view.sharedExamples = [];
       open(who);
-      const examples = await region("Work that Lena Fischer chose to share");
-      expect(examples.getByText(/^Nothing at the moment/)).toBeVisible();
+      const examples = await region("Work shared by Lena Fischer");
+      expect(examples.getByText(/^Nothing is shared right now/)).toBeVisible();
     });
   });
 
@@ -397,7 +397,7 @@ describe("a manager", () => {
   it("is told when a junior isn't theirs", async () => {
     instead["GET /team/juniors/lena"] = () => refuse(404, "junior_not_found");
     open("manager");
-    await screen.findByRole("heading", { level: 1, name: "This page isn't here" });
+    await screen.findByRole("heading", { level: 1, name: "Page not found" });
     expect(screen.getByRole("link", { name: "Back to the team" })).toHaveAttribute("href", "/team");
   });
 
@@ -427,9 +427,9 @@ describe("sharing", () => {
     open("junior", MAIL);
     await press("Share as an example");
     const box = await dialog();
-    expect(box.getByText(/Problems that are still in it can be seen too/)).toBeVisible();
-    expect(box.getByText(/^Not shown: earlier versions/)).toBeVisible();
-    expect(box.getByText(/^It ends when/)).toHaveTextContent(/text of this work is deleted/);
+    expect(box.getByText(/including any problems still in it/)).toBeVisible();
+    expect(box.getByText(/^doesn't see earlier versions/)).toBeVisible();
+    expect(box.getByText(/^Sharing also ends/)).toHaveTextContent(/text is deleted/);
     await userEvent.type(box.getByLabelText("Why this one? (optional)"), "Short and clear");
     const preview = within(box.getByRole("article", { name: "Confirmation letters" }));
     expect(preview.getByText("“Short and clear”")).toBeVisible();
@@ -459,7 +459,7 @@ describe("sharing", () => {
     await press("Stop sharing");
     expect((await dialog()).getByText(/your note is deleted/)).toBeVisible();
     await userEvent.click((await dialog()).getByRole("button", { name: "Stop sharing" }));
-    await waitFor(() => expect(screen.getByText(/^No longer shared/)).toHaveFocus());
+    await waitFor(() => expect(screen.getByText(/^Sharing stopped/)).toHaveFocus());
     await screen.findByRole("button", { name: "Share as an example" });
   });
 
@@ -472,8 +472,8 @@ describe("sharing", () => {
     await press("Stop sharing “Confirmation letters”");
     view.sharedExamples = [];
     await userEvent.click((await dialog()).getByRole("button", { name: "Stop sharing" }));
-    await waitFor(() => expect(screen.getByText(/^No longer shared/)).toHaveFocus());
-    expect(await screen.findByText(/^Nothing at the moment/)).toBeVisible();
+    await waitFor(() => expect(screen.getByText(/^Sharing stopped/)).toHaveFocus());
+    expect(await screen.findByText(/^Nothing is shared right now/)).toBeVisible();
   });
 
   it("counts as stopped when another tab was faster", async () => {
@@ -485,7 +485,7 @@ describe("sharing", () => {
     open("junior", MAIL);
     await press("Stop sharing");
     await userEvent.click((await dialog()).getByRole("button", { name: "Stop sharing" }));
-    expect(await screen.findByText(/^No longer shared/)).toBeVisible();
+    expect(await screen.findByText(/^Sharing stopped/)).toBeVisible();
   });
 
   it("keeps the dialog and the note when it didn't work", async () => {
@@ -499,9 +499,7 @@ describe("sharing", () => {
     expect(note).toHaveValue("Too long");
     instead["POST /me/shared-examples"] = () => refuse(409, "text_cleared");
     await press("Share with my manager");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /text of this work has been deleted/,
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/This work's text was deleted/);
   });
 
   it.each([

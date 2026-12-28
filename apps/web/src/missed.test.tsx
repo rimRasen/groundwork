@@ -190,14 +190,14 @@ describe("the junior's page", () => {
     expect(texts[0]).toContain("Tom Reed, your manager then, on 7 December 2026With an admin");
     expect(texts[0]).toContain("Place: “C-12”");
     expect(texts[0]).toContain("“C-12 is one of ours”");
-    expect(texts[1]).toContain("Accepted: the check missed it");
+    expect(texts[1]).toContain("Accepted as missed");
     expect(texts[2]).toContain("The note was deleted together with the text");
   });
 
   it("offers nothing for a text that was changed since the check", async () => {
     state = "draft";
     open("junior", "/work/mail");
-    await screen.findByText("You can do this when this text has been checked completely.");
+    await screen.findByText("You can report it once this text is fully checked.");
     expect(screen.queryByRole("button", { name: "Report a missed problem" })).toBeNull();
   });
 
@@ -239,7 +239,7 @@ describe("the admin's queue", () => {
     await type("Sender (made up)", "Tom Reed");
     await type("Text", "We used D-14.");
     await type("Which words break the rule?", "D-14");
-    await userEvent.click(form.getByRole("button", { name: "Try the checker and add it" }));
+    await userEvent.click(form.getByRole("button", { name: "Check and add example" }));
     return form;
   }
 
@@ -250,13 +250,13 @@ describe("the admin's queue", () => {
     expect(one.getByText("“C-12 is one of ours”", { exact: false })).toBeVisible();
     const marks = [...document.querySelectorAll("article mark")].map((mark) => mark.textContent);
     expect(marks).toEqual(["C-12"]);
-    expect(screen.getByText(/a signature, initials, a name or the way it is/)).toBeVisible();
+    expect(screen.getByText(/a signature, name or writing style/)).toBeVisible();
   });
 
   it("stores a made-up example, whose fields start empty", async () => {
     result = { id: "one", status: "example_added", ruleApplied: true };
     await writeExample();
-    await screen.findByText(/The checker misses the problem in this example/);
+    await screen.findByText(/Groundwork misses the problem in this example/);
     const example = {
       ...{ client: null, recipient: "Mia Stone", sender: "Tom Reed", subject: "" },
       ...{ body: "We used D-14.", quote: "D-14", attachments: [], auditReportSigned: false },
@@ -269,13 +269,13 @@ describe("the admin's queue", () => {
   it("says when the rule wasn't used on the example", async () => {
     result = { id: "one", status: "example_added", ruleApplied: false };
     await writeExample();
-    await screen.findByText(/didn't use the rule on this example at all/);
+    await screen.findByText(/didn't use the rule on this example/);
   });
 
   it.each([
-    [409, { code: "checker_finds_it" }, "the checker finds the problem in this example already"],
-    [503, { code: "checker_unavailable" }, "the checker didn't answer"],
-    [422, { code: "copied_from_work", repeated: ["Ben Clarke"] }, "this repeats the work"],
+    [409, { code: "checker_finds_it" }, "Groundwork already finds this"],
+    [503, { code: "checker_unavailable" }, "the example couldn't be checked"],
+    [422, { code: "copied_from_work", repeated: ["Ben Clarke"] }, "it repeats the real work"],
   ])("keeps what was written when nothing was stored: %i", async (status, error, text) => {
     refusal = { status, error };
     const form = await writeExample();
@@ -289,7 +289,7 @@ describe("the admin's queue", () => {
     ["Nothing was missed", "Yes, nothing was missed", { decision: "rejected" }],
   ])("can decide %s", async (name, submit, body) => {
     const form = await openDialog(name);
-    expect(form.getByText(/You can't change this later/)).toBeVisible();
+    expect(form.getByText(/You can't undo this/)).toBeVisible();
     await userEvent.click(form.getByRole("button", { name: submit }));
     await waitFor(() => expect(screen.getByText(/^Decided:/)).toHaveFocus());
     expect(sent).toEqual([{ path: "/admin/missed-problems/one", body }]);
@@ -299,7 +299,7 @@ describe("the admin's queue", () => {
     const form = await openDialog("A new rule is needed");
     await userEvent.type(form.getByLabelText("What should the new rule ask?"), "Greet people.");
     await userEvent.click(form.getByRole("button", { name: "Note that a rule is needed" }));
-    await screen.findByText(/^Noted: a new rule is needed/);
+    await screen.findByText(/^Noted that a new rule is needed/);
     expect(sent[0]?.body).toEqual({ decision: "rule_needed", neededRule: "Greet people." });
   });
 
@@ -317,7 +317,7 @@ describe("the admin's queue", () => {
     refusal = { status: 409, error: { code: "already_decided" } };
     const form = await openDialog("Nothing was missed");
     await userEvent.click(form.getByRole("button", { name: "Yes, nothing was missed" }));
-    await screen.findByText(/Another admin has decided about this/);
+    await screen.findByText(/Another admin already decided this/);
     await screen.findByText("Nothing to decide at the moment.");
   });
 
@@ -329,7 +329,7 @@ describe("the admin's queue", () => {
     const one = await card("Sources exist");
     await userEvent.click(one.getByRole("button", { name: /^Add an example/ }));
     const form = await dialog();
-    const submit = form.getByRole("button", { name: "Try the checker and add it" });
+    const submit = form.getByRole("button", { name: "Check and add example" });
     expect(submit).toBeDisabled();
     await userEvent.upload(
       form.getByLabelText("File (.xlsx, up to 2 MB)"),
@@ -337,7 +337,7 @@ describe("the admin's queue", () => {
     );
     await userEvent.type(form.getByLabelText(/^Which cells break the rule/), "B10");
     await userEvent.click(submit);
-    await screen.findByText(/The checker misses the problem in this example/);
+    await screen.findByText(/Groundwork misses the problem in this example/);
     expect(sent[0]).toMatchObject({
       path: "/admin/missed-problems/one/workpaper",
       body: { rule: "WP-REF-03", cells: "B10", references: "", initials: "" },
@@ -354,7 +354,7 @@ describe("the admin's queue", () => {
     expect(one.getByText("The new rule should ask: “Greet people.”")).toBeVisible();
     expect(one.queryByRole("button")).toBeNull();
     await userEvent.click(screen.getByRole("link", { name: "Never decided" }));
-    await screen.findByText("The text of this work has been deleted.");
+    await screen.findByText("This work's text was deleted.");
     expect((await card()).queryByRole("button")).toBeNull();
   });
 });

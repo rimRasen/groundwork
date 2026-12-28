@@ -44,7 +44,7 @@ async function connect(page: Page) {
 /** Fills in the form about a place that was just chosen. */
 async function describeMark(page: Page, reason: string, sure: string) {
   const form = page.getByRole("dialog");
-  await form.getByLabel("Why, in a few words").fill(reason);
+  await form.getByLabel("Why? (a few words)").fill(reason);
   await form.getByLabel(sure).check();
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toHaveCount(0);
@@ -128,7 +128,7 @@ test("a workpaper on a phone: found beside the wrong cell, missed, and again", a
   await page.getByRole("button", { name: "Finish the review" }).click();
 
   await expect(page.getByText("You found 2 problems. You missed 1 problem.")).toBeVisible();
-  await expect(page.getByText(/didn't have to be written again/)).toBeVisible();
+  await expect(page.getByText(/fixing it was enough/)).toBeVisible();
   const missed = region(page, "What you missed");
   await missed.getByRole("button", { name: "Go to this place" }).click();
   await expect(cell("B7")).toBeFocused();
@@ -140,6 +140,6 @@ test("a workpaper on a phone: found beside the wrong cell, missed, and again", a
 
   // Again: without the marks and without the answers.
   await page.getByRole("button", { name: "Review it again" }).click();
-  await expect(page.getByText(/^Nothing marked so far/)).toBeVisible();
+  await expect(page.getByText(/^No marks yet/)).toBeVisible();
   await expect(page.getByText(consequence)).toHaveCount(0);
 });

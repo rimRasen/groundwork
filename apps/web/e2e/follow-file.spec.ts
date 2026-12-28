@@ -76,7 +76,7 @@ test("each save arrives by itself, however the program saves", async ({ page }) 
   file.write(whole.subarray(0, 4_000));
   await page.waitForTimeout(4_000);
   expect(await text(page)).toBe(second);
-  await expect(line(page)).not.toContainText("wasn't taken");
+  await expect(line(page)).not.toContainText("didn't come in");
   file.write(whole);
   await expect.poll(() => text(page), SOON).not.toBe(second);
 
@@ -117,7 +117,7 @@ test("asks about another reference, and says when the file is gone", async ({ pa
   await page.getByRole("button", { name: "Replace it anyway" }).click();
   await expect(heading).toContainText("D-2");
   file.remove();
-  await expect(line(page)).toContainText("The file isn't there any more", { timeout: 25_000 });
+  await expect(line(page)).toContainText("can't find the file", { timeout: 25_000 });
   await expect(heading).toContainText("D-2");
 });
 
@@ -128,9 +128,9 @@ test("a save doesn't take away the marks of a first look", async ({ page }) => {
   await page.getByRole("button", { name: "Mark places" }).click();
   await page.locator('[data-cell="C10"]').click();
   file.swap("W06");
-  await expect(line(page)).toContainText("the marks you made go away", SOON);
+  await expect(line(page)).toContainText("your marks here are lost", SOON);
   await page.getByRole("button", { name: "Take the new version" }).click();
-  await expect(line(page)).not.toContainText("go away");
+  await expect(line(page)).not.toContainText("are lost");
   await expect(page.locator("[data-cell]").first()).toBeVisible();
   expect(before).not.toBe("");
 });
@@ -147,13 +147,13 @@ test("another tab replaces the work: nothing is overwritten, and following ends"
   await other.getByRole("button", { name: "Upload a new version" }).click();
   await other.getByLabel(/^File/).setInputFiles(labelled("W11"));
   await other.getByRole("button", { name: "Upload", exact: true }).click();
-  await expect(other.getByText("This is the new version.")).toBeVisible();
+  await expect(other.getByText("New version uploaded.")).toBeVisible();
   const theirs = await text(other);
   expect(theirs).not.toBe(first);
 
   await page.bringToFront();
   file.swap("W06");
-  await expect(line(page)).toContainText("changed somewhere else", SOON);
+  await expect(line(page)).toContainText("changed elsewhere", SOON);
   await expect.poll(() => text(page)).toBe(theirs);
 });
 

@@ -118,13 +118,11 @@ afterEach(() => vi.unstubAllGlobals());
 describe("what is held back", () => {
   it("is said in general, with the number that may be known, and why", async () => {
     const help = await open();
-    expect(
-      help.getByText("There are 2 more problems in this work that aren't marked."),
-    ).toBeVisible();
-    expect(help.getByText(/doesn't mean that all is fine/)).toBeVisible();
-    await userEvent.click(help.getByText("Where, and why"));
+    expect(help.getByText("2 more problems in this work aren't marked.")).toBeVisible();
+    expect(help.getByText(/doesn't mean all is fine/)).toBeVisible();
+    await userEvent.click(help.getByText("Which skills, and why"));
     expect(help.getAllByRole("listitem").map((one) => one.textContent)).toEqual([
-      "Email structure: only how many problems there are. 3 of your 40 checks in the 90 days before found a problem.",
+      "Email structure: only the number of problems. 3 of your 40 checks in the 90 days before found a problem.",
       "Professional tone: nothing until you submit. 1 of your 60 checks in the 90 days before found a problem.",
     ]);
   });
@@ -132,18 +130,20 @@ describe("what is held back", () => {
   it("never lets the page say that nothing was found", async () => {
     checked = viewOf({ lessHelp: [SILENT], hidden: 0 });
     const help = await open();
-    expect(help.getByText(/^In these skills it doesn't say whether/)).toBeVisible();
+    expect(help.getByText(/^These skills show nothing/)).toBeVisible();
     expect(help.queryByText(/more problem/)).toBeNull();
-    expect(screen.queryByText("Nothing found in this check.")).toBeNull();
-    expect(screen.queryByText(/There is nothing to look at again/)).toBeNull();
-    expect(screen.getByText(/there can be problems that aren't marked/)).toBeVisible();
+    expect(screen.queryByText("No problems found.")).toBeNull();
+    expect(screen.queryByText(/Nothing is marked/)).toBeNull();
+    expect(screen.getByText(/Some problems may not be marked/)).toBeVisible();
     expect(screen.getByText(/Groundwork may have found it without telling you/)).toBeVisible();
   });
 
   it("tells no number before the check is complete", async () => {
     checked = viewOf({ status: "running", hidden: null });
     const help = await open();
-    expect(help.getByText(/is shown once the check is complete/)).toBeVisible();
+    expect(
+      help.getByText(/You'll see how many more there are when the check is done/),
+    ).toBeVisible();
   });
 
   it("doesn't call the marks before the check complete either", async () => {
@@ -151,7 +151,7 @@ describe("what is held back", () => {
     checked = viewOf({ selfReview: { looksClean: false, marks: [], result } });
     await open();
     expect(screen.getByText(/^Of the 2 you can be told about, you spotted 1\./)).toBeVisible();
-    expect(screen.queryByText("You spotted 1 of 2.")).toBeNull();
+    expect(screen.queryByText("You spotted 1 of 2 problems.")).toBeNull();
   });
 });
 
@@ -159,7 +159,7 @@ describe("“Show me everything”", () => {
   it("shows it with one click", async () => {
     await open();
     await press("Show me everything");
-    const said = await screen.findByText("Everything that Groundwork found is shown now.");
+    const said = await screen.findByText("Showing everything Groundwork found.");
     await waitFor(() => expect(said).toHaveFocus());
     expect(screen.queryByRole("region", { name: "You get less help here" })).toBeNull();
     expect(screen.getByText("Take another look at the first line.")).toBeVisible();
@@ -173,7 +173,7 @@ describe("“Show me everything”", () => {
     expect(await help.findByRole("alert")).toBeVisible();
     shown = works;
     await press("Show me everything");
-    expect(await screen.findByText("Everything that Groundwork found is shown now.")).toBeVisible();
+    expect(await screen.findByText("Showing everything Groundwork found.")).toBeVisible();
   });
 });
 
@@ -183,7 +183,7 @@ describe("submitting", () => {
   it("stops at a problem that is held back, and shows it first", async () => {
     await open();
     await press("Submit");
-    expect((await dialog()).getByText(/it says so before anything is submitted/)).toBeVisible();
+    expect((await dialog()).getByText(/you'll hear before it's submitted/)).toBeVisible();
     await userEvent.click((await dialog()).getByRole("button", { name: "Submit" }));
     expect(await (await dialog()).findByRole("alert")).toHaveTextContent(
       /problems that it hasn't shown you.*Nothing was submitted/,
@@ -191,7 +191,7 @@ describe("submitting", () => {
     await userEvent.click(
       (await dialog()).getByRole("button", { name: "Show me everything first" }),
     );
-    expect(await screen.findByText("Everything that Groundwork found is shown now.")).toBeVisible();
+    expect(await screen.findByText("Showing everything Groundwork found.")).toBeVisible();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(submits).toEqual([{}]);
   });

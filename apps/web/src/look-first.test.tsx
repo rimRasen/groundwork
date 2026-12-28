@@ -197,10 +197,10 @@ describe("before the first check", () => {
         },
       },
     ]);
-    expect(within(result()).getByText("You spotted 2 of 3.")).toHaveFocus();
+    expect(within(result()).getByText("You spotted 2 of 3 problems.")).toHaveFocus();
     expect(list("You spotted")).toEqual([`“${CLIENT}”`, "Something missing: The message"]);
     expect(list("You didn't mark")).toEqual(["“C-2” in the message"]);
-    expect(within(result()).queryByText("Marked, not flagged by the check")).toBeNull();
+    expect(within(result()).queryByText("Marked only by you")).toBeNull();
     expect(document.querySelector('[data-thread="ref"]')).toHaveTextContent("Give me a hint");
     expect(document.querySelector('[data-thread="whole"]')).not.toHaveTextContent("Give me a hint");
     // Writing goes on, and there is nothing more to mark.
@@ -230,18 +230,18 @@ describe("before the first check", () => {
     const unmount = await open();
     const nothing = { spotted: 0, total: 0, missed: [] };
     next = viewOf({ looksClean: true, marks: [], result: nothing }, { findings: [], threads: [] });
-    await press("I think it's clean");
+    await press("I see no problems");
     expect(sent[0]?.body.selfReview).toMatchObject({ looksClean: true, marks: [] });
-    expect(result()).toHaveTextContent("You thought it's clean, and the check found nothing");
+    expect(result()).toHaveTextContent("You saw no problems, and the check found none");
     unmount();
 
     [state, checked] = ["draft", undefined];
     const missed = ["client", "ref", "whole"];
     next = viewOf({ looksClean: true, marks: [], result: { spotted: 0, total: 3, missed } });
     await open();
-    await press("I think it's clean");
+    await press("I see no problems");
     expect(result()).toHaveTextContent(
-      /^You thought it's clean\. The check found 3 things to look at again\.$/,
+      /^You saw no problems\. The check found 3 places to look at again\.$/,
     );
   });
 
@@ -255,7 +255,7 @@ describe("before the first check", () => {
     for (const value of [`Hello.\n\n${TEXT}`, changed]) {
       fireEvent.change(screen.getByLabelText("Message"), { target: { value } });
     }
-    expect(panel().getByText("One mark is gone, because that place has changed.")).toBeVisible();
+    expect(panel().getByText("One mark is gone, because that place changed.")).toBeVisible();
     await wait(2_000);
     unmount();
     await open();
@@ -340,15 +340,13 @@ describe("the result", () => {
     const running = { status: "running", finishedAt: null } as const;
     next = viewOf({ looksClean: false, marks, result: null }, running);
     await press("Check with my mark");
-    expect(result()).toHaveTextContent(
-      /^What you marked is compared once the check is complete\.$/,
-    );
+    expect(result()).toHaveTextContent(/^You'll see the comparison when the check is done\.$/);
     checked = viewOf({
       ...{ looksClean: false, marks: [mark(CLIENT, ["client"])] },
       result: { spotted: 1, total: 3, missed: ["ref", "whole"] },
     });
     await wait(ASK_AGAIN_MS);
-    expect(await panel().findByText("You spotted 1 of 3.")).toBeVisible();
+    expect(await panel().findByText("You spotted 1 of 3 problems.")).toBeVisible();
     // One that was missed is one click away.
     await user.click(within(result()).getByRole("button", { name: "The whole message" }));
     expect(document.querySelector('[data-thread="whole"]')).toHaveTextContent("Give me a hint");
@@ -361,8 +359,8 @@ describe("the result", () => {
       result: { spotted: 0, total: 3, missed: ["client", "ref", "whole"] },
     });
     await open();
-    expect(await panel().findByText("You spotted 0 of 3.")).toBeVisible();
-    expect(list("Marked, not flagged by the check")).toEqual(["“Dear Ben,”"]);
+    expect(await panel().findByText("You spotted 0 of 3 problems.")).toBeVisible();
+    expect(list("Marked only by you")).toEqual(["“Dear Ben,”"]);
     expect(result()).toHaveTextContent("The check can miss things.");
     expect(result()).not.toHaveTextContent(/wrong mark|mistake|failed/i);
     await user.click(within(result()).getByRole("button", { name: /^Go to/ }));

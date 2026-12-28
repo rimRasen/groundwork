@@ -113,7 +113,7 @@ describe("a skill with evidence", () => {
     await userEvent.click(skill.getByText("Explain this number"));
     for (const text of [
       sentence,
-      "Developing or Needs work: more checks will narrow this down.",
+      "Developing or Needs work. More checks will narrow this down.",
       "Improving: down from 50% in October.",
       "Measured before Groundwork's help. Other tools may have been used.",
     ]) {
@@ -180,10 +180,10 @@ describe("a skill without enough evidence", () => {
     open();
     const skill = await region("Professional tone");
     expect(skill.getByText("Not enough evidence yet")).toBeVisible();
-    expect(skill.getByText("Only 3 checks so far; a rate is shown from 5.")).toBeVisible();
+    expect(skill.getByText("Only 3 checks so far. A rate appears from 5.")).toBeVisible();
     expect(skill.queryByRole("img")).toBeNull();
     expect(skill.queryByText(/%/)).toBeNull();
-    expect((await region("Sign-offs")).getByText(/^No checks so far/)).toBeVisible();
+    expect((await region("Sign-offs")).getByText(/^No checks yet/)).toBeVisible();
   });
 
   it("still shows months from before the 90 days", async () => {
@@ -214,7 +214,7 @@ describe("the page", () => {
     open();
     const coaching = await region("Fixed by yourself");
     expect(coaching.getByText("You fixed 2 of 3 problems yourself.")).toBeVisible();
-    expect(coaching.getByText(/^Only you can see this/)).toBeVisible();
+    expect(coaching.getByText(/^Only you see this/)).toBeVisible();
   });
 
   it("leaves that out while there is nothing to say", async () => {
@@ -227,15 +227,15 @@ describe("the page", () => {
   it("explains why fixing a problem doesn't change a rate", async () => {
     open();
     const how = await region("How to read these numbers");
-    expect(how.getByText(/^Fixing a problem doesn't change the rate/)).toBeVisible();
-    // "No checks so far" can be wrong for work whose rules aren't scored.
-    expect(how.getByText(/a skill can show fewer checks/)).toBeVisible();
+    expect(how.getByText(/^Fixing things doesn't change it/)).toBeVisible();
+    // "No checks yet" can be wrong for work whose rules aren't scored.
+    expect(how.getByText(/a skill may show fewer checks/)).toBeVisible();
   });
 
   it("says what a manager gets and never gets, and links to it", async () => {
     open();
     const managers = await region("What your manager sees");
-    expect(managers.getByText(/^Not this page/)).toBeVisible();
+    expect(managers.getByText(/^Your manager can't see this page/)).toBeVisible();
     expect(managers.getByText(/^Never /)).toHaveTextContent(/single mistake.*hints.*Short on time/);
     expect(managers.queryByText(/isn't ready yet/)).toBeNull();
     const link = managers.getByRole("link", { name: "See what your manager sees" });
@@ -244,7 +244,7 @@ describe("the page", () => {
 });
 
 describe("what the junior has made stick", () => {
-  const TITLE = "What you've made stick";
+  const TITLE = "Rules that stayed fixed";
 
   it("names the rules with the evidence for each, and that only they see it", async () => {
     lasting = [
@@ -261,14 +261,14 @@ describe("what the junior has made stick", () => {
     expect(stuck.getByText("Draft figures carry the draft disclaimer")).toBeVisible();
     expect(stuck.getByText(/4 of 10 first drafts had one/)).toBeVisible();
     expect(stuck.getByText(/on 12 October: none of 12, the latest on 3 December/)).toBeVisible();
-    expect(stuck.getByText(/^Only you can see this/)).toBeVisible();
-    expect(stuck.queryByText(/No rule to name yet/)).toBeNull();
+    expect(stuck.getByText(/^Only you see this/)).toBeVisible();
+    expect(stuck.queryByText(/Nothing yet/)).toBeNull();
   });
 
   it("says quietly that there is none yet", async () => {
     open();
     const stuck = await region(TITLE);
-    expect(stuck.getByText(/^No rule to name yet/)).toBeVisible();
+    expect(stuck.getByText(/^Nothing yet/)).toBeVisible();
     expect(stuck.queryByRole("list")).toBeNull();
   });
 
@@ -296,7 +296,7 @@ describe("how much help there is", () => {
     const help = await region(TITLE);
     expect(help.getAllByRole("listitem").map((one) => one.textContent)).toEqual([
       "Professional tone: nothing until you submit. 1 of your 60 checks in the 90 days before found a problem.",
-      "Sign-offs: only how many problems there are. 0 of your 25 checks in the 90 days before found a problem.",
+      "Sign-offs: only the number of problems. 0 of your 25 checks in the 90 days before found a problem.",
     ]);
     expect(help.getByText(/goes back to more help by itself.*Only you can see this/)).toBeVisible();
   });
@@ -304,7 +304,7 @@ describe("how much help there is", () => {
   it("says that everything is marked for now", async () => {
     open();
     const help = await region(TITLE);
-    expect(help.getByText(/^For now, problems are marked in all skills/)).toBeVisible();
+    expect(help.getByText(/^All problems are marked/)).toBeVisible();
     expect(help.queryByRole("list")).toBeNull();
   });
 });
@@ -318,8 +318,8 @@ describe("no evidence at all", () => {
   it("says why, and which skills will be here, without a wall of empty cards", async () => {
     open();
     const none = await region("No numbers yet");
-    expect(none.getByText(/shown to find problems reliably/)).toBeVisible();
-    expect(none.getByText(/Your coaching works as usual/)).toBeVisible();
+    expect(none.getByText(/proved reliable/)).toBeVisible();
+    expect(none.getByText(/You're still coached as usual/)).toBeVisible();
     expect(none.getByText("Sign-offs")).toBeVisible();
     expect(screen.queryByText("Not enough evidence yet")).toBeNull();
     expect(screen.queryByText(/%/)).toBeNull();

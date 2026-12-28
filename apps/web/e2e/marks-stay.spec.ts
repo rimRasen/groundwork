@@ -42,16 +42,18 @@ test("one corrected cell loses its mark, and the others stay until the next chec
   await page.getByRole("button", { name: "Sign in" }).click();
   await upload(page, "Upload a workpaper", sheet);
   await page.getByRole("button", { name: "Check my work" }).click();
-  await expect(result(page)).toContainText(/has been checked|didn't work/, { timeout: 15_000 });
+  await expect(result(page)).toContainText(/Workpaper checked|didn't finish/, { timeout: 15_000 });
   expect(await marked(page)).toEqual(["B11", "B12", "F12"]);
 
   const corrected = structuredClone(sheet);
   (corrected.lines[2] as WorkpaperSheet["lines"][number]).source = "Supplier statement 31.12.26";
   await upload(page, "Upload a new version", corrected);
-  await expect(page.getByText("This is the new version.")).toBeFocused();
+  await expect(page.getByText("New version uploaded.")).toBeFocused();
   await expect(result(page)).toContainText("This version hasn't been checked yet.");
-  await expect(result(page)).toContainText("The marks are from your last check");
-  await expect(result(page)).toContainText("That doesn't say it is right now");
+  await expect(result(page)).toContainText(
+    "Marks show only where nothing has changed since your check",
+  );
+  await expect(result(page)).toContainText("Only a new check can say it's right");
   expect(await marked(page)).toEqual(["B11", "F12"]);
 
   // A line above the others: the marks move along with theirs.
@@ -75,7 +77,7 @@ test("one corrected cell loses its mark, and the others stay until the next chec
     "true",
   );
   await page.getByRole("button", { name: "Check my work" }).click();
-  await expect(result(page)).toContainText(/has been checked|didn't work/, { timeout: 15_000 });
-  await expect(result(page)).not.toContainText("your last check");
+  await expect(result(page)).toContainText(/Workpaper checked|didn't finish/, { timeout: 15_000 });
+  await expect(result(page)).not.toContainText("nothing has changed since your check");
   expect(await marked(page)).toEqual(["B12", "F13"]);
 });

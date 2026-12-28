@@ -36,12 +36,7 @@ export function HardRules({ month, names, isExplained }: Props) {
               </li>
             ))}
           </ul>
-          {isExplained && (
-            <>
-              <p>{t("team.hard.ask")}</p>
-              <p className="text-muted-foreground">{t("team.hard.scope", about)}</p>
-            </>
-          )}
+          {isExplained && <p className="text-muted-foreground">{t("team.hard.scope", about)}</p>}
         </>
       )}
     </Note>
