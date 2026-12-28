@@ -4,7 +4,7 @@ M17.1, 26 December 2026. Tessmer Quayle ([`data/second-firm`](../../data/second-
 
 ## In short
 
-1. **At first none of its ten sheets could be uploaded.** Since M17.5 the API reads nine and asks about the tenth. The web pages can't show them yet (M17.6), so they still refuse them.
+1. **At first none of its ten sheets could be uploaded.** Since M17.5 the API reads nine and asks about the tenth. Since M17.6 the web pages show them.
 2. **The rules fit.** All 24 load in the format as it is. On the same work, its rules by code find every planted problem they are about, in both layouts and at each one's own cells (`apps/api/test/any-layout.test.ts`).
 3. **One silent misfit is left:** its exercises are only drafts without a mistake (26). Month-first dates (6) and references (8) are repaired.
 4. **Emails fit well.** Only 13 to 16 are about them.
@@ -17,8 +17,8 @@ The numbers are the tests' names: `apps/api/test/second-firm-misfits.test.ts`, a
 
 | # | The firm needs | Today | Where | It would take | Slice |
 |---|---|---|---|---|---|
-| 1 | A sheet named `Testwork` | **Repaired** where the page sends `anyLayout`: every sheet is looked at, and two that fit are a question | `api/work/sheet-reading.ts` | The pages (M17.6) | M17.5 |
-| 2 | Its own labels and places | **Repaired**, likewise | `core/work/sheet`, `core/work/layout.ts` | The pages (M17.6) | M17.5 |
+| 1 | A sheet named `Testwork` | **Repaired** where the page sends `anyLayout`: every sheet is looked at, and two that fit are a question | `api/work/sheet-reading.ts` | – | M17.5, M17.6 |
+| 2 | Its own labels and places | **Repaired**, likewise | `core/work/sheet`, `core/work/layout.ts` | – | M17.5, M17.6 |
 | 3 | A seventh column, its own words | **Repaired:** all columns are read, words are the firm's (`sheet_words`) | `api/sheets/sheet-words.ts` | – | M17.5 |
 | 4 | Dates as its sheet shows them | **Repaired:** a real date is stored as its day and shown in the firm's order; in our template it still has the day first | `api/work/excel-worker.mjs` | – | M17.5 |
 | 5 | Materiality, sample size, population, work done, follow-up, partner's review | **Repaired in part:** they are read, stored, shown to the model and can be pointed at. No check by code knows them, and a finding about one has the nearest of our locations | `core/work/places.ts`, `core/playbook/vocabulary.ts` | New locations are a contract change | none |
@@ -28,7 +28,7 @@ The numbers are the tests' names: `apps/api/test/second-firm-misfits.test.ts`, a
 | 9 | Standard marks, no legend | **Repaired:** the firm's own list counts beside a legend. TW-MARK-01 is still judged by the model; it could be checked by code now | `tickMarksInLegend` | A decision about TW-MARK-01 | M17.5 |
 | 10 | N marks an exception | **Repaired:** the firm names its exception marks | `marksException` | – | M17.5 |
 | 11 | Settings that name parts | **Repaired:** they name `per_client`, `per_audit`, `difference`; older rules are translated | `core/playbook/part-names.ts` | – | M17.5 |
-| 12 | Findings at its cells | **Repaired in the API:** `placesOf` is the one place that knows which cell is what. The web pages still draw ours only | `core/work/places.ts`, `web/components/work/marked-cells.ts` | The pages (M17.6) | M17.5 |
+| 12 | Findings at its cells | **Repaired in the API:** `placesOf` is the one place that knows which cell is what. The web pages still draw ours only | `core/work/places.ts`, `web/components/work/marked-cells.ts` | – | M17.5, M17.6 |
 | 13 | No files in emails; two reviews; an entry above the posting threshold; sample size = lines | No check can say it | `core/playbook/vocabulary.ts` | New check functions, or AI-judged once 5 is done | none |
 | 14 | A finding about an attachment | A model can't quote its name, so the rule counts as not checked | `api/checker/material.ts` | Names of files as quotable words | none |
 | 15 | "12,400 dollars" is an amount | It isn't; "12,400 euros" is | `conditions.ts` | One word more | none |
@@ -38,8 +38,8 @@ The numbers are the tests' names: `apps/api/test/second-firm-misfits.test.ts`, a
 | 19 | Its own reason for an id we use too | It gets ours, about our engagement code | same | Reasons belong to the firm's rule, not to the id | M17.3 |
 | 20 | Prompts without our firm | **Fits.** They name no firm and no layout | `api/checker/judge.ts`, `api/mentor/prompt.ts`, `guard.ts` | – | – |
 | 21 | The model sees its sheet | **Repaired:** the sheet's own labels, order and parts. The text for our template is the same to the letter | `api/checker/material.ts` | – | M17.5 |
-| 22 | A page that explains and shows its sheet | "The sheet named WP", "Column A"; every sheet is drawn as ours | `web/locales/en.json`, `web/components/work/sheet.tsx` | Draw the found cells | M17.6 |
-| 23 | Its own empty template | Everybody downloads ours | `web/components/work/file-field.tsx` | The firm's file, or no link | none |
+| 22 | A page that explains and shows its sheet | **Repaired:** every sheet is drawn from its found cells, and no page names our cells | `web/components/work/sheet.tsx` | – | M17.6 |
+| 23 | Its own empty template | Everybody downloads ours. The page no longer says that a sheet has to follow it | `web/components/work/file-field.tsx` | The firm's file, or no link | none |
 | 24 | January 8, 2027; ($450) | 8 January 2027; -450 | `web/dates.ts` | A setting per firm | none |
 | 25 | Its rules measured | Only our labelled set exists, so its rules stay unscored and **its progress pages stay empty** | `api/labelled/work.ts`, `apps/api/eval` | Labelled work per firm | none (M9.1 is about ours) |
 | 26 | Exercises on its own work | **Only our drafts without a problem are offered**, about our clients. "All fine" is always right | `offeredTo` in `api/draft-reviews/reviews.ts` | Its own exercises. Until then offer none if no draft with a problem fits | M17.4 |

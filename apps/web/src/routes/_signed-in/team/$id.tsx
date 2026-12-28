@@ -4,7 +4,12 @@ import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { ManagerView } from "@/components/manager-view/manager-view";
 import { MonthOf } from "@/components/manager-view/month-of";
-import { juniorQuery, juniorsQuery, monthSearch } from "@/components/manager-view/queries";
+import {
+  juniorQuery,
+  juniorsQuery,
+  monthSearch,
+  sharedIn,
+} from "@/components/manager-view/queries";
 import { ReportShared } from "@/components/missed/report-shared";
 import { PageTitle } from "@/components/page-title";
 import { AnswerQuestions } from "@/components/questions/answer";
@@ -60,7 +65,7 @@ function JuniorPage() {
           )}
         </MonthOf>
       )}
-      {view && !isGone && <ReportShared name={view.junior.name} examples={view.sharedExamples} />}
+      {view && !isGone && <ReportShared name={view.junior.name} examples={sharedIn(view)} />}
     </div>
   );
 }

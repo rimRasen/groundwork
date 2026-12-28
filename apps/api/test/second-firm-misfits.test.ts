@@ -342,14 +342,13 @@ describe("the AI prompts", () => {
 });
 
 describe("the web app", () => {
-  it("22: explains the upload with our sheet, and draws every sheet as ours", () => {
-    const en = JSON.parse(read("apps/web/src/locales/en.json"));
-    expect(en.work.newWorkpaper.about).toContain("the sheet named WP");
-    expect(en.work.file.issues.section_missing).toContain("Column A");
-    expect(read("apps/web/src/components/work/sheet.tsx")).toContain(
-      'const COLUMNS = ["A", "B", "C", "D", "E", "F"]',
-    );
-    expect(read("apps/web/src/components/work/marked-cells.ts")).toContain('return ["B7", "C7"]');
+  it("22, repaired: explains the upload for any sheet, and draws each one's own cells", () => {
+    const { work } = JSON.parse(read("apps/web/src/locales/en.json"));
+    const said = JSON.stringify([work.newWorkpaper, work.newVersion, work.file.unreadable]);
+    expect(said).not.toMatch(/named WP|Column A|our template has to/);
+    // How it is drawn: apps/web/src/components/work/any-rows.test.ts, and in the browser
+    // apps/web/e2e/any-sheet.spec.ts.
+    expect(read("apps/web/src/components/work/marked-cells.ts")).not.toContain('"B7"');
   });
 
   it("23: offers everybody the same empty template, which is ours", async () => {

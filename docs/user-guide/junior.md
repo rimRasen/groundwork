@@ -15,14 +15,19 @@ The result stands below the text. Places to look at again are marked and numbere
 *Who sees it:* only you. If an AI service is used, a line above the button names the company whose service reads the whole text. No line means that no text is sent.
 
 ## Check a workpaper
-1. **My work**, **Upload a workpaper**. It has to follow the firm's template: **Download the empty workpaper template** gives you one.
-2. **Check my work**. Cells are marked instead of sentences.
-3. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
-4. In the new version, marks stay where nothing has changed, so you can go on to the next problem. They are from your last check. Where a mark is gone, something changed or moved, and that doesn't mean it is right now: check again to find out.
+1. **My work**, **Upload a workpaper**. The sheet can have your firm's own layout. If you have none, **Download the empty workpaper template** gives you one.
+2. If something isn't clear, such as two columns with the same header, Groundwork asks before it stores the file, one question at a time. Look at the part of your sheet that it shows, choose, **Go on**. **Back** returns to the question before.
+3. A sheet in its own layout has **How Groundwork read your sheet** above it. Look at it before the first check, first at the two amounts: if they are mixed up, everything about the difference is wrong. It also says what wasn't found, what Groundwork couldn't place (**Not used**) and which rules don't apply (**Not checked on this sheet**).
+4. **Check my work**. Cells are marked instead of sentences. What isn't on your sheet can't be marked: then the list says **Not on your sheet: …**.
+5. Change the sheet in your spreadsheet program, then **Upload a new version** and check again. Your earlier answers still count, unless you tick **Ask me everything again. My earlier answers about this sheet were wrong.** Groundwork never changes your file, and doesn't keep it, only what is in the sheet. If the file has another reference, it asks first: **Replace it anyway**, or cancel and upload it as its own work.
+6. In the new version, marks stay where nothing has changed, so you can go on to the next problem. They are from your last check. Where a mark is gone, something changed or moved, and that doesn't mean it is right now: check again to find out.
 
 Without uploading again: in Chrome and Edge you can tick **Follow this file: take each version I save** when you upload. Then save in your spreadsheet as usual: the new version is on the page a few seconds later, as long as that page is open. You still press **Check my work** yourself.
 - The page says which file it follows and when it last took a version. **Stop following** ends it. So does closing the tab, signing out or submitting.
 - If a save can't be used, the page says why and keeps the version before. If you marked places before the first check, it asks: **Take the new version**.
+- If a save raises a question, the version from before stays until you **Answer the question**.
+
+*Who sees it:* only you see the questions, your answers and what Groundwork couldn't place. Managers and admins never do.
 
 *Who sees it:* only you. Groundwork reads this one file and never writes to it. An AI service gets the text only when you check or submit, as always.
 

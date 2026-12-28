@@ -86,7 +86,12 @@ const changed = async (
   return new Uint8Array(await book.xlsx.writeBuffer());
 };
 type Sheet = Omit<WorkpaperContent, "layout"> & { layout: SheetLayout };
-type Item = { content: WorkpaperContent | null; sheet?: Sheet; notApplying?: { id: string }[] };
+type Item = {
+  content: WorkpaperContent | null;
+  sheet?: Sheet;
+  notApplying?: { id: string }[];
+  missing?: object[];
+};
 const itemOf = (id: string) => get<Item>("junior", `/work-items/${id}`);
 
 /** Checks it and gives what was found, by rule. */
@@ -150,9 +155,10 @@ describe("a check", () => {
 
   it("leaves out the rules that a sheet has nothing for, and says which", async () => {
     const id = await created(await upload(bytesOf("TQ09.xlsx")));
-    expect((await itemOf(id)).notApplying).toEqual([
-      { id: "TW-PURP-01", title: "The purpose names account and assertions" },
-    ]);
+    expect(await itemOf(id)).toMatchObject({
+      missing: [{ name: "objective", word: "Purpose", required: false }],
+      notApplying: [{ id: "TW-PURP-01", title: "The purpose names account and assertions" }],
+    });
     const asked = model.requests.length;
     expect(await findingsOf(id)).toEqual({});
     const prompts = model.requests.slice(asked).map(({ prompt }) => prompt);
@@ -166,7 +172,10 @@ describe("a check", () => {
       for (const cell of ["A5", "B5"]) sheet.getCell(cell).value = null;
     });
     const id = await created(await upload(without));
-    expect((await itemOf(id)).sheet?.layout.parts.conclusion).toBeUndefined();
+    const item = await itemOf(id);
+    expect(item.sheet?.layout.parts.conclusion).toBeUndefined();
+    // With the firm's word, and that the check will say so too.
+    expect(item.missing).toEqual([{ name: "conclusion", word: "Result", required: true }]);
     expect(await findingsOf(id)).toEqual({ "TW-RES-01": [] });
   });
 });
@@ -200,6 +209,39 @@ describe("questions", () => {
     // The firm's words are as they were.
     const { words } = await get<{ words: unknown }>("admin", "/admin/sheet-words");
     expect(words).toEqual(secondFirmSettings().words);
+  });
+
+  it("come with the firm's word for what is asked, and with the rows around", async () => {
+    const { error } = (await (await upload(bytesOf("TQ10.xlsx"))).json()) as {
+      error: { questions: object[]; around: { cell: string; value: unknown }[] };
+    };
+    expect(error.questions).toMatchObject([
+      { asks: [{ word: "Per books", isSignOff: false }, { word: "Per support" }] },
+    ]);
+    const around = new Map(error.around.map(({ cell, value }) => [cell, value]));
+    expect(around.get("D11")).toBe("Amount");
+    expect(around.get("B12")).toBeDefined();
+    // Not the whole sheet: only what helps to find the place.
+    const rows = [...around.keys()].map((cell) => Number(/\d+/.exec(cell)?.[0]));
+    expect([Math.min(...rows) >= 8, Math.max(...rows)]).toEqual([true, 14]);
+  });
+
+  it("can be asked again when an answer was wrong", async () => {
+    const swapped = AMOUNTS.map((choice, i) => ({ ...choice, cells: [["E11"], ["D11"]][i] }));
+    const wrong = { answers: swapped as SheetChoice[] };
+    const id = await created(await upload(bytesOf("TQ10.xlsx"), wrong));
+    const again = (how: How) =>
+      firm.call(
+        "junior",
+        "PUT",
+        `/work-items/${id}/workpaper`,
+        formOf(bytesOf("TQ10.xlsx"), how, { askAgain: true }),
+      );
+    expect((await again({})).status).toBe(422);
+    expect((await again({ answers: AMOUNTS })).status).toBe(200);
+    expect((await itemOf(id)).sheet?.layout.columns).toMatchObject({
+      ...{ per_audit: { letter: "D" }, per_client: { letter: "E" } },
+    });
   });
 
   it.each<[string, SheetChoice[]]>([

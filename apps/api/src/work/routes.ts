@@ -64,6 +64,8 @@ const WorkpaperChange = z.object({
   evenIfOtherReference: z.stringbool().optional(),
   /** The version this one follows on. A file somebody just chose replaces any version. */
   updatedAt: z.iso.datetime().optional(),
+  /** What was answered about the version before was wrong, so ask again. */
+  askAgain: z.stringbool().optional(),
   ...HowToRead,
 });
 const sheetsIn = async (upload: File) => readSheets(new Uint8Array(await upload.arrayBuffer()));
@@ -105,10 +107,10 @@ export function workRoutes(db: Database, auth: Auth, ai: AiClient, background: B
       return c.json(await createWorkpaper(db, c.var.person, { ...item, content }), 201);
     })
     .put("/work-items/:id/workpaper", junior, uploadLimit, form(WorkpaperChange), async (c) => {
-      const { file, anyLayout, answers, ...options } = c.req.valid("form");
+      const { file, anyLayout, answers, askAgain, ...options } = c.req.valid("form");
       const sheets = await sheetsIn(file);
       const id = c.req.param("id");
-      const how = { anyLayout, answers };
+      const how = { anyLayout, answers, askAgain };
       const content = await readForUpload(db, c.var.person, sheets, how, id);
       return c.json(await replaceWorkpaper(db, c.var.person, id, content, options));
     })

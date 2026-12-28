@@ -8,25 +8,31 @@ import { Sharing } from "@/components/manager-view/sharing";
 import { QuickMarking } from "@/components/marking/quick-marking";
 import { MissedProblems } from "@/components/missed/missed-problems";
 import { listOf } from "@/dates";
+import type en from "@/locales/en.json";
 import type { FoundPlace } from "./conversations";
 import { FollowLine } from "./follow-line";
 import { ItemFrame } from "./item-frame";
 import { isCompared, isNewer, type MarkedCells, markedCells, marksOn } from "./marked-cells";
 import { Sheet } from "./sheet";
+import { SheetReading } from "./sheet-reading";
 import { NewVersion } from "./upload-workpaper";
 import { useCheck } from "./use-check";
 import { useConversations } from "./use-conversations";
 import { isInTheMiddle, useFollowing } from "./use-following";
 import { useLookFirst } from "./use-look-first";
 import {
+  forOthers,
   type Item,
   isLocked,
   readItem,
   type WorkpaperContent,
   type WorkpaperItem,
   workItemQuery,
+  workOf,
 } from "./work-items";
 
+/** i18next reads a dot in a key as a step down, so these keys have dashes. */
+type PartKey = keyof (typeof en)["work"]["check"]["places"]["parts"];
 const cellsIn = (places: { cells: string[] }[]) => [
   ...new Set(places.flatMap(({ cells }) => cells)),
 ];
@@ -84,8 +90,9 @@ export function WorkpaperPage({
       // A file that is followed can have been saved a moment ago.
       const version = (await following?.settle(action)) ?? item.updatedAt;
       const stored = await readItem(item.id);
-      if (stored.updatedAt === version && stored.type === "workpaper" && stored.content) {
-        return preparedOf(version, stored.content);
+      const work = workOf(stored);
+      if (stored.updatedAt === version && work?.type === "workpaper") {
+        return preparedOf(version, work.content);
       }
       await takeIn(stored);
       throw new ApiError("changed_elsewhere");
@@ -130,14 +137,21 @@ export function WorkpaperPage({
   });
   const placedOf = (findings: FoundPlace[]) =>
     placed.filter(({ id }) => findings.some((one) => one.id === id));
-  const nameOf = (cells: string[]) =>
-    t("work.check.places.cells", { count: cells.length, cells: listOf(cells) });
+  /** Without a cell, the sheet doesn't have what the rule is about. */
+  const nameOf = (cells: string[], location?: string) =>
+    cells.length === 0
+      ? t("work.check.places.notThere", { part: partName(location) })
+      : t("work.check.places.cells", { count: cells.length, cells: listOf(cells) });
+  const partName = (location = "wp.lines") =>
+    t(`work.check.places.parts.${location.replaceAll(".", "-") as PartKey}`);
   const cellAt = (cell: string | undefined) =>
     sheet.current?.querySelector<HTMLElement>(`[data-cell="${cell}"]`);
   const cellOf = (findingId: string) => cellAt(marks.find(({ id }) => id === findingId)?.cells[0]);
+  const locationOf = (findingId: string) =>
+    check.view?.findings.find(({ id }) => id === findingId)?.location;
   const places = marks.filter(conversations.isListed).map(({ id, kind, cells }) => ({
-    key: [kind, ...cells].join(),
-    name: nameOf(cells),
+    key: cells.length > 0 ? [kind, ...cells].join() : id,
+    name: nameOf(cells, locationOf(id)),
     unsure: kind === "question",
     goTo: () => {
       conversations.chooseMark([id]);
@@ -161,8 +175,9 @@ export function WorkpaperPage({
         work: {
           nameOf: (findings: FoundPlace[]) => {
             const still = placedOf(findings);
-            if (still.length > 0) return nameOf(cellsIn(still));
-            const name = nameOf(cellsIn(markedCells(findings, content)));
+            const [first] = findings;
+            if (still.length > 0) return nameOf(cellsIn(still), first?.location);
+            const name = nameOf(cellsIn(markedCells(findings, content)), first?.location);
             // Its address can be another line's in this version.
             return isOld ? t("work.check.places.earlier", { name }) : name;
           },
@@ -181,7 +196,13 @@ export function WorkpaperPage({
         },
         onDeleted: look.clear,
       }}
-      actions={<NewVersion id={item.id} onDone={() => void onDone()} />}
+      actions={
+        <NewVersion
+          wasAsked={(content.layout?.answers?.length ?? 0) > 0}
+          id={item.id}
+          onDone={() => void onDone()}
+        />
+      }
       below={
         <MissedProblems
           workItemId={item.id}
@@ -202,6 +223,11 @@ export function WorkpaperPage({
           {t(isOn ? "work.follow.readOnly" : "work.sheet.readOnly")}
         </p>
       )}
+      <SheetReading
+        item={item}
+        content={content}
+        isOpen={check.isFirst && !look.isMarking && !isLocked(item.state)}
+      />
       <div ref={sheet} className="min-w-0">
         {check.isFirst && look.isMarking ? (
           <QuickMarking {...look} />
@@ -211,7 +237,11 @@ export function WorkpaperPage({
       </div>
       {item.aiAssisted && <p className="text-sm">{t("work.aiAssisted")}</p>}
       {item.submittedAt && (
-        <Sharing workItemId={item.id} work={{ type: "workpaper", title, content, note: "" }} />
+        <Sharing
+          workItemId={item.id}
+          work={{ type: "workpaper", title, content: forOthers(content), note: "" }}
+          isPart={(content.layout?.unused?.cells.length ?? 0) > 0}
+        />
       )}
     </ItemFrame>
   );

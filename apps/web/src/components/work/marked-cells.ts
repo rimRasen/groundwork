@@ -1,4 +1,5 @@
 /** Which cells of a workpaper a finding marks. */
+import { placesOf } from "@groundwork/core";
 import type { Look } from "./conversations";
 import type { CheckView, Finding } from "./use-check";
 import type { WorkpaperContent, WorkpaperItem } from "./work-items";
@@ -42,28 +43,32 @@ export function marksOn(
   });
 }
 
-/** For a finding without cells of its own: its whole part of the sheet. */
+/** For a finding without cells of its own: its whole part of the sheet. None if the sheet doesn't
+ * have that part, which can be just what the finding is about. */
 function cellsOf(location: string, sheet: WorkpaperContent): string[] {
-  const { totals, lines, legend, conclusion } = sheet;
-  const rows = (column: string, list: { row: number }[]) => list.map(({ row }) => column + row);
+  const { cell } = placesOf(sheet);
+  const { lines, legend } = sheet;
+  const parts = (...names: string[]) => names.flatMap((name) => cell(name) ?? []);
+  const rows = (name: string, list: { row: number }[]) =>
+    list.flatMap(({ row }) => cell(name, row) ?? []);
   switch (location) {
     case "wp.header":
-      return ["B1", "B2", "B3", "B4", "B5"];
+      return parts("client", "period_end", "reference", "title", "objective");
     case "wp.header.objective":
-      return ["B5"];
+      return parts("objective");
     case "wp.signoff.preparer":
-      return ["B6", "C6"];
+      return parts("preparer.initials", "preparer.date");
     case "wp.signoff.reviewer":
-      return ["B7", "C7"];
+      return parts("reviewer.initials", "reviewer.date");
     case "wp.totals":
-      return ["C", "D", "E"].map((column) => column + totals.row);
+      return parts("totals.per_client", "totals.per_audit", "totals.difference");
     case "wp.lines.tick":
-      return rows("F", lines);
+      return rows("lines.tick", lines);
     case "wp.legend":
-      return rows("A", legend);
+      return rows("legend.symbol", legend);
     case "wp.conclusion":
-      return [`A${conclusion.row}`];
+      return parts("conclusion");
     default:
-      return rows("A", lines);
+      return rows("lines.description", lines);
   }
 }

@@ -1,4 +1,5 @@
 /** A junior's work items and the firm's engagements, as the pages read them. */
+import type { SheetLayout, WorkpaperContent as StoredSheet } from "@groundwork/core";
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import type { TFunction } from "i18next";
@@ -8,13 +9,48 @@ export type Item = InferResponseType<(typeof api)["work-items"][":id"]["$get"], 
 export type EmailItem = Extract<Item, { type: "email" }>;
 export type WorkpaperItem = Extract<Item, { type: "workpaper" }>;
 export type EmailContent = NonNullable<EmailItem["content"]>;
-export type WorkpaperContent = NonNullable<WorkpaperItem["content"]>;
+/**
+ * A sheet as pages draw it, in our template or, with a layout, in any other (M17.6). People
+ * besides the junior get the layout without the answers and the cells that nobody could place.
+ */
+export type WorkpaperContent = Omit<StoredSheet, "layout"> & {
+  layout?:
+    | (Omit<SheetLayout, "answers" | "unused"> & Partial<Pick<SheetLayout, "answers" | "unused">>)
+    | undefined;
+};
 export type ListedItem = InferResponseType<
   (typeof api)["work-items"]["$get"],
   200
 >["items"][number];
 export type ItemState = Item["state"];
 export type Engagement = InferResponseType<typeof api.engagements.$get, 200>["engagements"][number];
+
+export type AnyWork =
+  | { type: "email"; content: EmailContent }
+  | { type: "workpaper"; content: WorkpaperContent };
+
+/** The work in an answer of the API, which has a sheet that isn't in our template under another
+ * name (M17.5). Undefined once the text is gone. */
+export function workOf(
+  answered:
+    | { type: "email"; content: EmailContent | null }
+    | { type: "workpaper"; content: WorkpaperContent | null; sheet?: WorkpaperContent | undefined },
+): AnyWork | undefined {
+  if (answered.type === "email") {
+    const { type, content } = answered;
+    return content ? { type, content } : undefined;
+  }
+  const { type, content, sheet } = answered;
+  const drawn = content ?? sheet;
+  return drawn ? { type, content: drawn } : undefined;
+}
+
+/** A workpaper as everybody but the junior gets it: the API leaves the same out for them. */
+export function forOthers({ layout, ...content }: WorkpaperContent): WorkpaperContent {
+  if (!layout) return content;
+  const { answers: _answers, unused: _unused, ...shown } = layout;
+  return { ...content, layout: shown };
+}
 
 /** Neither can be changed any more. */
 export const isLocked = (state: ItemState): state is "submitted" | "closed" =>

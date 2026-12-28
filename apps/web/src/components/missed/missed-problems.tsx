@@ -12,14 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useNews } from "@/components/use-news";
 import type { Check } from "@/components/work/use-check";
+import type { AnyWork } from "@/components/work/work-items";
 import { listOf, utcDate } from "@/dates";
-import { type Report, reportsQuery, type Work } from "./queries";
+import { type Report, reportsQuery } from "./queries";
 import { ReportMissed } from "./report-missed";
 
 type Props = {
   workItemId: string;
   /** The work as it was checked. */
-  work: Work;
+  work: AnyWork;
   check: Check;
   /** The text on the page is the one the check read. */
   isChecked: boolean;

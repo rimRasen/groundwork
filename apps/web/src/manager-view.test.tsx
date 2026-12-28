@@ -48,7 +48,7 @@ const EMAIL: EmailContent = {
   attachments: [],
 };
 const nobody = { initials: "", date: "" };
-const SHEET: WorkpaperContent = {
+const SHEET: Omit<WorkpaperContent, "layout"> = {
   header: {
     ...{ client: "Tidewater", period_end: "31.12.2026", reference: "C-2" },
     ...{ title: "Bank", objective: "" },
@@ -61,13 +61,13 @@ const SHEET: WorkpaperContent = {
   legend: [],
   conclusion: { row: 21, text: "Cash exists." },
 };
-const SHARED_EMAIL: SharedExample = {
+const SHARED_EMAIL = {
   ...{ id: "e1", type: "email", title: "Confirmation letters", content: EMAIL },
   note: "I asked without sounding impatient.",
-};
-const SHARED_SHEET: SharedExample = {
+} satisfies SharedExample;
+const SHARED_SHEET = {
   ...{ id: "e2", type: "workpaper", title: "Bank", content: SHEET, note: "" },
-};
+} satisfies SharedExample;
 
 type Who = "manager" | "junior";
 let role: Who;

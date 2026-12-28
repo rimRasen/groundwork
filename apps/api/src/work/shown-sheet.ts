@@ -6,7 +6,10 @@
 import {
   cannotApply,
   looksLikeOurs,
+  placesOf,
+  SHEET_NAMES,
   type SheetLayout,
+  type SheetName,
   type WorkpaperContent,
   type WorkpaperWork,
 } from "@groundwork/core";
@@ -44,16 +47,27 @@ export function sheetForOthers(content: WorkpaperContent | null): {
   return { ...shown, sheet: { ...sheet, layout } };
 }
 
-/** The firm's rules that this sheet has nothing for (D-039), for the junior. A part that has to be
- * there isn't said here: the check has a finding about it. */
-export async function rulesNotApplying(tx: Transaction, person: Person, content: WorkpaperContent) {
-  const { required, marks } = await settingsOf(tx, person.organization.id);
+/**
+ * What the firm has words for and this sheet doesn't have, and the rules that don't apply for that
+ * reason (D-039), for the junior. A part that has to be there isn't a reason: the check has a
+ * finding about it.
+ */
+export async function notOnSheet(tx: Transaction, person: Person, content: WorkpaperContent) {
+  const { words, required, marks } = await settingsOf(tx, person.organization.id);
   const work: WorkpaperWork = {
     ...{ type: "workpaper", content },
     context: { engagementIndex: [], staffInitials: [], firm: { required, marks } },
   };
-  return (await latestVersions(tx, person.organization.id))
-    .filter(({ enabled, rule }) => enabled && rule.applies_to === "workpaper")
-    .filter(({ rule }) => cannotApply(rule, work))
-    .map(({ id, rule }) => ({ id, title: rule.title }));
+  const { has } = placesOf(content);
+  const named: Partial<Record<SheetName, string[]>> = { ...words.parts, ...words.columns };
+  return {
+    missing: SHEET_NAMES.flatMap((name) => {
+      const [word] = named[name] ?? [];
+      return word && !has(name) ? [{ name, word, required: required.includes(name) }] : [];
+    }),
+    notApplying: (await latestVersions(tx, person.organization.id))
+      .filter(({ enabled, rule }) => enabled && rule.applies_to === "workpaper")
+      .filter(({ rule }) => cannotApply(rule, work))
+      .map(({ id, rule }) => ({ id, title: rule.title })),
+  };
 }

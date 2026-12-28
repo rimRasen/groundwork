@@ -143,7 +143,8 @@ export function readSheetWith(
   }
 }
 
-const valueAt = (cells: SheetCell[][], cell: string) => {
+/** What a cell says, as answers and questions repeat it. */
+export const valueAt = (cells: SheetCell[][], cell: string) => {
   const { row, column } = placeOf(cell);
   const value = cells[row - 1]?.[column - 1] ?? null;
   return typeof value === "number" ? value : value === null ? null : asText(value).trim();

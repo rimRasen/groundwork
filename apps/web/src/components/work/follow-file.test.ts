@@ -1,3 +1,4 @@
+import type { SheetChoice } from "@groundwork/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/api";
 import { createFollowing, type Hold, LOOK_EVERY_MS, QUIET_LOOKS } from "./follow-file";
@@ -28,7 +29,12 @@ const handle = {
 };
 
 /** What the API got, and what it answers. */
-let sent: { text: string; updatedAt: string; evenIfOtherReference: boolean }[];
+let sent: {
+  text: string;
+  updatedAt: string;
+  evenIfOtherReference: boolean;
+  answers?: SheetChoice[];
+}[];
 let answers: () => Promise<{ updatedAt: string }>;
 let hold: Hold;
 let readAgain: ReturnType<typeof vi.fn<() => Promise<void>>>;
@@ -400,5 +406,67 @@ describe("before a check or a submit", () => {
     refuse("changed_elsewhere");
     save(xlsx("two"));
     expect(await settled(following.settle("check"))).toBe("changed_elsewhere");
+  });
+});
+
+describe("a save that isn't clear", () => {
+  const unclear = { questions: [], around: [] };
+  const about = (cell: string): SheetChoice => ({ about: "title", wants: "label", cells: [cell] });
+  const asked = async () => {
+    const started = await start();
+    refuse("sheet_unclear", { unclear });
+    save(xlsx("two"));
+    await looks(1);
+    expect(started.trouble()).toBe("asks");
+    return started;
+  };
+
+  it("is asked about once, and nothing is checked or submitted meanwhile", async () => {
+    const { following } = await asked();
+    await looks(3);
+    expect(sent).toHaveLength(1);
+    expect(readAgain).not.toHaveBeenCalled();
+    await expect(following.settle("check")).rejects.toMatchObject({ code: "newest_save_missing" });
+  });
+
+  it("is sent again with every answer, until nothing is open", async () => {
+    const { following, trouble } = await asked();
+    await expect(following.answer([about("A2")])).rejects.toMatchObject({ code: "sheet_unclear" });
+    expect(following.read().trouble).toMatchObject({ answers: [about("A2")] });
+    accept();
+    await following.answer([about("A2"), about("A3")]);
+    expect(trouble()).toBeUndefined();
+    expect(sent.map(({ answers }) => answers)).toEqual([
+      ...[undefined, [about("A2")], [about("A2"), about("A3")]],
+    ]);
+    expect(readAgain).toHaveBeenCalledOnce();
+  });
+
+  it("keeps its question when an answer doesn't fit", async () => {
+    const { following, trouble } = await asked();
+    refuse("invalid_input", { fields: ["answers"] });
+    await expect(following.answer([about("J9")])).rejects.toMatchObject({ code: "invalid_input" });
+    expect(trouble()).toBe("asks");
+    await looks(2);
+    expect([trouble(), sent.length]).toEqual(["asks", 2]);
+  });
+
+  it("gets no answers that were about the save before", async () => {
+    const { following } = await asked();
+    save(xlsx("three"));
+    await expect(following.answer([about("A2")])).rejects.toMatchObject({ code: "sheet_unclear" });
+    expect(sent.at(-1)).not.toHaveProperty("answers");
+    expect(following.read().trouble).toMatchObject({ answers: [] });
+  });
+
+  it("keeps the answers while the junior decides about another reference", async () => {
+    const { following, trouble } = await asked();
+    refuse("other_reference");
+    await following.answer([about("A2")]);
+    expect(trouble()).toBe("other");
+    accept();
+    await following.takeAnyway();
+    expect(sent.at(-1)).toMatchObject({ evenIfOtherReference: true, answers: [about("A2")] });
+    expect(trouble()).toBeUndefined();
   });
 });

@@ -16,7 +16,14 @@ export * from "./skills/small-counts.js";
 export * from "./text.js";
 export * from "./work/email.js";
 export * from "./work/layout.js";
-export { followCell, type InSheet, placesOf, type SheetPlaces, valuesOf } from "./work/places.js";
+export {
+  followCell,
+  type InSheet,
+  type PlacedSheet,
+  placesOf,
+  type SheetPlaces,
+  valuesOf,
+} from "./work/places.js";
 export * from "./work/sheet/index.js";
 export { looksLikeOurs, storedSheet } from "./work/stored-sheet.js";
 export * from "./work/workpaper.js";

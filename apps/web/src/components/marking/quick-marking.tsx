@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MarkedWork } from "./marked-work";
-import { type AnyWork, isSamePlace, PARTS, type Place, partName } from "./places";
+import { type AnyWork, isSamePlace, type Place, partName, partsOf } from "./places";
 
 type Props = {
   work: AnyWork;
@@ -22,7 +22,7 @@ export function QuickMarking({ work, marks, toggle }: Props) {
   const hasNoSubject = work.type === "email" && work.content.subject === "";
   const parts = [
     ...(hasNoSubject ? ["email.subject"] : []),
-    ...PARTS[work.type].map(({ location }) => location),
+    ...partsOf(work).map(({ location }) => location),
   ];
   return (
     <div className="grid min-w-0 gap-3">

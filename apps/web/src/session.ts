@@ -31,6 +31,7 @@ export const NAVIGATION = {
     { to: "/playbook", label: "nav.playbook" },
     { to: "/disputes", label: "nav.disputes" },
     { to: "/missed", label: "nav.missed" },
+    { to: "/sheet-words", label: "nav.sheetWords" },
   ],
 } as const satisfies Record<Role, readonly { to: string; label: string }[]>;
 
