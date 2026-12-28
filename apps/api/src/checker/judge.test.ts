@@ -198,7 +198,8 @@ describe("the prompt", () => {
     for (const part of [REQUEST.statement, criterion, good, bad, REQUEST.applies_when.judged]) {
       expect(prompt).toContain(part);
     }
-    expect((await promptFor(workpaper("Fine."), LEGEND)).prompt).toContain("checked, ok, okay");
+    const withHints = rule("WP-EVID-01");
+    expect((await promptFor(workpaper("Fine."), withHints)).prompt).toContain("selected items");
   });
 
   it("says whether the audit report is signed, outside the junior's text", async () => {
