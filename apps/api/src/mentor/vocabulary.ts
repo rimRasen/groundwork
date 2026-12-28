@@ -37,6 +37,7 @@ export const COMMON = stems(`
   no not nothing yes okay well oh sorry thanks thank please
   one ones thing things something anything someone anyone somebody anybody way ways
   very quite really more much most enough bit little
+  problem problems happen happens
   thats whats lets
   email client text work workpaper paper sheet word words sentence paragraph section standard cell line
   put look looking see say saying read reading write writing go going get getting got give take

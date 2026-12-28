@@ -43,7 +43,6 @@ constants:
   internal_phrases: [internal only, review note, to be cleared, between us, per WP, see WP]
   workpaper_ref_pattern: '\b[A-Z]-\d\b'
   informal_terms: [asap, thx, pls, btw, fyi, u, lol, cheers mate]
-  vague_tick_meanings: [checked, ok, okay, fine, verified, done, reviewed]
 
 skills:
   - id: comm.structure
@@ -146,14 +145,16 @@ rules:
       type: ai_judged
       criterion: >-
         Two things violate the rule, nothing else. (1) The opening doesn't say what
-        the email is for. Leave out one short courtesy line ("Thank you for the
-        documents."), then read the next two sentences. If either gives the main
-        news, result, question or request, the opening is fine, also when a request
-        or details follow later. It violates the rule only if both are background.
-        (2) The email adds something that has nothing to do with its topic, such as an
-        invitation or a favour. Reasons, details, next steps, dates, disclaimers and
-        other steps of the same audit belong to the topic. An unsuitable remark in
-        passing is not a second topic: other rules cover it.
+        the email is for. Leave out greeting, thanks and courtesy, then read the next two
+        sentences. The opening is fine if either gives a request, a question, a result or
+        any news about the audit work, such as what was finished, was found, or happens
+        next and when. It violates the rule only if both are background that leads up to a
+        point made later. An email that only says thank you has made its point. (2) The
+        email adds something that has nothing to do with its topic, such as an invitation
+        or a favour. Reasons, details, next steps, dates, disclaimers and other steps of
+        the same audit belong to the topic. Judge only where the point is, not whether it
+        is suitable: gossip, jokes, personal remarks, informal words and confidential
+        details are covered by other rules and are no second topic.
     location: email.body
     examples:
       good: |
@@ -499,10 +500,13 @@ rules:
     check:
       type: ai_judged
       criterion: >-
-        Each legend entry describes a procedure (what the figure was agreed,
-        recalculated or compared to). Entries that are a single vague word ("checked",
-        "OK", "fine", "verified") or don't say what was done violate the rule.
-      hints: { vague_terms: $vague_tick_meanings }
+        Ask of each legend entry: what was done with the figure, and with what? An entry
+        is fine if it names a procedure and what the figure was agreed, compared,
+        recalculated or traced to, whatever word it begins with. Adding up a column
+        ("footed") is a procedure too. An entry violates the rule if it gives only one
+        word that says nothing about the work, only a result ("no problems"), only a
+        judgment ("not significant"), or only a place to look ("refer to A-4"). One such
+        entry is enough. A mark that stands for an exception may just say so.
     location: wp.legend
     examples:
       good: "B: Agreed to bank statement without exception"
@@ -618,11 +622,15 @@ rules:
     check:
       type: ai_judged
       criterion: >-
-        For each exception on the sheet (an X tick, a non-zero difference or an
-        unreconciled difference), the conclusion states its amount, explains it, and
-        says what was done about it, and the overall conclusion is consistent with
-        it. An exception missing from the conclusion, or a "fairly stated"
-        conclusion despite an unexplained difference, violates the rule.
+        Go through the sheet row by row and find every exception: an X tick, a difference
+        that isn't zero, or an unreconciled difference. Then look for each one in the
+        conclusion. The rule is followed only if the conclusion states the amount of every
+        one, explains it and says what was done about it. It violates the rule if even one
+        is missing, if the conclusion calls the balance fairly stated despite an
+        unexplained difference, or if it has the direction wrong: where the client's amount
+        is lower than the auditor's, the client's is understated, and where it is higher,
+        overstated. The amount is the client's figure less the auditor's. If the difference
+        column has another number, another rule covers that mistake.
     location: wp.conclusion
     examples:
       good: >-

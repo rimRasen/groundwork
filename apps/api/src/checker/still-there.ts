@@ -84,7 +84,7 @@ export const JUDGED_BY_MODEL: Record<string, { words?: string; sees: Sees }> = {
   "WP-REF-02": { words: "a0c4da690bd7", sees: ({ header }) => [header.title, header.objective] },
   // Each entry by itself: its symbol and its meaning.
   "WP-TICK-02": {
-    words: "3fccf26e55ad",
+    words: "41a3661ac079",
     sees: ({ legend }, cells) =>
       cells.map((cell) => {
         const entry = legend.find(({ row }) => row === cell.row);
