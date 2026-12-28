@@ -65,12 +65,7 @@ export function SkillCard({ estimate, recorded }: Props) {
           </p>
         ))
       )}
-      {drawn && (
-        <div className="grid gap-1">
-          <p className="text-xs text-muted-foreground">{t("progress.chart.caption")}</p>
-          <MonthChart months={months} recorded={recorded} />
-        </div>
-      )}
+      {drawn && <MonthChart months={months} recorded={recorded} />}
       {hasNumbers(estimate) && (
         <details className="text-sm">
           <summary className="w-fit cursor-pointer underline underline-offset-4">

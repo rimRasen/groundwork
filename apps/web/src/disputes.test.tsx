@@ -238,6 +238,27 @@ describe("rule health", () => {
     expect(screen.queryByText(/likely between/)).toBeNull();
   });
 
+  it("shows the rules with a reason to look at them first, and folds the others", async () => {
+    const quiet = { disputes: 0, waiting: 0, upheld: 0, missed: 0, hardForEveryone: false };
+    rules = [
+      healthy({ ...quiet, id: "A-01", title: "Quiet rule" }),
+      // Standing first would tell that somebody reported something, so a hidden count doesn't.
+      healthy({ ...quiet, id: "A-02", title: "Hidden count", missed: null }),
+      healthy({ ...quiet, id: "A-03", title: "Missed something", missed: 1 }),
+      healthy({ ...quiet, id: "A-04", title: "Disputed once", disputes: 1 }),
+      healthy({ ...quiet, id: "A-05", title: "Hard rule", hardForEveryone: true }),
+    ];
+    open("/playbook/health");
+    const first = within(await screen.findByRole("region", { name: "Look at these first" }));
+    expect(first.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      ...["Missed something", "Disputed once", "Hard rule"],
+    ]);
+    expect(screen.getByText("Hidden count")).not.toBeVisible();
+    await userEvent.click(screen.getByText("2 other rules"));
+    expect(screen.getByText("Quiet rule")).toBeVisible();
+    expect(screen.getByText("Hidden count")).toBeVisible();
+  });
+
   it("switches a rule off, naming the version whose numbers were seen", async () => {
     open("/playbook/health");
     const toggle = await screen.findByRole("switch", { name: "No internal references is on" });

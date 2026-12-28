@@ -379,7 +379,9 @@ describe("hints", () => {
     expect(inside("one").getByText("Example shown")).toBeVisible();
     expect(marks()).toEqual(["Thx", "Hurry up"]);
     // The button is gone, so the focus went to the newest words.
-    await waitFor(() => expect(document.activeElement).toHaveTextContent("Here is one that works"));
+    await waitFor(() =>
+      expect(document.activeElement).toHaveTextContent("Here is an example that works"),
+    );
   });
 
   it("offer the example beside the question when the rule comes up for the first time", async () => {

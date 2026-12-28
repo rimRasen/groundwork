@@ -198,7 +198,14 @@
         "off": "A rule that is off isn't checked or counted in new work. Its history stays. Open conversations close at the next check of changed text, counting neither way.",
         "missed": "“Missed” counts work where an admin agreed that the rule missed a problem. The real number is higher, so there is no rate. It counts for the version that checked the work and never changes a junior's numbers."
       },
-      "missed": "Missed"
+      "missed": "Missed",
+      "first": {
+        "title": "Look at these first",
+        "about": "These rules have a dispute or a missed problem, or many juniors find them hard.",
+        "none": "No rule stands out in the counts shown here."
+      },
+      "others_one": "{{count}} other rule",
+      "others_other": "{{count}} other rules"
     },
     "details": "The rule in detail",
     "appliesWhen": "Applies when",
@@ -1817,8 +1824,8 @@
     "saved": "Saved. These words apply to every workpaper uploaded from now on.",
     "submit": "Save for the whole firm",
     "ask": "Ask for each workpaper",
-    "required": "Always has to be there",
-    "requiredFor": "{{what}}: always has to be there",
+    "required": "Required",
+    "requiredFor": "{{what}}: required",
     "remove": "Remove",
     "sections": {
       "columns": "The headers of the table",
@@ -1885,7 +1892,7 @@
       "above": "Nothing was saved. Check the marked fields above.",
       "needed": "Write at least one word. Without it, no workpaper can be read.",
       "neededAmount": "Write a word for at least one of the two amounts. Without it, no workpaper can be read.",
-      "requiredWord": "Write a word, or untick “Always has to be there”. Without a word, every workpaper would have a problem.",
+      "requiredWord": "Write a word, or untick “Required”. Without a word, every workpaper would have a problem.",
       "sameWord": "“{{word}}” already stands for something else on this page. Each word can mean only one thing.",
       "sameMark": "This mark is there already.",
       "badMark": "A mark is one sign or short word, without spaces, commas or slashes.",
@@ -1898,5 +1905,8 @@
       "useNewest": "Use the newest version",
       "submit": "Save mine instead"
     }
+  },
+  "page": {
+    "parts": "On this page"
   }
 }

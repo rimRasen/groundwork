@@ -9,12 +9,24 @@ import { useTranslation } from "react-i18next";
 import { Note } from "@/components/note";
 import { Badge } from "@/components/ui/badge";
 import { fullDate, monthAndYear } from "@/dates";
+import { cn } from "@/lib/utils";
 import { SkillNames } from "../progress/area";
 import { hasEvidence } from "../progress/progress";
 import { isWithoutPeriods, sayNumbers, trendSentence } from "../progress/sentences";
 import { Questions } from "../questions/questions";
 import type { Report, Section, Statement } from "./queries";
 import { monthsText, sayChange } from "./words";
+
+/** The report's own parts, for the list beside it. */
+export const REPORT_PARTS = [
+  "notes",
+  "skills",
+  "strengths",
+  "needs_support",
+  "how",
+  "limits",
+] as const;
+export const partId = (part: (typeof REPORT_PARTS)[number]) => `report-${part}`;
 
 type Props = {
   report: Report;
@@ -28,7 +40,7 @@ export function ReportView({ report, firm }: Props) {
   const { name } = junior;
   const period = monthsText(t, report);
   const part = (section: Section, children: ReactNode) => (
-    <Note title={t(`reports.sections.${section}`)}>
+    <Note id={partId(section)} title={t(`reports.sections.${section}`)}>
       {children}
       <Comment report={report} section={section} />
     </Note>
@@ -41,7 +53,7 @@ export function ReportView({ report, firm }: Props) {
       className="grid max-w-3xl grid-cols-1 gap-6 rounded-xl border p-4 sm:p-6 print:block print:max-w-none print:space-y-6 print:border-0 print:p-0"
     >
       <Head report={report} firm={firm} period={period} />
-      <Note title={t("reports.notes.title")}>
+      <Note id={partId("notes")} title={t("reports.notes.title")}>
         <ul className="grid list-disc gap-1 pl-5 print:block print:space-y-1">
           {notes.map((note) => (
             <li key={note}>{t(`reports.notes.${note}`, { name })}</li>
@@ -53,13 +65,7 @@ export function ReportView({ report, firm }: Props) {
         skills.some(hasEvidence) ? (
           <>
             <p>{t("reports.skills.about")}</p>
-            <ul className="grid divide-y border-y print:block">
-              {skills.map((one) => (
-                <Skill key={one.skill.id} {...one}>
-                  <Trend trend={one.trend} rate={one.rate} month={report.to} />
-                </Skill>
-              ))}
-            </ul>
+            <AllSkills skills={skills} month={report.to} />
           </>
         ) : (
           <>
@@ -74,15 +80,17 @@ export function ReportView({ report, firm }: Props) {
         <Named section="needs_support" statements={needsSupport} report={report} />,
       )}
       <Questions questions={report.questions} name={name} isFinal={report.state === "final"} />
-      <Note title={t("reports.how.title")}>
-        <p>{t("reports.how.scored")}</p>
-        <p>{t("progress.how.range")}</p>
-      </Note>
-      <Note title={t("managerView.limits.title")}>
-        <p>{t("managerView.limits.why")}</p>
-        <p>{t("managerView.limits.compare")}</p>
-        <p>{t("managerView.limits.scope")}</p>
-      </Note>
+      <div className="grid items-start gap-6 sm:grid-cols-2 print:block print:space-y-6">
+        <Note id={partId("how")} title={t("reports.how.title")}>
+          <p>{t("reports.how.scored")}</p>
+          <p>{t("progress.how.range")}</p>
+        </Note>
+        <Note id={partId("limits")} title={t("managerView.limits.title")}>
+          <p>{t("managerView.limits.why")}</p>
+          <p>{t("managerView.limits.compare")}</p>
+          <p>{t("managerView.limits.scope")}</p>
+        </Note>
+      </div>
     </article>
   );
 }
@@ -110,6 +118,53 @@ function Head({ report, firm, period }: Props & { period: string }) {
       <p>{t(`reports.status.${state}`, { name, date: since ? fullDate(since) : "" })}</p>
       {state !== "final" && <p>{t("reports.status.live", { name })}</p>}
     </div>
+  );
+}
+
+/** Every skill on a line of its own. On a small screen each is a block of lines. */
+function AllSkills({ skills, month }: { skills: Report["skills"]; month: string }) {
+  const { t } = useTranslation();
+  const trend = t("reports.skills.trend", { month: monthAndYear(month) });
+  const cell = "py-2 pr-4 align-top last:pr-0 max-sm:block max-sm:py-0.5 max-sm:pr-0";
+  return (
+    <table className="w-full border-y text-left max-sm:block">
+      <thead className="text-muted-foreground max-sm:sr-only">
+        <tr className="border-b">
+          {[t("team.grid.skill"), t("progress.chart.numbers"), trend].map((heading) => (
+            <th key={heading} scope="col" className="py-2 pr-4 align-bottom font-normal last:pr-0">
+              {heading}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="divide-y max-sm:block">
+        {skills.map((one) => (
+          <tr key={one.skill.id} className="break-inside-avoid max-sm:block max-sm:py-2">
+            <th
+              scope="row"
+              className={cn(
+                cell,
+                "font-semibold max-sm:flex max-sm:items-start max-sm:justify-between max-sm:gap-2",
+              )}
+            >
+              {one.skill.name}
+              {one.opportunities > 0 && (
+                <Badge variant="outline" className="block w-fit shrink-0 sm:mt-1">
+                  {t(`progress.label.${one.label}`)}
+                </Badge>
+              )}
+            </th>
+            <td className={cell}>
+              <p>{sayNumbers(t, one)}</p>
+              {one.hardForMany && <p className="mt-1">{t("reports.hardForMany")}</p>}
+            </td>
+            <td className={cn(cell, "sm:w-40")}>
+              <Trend trend={one.trend} rate={one.rate} heading={trend} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -162,23 +217,22 @@ function Evidence({ title, ...numbers }: { title: ReactNode } & Numbers) {
 function Trend({
   trend,
   rate,
-  month,
-}: Pick<Report["skills"][number], "trend" | "rate"> & { month: string }) {
+  heading,
+}: Pick<Report["skills"][number], "trend" | "rate"> & { heading: string }) {
   const { t } = useTranslation();
   // Without a rate, a trend that can't be known goes without saying.
   if (rate === null && trend.label === "not_enough_evidence") return null;
   const isNamed = trend.label === "improving" || trend.label === "slipping";
   return (
-    <dl className="flex flex-wrap gap-x-2">
-      <dt className="text-muted-foreground">
-        {t("reports.skills.trend", { month: monthAndYear(month) })}
-      </dt>
-      <dd>
-        {isNamed && !isWithoutPeriods(trend)
-          ? trendSentence(t, trend)
-          : t(`progress.trendLabel.${trend.label}`)}
-      </dd>
-    </dl>
+    <p>
+      {/* The column's heading, where the columns are gone. */}
+      <span aria-hidden="true" className="text-muted-foreground sm:hidden">
+        {heading}{" "}
+      </span>
+      {isNamed && !isWithoutPeriods(trend)
+        ? trendSentence(t, trend)
+        : t(`progress.trendLabel.${trend.label}`)}
+    </p>
   );
 }
 

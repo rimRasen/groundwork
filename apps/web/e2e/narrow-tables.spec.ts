@@ -11,6 +11,8 @@ async function signIn(page: Page, path: string) {
   await page.getByLabel("Email").fill("priya@quillmont.example");
   await page.getByLabel("Password").fill("groundwork-demo");
   await page.getByRole("button", { name: "Sign in" }).click();
+  // Rules that give no reason to look at them are folded away.
+  if (path === "/playbook/health") await page.getByText(/^\d+ other rules?$/).click();
   await expect(page.getByRole("table")).toBeVisible();
 }
 

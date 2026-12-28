@@ -64,19 +64,21 @@ function Numbers({ progress: { skills, coaching } }: { progress: Progress }) {
           <SkillNames title={t("progress.none.skills")} skills={skills} />
         </Note>
       )}
-      {some && <HowMuchHelp />}
-      <Note title={t("progress.how.title")}>
-        <p>{t("progress.how.firstDraft")}</p>
-        {some && <p>{t("progress.how.scored")}</p>}
-        <p>{t("progress.how.trend")}</p>
-      </Note>
-      <Note title={t("progress.managers.title")}>
-        <p>{t("progress.managers.later")}</p>
-        <p>{t("progress.managers.never")}</p>
-        <Link to="/manager-view" className="w-fit underline underline-offset-4">
-          {t("progress.managers.link")}
-        </Link>
-      </Note>
+      <div className="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {some && <HowMuchHelp />}
+        <Note title={t("progress.how.title")}>
+          <p>{t("progress.how.firstDraft")}</p>
+          {some && <p>{t("progress.how.scored")}</p>}
+          <p>{t("progress.how.trend")}</p>
+        </Note>
+        <Note title={t("progress.managers.title")}>
+          <p>{t("progress.managers.later")}</p>
+          <p>{t("progress.managers.never")}</p>
+          <Link to="/manager-view" className="w-fit underline underline-offset-4">
+            {t("progress.managers.link")}
+          </Link>
+        </Note>
+      </div>
     </>
   );
 }

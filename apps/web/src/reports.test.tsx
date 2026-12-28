@@ -361,7 +361,18 @@ describe("a report", () => {
     const said = await screen.findAllByText(HARD);
     expect(said).toHaveLength(2);
     for (const one of said) {
-      expect(one.closest("li")).toHaveTextContent(/^Referencing/);
+      expect(one.closest("li, tr")).toHaveTextContent(/^Referencing/);
+    }
+  });
+
+  it("leads to each of its parts from the list beside it", async () => {
+    open("manager");
+    const parts = within(await screen.findByRole("navigation", { name: "On this page" }));
+    const titles = parts.getAllByRole("button").map((one) => one.textContent as string);
+    expect(titles).toHaveLength(6);
+    for (const title of titles) {
+      await userEvent.click(parts.getByRole("button", { name: title }));
+      expect(screen.getByRole("heading", { name: title })).toHaveFocus();
     }
   });
 
@@ -369,7 +380,7 @@ describe("a report", () => {
     open("manager");
     const skills = await region("All skills in these months");
     expect(skills.getByText(/is neither good nor bad/)).toBeVisible();
-    const lines = skills.getAllByRole("listitem");
+    const [, ...lines] = skills.getAllByRole("row");
     expect(lines).toHaveLength(5);
     expect(lines[0]).toHaveTextContent("3 checks, too few for a rate");
     expect(lines[0]).not.toHaveTextContent(/%|Trend/);

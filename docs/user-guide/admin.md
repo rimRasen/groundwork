@@ -38,12 +38,12 @@ There is no page to add a new rule.
 ## Say which words your firm uses on its workpapers
 **Workpaper words** tells Groundwork how your firm labels its sheets, so that it finds each part wherever it stands. Every field has an example.
 
-- **The headers of the table** and **The labels around the table**: write each word as it is on your sheets, one on each line. Tick **Always has to be there** if a sheet without it has a problem.
+- **The headers of the table** and **The labels around the table**: write each word as it is on your sheets, one on each line. Tick **Required** if a sheet without it has a problem.
 - **The difference** and **Dates**: choose how your firm does it. If it varies, choose **Ask for each workpaper**.
 - **Tick marks**: list them if your firm has standard marks. Tick **It marks an exception** for those that say something didn't agree.
 - **What only your firm has**: labels that Groundwork doesn't know, such as a sample size. They are shown under your word, but no rule is about them.
 
-**Save for the whole firm**. Words, dates and the direction of the difference count for sheets uploaded from now on; sheets that are here already aren't read again. What always has to be there and the tick marks count from the next check on, for every sheet.
+**Save for the whole firm**. Words, dates and the direction of the difference count for sheets uploaded from now on; sheets that are here already aren't read again. Required parts and tick marks count from the next check on, for every sheet.
 
 If a junior is asked about the same word again and again, add it here. You aren't told about their questions, so they have to tell you. If somebody else saved while you were working, nothing is overwritten: you choose **Save mine instead** or **Use the newest version**.
 

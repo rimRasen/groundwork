@@ -77,7 +77,7 @@ describe("the firm's words", () => {
       screen.getByLabelText(/write 4 March 2027/),
       "03/04/2027 (the month first)",
     );
-    await user.click(screen.getByLabelText("The objective: always has to be there"));
+    await user.click(screen.getByLabelText("The objective: required"));
     await user.click(screen.getByLabelText(/^My firm has standard marks/));
     await user.type(screen.getByLabelText("Mark"), "GL");
     await user.type(screen.getByLabelText("What it means"), "Agreed to the ledger");

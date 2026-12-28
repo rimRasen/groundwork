@@ -90,17 +90,21 @@ function Numbers({ estimate, of }: { estimate: Estimate; of: string }) {
         <p className="text-muted-foreground">{heading}</p>
       )}
       {range && <p className="text-xs">{t("team.grid.counts", { problems, opportunities })}</p>}
-      {hasMonths(estimate) && <MonthLine months={months} />}
-      {isNamed ? (
-        <Badge variant="outline" className="border-foreground">
-          {t(`progress.trendLabel.${trend.label}`)}
-        </Badge>
-      ) : (
-        // Without a rate this month, a trend that can't be known goes without saying.
-        (range || trend.label === "no_clear_change") && (
-          <p className="text-xs text-muted-foreground">{trendSentence(t, trend)}</p>
-        )
-      )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {hasMonths(estimate) && <MonthLine months={months} />}
+        {isNamed ? (
+          <Badge variant="outline" className="border-foreground">
+            {t(`progress.trendLabel.${trend.label}`)}
+          </Badge>
+        ) : (
+          // Without a rate this month, a trend that can't be known goes without saying.
+          (range || trend.label === "no_clear_change") && (
+            <p className="min-w-16 flex-1 text-xs text-muted-foreground">
+              {trendSentence(t, trend)}
+            </p>
+          )
+        )}
+      </div>
     </>
   );
 }
