@@ -2,8 +2,7 @@
  * which names the admin (D-032). */
 import { expect, type Page, test } from "@playwright/test";
 
-const RESET =
-  /^Priya Nair \(admin\) set a new first password for you on \d+ \w+ \d{4}, \d\d:\d\d\.$/;
+const RESET = /^Priya Nair \(admin\) reset your password on \d+ \w+ \d{4}, \d\d:\d\d\.$/;
 /** The same as in apps/api/scripts/demo-password.ts, for people who don't exist. */
 const DEMO_PASSWORD = "groundwork-demo";
 const [FIRST, OWN, SECOND_FIRST] = ["first-from-admin", "chosen-by-myself", "second-from-admin"];
@@ -56,16 +55,16 @@ test("a new junior chooses a password, and again after an admin set a new first 
   await expect(admin.getByText(`${name} has a new first password.`)).toBeFocused();
 
   await junior.getByRole("link", { name: "My progress" }).click();
-  await expect(junior.getByText("Your session has ended.")).toBeVisible();
+  await expect(junior.getByText("Your session ended.")).toBeVisible();
   await signIn(junior, email, OWN);
-  await expect(junior.getByRole("alert")).toHaveText("That email or password isn't right.");
+  await expect(junior.getByRole("alert")).toHaveText("Wrong email or password.");
   await signIn(junior, email, SECOND_FIRST);
   await expect(junior.getByText(RESET)).toBeVisible();
-  await expect(junior.getByText("talk to somebody you trust at your firm")).toBeVisible();
+  await expect(junior.getByText("Tell someone you trust at your firm")).toBeVisible();
   await choose(junior, SECOND_FIRST, OWN);
   await expect(junior.getByRole("heading", { level: 1, name: "My progress" })).toBeVisible();
   await junior.getByRole("link", { name: "Change password" }).click();
-  const resets = junior.getByRole("region", { name: "New first passwords from an admin" });
+  const resets = junior.getByRole("region", { name: "Password resets" });
   await expect(resets.getByRole("listitem")).toHaveText([RESET]);
   await context.close();
 

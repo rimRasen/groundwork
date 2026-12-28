@@ -36,8 +36,8 @@ test("a junior's page matches the worked example", async ({ page }) => {
   );
   await expect(page.getByText("You fixed 2 of 3 problems yourself.")).toBeVisible();
   // Coached last month, so nothing can have lasted six weeks yet.
-  await expect(page.getByRole("region", { name: "What you've made stick" })).toContainText(
-    "No rule to name yet.",
+  await expect(page.getByRole("region", { name: "Rules that stayed fixed" })).toContainText(
+    "Nothing yet.",
   );
   const tone = page.getByRole("region", { name: "Professional tone" });
   await expect(tone).toContainText("Not enough evidence yet");

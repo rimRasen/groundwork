@@ -133,7 +133,7 @@ describe("marking", () => {
     answers["POST /exercises/X1/reviews"] = () => Response.json(OPEN, { status: 201 });
     const user = await open(null);
     expect(screen.getByText("Exercise · written by AI")).toBeInTheDocument();
-    expect(screen.getByText(/^Only you can see what you do here/)).toBeInTheDocument();
+    expect(screen.getByText(/^Only you see this, not even your manager/)).toBeInTheDocument();
     expect(screen.queryByText(/Northgate/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start reviewing" }));
     expect(await screen.findByRole("button", { name: NORTHGATE })).toBeVisible();
@@ -153,7 +153,7 @@ describe("marking", () => {
     await user.keyboard("{Enter}");
     const form = await screen.findByRole("dialog", { name: "What is wrong here?" });
     expect(form).toHaveAccessibleDescription(`“${NORTHGATE}”`);
-    await user.type(within(form).getByLabelText("Why, in a few words"), "Another client");
+    await user.type(within(form).getByLabelText("Why? (a few words)"), "Another client");
     await user.click(within(form).getByLabelText("Fairly sure"));
     await user.keyboard("{Enter}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -169,7 +169,7 @@ describe("marking", () => {
     const user = await open(OPEN);
     await user.click(screen.getByRole("button", { name: "Dear Ben," }));
     await user.click(await screen.findByRole("button", { name: "Save" }));
-    expect(screen.getByLabelText("Why, in a few words")).toHaveFocus();
+    expect(screen.getByLabelText("Why? (a few words)")).toHaveFocus();
     expect(screen.getByText("Write a few words, up to 500 characters.")).toBeVisible();
     expect(screen.getByText("Choose how sure you are.")).toBeVisible();
     expect(requests).toEqual([]);
@@ -184,7 +184,7 @@ describe("marking", () => {
     const where = form.getByLabelText("Where is it missing?");
     expect(within(where).getAllByRole("option")).toHaveLength(3);
     await user.selectOptions(where, "The end of the message");
-    await user.type(form.getByLabelText("Why, in a few words"), "No phone");
+    await user.type(form.getByLabelText("Why? (a few words)"), "No phone");
     await user.click(form.getByLabelText("Very sure"));
     await user.click(form.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -199,12 +199,12 @@ describe("marking", () => {
     answers[path] = () => Response.json(OPEN);
     const user = await open({ ...OPEN, marks: [one] });
     await user.click(screen.getByRole("button", { name: /^Dear Ben,/ }));
-    expect(await screen.findByLabelText("Why, in a few words")).toHaveValue(one.reason);
+    expect(await screen.findByLabelText("Why? (a few words)")).toHaveValue(one.reason);
     expect(screen.getByLabelText("Very sure")).toBeChecked();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Change mark 1" }));
     await user.click(await screen.findByRole("button", { name: "Remove this mark" }));
-    expect(await screen.findByText(/^Nothing marked so far/)).toBeInTheDocument();
+    expect(await screen.findByText(/^No marks yet/)).toBeInTheDocument();
     expect(requests).toEqual([[path, null]]);
     const heading = screen.getByRole("heading", { name: "Your marks" });
     await waitFor(() => expect(heading).toHaveFocus());
@@ -214,11 +214,11 @@ describe("marking", () => {
     answers[POST] = () => Response.json({ error: { code: "review_finished" } }, { status: 409 });
     const user = await open(OPEN);
     await user.click(screen.getByRole("button", { name: "Dear Ben," }));
-    await user.type(await screen.findByLabelText("Why, in a few words"), "Hm");
+    await user.type(await screen.findByLabelText("Why? (a few words)"), "Hm");
     await user.click(screen.getByLabelText("Not sure"));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/finished somewhere else/);
-    expect(screen.getByLabelText("Why, in a few words")).toHaveValue("Hm");
+    expect(await screen.findByRole("alert")).toHaveTextContent(/finished elsewhere/);
+    expect(screen.getByLabelText("Why? (a few words)")).toHaveValue("Hm");
   });
 
   it("moves through the cells of a sheet, empty ones too, but not its headings", async () => {
@@ -246,8 +246,8 @@ describe("the result", () => {
   it("calls marking nothing in a fine draft a good result", async () => {
     await open(finished("send", [], []));
     expect(screen.getByText("Nothing was wrong with this draft.")).toBeInTheDocument();
-    expect(screen.getByText(/^You marked nothing, and that is a good result/)).toBeInTheDocument();
-    expect(screen.getByText(/^You would have sent it. That was right/)).toBeInTheDocument();
+    expect(screen.getByText(/^You marked nothing, which is right/)).toBeInTheDocument();
+    expect(screen.getByText(/^You'd send it. Right/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Dear Ben," })).not.toBeInTheDocument();
   });
 
@@ -255,14 +255,14 @@ describe("the result", () => {
     const marks = [mark(NORTHGATE, ["p"]), mark("Dear Ben,", [])];
     await open(finished("fix", marks, [problem("p", NORTHGATE, CAUGHT)]));
     const found = within(screen.getByRole("region", { name: "What you found" }));
-    expect(found.getByText(/compares only the places, not your reasons/)).toBeInTheDocument();
+    expect(found.getByText(/Only places are compared/)).toBeInTheDocument();
     expect(found.getByText(/because of Northgate/)).toBeInTheDocument();
     expect(found.getByText("The problem: No other clients")).toBeInTheDocument();
     expect(found.getByText("Read the rule")).toHaveAttribute("href", "/playbook/X");
     expect(found.getByText("Ben would wonder what others hear about him.")).toBeInTheDocument();
     const fine = screen.getByRole("region", { name: "Marked, but no problem planted" });
     expect(fine).toHaveTextContent("because of Dear Ben,");
-    expect(screen.getByText(/^You would have fixed it. That was right: /)).toBeInTheDocument();
+    expect(screen.getByText(/^You'd fix it, which is right\.$/)).toBeInTheDocument();
   });
 
   it("coaches a missed problem one step at a time", async () => {
@@ -272,7 +272,7 @@ describe("the result", () => {
     answers[path] = () =>
       Response.json(finished("send", [], [{ ...before, level: 1, nextLevel: 2, messages }]));
     const user = await open(finished("send", [], [before]));
-    expect(screen.getByText("You would have sent it, with 1 problem still in it.")).toBeVisible();
+    expect(screen.getByText("You'd send it with 1 problem still in it.")).toBeVisible();
     const missed = within(screen.getByRole("region", { name: "What you missed" }));
     expect(missed.getByText("Take another look at the first paragraph.")).toBeInTheDocument();
     await user.click(missed.getByRole("button", { name: "Go to this place" }));
@@ -300,7 +300,7 @@ describe("the result", () => {
 
   it("says when fixing only the marked places would not have been enough", async () => {
     await open(finished("fix", [], [problem("p", NORTHGATE)]));
-    expect(screen.getByText(/1 problem that you didn't mark would still/)).toBeInTheDocument();
+    expect(screen.getByText(/you'd have missed 1 problem/)).toBeInTheDocument();
   });
 });
 
@@ -315,10 +315,12 @@ describe("the list", () => {
     };
     await visit("/exercises");
     const numbers = within(await screen.findByRole("region", { name: TITLE }));
-    expect(numbers.getByText(/^From your first review of each of 5 drafts\./)).toBeVisible();
-    expect(numbers.getByText(/^You found 5 of 5 planted problems \(100%\)/)).toBeVisible();
+    expect(numbers.getByText(/^Based on your first review of 5 drafts\./)).toBeVisible();
+    expect(
+      numbers.getByText(/^You found 5 of 5 planted problems \(100%, likely between/),
+    ).toBeVisible();
     expect(numbers.getByText(/^In 0 of 5 drafts you marked something/)).toBeVisible();
-    expect(screen.getByText(/^Only you can see what you do here/)).toBeVisible();
+    expect(screen.getByText(/^Only you see this, not even your manager/)).toBeVisible();
   });
 
   it("tells drafts with the same title apart, by a number that says nothing else", async () => {

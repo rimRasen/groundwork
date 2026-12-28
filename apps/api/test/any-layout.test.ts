@@ -330,7 +330,7 @@ describe("everything after the check", () => {
     // The result is at the top of this sheet, not at its end.
     const about = view.threads.find((one) => one.id === at("B5")?.threadId);
     const said = view.threads.flatMap(({ messages }) => messages.map(({ text }) => text)).join(" ");
-    expect(said).not.toContain("the end of this sheet");
+    expect(said).not.toContain("the end of this workpaper");
     expect(about).toBeDefined();
 
     // The columns of the sheet's own can be pointed at too.

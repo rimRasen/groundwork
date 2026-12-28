@@ -180,7 +180,7 @@ describe("the list of rules", () => {
     expect(screen.queryByRole("button", { name: /Edit|Save/ })).toBeNull();
     await userEvent.click(screen.getByRole("link", { name: "Back to the playbook" }));
     await heading("Playbook");
-    expect(screen.queryByRole("link", { name: "See how each rule does" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "See rule health" })).toBeNull();
     const { router } = open("/playbook/health");
     await waitFor(() => expect(router.state.location.pathname).toBe("/team"));
   });
@@ -197,7 +197,7 @@ describe("the list of rules", () => {
     expect(texts(structure.getAllByRole("cell"))).toEqual(["Minor", "Checked"]);
     const tone = await group("Professional tone");
     expect(texts(tone.getAllByRole("cell"))).toEqual(["Major", "Not checked now"]);
-    expect(screen.queryByRole("link", { name: "See how each rule does" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "See rule health" })).toBeNull();
     expect(screen.queryByText(/Juniors/)).toBeNull();
   });
 });
@@ -225,7 +225,7 @@ describe("the page of a rule", () => {
 
     const versions = within(screen.getByRole("region", { name: "Versions" }));
     const [second, first] = versions.getAllByRole("listitem").filter((li) => li.matches("ol > li"));
-    expect(second).toHaveTextContent(/Version 2.*Now used.*Changed: title/);
+    expect(second).toHaveTextContent(/Version 2.*In use.*Changed: title/);
     expect(first).toHaveTextContent(/Version 1/);
     await userEvent.click(versions.getByText("Read version 1"));
     expect(versions.getByText(SUBJECT.title)).toBeVisible();
@@ -256,7 +256,7 @@ describe("the page of a rule", () => {
     const [, second, first] = versions
       .getAllByRole("listitem")
       .filter((li) => li.matches("ol > li"));
-    expect(second).toHaveTextContent("What the rule asks for is the same as in version 1.");
+    expect(second).toHaveTextContent("Asks for the same as version 1.");
     expect(first).not.toHaveTextContent(/Changed|the same|Not scored/);
     await userEvent.click(versions.getByText("Read version 1"));
     expect(within(first as HTMLElement).getByText(SUBJECT.title)).toBeVisible();
@@ -267,14 +267,14 @@ describe("the page of a rule", () => {
     role = "junior";
     open(`/playbook/${SUBJECT.id}`);
     await heading(SUBJECT.title);
-    expect(screen.getByText(/^This rule is switched off for now/)).toBeVisible();
+    expect(screen.getByText(/^This rule is switched off/)).toBeVisible();
     expect(screen.queryByText(/You get coaching on this rule|When this comes up/)).toBeNull();
     expect(screen.getByText(SUBJECT.statement)).toBeVisible();
   });
 
   it("says so when there is no such rule", async () => {
     open("/playbook/COMM-XXX-99");
-    await heading("This rule isn't here");
+    await heading("Rule not found");
   });
 
   it("switches the rule off and on without a new version", async () => {
@@ -315,7 +315,7 @@ describe("editing a rule", () => {
   it("says so when nothing was changed", async () => {
     await edit();
     await userEvent.click(await button("Save as version 2"));
-    await screen.findByText("Nothing was changed, so this is still version 1.");
+    await screen.findByText("Nothing changed, so this is still version 1.");
   });
 
   it("shows a refusal at the field it is about, and keeps the text", async () => {
@@ -331,7 +331,7 @@ describe("editing a rule", () => {
     expect(pattern).toHaveFocus();
     expect(pattern).toHaveValue("([");
     expect(field("First question")).toHaveAccessibleDescription(/^Write one sentence/);
-    expect(screen.getByRole("alert")).toHaveTextContent("Not saved. Look at the marked fields.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Not saved. Fix the marked fields.");
 
     refusal = undefined;
     await retype("Pattern the subject must match", "^Y");
@@ -343,7 +343,7 @@ describe("editing a rule", () => {
     await edit();
     refusal = { status: 422, error: { code: "invalid_input", fields: ["location"] } };
     await userEvent.click(await button("Save as version 2"));
-    expect(await screen.findByRole("alert")).toHaveTextContent("isn't valid: where it points.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("isn't valid: where it is marked.");
   });
 
   it("refuses a section that the standard doesn't have, before anything is saved", async () => {
@@ -364,7 +364,7 @@ describe("editing a rule", () => {
     await queryClient.invalidateQueries();
     await userEvent.click(await button("Save as version 2"));
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Someone else saved version 2 while you were editing");
+    expect(alert).toHaveTextContent("Another admin saved version 2 while you were editing");
     expect(alert).toHaveTextContent("Changed in the meantime: title and requirement.");
     expect(alert).toHaveFocus();
     expect(field("Title")).toHaveValue("My title");
@@ -381,13 +381,13 @@ describe("editing a rule", () => {
     await retype("Title", "My title");
     newVersion(SUBJECT.id, { ...SUBJECT, title: "Their title" });
     await userEvent.click(await button("Save as version 2"));
-    await userEvent.click(await button("Drop my text and start from version 2"));
+    await userEvent.click(await button("Drop my text and use version 2"));
     expect(field("Title")).toHaveValue("Their title");
     expect(field("Title")).toHaveFocus();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await retype("Section", "2.1");
     await userEvent.click(await button("Save as version 3"));
-    await screen.findByText("Nothing was changed, so this is still version 2.");
+    await screen.findByText("Nothing changed, so this is still version 2.");
   });
 
   it("asks before unsaved changes are lost", async () => {

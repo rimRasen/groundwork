@@ -21,7 +21,6 @@ export function JudgmentNote() {
       {explainJudgment(t, data).map((sentence) => (
         <p key={sentence}>{sentence}</p>
       ))}
-      <p className="text-muted-foreground">{t("exercises.judgment.about")}</p>
     </Note>
   );
 }

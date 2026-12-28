@@ -109,7 +109,9 @@ describe("a sheet in the firm's own layout", () => {
     expect(marked.map(({ dataset }) => dataset.cell)).toEqual([
       ...["C9", "D10", "E10", "F10", "B14", "C14"],
     ]);
-    expect(screen.getByText(/^Not on your sheet: the explanation of the tick marks/)).toBeVisible();
+    expect(
+      screen.getByText(/^Not in your workpaper: the explanation of the tick marks/),
+    ).toBeVisible();
   });
 
   it("can be looked over before the first check, along its own cells", async () => {
@@ -162,7 +164,7 @@ describe("a sheet in the firm's own layout", () => {
       next: null,
     });
     open("admin", "/disputes");
-    expect(await screen.findByText(/isn't on this sheet, so no cell is marked/)).toBeVisible();
+    expect(await screen.findByText(/isn't in this workpaper/)).toBeVisible();
   });
 
   it("can be shared, and its page has it beside the other examples", async () => {
@@ -182,7 +184,7 @@ describe("a sheet in the firm's own layout", () => {
     open("junior", "/work/paper");
     await userEvent.click(await screen.findByRole("button", { name: /^Share/ }));
     const form = within(await screen.findByRole("dialog"));
-    expect(form.getByText(/couldn't place aren't shown/)).toBeVisible();
+    expect(form.getByText(/couldn't place are hidden/)).toBeVisible();
     expect(form.getByRole("table")).toHaveTextContent("Brindlecove");
     expect(form.getByRole("table")).not.toHaveTextContent("Tessmer");
   });
@@ -190,7 +192,7 @@ describe("a sheet in the firm's own layout", () => {
 
 describe("how a sheet was read", () => {
   const reading = async () =>
-    within(await screen.findByRole("region", { name: "How Groundwork read your sheet" }));
+    within(await screen.findByRole("region", { name: "How Groundwork read your workpaper" }));
   const LACKS = {
     missing: [
       { name: "objective", word: "Purpose", required: false },
@@ -203,7 +205,7 @@ describe("how a sheet was read", () => {
     answers["GET /work-items/paper"] = () => paper(LACKS);
     open("junior", "/work/paper");
     const shown = await reading();
-    expect(shown.getByText(/^Look at the two amounts first/)).toBeVisible();
+    expect(shown.getByText(/^Check the two amounts first/)).toBeVisible();
     const rows = shown.getAllByRole("row").map((row) => row.textContent);
     expect(rows).toContain("E: Per booksThe client's amount92,500");
     expect(rows).toContain("D: Per supportThe amount from your own work92,000");
@@ -217,7 +219,7 @@ describe("how a sheet was read", () => {
     expect(
       shown.getByText(/^The conclusion \(your firm writes “Result”\): .*check will tell/),
     ).toBeVisible();
-    expect(shown.getByText(/^The objective .*doesn't have to be there/)).toBeVisible();
+    expect(shown.getByText(/^The objective .*it isn't required/)).toBeVisible();
     expect(shown.getByText("A1: Tessmer Quayle PLLC · Testwork")).toBeVisible();
     expect(shown.getByText("The purpose names the account")).toBeVisible();
   });
@@ -235,16 +237,16 @@ describe("how a sheet was read", () => {
     answers["GET /work-items/paper/check"] = () => checkOf([]);
     open("junior", "/work/paper");
     const shown = await reading();
-    await waitFor(() => expect(shown.getByText(/^Look at the two amounts/)).not.toBeVisible());
-    await userEvent.click(shown.getByText("How Groundwork read your sheet"));
-    expect(shown.getByText(/^Look at the two amounts/)).toBeVisible();
+    await waitFor(() => expect(shown.getByText(/^Check the two amounts/)).not.toBeVisible());
+    await userEvent.click(shown.getByText("How Groundwork read your workpaper"));
+    expect(shown.getByText(/^Check the two amounts/)).toBeVisible();
   });
 
   it("is one line for our template", async () => {
     const { layout: _, ...content } = SHEET;
     answers["GET /work-items/paper"] = () => ({ ...paper({ content }), sheet: undefined });
     open("junior", "/work/paper");
-    expect(await screen.findByText(/^Your sheet is in the workpaper template/)).toBeVisible();
+    expect(await screen.findByText(/^This workpaper uses the template/)).toBeVisible();
     expect(screen.queryByRole("region", { name: /How Groundwork read/ })).toBeNull();
   });
 });
@@ -302,7 +304,7 @@ describe("questions about a sheet", () => {
     answers[POST] = () => turns.shift()?.();
   };
   const goOn = (form: Awaited<ReturnType<typeof dialog>>) =>
-    user.click(form.getByRole("button", { name: "Go on" }));
+    user.click(form.getByRole("button", { name: "Next" }));
   const group = (form: Awaited<ReturnType<typeof dialog>>, name: string) =>
     within(form.getByRole("group", { name }));
 
@@ -317,7 +319,7 @@ describe("questions about a sheet", () => {
     expect(heading).toHaveFocus();
     // The file field has the file still, out of the way.
     expect(form.getByText("Your file: inventory.xlsx")).toBeVisible();
-    const piece = form.getByRole("table", { name: "This part of your sheet" });
+    const piece = form.getByRole("table", { name: "Part of your workpaper" });
     expect(at(piece, "E12")).toHaveTextContent("92,500");
     const client = group(form, "Which column has the client's amount?");
     expect(client.getByText(/“Per books”/)).toBeVisible();
@@ -329,7 +331,7 @@ describe("questions about a sheet", () => {
     await user.click(audit.getByRole("radio", { name: "D11: Amount" }));
     await goOn(form);
 
-    await form.findByRole("heading", { name: /How are dates written/ });
+    await form.findByRole("heading", { name: /How does your workpaper write dates/ });
     expect(form.queryByRole("group", { name: /client's amount/ })).toBeNull();
     await user.click(form.getByRole("radio", { name: /^The month first: .* 4 March 2027/ }));
     await goOn(form);
@@ -360,17 +362,17 @@ describe("questions about a sheet", () => {
     await pick("Which column has the client's amount?", "E11");
     await pick("Which column has the amount from your own work?", "E11");
     await goOn(form);
-    expect(await form.findByText(/You chose this column for something else/)).toBeVisible();
+    expect(await form.findByText(/Each column can only be one thing/)).toBeVisible();
     expect(sent).toHaveLength(1);
     await pick("Which column has the amount from your own work?", "D11");
     await goOn(form);
-    await form.findByRole("heading", { name: /How are dates written/ });
+    await form.findByRole("heading", { name: /How does your workpaper write dates/ });
     await user.click(form.getByRole("button", { name: "Back" }));
     await form.findByRole("heading", { name: /Which column is which/ });
     await pick("Which column has the client's amount?", "D11");
     await pick("Which column has the amount from your own work?", "E11");
     await goOn(form);
-    expect(await form.findByRole("alert")).toHaveTextContent(/doesn't fit your sheet/);
+    expect(await form.findByRole("alert")).toHaveTextContent(/doesn't fit your workpaper/);
     expect(JSON.parse((sent[2] as { body: { answers: string } }).body.answers)).toHaveLength(2);
   });
 
@@ -388,8 +390,8 @@ describe("questions about a sheet", () => {
       }),
     );
     const form = await upload();
-    expect(await form.findByText(/Write numbers in these cells/)).toBeVisible();
-    expect(form.getByRole("button", { name: "Go on" })).toBeDisabled();
+    expect(await form.findByText(/Put numbers in these cells/)).toBeVisible();
+    expect(form.getByRole("button", { name: "Next" })).toBeDisabled();
     await user.click(form.getByRole("button", { name: "Choose another file" }));
     expect(form.getByLabelText(/^File/)).toBeVisible();
     expect(form.getByRole("button", { name: "Upload" })).toBeDisabled();
@@ -398,7 +400,7 @@ describe("questions about a sheet", () => {
   it("aren't asked about a sheet that can't be read: it says why", async () => {
     inTurn(() => refuse(422, { code: "sheet_unreadable", why: "no_amounts" }));
     const form = await upload();
-    expect(await form.findByRole("alert")).toHaveTextContent(/no column with amounts/);
+    expect(await form.findByRole("alert")).toHaveTextContent(/can't find an amount column/);
     expect(form.getByLabelText(/^File/)).toHaveFocus();
   });
 
@@ -411,9 +413,9 @@ describe("questions about a sheet", () => {
     await user.click(await screen.findByRole("button", { name: "Upload a new version" }));
     const form = await dialog();
     await user.upload(form.getByLabelText(/^File/), new File(["x"], "inventory.xlsx"));
-    await user.click(form.getByLabelText(/^Ask me everything again/));
+    await user.click(form.getByLabelText(/^Ask me every question again/));
     await user.click(form.getByRole("button", { name: "Upload" }));
-    await screen.findByText("This is the new version.");
+    await screen.findByText("New version uploaded.");
     expect(sent[0]?.body).toMatchObject({ askAgain: "true", anyLayout: "true" });
   });
 
@@ -437,7 +439,7 @@ describe("questions about a sheet", () => {
     );
     open("junior", "/work/paper");
     await user.click(await screen.findByRole("button", { name: "Answer the question" }));
-    expect(screen.getByText(/has a question about your last save/)).toBeInTheDocument();
+    expect(screen.getByText(/Answer a question about your last save/)).toBeInTheDocument();
     const form = await dialog();
     for (const [name, cell] of [
       ["Which column has the client's amount?", "E11"],
@@ -448,7 +450,7 @@ describe("questions about a sheet", () => {
     answers["GET /work-items/paper"] = () => paper({ updatedAt: SAVED });
     await goOn(form);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.queryByText(/has a question about your last save/)).toBeNull();
+    expect(screen.queryByText(/Answer a question about your last save/)).toBeNull();
     expect(document.activeElement).toHaveAttribute("data-follow");
     expect(sent.map(({ body }) => (body as unknown[] | undefined)?.length)).toEqual([undefined, 2]);
     followedFiles.forgetAll();

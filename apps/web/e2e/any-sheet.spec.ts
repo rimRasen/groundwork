@@ -41,7 +41,7 @@ async function upload(page: Page, name: string) {
 const theSheet = (page: Page) => page.getByRole("table", { name: "The workpaper, read-only" });
 const at = (sheet: Locator, cell: string) => sheet.locator(`[data-cell="${cell}"]`);
 const reading = (page: Page) =>
-  page.getByRole("region", { name: "How Groundwork read your sheet" });
+  page.getByRole("region", { name: "How Groundwork read your workpaper" });
 /** Checks it, and gives the cells with marks. */
 async function check(page: Page): Promise<(string | undefined)[]> {
   await page.getByRole("button", { name: "Check my work" }).click();
@@ -79,7 +79,7 @@ test("a sheet with two columns of the same name is asked about, and then checked
       .check();
   await choose(/the client's amount/, "E11");
   await choose(/the amount from your own work/, "D11");
-  await dialog.getByRole("button", { name: "Go on" }).click();
+  await dialog.getByRole("button", { name: "Next" }).click();
   await expect(reading(page).getByRole("row", { name: /The client's amount/ })).toContainText(
     "E: Amount",
   );
@@ -97,7 +97,7 @@ test("an admin adds a word, and the next sheet is read with it", async ({ page }
   await page.getByRole("link", { name: "Workpaper words" }).click();
   await page.getByLabel("The client", { exact: true }).fill("Client\nCustomer");
   await page.getByRole("button", { name: "Save for the whole firm" }).click();
-  await expect(page.getByText(/^Saved\. These words count/)).toBeFocused();
+  await expect(page.getByText(/^Saved\. These words apply/)).toBeFocused();
   await page.reload();
   await expect(page.getByLabel("The client", { exact: true })).toHaveValue("Client\nCustomer");
   const stored = await (await firm.call("admin", "GET", "/admin/sheet-words")).json();

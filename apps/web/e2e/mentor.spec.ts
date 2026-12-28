@@ -74,7 +74,7 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   await expect(message(page)).toBeFocused();
   await page.keyboard.type("Thank you");
   await expect(message(page)).toHaveValue(/Thank you for your help\./);
-  await expect(conversation(page, thx)).toContainText("Check again to see if it works now.");
+  await expect(conversation(page, thx)).toContainText("Check again to see if it's right.");
 
   // By short on time.
   const subject = "“Bank statements” in the subject";
@@ -95,7 +95,9 @@ test("a three-problem email is fixed through the panel: hints, short on time, a 
   await disputed.getByRole("button", { name: "I think this is wrong" }).click();
   await page.keyboard.type("They told Ben themselves.");
   await disputed.getByRole("button", { name: "Send to an admin" }).click();
-  await expect(disputed).toContainText("Thanks. Someone will look at it. You can carry on.");
+  await expect(disputed).toContainText(
+    "An admin will look at this. You can carry on with your work.",
+  );
   await expect(disputed).toContainText("With an admin");
 
   await check(page);
@@ -159,12 +161,12 @@ test("on a phone: from a mark to its conversation, the example, and submitting",
   await conversation(page, thx)
     .getByRole("button", { name: /^Short on time/ })
     .click();
-  await expect(conversation(page, thx)).toContainText("Now change your work, then check it again.");
+  await expect(conversation(page, thx)).toContainText("Now fix it in your work, then check again.");
   await page.getByRole("button", { name: "Submit" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("3 places are still marked.");
   await dialog.getByRole("button", { name: "Submit" }).click();
-  await expect(page.getByText(/^Submitted .* It can't be changed any more\.$/)).toBeVisible();
+  await expect(page.getByText(/^Submitted .* It can't be changed now\.$/)).toBeVisible();
 
   // Nobody is left without the help: it can still be read, and its button looks like one.
   const subject = "“Bank statements” in the subject";

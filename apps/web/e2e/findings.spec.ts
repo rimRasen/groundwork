@@ -32,7 +32,7 @@ async function check(page: Page, id: string) {
   await message(page).fill(email.body);
   await page.getByLabel(/^Attachments/).fill(email.attachments.join("\n"));
   await page.getByRole("button", { name: "Check my work" }).click();
-  await expect(result(page)).toContainText(/has been checked|didn't work/);
+  await expect(result(page)).toContainText(/Email checked|didn't finish/);
   return email;
 }
 
@@ -84,7 +84,7 @@ test("a question looks different from a problem, and each leads to its place", a
   await signIn(page);
   // Its AI answers are saved. Lena isn't its sender, so the end of the email is a problem.
   await check(page, "E19");
-  await expect(result(page)).toContainText("Your email has been checked. There are 2 things");
+  await expect(result(page)).toContainText("Email checked. 2 places are marked");
   const pushy = "For the third time, we need the ledger.";
   expect(await marked(page)).toEqual([{ location: "email.body", kind: "question", words: pushy }]);
   await expect(page.locator("[data-line=below][data-kind=problem]")).toHaveCount(1);

@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { JumpTo } from "@/components/jump-to";
 import { LoadError } from "@/components/load-error";
+import { OnThisPage } from "@/components/on-this-page";
 import { PageTitle } from "@/components/page-title";
 import { AnswerQuestions } from "@/components/questions/answer";
 import { AskAboutNumber } from "@/components/questions/ask";
@@ -13,7 +15,7 @@ import { MyComments } from "@/components/reports/my-comments";
 import { NextStep } from "@/components/reports/next-step";
 import { Paper } from "@/components/reports/paper";
 import { type Report, reportQuery } from "@/components/reports/queries";
-import { ReportView } from "@/components/reports/report-view";
+import { partId, REPORT_PARTS, ReportView } from "@/components/reports/report-view";
 import { monthsText } from "@/components/reports/words";
 import { onlyFor } from "@/session";
 
@@ -46,6 +48,11 @@ function ReportPage() {
   );
 }
 
+const titleOf = (t: TFunction, part: (typeof REPORT_PARTS)[number]) => {
+  if (part === "notes" || part === "how") return t(`reports.${part}.title`);
+  return part === "limits" ? t("managerView.limits.title") : t(`reports.sections.${part}`);
+};
+
 function Shown({ report, readAt }: { report: Report; readAt: number }) {
   const { t } = useTranslation();
   const { person } = Route.useRouteContext();
@@ -63,7 +70,25 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
           <JumpTo target={() => mine.current}>{t("reports.yourPart.go")}</JumpTo>
         </p>
       )}
-      <ReportView report={report} firm={person.organization.name} />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,48rem)_minmax(0,1fr)] print:block">
+        <ReportView report={report} firm={person.organization.name} />
+        <div className="grid gap-6 lg:sticky lg:top-4 print:hidden">
+          <OnThisPage
+            parts={REPORT_PARTS.map((part) => ({ id: partId(part), title: titleOf(t, part) }))}
+          />
+          {isManager && (
+            <>
+              {report.state !== "final" && (
+                <AnswerQuestions questions={report.questions} name={junior.name} />
+              )}
+              <NextStep report={report} me={person.user.id} />
+              <p className="max-w-3xl text-sm text-muted-foreground">
+                {t("seenBy.tell.report", { name: junior.name })}
+              </p>
+            </>
+          )}
+        </div>
+      </div>
       <div className="grid gap-6 print:hidden">
         <Link
           {...(isManager
@@ -74,17 +99,7 @@ function Shown({ report, readAt }: { report: Report; readAt: number }) {
         >
           {t("reports.months")}
         </Link>
-        {isManager ? (
-          <>
-            {report.state !== "final" && (
-              <AnswerQuestions questions={report.questions} name={junior.name} />
-            )}
-            <NextStep report={report} me={person.user.id} />
-            <p className="max-w-3xl text-sm text-muted-foreground">
-              {t("seenBy.tell.report", { name: junior.name })}
-            </p>
-          </>
-        ) : (
+        {!isManager && (
           <>
             <div ref={mine} className="grid gap-6">
               <AskAboutNumber

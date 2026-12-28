@@ -95,7 +95,6 @@ function Share({ workItemId, work, isPart, onDone }: ShareProps) {
         <>
           <TextAreaField
             label={t("work.share.note")}
-            hint={t("work.share.noteAbout")}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             error={wrong("note") ? t("work.share.noteTooLong") : undefined}

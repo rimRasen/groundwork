@@ -15,7 +15,7 @@ Everything you see about a junior, they see too, except the draft of a report. T
 **Team** shows the last finished month; **Month** goes back to earlier ones.
 
 - **How to read this** opens the explanations: what counts, what a trend compares, and what the small charts show.
-- **Hard for everyone: is the standard clear?** names rules that at least half of the firm's juniors find hard. Ask first whether the rule and the training are clear. It never says who.
+- **Rules that many juniors find hard** names rules that at least half of the firm's juniors find hard. Ask first whether the rule and the training are clear. It never says who.
 - The table has a column for each junior, in alphabetical order. It isn't a ranking: juniors get different work.
 - Choose a label such as **Developing** to read what it means, and a name to open that junior's page.
 - With fewer than 5 checks you get only the number of checks, not how many found a problem.
@@ -24,7 +24,7 @@ Everything you see about a junior, they see too, except the draft of a report. T
 *Who sees it:* each junior sees their own numbers, not those of others.
 
 ## Look at one junior
-Choose their name in **Team**. The page has the same numbers with larger charts, and under **Work that … chose to share** what they want to show you.
+Choose their name in **Team**. The page has the same numbers with larger charts, and under **Work shared by …** what they want to show you.
 
 Read **What these numbers can't tell** before you talk about them. The numbers don't say why something happened, and one month isn't a verdict.
 
@@ -34,7 +34,7 @@ Read **What these numbers can't tell** before you talk about them. The numbers d
 **Playbook** has the rules that work is checked against, with their examples and the section of the standard. Only an admin can change them. Juniors can read the rules too, but without the examples, the guiding questions and how a rule is checked: the mentor works with those.
 
 ## Answer a question about a number
-**Waiting for you** on **Team** says who asked. Follow the line, then **Answer**, and **Send the answer**. You can't change an answer afterwards, but the junior can ask again. A question can hold back a report about its months for up to 10 working days.
+**Waiting for you** on **Team** says who asked. Follow the line, then **Answer**, and **Send answer**. You can't change an answer afterwards, but the junior can ask again. A question can hold back a report about its months for up to 10 working days.
 
 *Who sees it:* the junior and all their managers.
 

@@ -44,7 +44,7 @@ async function connect(page: Page) {
 /** Fills in the form about a place that was just chosen. */
 async function describeMark(page: Page, reason: string, sure: string) {
   const form = page.getByRole("dialog");
-  await form.getByLabel("Why, in a few words").fill(reason);
+  await form.getByLabel("Why? (a few words)").fill(reason);
   await form.getByLabel(sure).check();
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toHaveCount(0);
@@ -77,7 +77,7 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   await page.getByRole("button", { name: "Finish the review" }).click();
 
   await expect(page.getByText("You found 1 problem. You missed 1 problem.")).toBeVisible();
-  await expect(page.getByText(/1 problem that you didn't mark would still/)).toBeVisible();
+  await expect(page.getByText(/you'd have missed 1 problem/)).toBeVisible();
   const found = region(page, "What you found");
   await expect(found).toContainText("Not the firm's wording");
   await expect(found).toContainText("The firm uses one agreed sentence.");
@@ -102,8 +102,8 @@ test("an email: one problem found, one missed and coached to the end", async ({ 
   );
   // The first numbers (M15.3): counts, and no rate yet.
   const numbers = region(page, "How you review AI drafts");
-  await expect(numbers).toContainText("You found 1 of 2 planted problems. A rate is shown from 5");
-  await expect(numbers).toContainText("In 1 of 1 draft you marked something where no problem");
+  await expect(numbers).toContainText("You found 1 of 2 planted problems. A rate appears from 5");
+  await expect(numbers).toContainText("In 1 of 1 draft you marked something that was fine");
 });
 
 test("a workpaper on a phone: found beside the wrong cell, missed, and again", async ({ page }) => {
@@ -128,7 +128,7 @@ test("a workpaper on a phone: found beside the wrong cell, missed, and again", a
   await page.getByRole("button", { name: "Finish the review" }).click();
 
   await expect(page.getByText("You found 2 problems. You missed 1 problem.")).toBeVisible();
-  await expect(page.getByText(/didn't have to be written again/)).toBeVisible();
+  await expect(page.getByText(/fixing it was enough/)).toBeVisible();
   const missed = region(page, "What you missed");
   await missed.getByRole("button", { name: "Go to this place" }).click();
   await expect(cell("B7")).toBeFocused();
@@ -140,6 +140,6 @@ test("a workpaper on a phone: found beside the wrong cell, missed, and again", a
 
   // Again: without the marks and without the answers.
   await page.getByRole("button", { name: "Review it again" }).click();
-  await expect(page.getByText(/^Nothing marked so far/)).toBeVisible();
+  await expect(page.getByText(/^No marks yet/)).toBeVisible();
   await expect(page.getByText(consequence)).toHaveCount(0);
 });

@@ -65,9 +65,9 @@ describe("the junior's line", () => {
     ];
     await work();
     expect(await links()).toEqual([
-      ["A report about you is ready for your comments", "/reports/r1"],
+      ["You can comment on a report about you", "/reports/r1"],
       ["Your question about a number has an answer", "/manager-view?month=2026-11"],
-      ["An admin answered you about something you disagreed with", "/work/w1"],
+      ["An admin answered your dispute", "/work/w1"],
     ]);
   });
 
@@ -79,9 +79,9 @@ describe("the junior's line", () => {
     ];
     await work();
     expect(await links()).toEqual([
-      ["2 reports about you are ready for your comments", "/reports"],
+      ["You can comment on 2 reports about you", "/reports"],
       ["3 of your questions about numbers have an answer", "/manager-view?month=2026-10"],
-      ["An admin answered you about 2 things you disagreed with", "/work/w1"],
+      ["An admin answered 2 of your disputes", "/work/w1"],
     ]);
   });
 });
@@ -99,7 +99,7 @@ describe("the manager's line", () => {
     await team();
     expect(await links()).toEqual([
       ["Pavel Stern asked about a number", "/team/pavel?month=2026-11"],
-      ["The report about Pavel Stern can be made final", "/reports/r1"],
+      ["You can make the report about Pavel Stern final", "/reports/r1"],
     ]);
   });
 
@@ -111,7 +111,7 @@ describe("the manager's line", () => {
     await team();
     expect(await links()).toEqual([
       ["2 questions about numbers, the oldest from Pavel Stern", "/team/pavel?month=2026-10"],
-      ["2 reports can be made final", "/reports"],
+      ["You can make 2 reports final", "/reports"],
     ]);
   });
 });
@@ -119,7 +119,7 @@ describe("the manager's line", () => {
 it.each(["nothing waits", "it can't be read"])("isn't there when %s", async (why) => {
   waiting = why === "nothing waits" ? [] : undefined;
   await work();
-  await screen.findByText(/no work here yet/);
+  await screen.findByText(/Nothing here yet/);
   await waitFor(() =>
     expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toContain("/api/me/waiting"),
   );
@@ -136,6 +136,6 @@ it("is read again each time the page opens", async () => {
   waiting = [];
   await router.navigate({ to: "/work" });
   await screen.findByRole("heading", { level: 1, name: "My work" });
-  await screen.findByText(/no work here yet/);
+  await screen.findByText(/Nothing here yet/);
   expect(screen.queryByText("Waiting for you")).toBeNull();
 });

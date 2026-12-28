@@ -60,13 +60,13 @@ test("a wrong password is refused, and an ended session leads back to login", as
 }) => {
   await page.goto("/playbook");
   await signIn(page, "priya", "not-the-password");
-  await expect(page.getByRole("alert")).toHaveText("That email or password isn't right.");
+  await expect(page.getByRole("alert")).toHaveText("Wrong email or password.");
   await signIn(page, "priya");
   await expect(page.getByRole("heading", { name: "Playbook" })).toBeVisible();
 
   await context.clearCookies();
   await page.getByRole("link", { name: "People" }).click();
-  await expect(page.getByText("Your session has ended.")).toBeVisible();
+  await expect(page.getByText("Your session ended.")).toBeVisible();
   await signIn(page, "priya");
   await expect(page.getByRole("heading", { name: "People" })).toBeVisible();
 });

@@ -6,9 +6,9 @@
 import { runsOf } from "./month-chart";
 import type { Month } from "./sentences";
 
-const SLOT = 24;
-const TOP = 5;
-const BOTTOM = 59;
+const SLOT = 15;
+const TOP = 4;
+const BOTTOM = 40;
 const y = (rate: number) => BOTTOM - rate * (BOTTOM - TOP);
 
 export function MonthLine({ months }: { months: readonly Month[] }) {
@@ -31,7 +31,7 @@ export function MonthLine({ months }: { months: readonly Month[] }) {
           x2={x}
           y1={y(low)}
           y2={y(high)}
-          strokeWidth={6}
+          strokeWidth={5}
           className="stroke-muted-foreground/35"
         />
       ))}
@@ -44,7 +44,7 @@ export function MonthLine({ months }: { months: readonly Month[] }) {
         />
       ))}
       {runs.flat().map(({ month, x, rate }) => (
-        <circle key={month} cx={x} cy={y(rate)} r={3} className="fill-foreground" />
+        <circle key={month} cx={x} cy={y(rate)} r={2.5} className="fill-foreground" />
       ))}
     </svg>
   );

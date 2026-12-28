@@ -8,6 +8,7 @@ import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } fr
 import { useTranslation } from "react-i18next";
 import { ApiError } from "@/api";
 import { CheckField } from "@/components/check-fields";
+import { OnThisPage } from "@/components/on-this-page";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
@@ -157,75 +158,105 @@ export function EditWords({ stored }: { stored: StoredWords }) {
           </Button>
         </div>
       )}
-      <form ref={element} noValidate onSubmit={onSubmit} className="grid min-w-0 gap-6">
-        <Section title={t("sheetWords.sections.columns")} about={t("sheetWords.columnsAbout")}>
-          <Words names={SHEET_COLUMNS} {...fields} />
-        </Section>
-        <Section title={t("sheetWords.sections.parts")} about={t("sheetWords.partsAbout")}>
-          <Words names={SHEET_PARTS} {...fields} />
-        </Section>
-        <Section title={t("sheetWords.sections.difference")}>
-          <SelectField
-            label={t("sheetWords.difference.label")}
-            name="difference"
-            value={form.difference}
-            onChange={(event) =>
-              change({ difference: event.target.value as WordsForm["difference"] })
-            }
-            options={[
-              { value: "per_client - per_audit", text: t("sheetWords.difference.clientFirst") },
-              { value: "per_audit - per_client", text: t("sheetWords.difference.auditFirst") },
-              { value: "", text: t("sheetWords.ask") },
-            ]}
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_12rem]">
+        <form ref={element} noValidate onSubmit={onSubmit} className="grid min-w-0 gap-8">
+          <Section
+            id={sectionId("columns")}
+            title={t("sheetWords.sections.columns")}
+            about={t("sheetWords.columnsAbout")}
+          >
+            <Words names={SHEET_COLUMNS} {...fields} />
+          </Section>
+          <Section
+            id={sectionId("parts")}
+            title={t("sheetWords.sections.parts")}
+            about={t("sheetWords.partsAbout")}
+          >
+            <Words names={SHEET_PARTS} {...fields} />
+          </Section>
+          <div className="grid items-start gap-6 sm:grid-cols-2">
+            <Section id={sectionId("difference")} title={t("sheetWords.sections.difference")}>
+              <SelectField
+                label={t("sheetWords.difference.label")}
+                name="difference"
+                value={form.difference}
+                onChange={(event) =>
+                  change({ difference: event.target.value as WordsForm["difference"] })
+                }
+                options={[
+                  { value: "per_client - per_audit", text: t("sheetWords.difference.clientFirst") },
+                  { value: "per_audit - per_client", text: t("sheetWords.difference.auditFirst") },
+                  { value: "", text: t("sheetWords.ask") },
+                ]}
+              />
+            </Section>
+            <Section id={sectionId("dates")} title={t("sheetWords.sections.dates")}>
+              <SelectField
+                label={t("sheetWords.dates.label")}
+                name="dates"
+                value={form.dates}
+                onChange={(event) => change({ dates: event.target.value as WordsForm["dates"] })}
+                options={[
+                  { value: "day.month.year", text: t("sheetWords.dates.dots") },
+                  { value: "day/month/year", text: t("sheetWords.dates.dayFirst") },
+                  { value: "month/day/year", text: t("sheetWords.dates.monthFirst") },
+                  { value: "", text: t("sheetWords.ask") },
+                ]}
+              />
+            </Section>
+          </div>
+          <Marks {...fields} />
+          <OwnParts {...fields} />
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t bg-background py-3">
+            <Button type="submit" disabled={save.isPending}>
+              {t(newest ? "sheetWords.conflict.submit" : "sheetWords.submit")}
+            </Button>
+            {problems.length > 0 && (
+              <p role="alert" className="text-sm text-destructive">
+                {wrong("") ?? t("sheetWords.wrong.above")}
+              </p>
+            )}
+            {save.error && !isConflict && (
+              <p role="alert" className="text-sm text-destructive">
+                {errorText(t, save.error)}
+              </p>
+            )}
+          </div>
+        </form>
+        <div className="lg:sticky lg:top-4">
+          <OnThisPage
+            parts={SECTIONS.map((one) => ({
+              id: sectionId(one),
+              title: t(`sheetWords.sections.${one}`),
+            }))}
           />
-        </Section>
-        <Section title={t("sheetWords.sections.dates")}>
-          <SelectField
-            label={t("sheetWords.dates.label")}
-            name="dates"
-            value={form.dates}
-            onChange={(event) => change({ dates: event.target.value as WordsForm["dates"] })}
-            options={[
-              { value: "day.month.year", text: t("sheetWords.dates.dots") },
-              { value: "day/month/year", text: t("sheetWords.dates.dayFirst") },
-              { value: "month/day/year", text: t("sheetWords.dates.monthFirst") },
-              { value: "", text: t("sheetWords.ask") },
-            ]}
-          />
-        </Section>
-        <Marks {...fields} />
-        <OwnParts {...fields} />
-        {problems.length > 0 && (
-          <p role="alert" className="text-sm text-destructive">
-            {wrong("") ?? t("sheetWords.wrong.above")}
-          </p>
-        )}
-        {save.error && !isConflict && (
-          <p role="alert" className="text-sm text-destructive">
-            {errorText(t, save.error)}
-          </p>
-        )}
-        <Button type="submit" className="justify-self-start" disabled={save.isPending}>
-          {t(newest ? "sheetWords.conflict.submit" : "sheetWords.submit")}
-        </Button>
-      </form>
+        </div>
+      </div>
       {dialog}
     </>
   );
 }
 
+/** The form's parts, as the words of another admin's change name them too. */
+const SECTIONS = ["columns", "parts", "difference", "dates", "marks", "own"] as const;
+const sectionId = (section: (typeof SECTIONS)[number]) => `words-${section}`;
+
 function Section({
+  id,
   title,
   about,
   children,
 }: {
+  id: string;
   title: string;
   about?: string;
   children: ReactNode;
 }) {
   return (
-    <fieldset className="grid min-w-0 gap-4 rounded-md border px-4 pt-2 pb-4">
-      <legend className="px-1 font-semibold">{title}</legend>
+    <fieldset className="grid min-w-0 content-start gap-3">
+      <legend id={id} className="mb-1 scroll-mt-4 text-lg font-semibold outline-none">
+        {title}
+      </legend>
       {about && <p className="max-w-3xl text-sm text-muted-foreground">{about}</p>}
       {children}
     </fieldset>
@@ -242,17 +273,22 @@ function Words({ names, form, change, wrong }: Fields & { names: readonly SheetN
   const { t } = useTranslation();
   const { words, required } = form;
   return (
-    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+    <div className="grid divide-y border-y">
       {names.map((name) => {
         const what = capital(partName(t, name));
         return (
-          <div key={name} className="grid content-start gap-2">
+          <div
+            key={name}
+            className="grid items-center gap-x-6 gap-y-2 py-2.5 sm:grid-cols-[minmax(0,1fr)_auto]"
+          >
             <TextAreaField
+              beside
               label={what}
               hint={t(`sheetWords.examples.${name}`)}
               value={words[name]}
               rows={1}
-              className="min-h-9"
+              // Not behind the bar with the button when the focus moves here.
+              className="min-h-9 scroll-mb-24"
               autoComplete="off"
               error={wrong(`words.${name}`)}
               onChange={(event) => change({ words: { ...words, [name]: event.target.value } })}
@@ -286,7 +322,7 @@ function Marks({ form, change, wrong }: Fields) {
   const choose = (next: boolean) =>
     change({ hasMarks: next, ...(next && marks.length === 0 && { marks: [none] }) });
   return (
-    <Section title={t("sheetWords.sections.marks")}>
+    <Section id={sectionId("marks")} title={t("sheetWords.sections.marks")}>
       <div className="grid gap-2">
         {([false, true] as const).map((isFirms) => (
           <div key={String(isFirms)} className="flex items-start gap-2">
@@ -360,7 +396,11 @@ function OwnParts({ form, change, wrong }: Fields) {
   const set = (i: number, part: Partial<WordsForm["own"][number]>) =>
     change({ own: own.map((one, at) => (at === i ? { ...one, ...part } : one)) });
   return (
-    <Section title={t("sheetWords.sections.own")} about={t("sheetWords.own.about")}>
+    <Section
+      id={sectionId("own")}
+      title={t("sheetWords.sections.own")}
+      about={t("sheetWords.own.about")}
+    >
       {own.map((part, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: a new part has no name yet

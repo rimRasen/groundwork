@@ -69,9 +69,7 @@ function Start({ step, onStart }: { step: ReviewStep; onStart: () => void }) {
   return (
     <section className="grid max-w-2xl gap-3 rounded-lg border p-4 text-sm">
       <h2 className="text-base font-semibold">{t("exercises.start.title")}</h2>
-      <p>{t("exercises.start.what")}</p>
       <p>{t("exercises.start.how")}</p>
-      <p>{t("exercises.start.after")}</p>
       <StepError step={step} />
       <Button className="justify-self-start" aria-disabled={step.isPending} onClick={onStart}>
         {t("exercises.start.submit")}

@@ -57,17 +57,10 @@ export function TeamView({ chosen, ...shown }: Props) {
       )}
       {hasNumbers && (
         <HowToRead>
-          <p>{t("team.about", { month })}</p>
-          <p>{t("team.grid.names")}</p>
-          <p>
-            {t("team.grid.chart")} {t("team.grid.open")}
-          </p>
+          <p>{t("team.grid.chart")}</p>
           <p>{t("managerView.how.trend")}</p>
           <p>{t("managerView.how.firstDraft")}</p>
           <p>{t("managerView.how.scored")}</p>
-          <p>{t("progress.how.range")}</p>
-          <p>{t("team.notRecorded.meaning")}</p>
-          <p>{t("team.hard.ask")}</p>
           <p>{t("team.hard.scope", { month })}</p>
         </HowToRead>
       )}

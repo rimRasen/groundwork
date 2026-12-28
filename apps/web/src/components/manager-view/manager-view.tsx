@@ -43,7 +43,6 @@ export function ManagerView(shown: Shown<View>) {
       ) : skills.some(hasEvidence) ? (
         <>
           <HowToRead>
-            <p>{t("managerView.window", { month })}</p>
             <p>{t("managerView.how.firstDraft")}</p>
             <p>{t("managerView.how.scored")}</p>
             <p>{t("progress.how.range")}</p>

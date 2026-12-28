@@ -102,8 +102,6 @@ export function MentorPanel({ check, conversations, look, work }: Props) {
           </p>
         ))}
       </div>
-      {view?.status === "running" && <p className="px-4 pt-3">{t("work.mentor.running")}</p>}
-      {view?.status === "failed" && <p className="px-4 pt-3">{t("work.mentor.failed")}</p>}
       {view?.selfReview && (
         <LookResult
           review={view.selfReview}

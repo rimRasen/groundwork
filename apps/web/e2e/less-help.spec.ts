@@ -51,13 +51,13 @@ test("less is shown, submitting stops, and one click shows everything", async ({
   await page.goto("/progress");
   const help = page.getByRole("region", { name: "How much help you get" });
   await expect(help.getByRole("listitem")).toHaveText([
-    /^Email structure: only how many problems there are\. 0 of your 25 checks/,
+    /^Email structure: only the number of problems\. 0 of your 25 checks/,
     /^Professional tone: nothing until you submit\. 0 of your 50 checks/,
   ]);
 
   await page.goto(`/work/${await newEmail()}`);
   await page.getByRole("button", { name: "Check my work" }).click();
-  const count = "There is 1 more problem in this work that isn't marked.";
+  const count = "1 more problem in this work isn't marked.";
   await expect(lessHelp(page).getByText(count)).toBeVisible();
   await expect(threads(page)).toHaveCount(1);
   await expect(threads(page)).toContainText("“C-2” in the message");
@@ -70,7 +70,7 @@ test("less is shown, submitting stops, and one click shows everything", async ({
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Submit", exact: true }).click();
-  await expect(dialog.getByRole("alert")).toContainText("Nothing was submitted");
+  await expect(dialog.getByRole("alert")).toContainText("Not submitted");
   await dialog.getByRole("button", { name: "Show me everything first" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(threads(page)).toHaveCount(3);

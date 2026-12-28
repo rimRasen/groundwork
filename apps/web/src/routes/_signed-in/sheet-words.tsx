@@ -17,7 +17,7 @@ function SheetWordsPage() {
   const { t } = useTranslation();
   const query = useQuery(wordsQuery);
   return (
-    <div className="grid max-w-4xl grid-cols-1 gap-4">
+    <div className="grid max-w-5xl grid-cols-1 gap-4">
       <PageTitle tab={t("nav.sheetWords")}>{t("nav.sheetWords")}</PageTitle>
       {query.error && !query.data && (
         <LoadError error={query.error} onRetry={() => void query.refetch()} />

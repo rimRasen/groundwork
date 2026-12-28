@@ -64,8 +64,8 @@ describe("the firm's words", () => {
     const client = await screen.findByLabelText("The client");
     expect(client).toHaveValue("Client");
     expect(client).toHaveAccessibleDescription("For example: Client, Customer");
-    expect(screen.getByText(/upload.* from now on\. Sheets that are already here/)).toBeVisible();
-    expect(screen.getByText(/hasn't changed anything yet/)).toBeVisible();
+    expect(screen.getByText(/upload.* from now on\. Earlier ones aren't read again/)).toBeVisible();
+    expect(screen.getByText(/hasn't changed them/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/per_client|per_audit|trial_balance|day\.month/);
   });
 
@@ -77,7 +77,7 @@ describe("the firm's words", () => {
       screen.getByLabelText(/write 4 March 2027/),
       "03/04/2027 (the month first)",
     );
-    await user.click(screen.getByLabelText("The objective: always has to be there"));
+    await user.click(screen.getByLabelText("The objective: required"));
     await user.click(screen.getByLabelText(/^My firm has standard marks/));
     await user.type(screen.getByLabelText("Mark"), "GL");
     await user.type(screen.getByLabelText("What it means"), "Agreed to the ledger");
@@ -85,7 +85,7 @@ describe("the firm's words", () => {
     await waitFor(() => expect(screen.getByLabelText("Your word for it")).toHaveFocus());
     await user.type(screen.getByLabelText("Your word for it"), "Sample size");
     await save();
-    await waitFor(() => expect(screen.getByText(/^Saved\. These words count/)).toHaveFocus());
+    await waitFor(() => expect(screen.getByText(/^Saved\. These words apply/)).toHaveFocus());
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({
       changedAt: null,
@@ -110,7 +110,7 @@ describe("the firm's words", () => {
     await user.clear(total);
     await save();
     expect(total).toHaveFocus();
-    expect(total).toHaveAccessibleDescription(/no sheet can be read/);
+    expect(total).toHaveAccessibleDescription(/no workpaper can be read/);
     expect(screen.getByRole("alert")).toHaveTextContent(/Nothing was saved/);
     expect(sent).toEqual([]);
   });
@@ -128,7 +128,9 @@ describe("the firm's words", () => {
     await save();
     const conflict = await screen.findByRole("alert");
     expect(conflict).toHaveFocus();
-    expect(conflict).toHaveTextContent(/^Ada saved other words .*Changed there: Dates\./);
+    expect(conflict).toHaveTextContent(
+      /^Ada saved changes .*so yours aren't saved.*They changed Dates\./,
+    );
     expect(client).toHaveValue("Client\nCustomer");
     await user.click(within(conflict).getByRole("button", { name: /newest version/ }));
     expect(screen.getByLabelText("The client")).toHaveValue("Client");

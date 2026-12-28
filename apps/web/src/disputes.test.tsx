@@ -101,7 +101,7 @@ const card = async () => within(await screen.findByRole("article", { name: rule.
 async function decide(button: string, submit: string) {
   await userEvent.click((await card()).getByRole("button", { name: button }));
   const dialog = within(await screen.findByRole("dialog"));
-  expect(dialog.getByText(/You can't change this later/)).toBeVisible();
+  expect(dialog.getByText(/You can't undo this/)).toBeVisible();
   await userEvent.click(dialog.getByRole("button", { name: submit }));
 }
 
@@ -122,11 +122,11 @@ describe("the dispute queue", () => {
     const one = await card();
     expect(one.getByText("COMM-CONF-03 · Version 1 · Disputed on 7 December 2026")).toBeVisible();
     expect(one.getByText("“Ben uses these names himself”", { exact: false })).toBeVisible();
-    expect(one.getByText(/2 places, marked below. Your decision is about all/)).toBeVisible();
+    expect(one.getByText(/marked 2 places below\. Your decision covers all/)).toBeVisible();
     const marks = [...document.querySelectorAll("article mark")].map((mark) => mark.textContent);
     expect(marks).toEqual(["C-2", "B-1"]);
-    expect(screen.getByText(/a signature or initials can still give it away/)).toBeVisible();
-    expect(one.queryByText(/has been changed since/)).toBeNull();
+    expect(screen.getByText(/a signature or initials may show it/)).toBeVisible();
+    expect(one.queryByText(/has changed since/)).toBeNull();
   });
 
   it("shows HTML in someone's text as text", async () => {
@@ -152,7 +152,7 @@ describe("the dispute queue", () => {
   it.each([
     [
       ...["upheld", "The junior is right about: No internal references"],
-      ...["Yes, the junior is right", "the junior was right about"],
+      ...["Yes, the junior is right", "You agreed with the junior about"],
     ],
     [
       ...["rejected", "The rule applies here: No internal references"],
@@ -168,8 +168,8 @@ describe("the dispute queue", () => {
   });
 
   it.each([
-    ["already_decided", "Another admin has decided about this"],
-    ["dispute_expired", "nobody can decide about it any more"],
+    ["already_decided", "Another admin already decided this"],
+    ["dispute_expired", "can't be decided now"],
   ])("keeps saying so when it is too late: %s", async (code, text) => {
     refusal = { status: 409, code };
     open("/disputes");
@@ -194,8 +194,8 @@ describe("the dispute queue", () => {
     expect((await card()).getByText("The junior was right")).toBeVisible();
     expect((await card()).queryByRole("button")).toBeNull();
     await userEvent.click(screen.getByRole("link", { name: "Never decided" }));
-    await screen.findByText("The text of this work has been deleted.");
-    expect(screen.getByText(/Nobody can judge them any more/)).toBeVisible();
+    await screen.findByText("This work's text was deleted.");
+    expect(screen.getByText(/before a decision/)).toBeVisible();
     expect((await card()).queryByRole("button")).toBeNull();
     expect(screen.queryByText("No reason was given.", { exact: false })).toBeNull();
   });
@@ -220,7 +220,7 @@ describe("rule health", () => {
       ...["40", "20", "62 to decide", "4"],
       ...["4 of 20 (20%), likely between 9% and 38%", "3", "On"],
     ]);
-    expect(one.getByText("Hard for everyone in November 2026")).toBeVisible();
+    expect(one.getByText("Hard for many juniors in November 2026")).toBeVisible();
     expect(screen.getByText(/the real share can be higher/)).toBeInTheDocument();
   });
 
@@ -236,6 +236,27 @@ describe("rule health", () => {
     open("/playbook/health");
     expect((await row()).getByText(text)).toBeVisible();
     expect(screen.queryByText(/likely between/)).toBeNull();
+  });
+
+  it("shows the rules with a reason to look at them first, and folds the others", async () => {
+    const quiet = { disputes: 0, waiting: 0, upheld: 0, missed: 0, hardForEveryone: false };
+    rules = [
+      healthy({ ...quiet, id: "A-01", title: "Quiet rule" }),
+      // Standing first would tell that somebody reported something, so a hidden count doesn't.
+      healthy({ ...quiet, id: "A-02", title: "Hidden count", missed: null }),
+      healthy({ ...quiet, id: "A-03", title: "Missed something", missed: 1 }),
+      healthy({ ...quiet, id: "A-04", title: "Disputed once", disputes: 1 }),
+      healthy({ ...quiet, id: "A-05", title: "Hard rule", hardForEveryone: true }),
+    ];
+    open("/playbook/health");
+    const first = within(await screen.findByRole("region", { name: "Look at these first" }));
+    expect(first.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      ...["Missed something", "Disputed once", "Hard rule"],
+    ]);
+    expect(screen.getByText("Hidden count")).not.toBeVisible();
+    await userEvent.click(screen.getByText("2 other rules"));
+    expect(screen.getByText("Quiet rule")).toBeVisible();
+    expect(screen.getByText("Hidden count")).toBeVisible();
   });
 
   it("switches a rule off, naming the version whose numbers were seen", async () => {

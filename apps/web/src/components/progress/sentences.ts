@@ -188,7 +188,6 @@ export function explainJudgment(t: TFunction, judgment: Judgment): string[] {
             ...{ count: spotting.rules, planted: spotting.of, part: spotting.count },
             rate: t("exercises.judgment.likely", shareWords(spotting)),
           }),
-          t("exercises.judgment.spottingAbout"),
         ]
       : []),
   ];

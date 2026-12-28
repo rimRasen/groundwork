@@ -261,10 +261,10 @@ describe("the list of conversations", () => {
 
   it("says what to do before a check, and is honest when nothing was found", async () => {
     await open();
-    expect(panel().getByText("Press “Check my work” when you want feedback.")).toBeVisible();
+    expect(panel().getByText("Press “Check my work” for feedback.")).toBeVisible();
     checked = viewOf([], { findings: [] });
     await user.click(screen.getByRole("button", { name: "Check my work" }));
-    expect(await panel().findByText("Nothing found in this check.")).toBeVisible();
+    expect(await panel().findByText("No problems found.")).toBeVisible();
   });
 });
 
@@ -311,16 +311,16 @@ describe("after the worked example", () => {
 
 describe("where the text goes", () => {
   const CHECKING =
-    "When you check or submit this, an AI service of Google reads the whole text, with the names and amounts in it.";
+    "Checking or submitting sends the whole text, with names and amounts, to an AI service of Google.";
   const WRITING =
-    "What you write here goes to an AI service of Google, with this conversation and the words in your work that it is about.";
+    "An AI service of Google reads your reply, this conversation and the related words in your work.";
 
   it("is said before the first check, and tied to its button", async () => {
     textGoesTo = ["Google"];
     await open();
     // Beside "Check my work", and beside the buttons of the step before the first check.
     expect(screen.getAllByText(CHECKING)).toHaveLength(2);
-    for (const name of ["Check my work", "I think it's clean"]) {
+    for (const name of ["Check my work", "I see no problems"]) {
       const button = screen.getByRole("button", { name });
       expect(button).toHaveAccessibleDescription(CHECKING);
     }
@@ -367,7 +367,7 @@ describe("hints", () => {
     expect(inside("one").getByRole("button", { name: "Show me a worked example" })).toBeVisible();
     expect(conversation("one")).not.toHaveTextContent(RULE.statement);
 
-    const example = said("Here is one that works.", { level: 3 });
+    const example = said("Here is an example that works.", { level: 3 });
     const level3: Thread = { ...level2, level: 3, nextLevel: null, rule: RULE };
     Object.assign(level3, { state: "closed", outcome: "revealed" });
     level3.messages = [flag, question, pointer, example];
@@ -379,7 +379,9 @@ describe("hints", () => {
     expect(inside("one").getByText("Example shown")).toBeVisible();
     expect(marks()).toEqual(["Thx", "Hurry up"]);
     // The button is gone, so the focus went to the newest words.
-    await waitFor(() => expect(document.activeElement).toHaveTextContent("Here is one that works"));
+    await waitFor(() =>
+      expect(document.activeElement).toHaveTextContent("Here is an example that works"),
+    );
   });
 
   it("offer the example beside the question when the rule comes up for the first time", async () => {
@@ -395,7 +397,7 @@ describe("hints", () => {
       inside("one").getByRole("button", { name }),
     );
     expect(think?.className).toBe(example?.className);
-    expect(conversation("one")).toHaveTextContent("no manager or admin sees which one you choose");
+    expect(conversation("one")).toHaveTextContent("No manager or admin sees which you pick");
 
     const question = said("What would the reader think?", { level: 1 });
     const level1 = thread("one", {
@@ -414,7 +416,7 @@ describe("hints", () => {
   it("go straight to the example when that is what they choose", async () => {
     const first = thread("one", { exampleFirst: true });
     await open(viewOf([first, two()]));
-    const example = said("Here is one that works.", { level: 3 });
+    const example = said("Here is an example that works.", { level: 3 });
     const level3 = thread("one", { level: 3, nextLevel: null, rule: RULE, state: "closed" });
     Object.assign(level3, { outcome: "revealed", messages: [...first.messages, example] });
     answers["PUT /threads/one/level"] = () => json(viewOf([two(), level3]));
@@ -423,18 +425,18 @@ describe("hints", () => {
     expect(bodies.at(-1)).toEqual({ level: 3 });
     expect(unfolded()).toEqual(["one"]);
     // The example ends the help, not the work.
-    expect(conversation("one")).toHaveTextContent("Now change your work, then check it again.");
+    expect(conversation("one")).toHaveTextContent("Now fix it in your work, then check again.");
     fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
     await wait(2_000);
-    expect(conversation("one")).not.toHaveTextContent("Now change your work");
-    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
+    expect(conversation("one")).not.toHaveTextContent("Now fix it in your work");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it's right.");
   });
 
   it("say so when the problem at that place was changed, until the next check", async () => {
     await open(viewOf([one(), two()]));
     fireEvent.change(message(), { target: { value: TEXT.replace("Thx", "Thank you") } });
     await wait(2_000);
-    expect(conversation("one")).toHaveTextContent("Check again to see if it works now.");
+    expect(conversation("one")).toHaveTextContent("Check again to see if it's right.");
     expect(conversation("one")).toHaveTextContent("“Thx” in the message");
     expect(conversation("two")).not.toHaveTextContent("Check again");
   });
@@ -446,7 +448,7 @@ describe("hints", () => {
     checked = viewOf([two(), closed]);
     await press("one", "Give me a hint");
     expect(await inside("one").findByRole("alert")).toHaveTextContent(
-      "has changed in the meantime",
+      "This conversation has changed",
     );
     expect(conversation("one")).toHaveTextContent("Fine as it is");
   });
@@ -463,14 +465,14 @@ describe("closing", () => {
     await press("two", "It's fine as it is");
     await waitFor(() => expect(marks()).toEqual(["Thx"]));
     expect(places()).toBe("“Thx” in the message");
-    expect(screen.getByText(/There is 1 thing to look at again/)).toBeVisible();
+    expect(screen.getByText(/1 place is marked/)).toBeVisible();
     expect(screen.queryByText(/changed since the check/)).toBeNull();
     expect(unfolded()).toEqual(["one"]);
   });
 
   it("shows the fix at once, also on one that waits, and never asks back", async () => {
     await open(viewOf([one(), two({ state: "waiting", nextLevel: null })]));
-    const messages = [said("Here is one that works.", { level: 3 })];
+    const messages = [said("Here is an example that works.", { level: 3 })];
     const section = { document: "CCS", section: "5.2" };
     const part = { state: "closed", outcome: "short_on_time", level: 3 } as const;
     const shown = two({ ...part, nextLevel: null, messages, section, rule: RULE });
@@ -488,7 +490,7 @@ describe("closing", () => {
     await press("one", "I think this is wrong");
     const reason = inside("one").getByLabelText(/^Why\?/);
     expect(reason).toHaveFocus();
-    expect(reason).toHaveAccessibleDescription(/An admin of your firm reads this/);
+    expect(reason).toHaveAccessibleDescription(/An admin reads this/);
     answers["POST /threads/one/dispute"] = refuse(500, "internal_error");
     await user.keyboard("Our client writes like this");
     await press("one", "Send to an admin");
@@ -517,7 +519,7 @@ describe("what an admin decided", () => {
     const closed = { state: "closed", outcome: "disputed_upheld", nextLevel: null } as const;
     await open(viewOf([two(), thread("one", { ...closed, dispute: "upheld" })]));
     expect(inside("one").getByText("You were right")).toBeVisible();
-    expect(inside("one").getByText(/agrees with you.*You don't need to change it/)).toBeVisible();
+    expect(inside("one").getByText(/agrees with you.*you don't need to change it/)).toBeVisible();
   });
 
   it("says that asking was fine, and lets the junior go on: the rule applies", async () => {
@@ -526,7 +528,7 @@ describe("what an admin decided", () => {
     expect(inside("one").getByText("Answered")).toBeVisible();
     // The mentor says it, so the page doesn't say it too, except while it is folded.
     expect(inside("one").getByText("The rule applies. Let's go on.")).toBeVisible();
-    expect(inside("one").queryByText(/It was fine to ask/)).toBeNull();
+    expect(inside("one").queryByText(/Asking never counts against you/)).toBeNull();
     expect(inside("one").getByRole("button", { name: /^Short on time/ })).toBeVisible();
     // One dispute per conversation.
     expect(inside("one").queryByRole("button", { name: "I think this is wrong" })).toBeNull();
@@ -653,5 +655,5 @@ it("asks for no change after the example once the work is submitted", async () =
   await open(viewOf([closed], { trigger: "submit", findings: [finding("Thx", "one")] }));
   await user.click(inside("one").getByRole("button", { name: /Thx/ }));
   expect(conversation("one")).toHaveTextContent(`The rule: ${RULE.title}`);
-  expect(conversation("one")).not.toHaveTextContent("Now change your work");
+  expect(conversation("one")).not.toHaveTextContent("Now fix it in your work");
 });
