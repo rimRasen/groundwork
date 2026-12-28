@@ -43,7 +43,6 @@ constants:
   internal_phrases: [internal only, review note, to be cleared, between us, per WP, see WP]
   workpaper_ref_pattern: '\b[A-Z]-\d\b'
   informal_terms: [asap, thx, pls, btw, fyi, u, lol, cheers mate]
-  vague_tick_meanings: [checked, ok, okay, fine, verified, done, reviewed]
 
 skills:
   - id: comm.structure

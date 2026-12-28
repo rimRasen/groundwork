@@ -70,8 +70,8 @@ describe("the form of a rule", () => {
     // Nothing isn't zero, and an empty pattern would match everything: the API refuses null.
     expect(check("WP-ACC-01", { "check.params.tolerance": "" })).toMatchObject({ tolerance: null });
     expect(check("COMM-STR-01", { "check.params.pattern": " " })).toEqual({ pattern: null });
-    expect(check("WP-TICK-02", { "check.hints.vague_terms": "ok\nfine" })).toEqual({
-      vague_terms: ["ok", "fine"],
+    expect(check("WP-EVID-01", { "check.hints.usual_mistakes": "ok\nfine" })).toEqual({
+      usual_mistakes: ["ok", "fine"],
     });
   });
 
