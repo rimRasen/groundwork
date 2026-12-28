@@ -88,7 +88,7 @@ test("a report goes from draft to final, with the junior's comment", async ({ pa
   await page.getByRole("button", { name: /^Answer the question about/ }).click();
   await dialog.getByLabel("Your answer").fill("Ten of them were in one month.");
   await dialog.getByRole("button", { name: "Send answer" }).click();
-  await expect(page.getByText(/^Answered\./)).toBeFocused();
+  await expect(page.getByText("junior can read your answer now.")).toBeFocused();
   await theirs.reload();
   const seen = theirs.getByRole("region", { name: "Who opened this report" });
   await expect(seen.getByRole("listitem")).toHaveText([/^manager, on /]);
@@ -156,7 +156,7 @@ test("a draft that is deleted leaves a line that both read", async ({ page, brow
   await page.getByRole("button", { name: "Delete this draft" }).click();
   await dialog.getByRole("button", { name: "Delete this draft" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Reports");
-  const line = /^junior: a draft for .* was deleted on .* It was never shared\.$/;
+  const line = /^A draft about junior for .* was deleted on .* It was never shared\.$/;
   await expect(page.getByText(line)).toBeVisible();
 
   const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });

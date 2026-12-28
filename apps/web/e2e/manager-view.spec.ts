@@ -114,7 +114,7 @@ test("the junior sees who opened the page, and a manager answers their question"
   await page.getByRole("button", { name: /^Answer the question about Disclaimers/ }).click();
   await page.getByRole("dialog").getByLabel("Your answer").fill("Let us look at them on Monday.");
   await page.getByRole("button", { name: "Send answer" }).click();
-  await expect(page.getByText(/^Answered\./)).toBeFocused();
+  await expect(page.getByText("junior can read your answer now.")).toBeFocused();
   await expect(page.getByRole("button", { name: /^Answer the question/ })).toHaveCount(0);
 
   await theirs.reload();
