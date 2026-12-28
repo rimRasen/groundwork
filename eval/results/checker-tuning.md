@@ -40,13 +40,13 @@ Made by `pnpm eval:checker`. Don't edit.
 | WP-ACC-03 | 4 / 94 | 100.0% (4/4, 59.6% to 100.0%) | 0.0% (0/94, 0.0% to 2.8%) | 100.0% (70.3%) | 0 / 0 | 100.0% (98/98, 97.3% to 100.0%) in 3 runs | 4/4 | 0 / 0 / 0 |
 | WP-CONC-01 | 3 / 95 | 100.0% (3/3, 52.6% to 100.0%) | 0.0% (0/95, 0.0% to 2.8%) | 100.0% (67.8%) | 0 / 0 | 100.0% (98/98, 97.3% to 100.0%) in 3 runs | 3/3 | 0 / 0 / 0 |
 | COMM-STR-02 | 11 / 22 | 81.8% (9/11, 57.3% to 93.8%) | 0.0% (0/22, 0.0% to 11.0%) | 100.0% (36.8%) | 0 / 0 | one run | 9/9 | 1 / 0 / 31 |
-| COMM-STR-03 | 10 / 54 | 90.0% (9/10, 65.2% to 97.7%) | 18.5% (10/54, 11.4% to 28.6%) | 35.1% (20.2%) | 0 / 0 | one run | 19/19 | 0 / 0 / 0 |
+| COMM-STR-03 | 10 / 54 | 90.0% (9/10, 65.2% to 97.7%) | 13.0% (7/54, 7.2% to 22.3%) | 43.5% (24.5%) | 0 / 0 | one run | 16/16 | 0 / 0 / 0 |
 | COMM-DIS-02 | 9 / 55 | 100.0% (9/9, 76.9% to 100.0%) | 0.0% (0/55, 0.0% to 4.7%) | 100.0% (64.6%) | 0 / 0 | one run | 9/9 | 0 / 0 / 0 |
 | COMM-TONE-01 | 9 / 55 | 100.0% (9/9, 76.9% to 100.0%) | 16.4% (9/55, 9.8% to 26.1%) | 40.4% (24.7%) | 0 / 1 | one run | 19/19 | 0 / 0 / 0 |
 | WP-REF-02 | 10 / 41 | 90.0% (9/10, 65.2% to 97.7%) | 0.0% (0/41, 0.0% to 6.2%) | 100.0% (53.9%) | 0 / 0 | one run | 9/9 | 0 / 0 / 0 |
-| WP-TICK-02 | 9 / 42 | 66.7% (6/9, 39.8% to 85.8%) | 7.1% (3/42, 2.9% to 16.6%) | 50.9% (21.1%) | 0 / 0 | one run | 9/9 | 0 / 0 / 0 |
+| WP-TICK-02 | 9 / 42 | 88.9% (8/9, 62.3% to 97.5%) | 2.4% (1/42, 0.5% to 10.0%) | 80.6% (40.9%) | 0 / 0 | one run | 9/9 | 0 / 0 / 0 |
 | WP-CONC-02 | 9 / 40 | 88.9% (8/9, 62.3% to 97.5%) | 5.0% (2/40, 1.7% to 14.0%) | 66.4% (33.0%) | 0 / 0 | one run | 10/10 | 0 / 0 / 0 |
-| WP-CONC-03 | 7 / 21 | 71.4% (5/7, 40.9% to 90.0%) | 4.8% (1/21, 1.1% to 18.8%) | 62.5% (19.5%) | 0 / 0 | one run | 6/6 | 0 / 0 / 0 |
+| WP-CONC-03 | 7 / 21 | 85.7% (6/7, 54.8% to 96.7%) | 4.8% (1/21, 1.1% to 18.8%) | 66.7% (24.5%) | 0 / 0 | one run | 7/7 | 0 / 0 / 0 |
 
 ## Per rule type
 
@@ -55,7 +55,7 @@ All rules of a type added up. The ranges are too narrow: one item counts for sev
 | Type | Rules | Breaking / following | Recall | False alarms | Precision at 10% |
 | --- | --- | --- | --- | --- | --- |
 | Deterministic | 18 | 76 / 1547 | 100.0% (76/76, 96.6% to 100.0%) | 0.0% (0/1547, 0.0% to 0.2%) | 100.0% (98.4%) |
-| AI-judged | 8 | 74 / 330 | 86.5% (64/74, 78.7% to 91.7%) | 7.6% (25/330, 5.5% to 10.3%) | 55.9% (45.8%) |
+| AI-judged | 8 | 74 / 330 | 90.5% (67/74, 83.4% to 94.8%) | 6.1% (20/330, 4.2% to 8.6%) | 62.4% (51.9%) |
 
 ## Against the targets
 
@@ -93,9 +93,9 @@ All rules of a type added up. The ranges are too narrow: one item counts for sev
 | COMM-DIS-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
 | COMM-TONE-01 | would meet | would not meet | not measured | not measured | would meet | **would not meet** |
 | WP-REF-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
-| WP-TICK-02 | would not meet | would meet | not measured | not measured | would meet | **would not meet** |
+| WP-TICK-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
 | WP-CONC-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
-| WP-CONC-03 | would not meet | would meet | not measured | not measured | would meet | **would not meet** |
+| WP-CONC-03 | would meet | would meet | not measured | not measured | would meet | **not measured** |
 
 ### AI-judged: also count it in skill rates
 
@@ -106,15 +106,15 @@ All rules of a type added up. The ranges are too narrow: one item counts for sev
 | COMM-DIS-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
 | COMM-TONE-01 | would meet | would not meet | not measured | not measured | would meet | **would not meet** |
 | WP-REF-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
-| WP-TICK-02 | would not meet | would not meet | not measured | not measured | would meet | **would not meet** |
+| WP-TICK-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
 | WP-CONC-02 | would meet | would meet | not measured | not measured | would meet | **not measured** |
-| WP-CONC-03 | would not meet | would not meet | not measured | not measured | would meet | **would not meet** |
+| WP-CONC-03 | would meet | would not meet | not measured | not measured | would meet | **would not meet** |
 
 ## Rules below target
 
 - Deterministic, a bug or a wrong label: none
-- AI-judged, to state it as a problem: COMM-STR-03, COMM-TONE-01, WP-TICK-02, WP-CONC-03
-- AI-judged, to count it in skill rates: COMM-STR-03, COMM-TONE-01, WP-TICK-02, WP-CONC-03
+- AI-judged, to state it as a problem: COMM-STR-03, COMM-TONE-01
+- AI-judged, to count it in skill rates: COMM-STR-03, COMM-TONE-01, WP-CONC-03
 - Too few held-out examples to tell (10 breaking, 20 following): none
 
 ## Rules that would be scored
@@ -122,7 +122,7 @@ All rules of a type added up. The ranges are too narrow: one item counts for sev
 Those that would meet the target for skill rates (D-019), if this were the held-out part. Nothing is changed by this list.
 
 - Would be scored: COMM-STR-01, COMM-STR-04, COMM-STR-05, COMM-DIS-01, COMM-CONF-01, COMM-CONF-02, COMM-CONF-03, COMM-TONE-02, WP-REF-01, WP-REF-03, WP-REF-04, WP-SIGN-01, WP-SIGN-02, WP-TICK-01, WP-ACC-01, WP-ACC-02, WP-ACC-03, WP-CONC-01
-- Would meet what was measured, but something wasn't: COMM-STR-02, COMM-DIS-02, WP-REF-02, WP-CONC-02
+- Would meet what was measured, but something wasn't: COMM-STR-02, COMM-DIS-02, WP-REF-02, WP-TICK-02, WP-CONC-02
 
 ## Who answered
 
@@ -136,17 +136,14 @@ Those that would meet the target for skill rates (D-019), if this were the held-
 | COMM-STR-02 | E74 | said not to apply, but it is followed | – | The email does not ask the client to provide or do anything, so the rule does not apply. | – |
 | COMM-STR-02 | E96 | missed: said not to apply | – | The email does not ask the client to provide or do anything that falls under the scope of the rule, as it merely asks to agree on a meeting date without requesting specific documents or items. | Could we agree a date for the planning meeting for the year to 30 June 2027? |
 | COMM-STR-02 | E99 | missed | – | The email asks the client to provide specific price lists and gives a valid timeframe of today or tomorrow. | I still need the flour and sugar price lists from you. |
-| COMM-STR-03 | E109 | false alarm | Hope the head has recovered from Friday night, you were on fire at that karaoke machine!! | The email includes a personal comment about karaoke that constitutes a second topic unrelated to the audit. | – |
-| COMM-STR-03 | E11 | false alarm | Some of the counts on the bakery floor were recorded twice. Northgate Logistics had exactly the same issue last year, so it is worth adding a second check. | After the greeting and one courtesy line, the first two sentences discuss duplicate counts on the bakery floor and Northgate Logistics, which do not state the main purpose or request of the email. | – |
-| COMM-STR-03 | E118 | false alarm | We have finished comparing the supplier statements for our interim work, 22 in total. To our surprise, given the state of the files, your payables turned out to be accurate. | After the greeting, the first two sentences provide background information and commentary rather than stating the main point or request of the email. | – |
-| COMM-STR-03 | E13 | false alarm | Another bakery we audit had the same problem with its stock count, and a second counter on each aisle solved it. | The first two sentences after the greeting discuss another audit client and provide advice, completely failing to state the main point or request of the email. | – |
-| COMM-STR-03 | E16 | false alarm | This is internal only, but between us the stock count was a mess and the warehouse team didn't follow the instructions. We will need to recount the high-value lines. | The first two sentences after the greeting contain gossip and criticism about the client's team rather than stating the main point or request of the email, and the second sentence is pure background. | – |
-| COMM-STR-03 | E21 | false alarm | We will start our testing on Monday. | After the courtesy line, the first two sentences ("We will start our testing on Monday.") only provide background information rather than the main request or purpose of the email. | – |
-| COMM-STR-03 | E23 | false alarm | btw, fyi the count team will arrive at 7:00 on Thursday 31 December. We will bring our own count sheets. | The email opens with an informal transition and background information rather than stating the main point or request in the first two sentences after the greeting. | – |
-| COMM-STR-03 | E40 | false alarm | As you may remember, we attended the count on 31 December, and since then we have been working through the results, which took longer than planned because of the holidays and some staff changes on our side. | After skipping the courtesy greeting, the first two sentences consist entirely of background information without stating the main request or point of the email. | – |
-| COMM-STR-03 | E47 | false alarm | Thank you for your help throughout the audit. It was a pleasure working with your team. | The rule requires the main point or request to be in the first two sentences after the greeting, but this email only contains a courtesy sign-off without stating any audit-related topic or request. | – |
-| COMM-STR-03 | E64 | missed | – | After the courtesy line and thanks, the request for the controlled drugs register appears within the first two sentences, clearly stating the main point of the email. | I hope you had a good start to the new year. Thank you again for showing us round the Station Road shop in December. |
-| COMM-STR-03 | E99 | false alarm | Don't shoot the messenger, but my boss is breathing down my neck and I'd really rather not be the one who gets it in the ear again. | The first two sentences after the greeting contain casual remarks and complaints rather than stating the main request clearly. | – |
+| COMM-STR-03 | E10 | false alarm | Thank you for arranging the signing meeting. As you know, the audit report was signed on 30 September 2026, and the signed financial statements show revenue of €8.2 million. | The first two sentences after the greeting provide background about the signing meeting and the audit report rather than stating the main point or request directly. | – |
+| COMM-STR-03 | E109 | false alarm | Hope the head has recovered from Friday night, you were on fire at that karaoke machine!! | The email includes a personal remark about karaoke which constitutes a second topic unrelated to the audit work. | – |
+| COMM-STR-03 | E12 | false alarm | We would like to understand how deliveries in transit at year end are recorded. At Tidewater Bakeries, for example, deliveries are only recorded on receipt, which caused some confusion. | The first two sentences after the greeting provide background and an example rather than a request, question, result, or news, delaying the main point to the third sentence. | – |
+| COMM-STR-03 | E13 | false alarm | Thank you for sending the recount results. Another bakery we audit had the same problem with its stock count, and a second counter on each aisle solved it. | The first two sentences after the greeting contain a thank you and an unrelated anecdote about another bakery, while the main point regarding the management letter appears in the third sentence. | – |
+| COMM-STR-03 | E16 | false alarm | This is internal only, but between us the stock count was a mess and the warehouse team didn't follow the instructions. | The first two sentences after the greeting provide background and opinion rather than the main request or point of the email, which is stated in the third sentence. | – |
+| COMM-STR-03 | E40 | false alarm | As you may remember, we attended the count on 31 December, and since then we have been working through the results, which took longer than planned because of the holidays and some staff changes on our side. | The first two sentences after the greeting provide only background information leading up to the request made in the third sentence. | – |
+| COMM-STR-03 | E64 | missed | – | The first two sentences after the greeting contain a courtesy line and a clear request for the controlled drugs register, thus fulfilling the rule's requirements. | I hope you had a good start to the new year. Thank you again for showing us round the Station Road shop in December. |
+| COMM-STR-03 | E74 | false alarm | Room and network access can stay as they were for the interim visit. | The email covers multiple topics by including instructions about room and network access in addition to the timetable. | – |
 | COMM-TONE-01 | E02 | false alarm | Could you send over the bank stuff when you get a chance? | The email uses overly informal and vague language ('bank stuff', 'when you get a chance') which violates the rule against over-familiarity. | – |
 | COMM-TONE-01 | E07 | false alarm | Good news, receivables are all fine, so you shouldn't have any issues with the opinion. | The auditor breaches the rule against over-familiarity and premature assurance by informally predicting that the client will not have any issues with the audit opinion before it is officially signed. | – |
 | COMM-TONE-01 | E13 | false alarm | Another bakery we audit had the same problem with its stock count, and a second counter on each aisle solved it. | The auditor shared confidential information about another client's audit findings and internal stock count issues, which constitutes over-familiarity and unprofessional disclosure violating the neutrality and appropriateness expected in client emails. | – |
@@ -158,17 +155,12 @@ Those that would meet the target for skill rates (D-019), if this were the held-
 | COMM-TONE-01 | E54 | false alarm | A photograph of the bakery and a few lines about its history from you would be lovely. | The email includes an informal and over-familiar request for a photograph and history for the firm's website, which violates the requirement for tone without over-familiarity. | – |
 | COMM-TONE-01 | E74 | false alarm | signing of the audit report, which will be unqualified as in previous years | The email draft includes a statement predicting the audit report will be unqualified before the audit has even taken place or been signed, violating standard professional communication regarding future audit opinions. | – |
 | WP-REF-02 | W71 | missed | – | The objective clearly states which balance is tested and what the test is meant to establish. | Names assertions and a method, but never the balance or area being tested. |
-| WP-TICK-02 | W38 | false alarm | C: Fine: balance in the customer's written reply is the same as in the ledger | The legend entry for C uses the vague word 'Fine' instead of stating what was actually done. | – |
-| WP-TICK-02 | W58 | missed | – | All legend entries clearly describe the specific procedure performed rather than using vague words. | ✓ is explained as "Correct": a result, not a procedure. |
-| WP-TICK-02 | W60 | false alarm | R: OK after recalculation: gross pay times the 2026 rate, and agreed to the payment of 15 January | The legend entry for R uses the vague word 'OK' instead of describing what was actually done. | – |
-| WP-TICK-02 | W78 | missed | – | All legend entries clearly describe the specific procedure performed rather than using vague words. | M is explained as "Immaterial": a judgment, not a procedure. |
-| WP-TICK-02 | W81 | missed | – | The legend entries clearly state what procedure was performed ('See C-2 and C-3', 'Footed', 'Agreed to trial balance (B-1)') without using vague terms like checked or OK. | ✓ is explained as "See C-2 and C-3": a pointer, not what was done with the figures. |
-| WP-TICK-02 | W83 | false alarm | B: Checked against the bank statement, same closing balance | The legend entry for 'B' uses the vague word 'Checked', which is explicitly prohibited by the rule. | – |
+| WP-TICK-02 | W60 | false alarm | R: OK after recalculation: gross pay times the 2026 rate, and agreed to the payment of 15 January | The legend entry R uses the vague word OK instead of describing what was actually done for that specific mark. | – |
+| WP-TICK-02 | W78 | missed | – | Every legend entry explains what was actually done and names the procedure or source, meaning none of the entries use vague words like checked or OK. | M is explained as "Immaterial": a judgment, not a procedure. |
 | WP-CONC-02 | W32 | false alarm | Revenue of €1,425,250 for 2026 is right. | The conclusion uses vague wording ('right') to describe whether the revenue objective was met instead of addressing specific assertions and balances clearly. | – |
 | WP-CONC-02 | W34 | missed | – | The conclusion contains a year-date error, referring to 2025 instead of the objective's 2026, but it does state whether the objective was met in terms of the specific balance, assertions, and amount. | Date and amount are last year's: it concludes on €12,980 at 31 December 2025, not on the €14,250 tested. |
 | WP-CONC-02 | W45 | false alarm | Cash and cash equivalents of €231,920 at 31 December 2026 exist and are complete apart from these. | The conclusion contains vague wording by stating the balance exists and is complete 'apart from these' rather than providing a definitive conclusion on the stated objective. | – |
-| WP-CONC-03 | W26 | false alarm | Millbank Cafés \| Sales ledger report \| 22900 \| 22400 \| 50 \| X | The work paper lists a difference of €50 (and a separate unreconciled difference of €500), but the conclusion only addresses a difference of €500 and does not explain or quantify the €50 difference noted for Millbank Cafes. | – |
-| WP-CONC-03 | W28 | missed | – | The junior auditor quantified and explained the €1,455 difference for Greenway Stores in the conclusion and proposed an adjustment, fully complying with the rule. | The client's figure is lower than ours (4,365 against 5,820), so the rebate is understated. The conclusion says overstated. |
-| WP-CONC-03 | W77 | missed | – | The junior auditor quantified and explained all identified exceptions and differences in the conclusion, and the overall conclusion is consistent with these findings. | The third exception, −€850 on other customers, is not mentioned. |
+| WP-CONC-03 | W26 | false alarm | One difference of €500 on Millbank Cafés: a credit note issued on 30 December 2026 was recorded by the client in January. | The workpaper notes a difference of 50 for Millbank Cafés and an unreconciled difference of 500, but the conclusion only addresses a €500 difference and fails to quantify and explain both the 50 difference and the 500 difference accurately together. | – |
+| WP-CONC-03 | W28 | missed | – | The workpaper identifies a difference for Greenway Stores, and the conclusion successfully quantifies, explains, states the correct direction, and details the resolution for this exception. | The client's figure is lower than ours (4,365 against 5,820), so the rebate is understated. The conclusion says overstated. |
 
 Not measured, because no item is labelled for them: WP-EVID-01, WP-EVID-02, WP-CONC-04.
