@@ -6,7 +6,7 @@ import { LoadError } from "@/components/load-error";
 import { PageTitle } from "@/components/page-title";
 import { EmailPage } from "@/components/work/email-page";
 import { ItemFrame } from "@/components/work/item-frame";
-import { workItemQuery } from "@/components/work/work-items";
+import { workItemQuery, workOf } from "@/components/work/work-items";
 import { WorkpaperPage } from "@/components/work/workpaper-page";
 import { onlyFor } from "@/session";
 
@@ -36,7 +36,8 @@ function ItemPage() {
     if (error) return <LoadError error={error} onRetry={() => void refetch()} />;
     return <p>{t("work.item.loading")}</p>;
   }
-  if (!item.content) {
+  const work = workOf(item);
+  if (!work) {
     const title = t("work.untitled.cleared");
     return (
       <ItemFrame title={title} tab={title} item={item}>
@@ -44,9 +45,9 @@ function ItemPage() {
       </ItemFrame>
     );
   }
-  return item.type === "email" ? (
-    <EmailPage key={id} item={item} content={item.content} personId={person.user.id} />
-  ) : (
-    <WorkpaperPage key={id} item={item} content={item.content} personId={person.user.id} />
-  );
+  if (item.type === "email" && work.type === "email") {
+    return <EmailPage key={id} item={item} content={work.content} personId={person.user.id} />;
+  }
+  if (item.type !== "workpaper" || work.type !== "workpaper") return null;
+  return <WorkpaperPage key={id} item={item} content={work.content} personId={person.user.id} />;
 }

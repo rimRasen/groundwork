@@ -137,7 +137,7 @@ describe("naming a place in a workpaper", () => {
 
   it("names the objective and the conclusion only when they are there", () => {
     expect(name(cells("wp.conclusion", ["A24"], "Done."))).toBe("the conclusion");
-    expect(name(cells("wp.conclusion", ["A24"]))).toBe("the end of this sheet");
+    expect(name(cells("wp.conclusion", ["A24"]))).toBe("the end of this workpaper");
     expect(name(cells("wp.header.objective", ["B5"], "Bank."))).toBe("the objective");
     expect(name(cells("wp.header.objective", ["B5"]))).toBe("cell B5 in the header");
   });
@@ -167,7 +167,7 @@ describe("the hint ladder", () => {
       section: topic().section,
     });
     expect(hint(3, topic()).text).toBe(
-      "Here is one that works: “Could you send the December 2026 statements for both current accounts by Friday 15 January?” Without a date, nobody can say when it is late. Next time you write to a client, look for what you need, for which period, by which day.",
+      "Here is an example that works: “Could you send the December 2026 statements for both current accounts by Friday 15 January?” Without a date, neither you nor the client knows when the answer is late. In your next client email, look for what you need, for which period and by which day.",
     );
   });
 
@@ -185,7 +185,9 @@ describe("the hint ladder", () => {
   it("asks at every level when the checker isn't sure, and says so only at the start", () => {
     const rule = { ...ruleOf("COMM-STR-02"), questions };
     const unsure = topic({ rule, unsure: true });
-    expect(opening(unsure).text).toMatch(/^I'm not sure about this one\. Could .*\? If you see/);
+    expect(opening(unsure).text).toMatch(
+      /^I'm not sure that this is a problem\. Could .*\? If you think/,
+    );
     for (const level of [0, 1, 2, 3] as const) {
       expect(hint(level, unsure)?.text).toMatch(/^(How|Could|Would) .*\?/);
     }
@@ -194,7 +196,7 @@ describe("the hint ladder", () => {
   it("puts an example of several lines on its own", () => {
     const { text } = hint(3, topic({ rule: ruleOf("COMM-STR-05") }));
     expect(text).toMatch(
-      /^Here is one that works:\n\nLena Fischer\nAudit Intern\n.*\n.*0321\n\nThe client/,
+      /^Here is an example that works:\n\nLena Fischer\nAudit Intern\n.*\n.*0321\n\nThe client/,
     );
   });
 

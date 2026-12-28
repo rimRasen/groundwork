@@ -95,7 +95,7 @@ function open(who: Who, path = PAGE[who]) {
   );
 }
 const region = async (name: string) => within(await screen.findByRole("region", { name }));
-const QUESTIONS = "Questions from Lena Fischer about these numbers";
+const QUESTIONS = "Lena Fischer's questions about these numbers";
 const dialog = () => within(screen.getByRole("dialog"));
 const press = async (name: string) => userEvent.click(await screen.findByRole("button", { name }));
 
@@ -119,7 +119,12 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("the manager and the junior", () => {
   it.each([
-    ["the page", PAGE.manager, PAGE.junior, () => screen.findByRole("region", { name: /^Lena/ })],
+    [
+      "the page",
+      PAGE.manager,
+      PAGE.junior,
+      () => screen.findByRole("region", { name: /^Lena Fischer(?!'s)/ }),
+    ],
     ["a report", "/reports/r1", "/reports/r1", () => screen.findByRole("article")],
   ])("read the same questions and answers on %s", async (_name, theirs, mine, part) => {
     questions = [ANSWERED, { ...ASKED, id: "q2", skill: TICKS }];
@@ -144,7 +149,7 @@ describe("the manager and the junior", () => {
     expect(answered).toHaveTextContent("Answer from Maya OkaforI see. Let us talk.");
     expect(waiting).toHaveTextContent("September to November 2026");
     expect(waiting).toHaveTextContent(
-      /Not answered yet\. Until a manager answers, it holds back a report about these months, for up to 10 working days/,
+      /No answer yet\. A report on these months waits for one, up to 10 working days/,
     );
     expect(orphan).toHaveTextContent("Answer from a manager who no longer has an account");
   });
@@ -154,14 +159,14 @@ describe("asking", () => {
   it("opens with one click, and says who reads it and that it stays", async () => {
     open("junior");
     await press("Question a number");
-    expect(dialog().getByRole("heading")).toHaveTextContent("Question a number of November 2026");
+    expect(dialog().getByRole("heading")).toHaveTextContent("Question a number from November 2026");
     expect(dialog().getByText(/^All your managers can read your question/)).toBeVisible();
-    expect(dialog().getByText(/^You can't change or delete a question/)).toBeVisible();
+    expect(dialog().getByText(/^You can't change or delete your question later/)).toBeVisible();
     expect(dialog().getByRole("button", { name: "Ask" })).toBeDisabled();
     await userEvent.selectOptions(dialog().getByLabelText("Skill"), "Tick marks");
     await userEvent.type(dialog().getByLabelText("Your question"), "Why?");
     await userEvent.click(dialog().getByRole("button", { name: "Ask" }));
-    expect(await screen.findByText(/^Asked\. Your managers can read/)).toHaveFocus();
+    expect(await screen.findByText(/^Your managers can read/)).toHaveFocus();
     expect(sent).toEqual([
       {
         path: "/me/number-questions",
@@ -179,7 +184,7 @@ describe("asking", () => {
     open("junior", "/reports/r1");
     await press("Go to your part");
     expect(screen.getByRole("button", { name: "Question a number" })).toHaveFocus();
-    expect(screen.getByText(/^You can ask about a number, add comments/)).toBeVisible();
+    expect(screen.getByText(/you can ask about a number, comment/)).toBeVisible();
     // Nothing of this is left to do once it is final, and none of it is the manager's.
     cleanup();
     report = { ...report, state: "final", finalizedAt: "2026-12-06T10:00:00.000Z" };
@@ -198,7 +203,7 @@ describe("asking", () => {
     await press("Question a number");
     await userEvent.type(dialog().getByLabelText("Your question"), "Why?");
     await userEvent.click(dialog().getByRole("button", { name: "Ask" }));
-    await screen.findByText(/^Asked\./);
+    await screen.findByText(/^Your managers can read your question now/);
     expect(sent[0]?.body).toEqual({ reportId: "r1", skill: "comm.tone", text: "Why?" });
     cleanup();
     report = { ...report, state: "final", finalizedAt: "2026-12-09T10:00:00.000Z" };
@@ -222,7 +227,7 @@ describe("asking", () => {
 
   it.each([
     ["too long", () => refuse(422, "invalid_input", { fields: ["text"] }), /up to 1,000/],
-    ["asked already", () => refuse(409, "already_asked"), /^You have asked about this skill/],
+    ["asked already", () => refuse(409, "already_asked"), /^You already asked about this/],
   ])("says when it was %s", async (_name, answer, text) => {
     instead["POST /me/number-questions"] = answer;
     open("junior");
@@ -240,12 +245,12 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager");
     await press(ANSWER);
-    expect(dialog().getByText(/^You can't change an answer/)).toHaveTextContent(
-      "You can't change an answer afterwards. Lena Fischer can ask again.",
+    expect(dialog().getByText(/^You can't change your answer later/)).toHaveTextContent(
+      "You can't change your answer later. Lena Fischer can ask again.",
     );
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
-    await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
-    expect(await screen.findByText(/^Answered\. Lena Fischer can read it/)).toHaveFocus();
+    await userEvent.click(dialog().getByRole("button", { name: "Send answer" }));
+    expect(await screen.findByText(/^Lena Fischer can read your answer now/)).toHaveFocus();
     expect(sent).toEqual([{ path: "/number-questions/q1/answer", body: { text: "I see." } }]);
     expect(screen.queryByRole("button", { name: ANSWER })).toBeNull();
   });
@@ -266,8 +271,8 @@ describe("answering", () => {
     open("manager");
     await press(ANSWER);
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
-    await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
-    expect(await screen.findByText(/^This question was answered in the meantime/)).toHaveFocus();
+    await userEvent.click(dialog().getByRole("button", { name: "Send answer" }));
+    expect(await screen.findByText(/^This was already answered/)).toHaveFocus();
     expect(screen.getByText("I see. Let us talk.")).toBeVisible();
   });
 
@@ -275,11 +280,11 @@ describe("answering", () => {
     questions = [ASKED];
     open("manager", "/reports/r1");
     const next = await region("Next step");
-    expect(next.getByText(/^Lena Fischer questions a number in these months/)).toBeVisible();
+    expect(next.getByText(/^Lena Fischer questions a number here/)).toBeVisible();
     expect(next.queryByRole("button", { name: "Make final" })).toBeNull();
     await press(ANSWER);
     await userEvent.type(dialog().getByLabelText("Your answer"), "I see.");
-    await userEvent.click(dialog().getByRole("button", { name: "Send the answer" }));
+    await userEvent.click(dialog().getByRole("button", { name: "Send answer" }));
     expect(await screen.findByRole("button", { name: "Make final" })).toBeVisible();
   });
 });
@@ -306,8 +311,8 @@ describe("who opened it", () => {
       "Maya Okafor, on 1 December 2025",
     ]);
     expect(seen.queryByRole("button")).toBeNull();
-    await userEvent.click(seen.getByText("What is in this list"));
-    expect(seen.getByText(/^Not in this list: the page about the whole team/)).toBeVisible();
+    await userEvent.click(seen.getByText("About this list"));
+    expect(seen.getByText(/^Not listed are the team page/)).toBeVisible();
   });
 
   it("of a report is about that report", async () => {
@@ -319,7 +324,7 @@ describe("who opened it", () => {
 
   it("may be nobody", async () => {
     open("junior");
-    expect(await screen.findByText(/^No manager has opened the page about you/)).toBeVisible();
+    expect(await screen.findByText(/^No manager has opened your page/)).toBeVisible();
   });
 
   it.each([PAGE.manager, "/reports/r1"])(

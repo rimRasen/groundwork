@@ -1,4 +1,4 @@
-import { LOCATIONS } from "@groundwork/core";
+import { placeOf as cellAt, LOCATIONS } from "@groundwork/core";
 import type { findings } from "../db/schema.js";
 
 type Place = Pick<typeof findings.$inferSelect, "id" | "location" | "span">;
@@ -12,6 +12,6 @@ export function byPlace(a: Place, b: Place): number {
 
 const PARTS = Object.keys(LOCATIONS);
 function placeOf({ location, span }: Place) {
-  const start = !span ? 0 : "start" in span ? span.start : Number(span.cells[0]?.slice(1) ?? 0);
+  const start = !span ? 0 : "start" in span ? span.start : cellAt(span.cells[0] ?? "A0").row;
   return { part: PARTS.indexOf(location), start };
 }

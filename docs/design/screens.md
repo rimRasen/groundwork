@@ -121,7 +121,7 @@ The work is on the left, the panel on the right; on a phone the panel is below t
 | More than three problems | three open, "2 more waiting" with their places; every mark visible, waiting ones lighter |
 | AI-judged checks still running | "Still reading your email…"; what is already there can be used |
 | A check failed | "Part of the check didn't work", with "Try again", also on a submitted item. Never "nothing found" |
-| Something is missing, so there are no words to mark | a line beside the whole text, and the question at once. The first time: "There's one thing here that we haven't talked about yet." and the two ways to start |
+| Something is missing, so there are no words to mark | a line beside the whole text, and the question at once. The first time: "Let's look at something we haven't talked about yet." and the two ways to start |
 | Submitted | conversations closed, their help still readable |
 
 What a mark does, by its conversation (M5.6):

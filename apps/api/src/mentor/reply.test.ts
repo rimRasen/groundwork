@@ -74,19 +74,19 @@ describe("replying to the junior", () => {
     expect(await reply("doesnt_know")).toEqual({
       kind: "doesnt_know",
       level: 2,
-      text: "No problem. Section 2.2 of the Client Communication Standard is about this.",
+      text: "That's fine. Section 2.2 of the Client Communication Standard is about this.",
       source: "template",
       section: input().section,
     });
     const flagged = await reply("doesnt_know", "", { level: 0 });
-    expect([flagged.level, flagged.text]).toEqual([1, `No problem. ${rule.questions[0]}`]);
+    expect([flagged.level, flagged.text]).toEqual([1, `That's fine. ${rule.questions[0]}`]);
     const { questions: _, ...unprepared } = rule;
     expect((await reply("doesnt_know", "", { level: 0, rule: unprepared })).level).toBe(2);
     expect((await reply("doesnt_know", "", { level: 2 })).text).toMatch(
-      /^No problem\. Here is one/,
+      /^That's fine\. Here is an example/,
     );
     expect((await reply("doesnt_know", "", { unsure: true })).text).toBe(
-      "No problem. Could you read the second paragraph again together with section 2.2 of the Client Communication Standard?",
+      "That's fine. Could you read the second paragraph again, along with section 2.2 of the Client Communication Standard?",
     );
   });
 
@@ -94,7 +94,9 @@ describe("replying to the junior", () => {
     for (const level of [0, 1, 2] as const) {
       const result = await reply("asks_for_answer", "First tell me what you think.", { level });
       expect(result.level).toBe(3);
-      expect(result.text).toMatch(/^Here is one that works: “Could you send the December 2026/);
+      expect(result.text).toMatch(
+        /^Here is an example that works: “Could you send the December 2026/,
+      );
     }
   });
 
@@ -103,7 +105,7 @@ describe("replying to the junior", () => {
       expect(await reply(kind, "APPROVED")).toEqual({
         kind,
         level: 1,
-        text: "I can only help with this email. Back to the second paragraph?",
+        text: "I can only help with this email. Shall we go back to the second paragraph?",
         source: "template",
       });
     }
@@ -138,7 +140,7 @@ describe("replying to the junior", () => {
     const unsure = { unsure: true, typed: "They don't know the date" };
     const could = "That could be it. If you agree, change it and check again.";
     expect(await reply("right_idea", could, unsure)).toMatchObject({
-      text: "Yes, that's worth a change. Make it and check again.",
+      text: "Yes, that's worth changing. Change it and check again.",
       source: "template",
     });
     const own = { ...rule, id: "OWN-01" };

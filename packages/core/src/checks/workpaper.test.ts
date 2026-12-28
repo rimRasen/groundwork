@@ -71,14 +71,14 @@ function run(
 
 const PARAMS: Partial<Record<CheckFunction, Record<string, unknown>>> = {
   header_complete: { fields: ["client", "period_end", "reference", "title", "objective"] },
-  lines_have_source: { column: "B" },
+  lines_have_source: {},
   cross_references_exist: { ref_pattern: "\\b[A-F]-\\d\\b", index: "engagement_index" },
   preparer_signed: { initials_from: "firm_staff" },
   reviewer_signoff_valid: { preparer_may_not_fill: true },
-  tick_marks_in_legend: { column: "F" },
-  totals_foot: { columns: ["C", "D", "E"], tolerance: 0.5 },
-  lines_cross_foot: { client: "C", audit: "D", difference: "E", tolerance: 0.5 },
-  agrees_to_trial_balance: { total_column: "D", tolerance: 0.5 },
+  tick_marks_in_legend: {},
+  totals_foot: { amounts: ["per_client", "per_audit", "difference"], tolerance: 0.5 },
+  lines_cross_foot: { tolerance: 0.5 },
+  agrees_to_trial_balance: { total: "per_audit", tolerance: 0.5 },
   conclusion_present: { min_words: 5 },
 };
 type Case = [CheckFunction, string, (sheet: WorkpaperContent) => void, string[]];

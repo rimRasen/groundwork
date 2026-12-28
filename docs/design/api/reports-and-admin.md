@@ -101,6 +101,7 @@ A question about one of the report's months holds it back until it is answered, 
 | `GET /admin/disputes` | built | `?status=open` (default), `decided` or `expired`; `?limit=` up to 100; `?after=` an id | `{ items: [Dispute], next }` | |
 | `PUT /admin/disputes/:id` | built | `{ decision: "upheld" or "rejected" }` | `{ id, status }` | 404 `dispute_not_found`; 409 `already_decided`, `dispute_expired` |
 | `GET /admin/rules/health` | built | | `{ month, rules: [RuleHealth] }` | |
+| `GET /admin/sheet-words`, `PUT /admin/sheet-words` | built | `{ settings: { words, required, marks }, changedAt }`, null the first time | the settings, `changedAt`, `changedBy`; ours if the firm stored none ([sheets.md](../sheets.md)) | 409 `changed_elsewhere` |
 | `GET /admin/missed-problems`, `PUT /admin/missed-problems/:id` | built | | reports of problems the checker missed, and the decision: [missed-problems.md](missed-problems.md) | |
 | `POST /admin/playbook/imports`, `GET /admin/playbook/imports/:id` | M8.1 | | upload a document; the proposed rules with their passage | |
 | `PUT /admin/playbook/proposals/:id` | M8.2 | | edit, approve or reject a proposal | |

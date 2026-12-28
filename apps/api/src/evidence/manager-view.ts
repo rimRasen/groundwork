@@ -25,6 +25,7 @@ import { asPerson, type Transaction } from "../db/request.js";
 import { managerAssignments, skillSnapshots, skills, users } from "../db/schema.js";
 import { AppError } from "../errors.js";
 import { latestVersions } from "../playbook/playbook.js";
+import { type SheetForOthers, sheetForOthers } from "../work/shown-sheet.js";
 import type { Estimate } from "./progress.js";
 import { about, readQuestions, unanswered } from "./questions.js";
 import { logView } from "./view-log.js";
@@ -176,14 +177,30 @@ export function teamOverview(db: Database, manager: Person, chosen?: Month, now 
 type SharedWork =
   | { type: "email"; content: EmailContent }
   | { type: "workpaper"; content: WorkpaperContent };
+type SharedSheet = { id: string; type: "workpaper"; title: string | null; note: string } & {
+  sheet: SheetForOthers;
+};
 type SharedExample = { id: string; title: string | null; note: string } & SharedWork;
 
 /** Nobody but the junior can read the work, so the database hands out this much of it. */
-async function readSharedExamples(tx: Transaction, juniorId: string): Promise<SharedExample[]> {
+async function readSharedWork(tx: Transaction, juniorId: string) {
   const rows = await tx.execute<SharedExample>(
     sql`select id, type, title, note, content from app_shared_examples(${juniorId}::uuid)`,
   );
-  return [...rows];
+  const sharedExamples: SharedExample[] = [];
+  /** Workpapers that aren't in our template, which the pages can't draw yet (M17.6). */
+  const sharedSheets: SharedSheet[] = [];
+  for (const row of rows) {
+    if (row.type === "email") {
+      sharedExamples.push(row);
+      continue;
+    }
+    const { id, type, title, note } = row;
+    const { content, sheet } = sheetForOthers(row.content);
+    if (sheet) sharedSheets.push({ id, type, title, note, sheet });
+    else if (content) sharedExamples.push({ id, type, title, note, content });
+  }
+  return { sharedExamples, ...(sharedSheets.length > 0 ? { sharedSheets } : {}) };
 }
 
 /** The one answer about a junior, for their manager and for themselves. */
@@ -199,7 +216,7 @@ async function managerView(
     month,
     months: monthsIn(rows),
     skills: toldSkillsIn(month, rows),
-    sharedExamples: await readSharedExamples(tx, junior.id),
+    ...(await readSharedWork(tx, junior.id)),
     // Those about this month, and every one that waits for an answer: nothing else tells a
     // manager that there is one.
     questions: await readQuestions(

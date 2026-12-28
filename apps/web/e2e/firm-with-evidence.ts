@@ -3,8 +3,12 @@
  * firm in the test database: the page's requests go to the real API running in the test's
  * process, never to the development database.
  */
-import type { Page } from "@playwright/test";
+import { parsePlaybookYaml } from "@groundwork/core";
+import type { Page, Request } from "@playwright/test";
+import { read } from "../../api/scripts/firms.js";
+import { secondFirmSettings } from "../../api/scripts/second-firm-settings.js";
 import { evidenceEvents, rules, ruleVersions } from "../../api/src/db/schema.js";
+import { loadRegister, parseRegister } from "../../api/src/firm/register.js";
 import { playbook } from "../../api/src/labelled/work.js";
 import { loadPlaybook } from "../../api/src/playbook/playbook.js";
 import type { createTestFirm, Who } from "../../api/test/firm.js";
@@ -60,12 +64,40 @@ export async function writeEvidence(firm: Firm) {
     ]);
 }
 
+/** The second firm of M17.1: its rules, register and words for workpapers. */
+export async function loadSecondFirm(firm: Firm) {
+  const { db } = firm.owner;
+  await loadPlaybook(
+    db,
+    firm.organizationId,
+    parsePlaybookYaml(read("data/second-firm/playbook.yaml")),
+  );
+  await loadRegister(
+    db,
+    firm.organizationId,
+    parseRegister(read("data/second-firm/register.yaml")),
+  );
+  const body = { settings: secondFirmSettings(), changedAt: null };
+  const { status } = await firm.call("admin", "PUT", "/admin/sheet-words", body);
+  if (status !== 200) throw new Error(`the words weren't stored: ${status}`);
+}
+
+/** JSON, or a form with a file. */
+async function bodyOf(request: Request): Promise<unknown> {
+  const type = request.headers()["content-type"] ?? "";
+  if (!type.startsWith("multipart/")) {
+    return request.postData() ? request.postDataJSON() : undefined;
+  }
+  const bytes = new Uint8Array(request.postDataBuffer() ?? []);
+  return new Response(bytes, { headers: { "content-type": type } }).formData();
+}
+
 /** Every request of the page is answered by the firm's API, for this person. */
 export const signInAs = (page: Page, firm: Firm, who: Who) =>
   page.route("**/api/**", async (route) => {
     const request = route.request();
     const path = request.url().replace(/^.*?\/api/, "");
-    const body = request.postData() ? request.postDataJSON() : undefined;
+    const body = await bodyOf(request);
     const answer = await firm.call(who, request.method(), path, body);
     await route.fulfill({
       status: answer.status,

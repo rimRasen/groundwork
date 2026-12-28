@@ -12,7 +12,7 @@ import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
 import { Sheet } from "@/components/work/sheet";
-import type { Work } from "./queries";
+import type { AnyWork } from "@/components/work/work-items";
 
 type Field = "subject" | "body";
 export type NewReport = {
@@ -24,7 +24,7 @@ type Where = Field | "cells" | "missing";
 
 type Props = {
   trigger: ReactElement;
-  work: Work;
+  work: AnyWork;
   /** Who will read it. */
   about: string;
   send: (report: NewReport) => Promise<unknown>;
@@ -142,7 +142,7 @@ export function ReportMissed({ trigger, work, about, send, onDone }: Props) {
 }
 
 /** On its own, so that the playbook is only read once somebody opens the form. */
-function RuleChoice({ type }: { type: Work["type"] }) {
+function RuleChoice({ type }: { type: AnyWork["type"] }) {
   const { t } = useTranslation();
   const { data: playbook } = useQuery(playbookQuery);
   const rules = (playbook?.rules ?? [])

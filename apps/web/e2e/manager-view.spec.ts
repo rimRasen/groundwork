@@ -62,7 +62,7 @@ test("the junior shares an email, and both see the same page", async ({ page, br
   await dialog.getByLabel("Why this one? (optional)").fill(NOTE);
   await expect(dialog.getByRole("article")).toContainText(NOTE);
   await dialog.getByRole("button", { name: "Share with my manager" }).click();
-  await expect(page.getByText("Shared. Your manager can read it now.")).toBeFocused();
+  await expect(page.getByText("Shared with your manager.")).toBeFocused();
   await page.getByRole("link", { name: "See what your manager sees" }).click();
 
   const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
@@ -108,13 +108,13 @@ test("the junior sees who opened the page, and a manager answers their question"
   await theirs.getByLabel("Skill").selectOption("Disclaimers and assurance");
   await theirs.getByLabel("Your question").fill("Which three checks were these?");
   await theirs.getByRole("button", { name: "Ask", exact: true }).click();
-  await expect(theirs.getByText(/^Asked\./)).toBeFocused();
+  await expect(theirs.getByText(/^Your managers can read your question now/)).toBeFocused();
 
   await page.reload();
   await page.getByRole("button", { name: /^Answer the question about Disclaimers/ }).click();
   await page.getByRole("dialog").getByLabel("Your answer").fill("Let us look at them on Monday.");
-  await page.getByRole("button", { name: "Send the answer" }).click();
-  await expect(page.getByText(/^Answered\./)).toBeFocused();
+  await page.getByRole("button", { name: "Send answer" }).click();
+  await expect(page.getByText("junior can read your answer now.")).toBeFocused();
   await expect(page.getByRole("button", { name: /^Answer the question/ })).toHaveCount(0);
 
   await theirs.reload();
@@ -138,12 +138,12 @@ test("work that is no longer shared is gone for the manager", async ({ page, bro
   await page.goto("/manager-view");
   await page.getByRole("button", { name: /^Stop sharing/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Stop sharing" }).click();
-  await expect(page.getByText(/^No longer shared/)).toBeFocused();
+  await expect(page.getByText(/^Sharing stopped/)).toBeFocused();
 
   const theirs = await browser.newPage({ baseURL: new URL(page.url()).origin });
   await signInAs(theirs, firm, "manager");
   await theirs.goto(`/team/${firm.ids.junior}`);
-  await expect(theirs.getByText(/^Nothing at the moment/)).toBeVisible();
+  await expect(theirs.getByText(/^Nothing is shared right now/)).toBeVisible();
   await expect(theirs.getByRole("article")).toHaveCount(0);
   await theirs.close();
 });

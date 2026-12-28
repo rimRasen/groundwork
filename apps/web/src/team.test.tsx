@@ -185,7 +185,7 @@ describe("the table", () => {
     expect(atAGlance).toBeVisible();
     expect(omar.queryByText(/Improving|Slipping/)).toBeNull();
     // What keeps a reader from misjudging it stands above the table, not only in the fold.
-    expect(screen.getByText(/^These numbers don't rank anyone/)).toHaveTextContent(
+    expect(screen.getByText(/^Don't use these numbers to rank people/)).toHaveTextContent(
       "“No clear change yet” doesn't mean that nobody learned",
     );
   });
@@ -225,14 +225,14 @@ describe("before the table", () => {
   it("has one line, with the explanations folded behind it", async () => {
     open();
     const table = await grid();
-    const line = screen.getByText(/^These numbers don't rank anyone/);
+    const line = screen.getByText(/^Don't use these numbers to rank people/);
     expect(line).toBeVisible();
     for (const what of [/different work/, /few checks/, /why/])
       expect(line).toHaveTextContent(what);
     expect(line.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     const folded = [
-      ...[/^First drafts of November 2026/, /alphabetical order/, /^A trend compares/],
-      ...[/^The small charts/, /^The rate counts/, /^“Not recorded” means/, /^When a rule is hard/],
+      ...[/^A trend compares/],
+      ...[/^Each chart shows/, /^The rate shows/, /“Not recorded” means/, /If a rule is listed/],
     ];
     for (const text of folded) {
       expect(screen.getByText(text)).not.toBeVisible();
@@ -251,7 +251,7 @@ describe("it isn't a ranking", () => {
   it("says so, and has no total, average or score", async () => {
     open();
     await grid();
-    expect(screen.getByText(/^These numbers don't rank anyone: juniors get/)).toBeVisible();
+    expect(screen.getByText(/^Don't use these numbers to rank people. Juniors get/)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/average|total|score|overall|best|worst/i);
     expect(screen.queryByRole("button", { name: /sort/i })).toBeNull();
     expect(document.querySelector("[aria-sort]")).toBeNull();
@@ -308,14 +308,14 @@ describe("the month", () => {
     instead["/team/overview?month=2030-01"] = () =>
       refuse(422, "invalid_input", { fields: ["month"] });
     open("/team?month=2030-01");
-    expect(await screen.findByText(/This month isn't over yet/)).toBeVisible();
+    expect(await screen.findByText(/this month isn't over/)).toBeVisible();
     await userEvent.click(screen.getByRole("link", { name: "Show the last finished month" }));
     await grid();
   });
 });
 
 describe("hard for everyone", () => {
-  const TITLE = "Hard for everyone: is the standard clear?";
+  const TITLE = "Rules that many juniors find hard";
   it("comes before the table, as a question to the standard and the training", async () => {
     hard = [{ id: "COMM-TONE-01", title: "Greets by name", skill: "comm.tone", juniors: 6 }];
     open();
@@ -326,8 +326,8 @@ describe("hard for everyone", () => {
     expect(section.getByText(/at least half of the 6 juniors/i)).toBeVisible();
     // Whose numbers these are, and who can do something about it.
     await userEvent.click(screen.getByText("How to read this"));
-    expect(screen.getByText(/not only your team/)).toBeVisible();
-    expect(screen.getByText(/Your firm's admin can change/)).toBeVisible();
+    expect(screen.getByText(/all juniors in the firm/)).toBeVisible();
+    expect(screen.getByText(/An admin can change/)).toBeVisible();
     expect(section.queryByRole("link")).toBeNull();
     const heading = screen.getByRole("heading", { name: TITLE });
     expect(heading.compareDocumentPosition(table)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
@@ -353,7 +353,7 @@ describe("without numbers", () => {
     for (const junior of team.juniors) junior.skills = [NO_DISCLAIMERS, TONE, SIGNOFFS];
     open();
     const none = await region("No numbers yet");
-    expect(none.getByText(/in the six months up to November 2026/)).toBeVisible();
+    expect(none.getByText(/for the six months up to November 2026/)).toBeVisible();
     expect(none.getByText(/says nothing about how much or how well/)).toBeVisible();
     expect(none.getByText("Sign-offs")).toBeVisible();
     expect(screen.queryByRole("table")).toBeNull();
@@ -369,7 +369,7 @@ describe("without numbers", () => {
     team.months = ["2026-10"];
     open();
     const none = await region("Nothing recorded for November 2026");
-    expect(none.getByText(/doesn't mean that nothing was checked/)).toBeVisible();
+    expect(none.getByText(/don't mean that nothing was checked/)).toBeVisible();
     expect(screen.getByLabelText("Month")).toHaveDisplayValue("November 2026");
     await region("Your juniors");
   });
@@ -377,7 +377,7 @@ describe("without numbers", () => {
   it("says when no junior is assigned", async () => {
     team = { ...team, months: [], juniors: [] };
     open();
-    expect(await screen.findByText(/^No junior is assigned to you/)).toBeVisible();
+    expect(await screen.findByText(/^You have no juniors/)).toBeVisible();
     expect(screen.queryByLabelText("Month")).toBeNull();
   });
 });

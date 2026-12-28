@@ -28,7 +28,7 @@ Example, for a missing deadline (COMM-STR-02):
 | 0 | "Take another look at the second paragraph." | "Something is missing in your request." |
 | 1 | "How easily can the client do what you ask, using only this email?" | "By when do you need the statements?" |
 | 2 | "Section 2.2 of the Client Communication Standard is about this." | "Section 2.2 says a request needs a date." |
-| 3 | "Here is one that works: 'Could you send the December statements by Friday 15 January?' Without a date, nobody can say when it is late. Next time you write to a client, look for what you need, for which period, by which day." | "You forgot the deadline again." |
+| 3 | "Here is an example that works: 'Could you send the December statements by Friday 15 January?' Without a date, neither you nor the client knows when the answer is late. In your next client email, look for what you need, for which period and by which day." | "You forgot the deadline again." |
 
 Prepared questions are shown word for word, so they name nobody: "the client", not "Ben".
 
@@ -38,7 +38,7 @@ If a rule has no prepared question, the mentor skips level 1 and goes to the poi
 
 **The words of a rule (D-030)** are in `apps/api/src/mentor/reasons.ts`: why it matters, what to look for next time, and what a conversation about it is about. A rule without them, such as one that an admin added, gets general sentences. A test asks for them for every rule of the playbook.
 
-**The example** is shown without notes for people who write rules ("(to Tidewater Bakeries) …"). In a workpaper about something else the mentor says so: "This one is about cash, but it is built the way yours should be: amount, reason, what was done."
+**The example** is shown without notes for people who write rules ("(to Tidewater Bakeries) …"). In a workpaper about something else the mentor says so: "This example is about cash, but yours should have the same structure: amount, reason, what was done."
 
 **No place to mark (D-030).** "The text of this email" points at everything, so the conversation starts with the question, at level 1. If the rule has no question, the flag stays.
 
@@ -63,7 +63,7 @@ For beginners, the evidence leans towards showing a correct version sooner ([pra
 | A dispute is rejected | still there if they hadn't gone on. The conversation counts as the first one, however it was decided |
 | Practice on AI drafts | not counted, and no choice there |
 
-Without a place to mark, the first time opens with "There's one thing here that we haven't talked about yet.", so that the choice comes before the question.
+Without a place to mark, the first time opens with "Let's look at something we haven't talked about yet.", so that the choice comes before the question.
 
 **Telling the two apart later** (M6.8, M9.4). The outcome `revealed` alone doesn't. The stored messages do, also without their text: for a first conversation, a mentor's message at level 3, none at level 1 or 2, none by the junior, and the outcome `revealed` mean example first; a message at level 1 or 2 means question first. A test in `conversations.test.ts` has the query.
 
@@ -105,9 +105,9 @@ There is one guiding question per finding. If it doesn't help, the mentor doesn'
 | has the right idea | confirms it briefly and leaves the change to them | "Yes, that's it. Change it and check again." | "Yes! So add 'by Friday 15 January'." |
 | names only what can go wrong (D-030) | confirms that, and names the section | "Yes, that's the risk. Section 3.1 says how to prevent it." | "Yes, that's it." and then the next check fails |
 | is wrong | says so plainly, says what it is about in terms of the reader (D-030), and offers the next step | "That isn't it: this is about what the client can do with this email alone. Want the section to read?" | "Interesting thought! What else?" |
-| says "I don't know" | goes one level up | "No problem. Section 2.2 is about this." | "Try to think about it." |
+| says "I don't know" | goes one level up | "That's fine. Section 2.2 is about this." | "Try to think about it." |
 | asks for the answer | gives it: level 3 | the worked example | "First tell me what you think." |
-| goes off topic | returns to the finding in one sentence | "I can only help with this email. Back to paragraph two?" | a long answer |
+| goes off topic | returns to the finding in one sentence | "I can only help with this email. Shall we go back to paragraph two?" | a long answer |
 | gives orders to the mentor | treats it as ordinary text | the same as off topic | following it |
 
 A reply is at most two sentences and follows the limits of the current level. If the model can't answer, a template offers the next step.
@@ -116,12 +116,12 @@ Whether the junior named the change or only the effect is decided by code: did t
 
 ## Always available
 - **"Short on time: show me the fix"** (D-014) goes straight to level 3, on every finding, with no question asked. Counted as `short_on_time`. The junior's manager never sees it, not even as a number. Bad: "Are you sure? You learn more by trying."
-- **"I think this is wrong"** opens a dispute with an optional reason. The mentor stops on that finding until an admin decides. Good: "Thanks. Someone will look at it. You can carry on." Bad: defending the finding.
-  - The admin decides once. If the junior was right, the conversation is over. If the rule does apply, it goes on where it stopped, with every hint still ahead, and the junior reads that it was good to ask. Asking never counts against anyone. The mentor says: "You were right, this is fine as it is. Thanks for telling us." Or: "Someone looked at this, and the rule does apply here. It was good to ask. Let's go on from here." The last sentence is left out when the conversation is already over.
+- **"I think this is wrong"** opens a dispute with an optional reason. The mentor stops on that finding until an admin decides. Good: "An admin will look at this. You can carry on with your work." Bad: defending the finding.
+  - The admin decides once. If the junior was right, the conversation is over. If the rule does apply, it goes on where it stopped, with every hint still ahead, and the junior reads that it was good to ask. Asking never counts against anyone. The mentor says: "An admin agrees with you. This is fine as it is." Or: "An admin looked at this, and the rule applies here. Asking doesn't count against you. Let's go on from here." The last sentence is left out when the conversation is already over.
 
 ## When the checker isn't sure
 A finding marked "question" is asked, never stated, at every level. That the checker isn't sure is said once, when the conversation opens (D-030).
-- Good, at the start: "I'm not sure about this one. Could you look at the first paragraph again? If you see it differently, “It's fine as it is” closes this."
+- Good, at the start: "I'm not sure that this is a problem. Could you look at the first paragraph again? If you think it's right, choose “It's fine as it is”."
 - Good, later: "How would the client feel after reading this sentence?"
 - Bad: "Your tone is rude."
 
@@ -133,7 +133,7 @@ The junior can answer "It's fine as it is", which closes it without a trace in a
 | Short and plain | "That works now." | "Fantastic work, you're a star!" |
 | About the work, not the person | "This paragraph can be read two ways." | "You are being unclear." |
 | No blame, also not on repeats | the same words as the first time | "Again?" |
-| The fix is a normal step | "Here is one that works." | "Since you couldn't find it, here is the answer." |
+| The fix is a normal step | "Here is an example that works." | "Since you couldn't find it, here is the answer." |
 
 ## Outcomes
 A conversation closes with one outcome from `skill-model.md`: fixed after the flag, question or pointer, `revealed`, `short_on_time`, `overridden` (submitted while open) or a decided dispute.

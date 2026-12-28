@@ -105,9 +105,7 @@ describe("signing in", () => {
     signedIn = null;
     open("/login");
     await fillIn("wrong-password");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "That email or password isn't right.",
-    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("Wrong email or password.");
     expect(screen.getByLabelText("Password")).toHaveFocus();
     await userEvent.clear(screen.getByLabelText("Password"));
     await userEvent.type(screen.getByLabelText("Password"), "right-password{Enter}");
@@ -121,14 +119,14 @@ describe("signing in", () => {
     };
     open("/login");
     await fillIn("right-password");
-    expect(await screen.findByRole("alert")).toHaveTextContent("Groundwork isn't answering.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Groundwork can't be reached.");
   });
 
   it("asks people without a session to sign in, then opens the page they wanted", async () => {
     signedIn = null;
     const router = open("/playbook");
     await button("Sign in");
-    expect(screen.queryByText(/session has ended/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/session ended/)).not.toBeInTheDocument();
     await fillIn("right-password");
     await heading("Playbook");
     expect(router.state.location.pathname).toBe("/playbook");
@@ -155,7 +153,7 @@ describe("signing in", () => {
     await screen.findByText("mia@firm.test");
     signedIn = null;
     await userEvent.click(await button("Remove Mia as manager of Jo"));
-    expect(await screen.findByText(/Your session has ended/)).toBeVisible();
+    expect(await screen.findByText(/Your session ended/)).toBeVisible();
     expect(router.state.location.search).toEqual({ redirect: "/people", ended: true });
     await fillIn("right-password");
     await heading("People");
@@ -165,12 +163,12 @@ describe("signing in", () => {
     open("/people");
     instead["POST /auth/sign-out"] = refuse(500, "internal_error");
     await userEvent.click(await button("Sign out"));
-    expect(await screen.findByRole("alert")).toHaveTextContent("You are still signed in");
+    expect(await screen.findByRole("alert")).toHaveTextContent("You're still signed in");
     instead = {};
     await userEvent.click(await button("Sign out"));
     await button("Sign in");
     expect(signedIn).toBeNull();
-    expect(screen.queryByText(/session has ended/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/session ended/)).not.toBeInTheDocument();
   });
 });
 
@@ -261,7 +259,7 @@ describe("the people page", () => {
     open("/people");
     await userEvent.click(await button("Delete Jo"));
     const dialog = within(await screen.findByRole("dialog", { name: "Delete Jo?" }));
-    expect(dialog.getByText(/It can't be undone/)).toBeVisible();
+    expect(dialog.getByText(/You can't undo this/)).toBeVisible();
     const confirm = dialog.getByRole("button", { name: "Delete everything" });
     const name = dialog.getByLabelText("Type Jo to confirm");
     await userEvent.type(name, "Mia{Enter}");

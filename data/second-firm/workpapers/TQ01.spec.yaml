@@ -1,0 +1,24 @@
+id: TQ01
+note: Clean cash sheet. References to other workpapers are valid.
+sheet:
+  client: Brindlecove Outfitters, Inc.
+  title: Cash
+  reference: "2100.1"
+  period_end: 2026-12-31
+  conclusion: Cash of $412,380 at 12/31/2026 exists and is complete.
+  objective: Cash at 12/31/2026 exists (E) and is complete (C).
+  work_done: Agreed each balance to its reconciliation or statement. Compared the list of accounts with last year's and asked the bank for closed ones.
+  population: 3 accounts, $412,380
+  sample_size: 3
+  performance_materiality: 90000
+  posting_threshold: 4500
+  lines:
+    - { tick: WP, description: Operating checking, source: "2100.2", per_audit: 312400, per_client: 312400, difference: 0 }
+    - { tick: WP, description: Payroll checking, source: "2100.2", per_audit: 84980, per_client: 84980, difference: 0 }
+    - { tick: BS, description: Savings, source: Statement 12/31/2026, per_audit: 15000, per_client: 15000, difference: 0 }
+  totals: { tick: F, per_audit: 412380, per_client: 412380, difference: 0 }
+  trial_balance: { tick: GL, reference: "1000.1", amount: 412380 }
+  preparer: { initials: ITB, date: 2027-01-08 }
+  reviewer: { initials: "", date: "" }
+  partner_review: { initials: "", date: "" }
+findings: []

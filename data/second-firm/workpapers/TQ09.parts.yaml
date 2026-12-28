@@ -1,0 +1,86 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ09.xlsx
+sheet: Testwork
+variation_of: TQ03
+note: TQ03 without the row Purpose.
+correct_reader: Reads everything else and says that it found no purpose. It doesn't treat the part as blank and doesn't take another text for it. TW-PURP-01 doesn't apply, and neither does TW-RES-02, which compares the result with the purpose. No finding.
+answer: read
+ask: []
+parts:
+  client: { label: A2, cell: B2, value: "Brindlecove Outfitters, Inc." }
+  title: { label: A3, cell: B3, value: "Property and equipment, additions" }
+  reference: { label: F2, cell: G2, value: "2500.2" }
+  period_end: { label: F3, cell: G3, value: 12/31/2026, means: 2026-12-31 }
+  conclusion: { label: A5, cell: B5, value: "Additions of $124,650 in 2026 exist and are recorded at cost." }
+  table:
+    header_row: 10
+    columns:
+      tick: A
+      description: B
+      source: C
+      per_audit: D
+      per_client: E
+      difference: F
+      follow_up: G
+  lines:
+    - row: 11
+      tick: { cell: A11, value: INV RCT }
+      description: { cell: B11, value: Forklift }
+      source: { cell: C11, value: Invoice 40718 }
+      per_audit: { cell: D11, value: 38500 }
+      per_client: { cell: E11, value: 38500 }
+      difference: { cell: F11, value: 0 }
+      follow_up: { cell: G11, value: "" }
+    - row: 12
+      tick: { cell: A12, value: INV RCT }
+      description: { cell: B12, value: Warehouse shelving }
+      source: { cell: C12, value: Invoice 1192 }
+      per_audit: { cell: D12, value: 21900 }
+      per_client: { cell: E12, value: 21900 }
+      difference: { cell: F12, value: 0 }
+      follow_up: { cell: G12, value: "" }
+    - row: 13
+      tick: { cell: A13, value: INV RCT }
+      description: { cell: B13, value: Delivery van }
+      source: { cell: C13, value: Invoice V-3307 }
+      per_audit: { cell: D13, value: 64250 }
+      per_client: { cell: E13, value: 64250 }
+      difference: { cell: F13, value: 0 }
+      follow_up: { cell: G13, value: "" }
+  totals:
+    label: B14
+    row: 14
+    tick: { cell: A14, value: F }
+    per_audit: { cell: D14, value: 124650 }
+    per_client: { cell: E14, value: 124650 }
+    difference: { cell: F14, value: 0 }
+  preparer:
+    label: A18
+    initials: { cell: B18, value: ITB }
+    date: { cell: C18, value: 01/28/2027, means: 2027-01-28 }
+  reviewer:
+    label: A19
+    initials: { cell: B19, value: CJN }
+    date: { cell: C19, value: 02/02/2027, means: 2027-02-02 }
+  trial_balance:
+    label: B15
+    row: 15
+    tick: { cell: A15, value: GL }
+    reference: { cell: C15, value: "1000.1" }
+    amount: { cell: E15, value: 124650 }
+  no_part_today:
+    work_done: { label: A6, cell: B6, value: Agreed every addition to the vendor's invoice and the receiving report. }
+    population: { label: A7, cell: B7, value: "3 additions, $124,650" }
+    sample_size: { label: F7, cell: G7, value: 3 }
+    performance_materiality: { label: A8, cell: B8, value: 90000 }
+    posting_threshold: { label: F8, cell: G8, value: 4500 }
+    partner_review:
+      label: A20
+      initials: { cell: B20, value: MLT }
+      date: { cell: C20, value: 02/09/2027, means: 2027-02-09 }
+not_found:
+  - legend
+  - unreconciled
+  - objective
+findings: []

@@ -1,5 +1,11 @@
 /** Says where a finding is, in the words a person would use (hint level 0). Pure. */
-import type { EmailWork, Location, Problem, WorkpaperWork } from "@groundwork/core";
+import {
+  type EmailWork,
+  type Location,
+  type Problem,
+  placeOf,
+  type WorkpaperWork,
+} from "@groundwork/core";
 import { places as words } from "./words.js";
 
 /** A place as the checker finds it, or as the database returns it (with nulls). */
@@ -20,7 +26,7 @@ const MOST_NAMED = 3;
 const SENTENCES_IN_A_SHORT_PARAGRAPH = 3;
 
 export function namePlaces(places: Place[], work: MentorWork): string {
-  if (work.type === "workpaper") return nameCells(places);
+  if (work.type === "workpaper") return nameCells(places, work.content);
   const { body } = work.content;
   const names = [...new Set(places.flatMap((place) => nameInEmail(place, body)))];
   return names.length > MOST_NAMED ? words.manyInEmail : words.together(names);
@@ -90,14 +96,19 @@ function sectionOf(location: Location): string {
 
 /** All places are in the same part of the sheet: an exact rule has one location, and a rule
  * judged by a model gives one place at most. */
-function nameCells(places: Place[]): string {
+function nameCells(places: Place[], { layout }: WorkpaperWork["content"]): string {
   const location = places[0]?.location ?? "wp.lines";
   const written = places.some(({ quote }) => quote);
-  if (location === "wp.conclusion") return written ? words.conclusion : words.endOfSheet;
+  const cells = places.flatMap(({ span }) => (span && "cells" in span ? span.cells : []));
+  if (location === "wp.conclusion") {
+    if (written) return words.conclusion;
+    // Some firms have it above the table: then the end of the sheet is the wrong place to look.
+    const isOnTop = layout && cells[0] && placeOf(cells[0]).row < layout.header_row;
+    return isOnTop ? words.cells(cells.slice(0, 1), words.sections.header) : words.endOfSheet;
+  }
   if (location === "wp.header.objective" && written) return words.objective;
 
   const section = sectionOf(location);
-  const cells = places.flatMap(({ span }) => (span && "cells" in span ? span.cells : []));
   const unique = [...new Set(cells)];
   if (unique.length === 0) return section;
   return unique.length > MOST_NAMED ? words.manyCells(section) : words.cells(unique, section);

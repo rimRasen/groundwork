@@ -6,7 +6,7 @@ import { testDatabaseOwnerUrl, testDatabaseUrl } from "./env.js";
 
 const api = fileURLToPath(new URL("..", import.meta.url));
 
-it.each(["people", "firm", "history"])(
+it.each(["people", "firm", "second-firm", "history"])(
   "pnpm seed %s refuses production",
   (what) => {
     const { status, stderr } = spawnSync(

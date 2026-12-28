@@ -58,7 +58,7 @@ test("two of three problems spotted: it says so, and the third is open", async (
   await expect(mentor(page).getByText(`“${OTHER_CLIENT}”`)).toBeVisible();
   await page.getByRole("button", { name: "Check with my marks" }).click();
 
-  await expect(result(page).getByText("You spotted 2 of 3.")).toBeVisible();
+  await expect(result(page).getByText("You spotted 2 of 3 problems.")).toBeVisible();
   const missed = result(page).getByRole("list", { name: "You didn't mark" });
   await expect(missed.getByRole("listitem")).toHaveText(["“C-2” in the message"]);
   // Of the three conversations, the one about the missed problem is unfolded.
@@ -77,7 +77,9 @@ test("two of three problems spotted: it says so, and the third is open", async (
   await whole.getByRole("button").first().click();
   await whole.getByRole("button", { name: "Show me an example" }).click();
   await expect(mentor(page).getByText("The rule: Draft figures carry")).toBeVisible();
-  await expect(mentor(page).getByText("look for every amount: is it final?").last()).toBeVisible();
+  await expect(
+    mentor(page).getByText("look for amounts that aren't final yet.").last(),
+  ).toBeVisible();
 
   // The second check has nothing to compare.
   const box = page.getByLabel("Message");
@@ -106,7 +108,7 @@ test("a workpaper is marked with the keyboard", async ({ page }) => {
   await page.keyboard.press("Space");
   await page.getByRole("button", { name: "Check with my marks" }).press("Enter");
 
-  await expect(result(page).getByText("You spotted 1 of 2.")).toBeFocused();
-  const notFlagged = result(page).getByRole("list", { name: "Marked, not flagged by the check" });
+  await expect(result(page).getByText("You spotted 1 of 2 problems.")).toBeFocused();
+  const notFlagged = result(page).getByRole("list", { name: "Marked only by you" });
   await expect(notFlagged.getByRole("listitem")).toHaveText(["Cell A12"]);
 });

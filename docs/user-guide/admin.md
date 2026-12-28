@@ -2,7 +2,7 @@
 
 [All guides](../USER_GUIDE.md) · Words in **bold** are on the screen exactly like that.
 
-Your pages: **People**, **Playbook**, **Disputes** and **Missed problems**.
+Your pages: **People**, **Playbook**, **Disputes**, **Missed problems** and **Workpaper words**.
 
 ## What you see, and what you don't
 You see accounts and who manages whom, but nobody's skills, numbers or reports. You read a piece of work only when a junior disputes a finding in it, or somebody reports a problem that the check missed. Groundwork doesn't say whose it is, but a signature or initials can. Judge the rule, not the person.
@@ -35,8 +35,20 @@ In the person's row **Delete**, type their name, **Delete everything**. This rem
 
 There is no page to add a new rule.
 
+## Say which words your firm uses on its workpapers
+**Workpaper words** tells Groundwork how your firm labels its sheets, so that it finds each part wherever it stands. Every field has an example.
+
+- **The headers of the table** and **The labels around the table**: write each word as it is on your sheets, one on each line. Tick **Required** if a sheet without it has a problem.
+- **The difference** and **Dates**: choose how your firm does it. If it varies, choose **Ask for each workpaper**.
+- **Tick marks**: list them if your firm has standard marks. Tick **It marks an exception** for those that say something didn't agree.
+- **What only your firm has**: labels that Groundwork doesn't know, such as a sample size. They are shown under your word, but no rule is about them.
+
+**Save for the whole firm**. Words, dates and the direction of the difference count for sheets uploaded from now on; sheets that are here already aren't read again. Required parts and tick marks count from the next check on, for every sheet.
+
+If a junior is asked about the same word again and again, add it here. You aren't told about their questions, so they have to tell you. If somebody else saved while you were working, nothing is overwritten: you choose **Save mine instead** or **Use the newest version**.
+
 ## See how the rules do
-**Playbook**, **See how each rule does**. A rule with many upheld disputes is wrong, not the juniors: rewrite it or switch it off. Where fewer than 5 juniors had a rule checked, how often it found something isn't shown, because that would say too much about one person.
+**Playbook**, **See rule health**. A rule with many upheld disputes is wrong, not the juniors: rewrite it or switch it off. Where fewer than 5 juniors had a rule checked, how often it found something isn't shown, because that would say too much about one person.
 
 ## Decide a dispute
 **Disputes**, **To decide**. You see the rule, the marked places, the text and the junior's reason.

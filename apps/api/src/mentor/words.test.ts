@@ -151,7 +151,7 @@ describe("the first message", () => {
     const unsure = bare(ruleOf("COMM-TONE-01"));
     const { text } = opening({ ...unsure, places: [{ location: "email.subject" }] });
     expect(text).toBe(
-      "I'm not sure about this one. Could you look at the subject line again? If you see it differently, “It's fine as it is” closes this.",
+      "I'm not sure that this is a problem. Could you look at the subject line again? If you think it's right, choose “It's fine as it is”.",
     );
     const again = opening({ ...unsure, places: [{ location: "email.subject" }] }, [text]);
     expect(again.text).toBe("Could you look at the subject line again?");
@@ -177,11 +177,11 @@ describe("the example", () => {
     const about = (title: string, unsure = false) =>
       hint(3, { ...bare(rule), work: sheet(title), unsure }).text;
     expect(about("Trade receivables")).toContain(
-      "This one is about cash, but it is built the way yours should be: amount, reason, what was done.",
+      "This example is about cash, but yours should have the same structure: amount, reason, what was done.",
     );
-    expect(about("Trade receivables", true)).toContain("the way yours could be");
+    expect(about("Trade receivables", true)).toContain("yours could have the same structure");
     for (const same of ["Bank reconciliations", "Analysis"]) {
-      expect(about(same)).not.toContain("This one is about");
+      expect(about(same)).not.toContain("This example is about");
     }
     expect(otherArea(shownExample(rule), email)).toBeUndefined();
   });

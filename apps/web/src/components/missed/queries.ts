@@ -3,7 +3,6 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { answer, api } from "@/api";
 import type { Queue } from "@/components/disputes/queries";
-import type { EmailContent, WorkpaperContent } from "@/components/work/work-items";
 
 const queue = api.admin["missed-problems"];
 const ofWork = api["work-items"][":id"]["missed-problems"];
@@ -11,9 +10,6 @@ const ofWork = api["work-items"][":id"]["missed-problems"];
 type Page = InferResponseType<(typeof queue)["$get"], 200>;
 export type Missed = Page["items"][number];
 export type Report = InferResponseType<(typeof ofWork)["$get"], 200>["reports"][number];
-export type Work =
-  | { type: "email"; content: EmailContent }
-  | { type: "workpaper"; content: WorkpaperContent };
 
 /** Every query about the queue starts with this. */
 export const MISSED = ["missed-problems"];

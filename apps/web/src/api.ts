@@ -3,6 +3,7 @@
  * so a changed endpoint is a type error here, not a runtime surprise.
  */
 import type { AppType } from "@groundwork/api/app";
+import type { ErrorDetails } from "@groundwork/api/errors";
 import { hc } from "hono/client";
 
 export const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? "/api";
@@ -13,6 +14,8 @@ export const api = hc<AppType>(API_BASE_URL);
 export type FileIssue = { cell?: string; problem: string; expected?: string };
 
 export type References = { now: string; uploaded: string };
+
+type Unclear = Required<Pick<ErrorDetails, "questions" | "around">>;
 
 /** An answer that isn't a success. `code` is the API's, or one of our own (see `errorText`). */
 export class ApiError extends Error {
@@ -27,8 +30,17 @@ export class ApiError extends Error {
     readonly repeated: readonly string[] = [],
     /** For `other_reference`: the workpaper reference stored now, and the one in the file. */
     readonly references?: References,
+    /** For `sheet_unclear`: what a person has to say before the sheet can be read. */
+    readonly unclear?: Unclear,
+    /** For `sheet_unreadable`. */
+    readonly why?: string,
   ) {
     super(code);
+  }
+  /** The same error, shown at these fields of a form. */
+  at(...fields: string[]): ApiError {
+    const { code, issues, repeated, references, unclear, why } = this;
+    return new ApiError(code, fields, issues, repeated, references, unclear, why);
   }
 }
 
@@ -42,8 +54,10 @@ export async function answer<T>(request: Promise<Answer<T>>): Promise<T> {
   if (res.ok) return res.json();
   // A proxy in front of the API can answer with something other than JSON.
   const body = (await res.json().catch(() => undefined)) as
-    | { error?: Partial<Pick<ApiError, "code" | "fields" | "issues" | "repeated" | "references">> }
+    | { error?: { code?: string } & ErrorDetails }
     | undefined;
-  const { code = "unreachable", fields, issues, repeated, references } = body?.error ?? {};
-  throw new ApiError(code, fields, issues, repeated, references);
+  const { code = "unreachable", fields, issues, repeated, ...more } = body?.error ?? {};
+  const { questions, around = [], references, why } = more;
+  const unclear = questions && { questions, around };
+  throw new ApiError(code, fields, issues, repeated, references, unclear, why);
 }

@@ -43,7 +43,7 @@ test("an admin edits a rule, sees the new version in the history, and switches t
     const versions = page.getByRole("region", { name: "Versions" });
     const newest = versions.locator("ol > li").first();
     await expect(newest).toContainText(`Version ${next}`);
-    await expect(newest).toContainText("Now used");
+    await expect(newest).toContainText("In use");
     await expect(newest).toContainText("Changed: title and guiding questions");
     // Older runs left versions with the same title, so look only at the one before.
     const previous = versions.locator("ol > li").nth(1);

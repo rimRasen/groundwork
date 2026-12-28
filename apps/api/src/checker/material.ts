@@ -2,7 +2,16 @@
  * A work item as text for a model, and the way back: from words the model quotes to their
  * exact place in the work (M4.4).
  */
-import type { Location, Problem, Work } from "@groundwork/core";
+import {
+  type Location,
+  type Problem,
+  placeOf,
+  placesOf,
+  type SheetLayout,
+  type SheetPlaces,
+  type Work,
+  type WorkpaperContent,
+} from "@groundwork/core";
 
 /** Words of the junior inside the text. The rest is labels, which can't be evidence. */
 type Piece = {
@@ -43,6 +52,8 @@ export function materialOf(work: Work): Material {
     write(subject, "email.subject");
     label(`\nAttachments: ${attachments.join(", ") || "none"}\n\n`);
     write(body, "email.body");
+  } else if (work.content.layout) {
+    writeSheet(work.content, work.content.layout, label, write);
   } else {
     const { header, signoff, lines, totals, trial_balance, unreconciled, legend, conclusion } =
       work.content;
@@ -107,6 +118,88 @@ export function materialOf(work: Work): Material {
   }
   return { type: work.type, text: defuseTags(original), original, pieces };
 }
+
+type Write = (value: string | number | null, location: Location, cell?: string) => void;
+
+/**
+ * A sheet in another layout, as the firm has it: its own labels, its parts from top to bottom
+ * and its columns from left to right, and nothing it doesn't have (M17.5). Never for our
+ * template, whose text has to stay the same to the letter: saved answers depend on it.
+ */
+function writeSheet(
+  content: WorkpaperContent,
+  layout: SheetLayout,
+  label: (text: string) => void,
+  write: Write,
+): void {
+  const { lines, legend, totals, trial_balance, unreconciled } = content;
+  const { at, cell } = placesOf(content);
+  const say = (name: string | undefined) => {
+    const place = name === undefined ? undefined : at.get(name);
+    if (place) write(place.value, place.location, place.cell);
+  };
+  const columns = Object.entries(layout.columns).sort(
+    ([, a], [, b]) => placeOf(`${a.letter}1`).column - placeOf(`${b.letter}1`).column,
+  );
+  const row = (cells: (string | undefined)[]) => {
+    cells.forEach((one, i) => {
+      if (i > 0) label(" | ");
+      say(one);
+    });
+    label("\n");
+  };
+  /** A row below the lines, with its label and what it has in each column. */
+  const rowOfPart = (word: string, number: number) => {
+    label(`${word}: `);
+    row(columns.map(([, { letter }]) => valueCell(at, `${letter}${number}`)));
+  };
+  const field = (word: string, cells: (string | undefined)[]) => {
+    label(`${word}: `);
+    row(cells);
+  };
+
+  const blocks: { row: number; write: () => void }[] = [
+    {
+      row: layout.header_row,
+      write() {
+        label(`\n${columns.map(([, { word }]) => word).join(" | ")}\n`);
+        for (const line of lines) row(columns.map(([name]) => cell(`lines.${name}`, line.row)));
+      },
+    },
+  ];
+  const add = (from: { label: string }, write: () => void) =>
+    blocks.push({ row: placeOf(from.label).row, write });
+  const rows = { totals, trial_balance, unreconciled };
+  for (const [name, part] of Object.entries(layout.parts)) {
+    if (!part) continue;
+    if (name in rows) {
+      add(part, () => rowOfPart(part.word, rows[name as keyof typeof rows].row));
+    } else if (name === "legend") {
+      add(part, () => {
+        label(`\n${part.word}:\n`);
+        for (const entry of legend) {
+          say(cell("legend.symbol", entry.row));
+          label(": ");
+          say(cell("legend.meaning", entry.row));
+          label("\n");
+        }
+      });
+    } else if (name === "preparer" || name === "reviewer") {
+      add(part, () => field(part.word, [cell(`${name}.initials`), cell(`${name}.date`)]));
+    } else add(part, () => field(part.word, [cell(name)]));
+  }
+  for (const [name, own] of Object.entries(layout.own.fields)) {
+    add(own, () => field(own.word, [cell(`own.${name}`)]));
+  }
+  for (const [name, own] of Object.entries(layout.own.signoffs)) {
+    add(own, () => field(own.word, [cell(`own.${name}.initials`), cell(`own.${name}.date`)]));
+  }
+  for (const block of blocks.sort((a, b) => a.row - b.row)) block.write();
+}
+
+/** The cell, unless it holds the label of its row, which is already there. */
+const valueCell = (at: SheetPlaces["at"], cell: string) =>
+  at.get(cell)?.part.endsWith(".label") ? undefined : cell;
 
 /**
  * Where the quoted words are, or undefined when the junior didn't write them. Whitespace

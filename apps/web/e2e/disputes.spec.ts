@@ -47,9 +47,21 @@ async function checkedEmail() {
   return id;
 }
 
-for (const [decision, open, submit, answer] of [
-  ["upheld", "The junior is right about", "Yes, the junior is right", /agrees with you/],
-  ["rejected", "The rule applies here", "Yes, the rule applies", /It was good to ask/],
+for (const [decision, open, submit, answer, done] of [
+  [
+    "upheld",
+    "The junior is right about",
+    "Yes, the junior is right",
+    /An admin agrees with you/,
+    /^You agreed with the junior about/,
+  ],
+  [
+    "rejected",
+    "The rule applies here",
+    "Yes, the rule applies",
+    /Asking doesn.t count against you/,
+    /applies there, and the junior can go on/,
+  ],
 ] as const) {
   test(`a junior asks, an admin decides (${decision}), the junior reads it`, async ({
     page,
@@ -72,11 +84,11 @@ for (const [decision, open, submit, answer] of [
     await expect(card.locator("mark")).toHaveText(["C-2", "B-1"]);
     await card.getByRole("button", { name: `${open}: ${title}` }).click();
     await admin.getByRole("dialog").getByRole("button", { name: submit }).click();
-    await expect(admin.getByText(/^Decided:/)).toBeFocused();
+    await expect(admin.getByText(done)).toBeFocused();
     await expect(admin.getByText("Nothing to decide at the moment.")).toBeVisible();
 
     await admin.goto("/playbook");
-    await admin.getByRole("link", { name: "See how each rule does" }).click();
+    await admin.getByRole("link", { name: "See rule health" }).click();
     const row = admin.getByRole("row", { name: new RegExp(RULE) });
     // One junior's numbers are held back.
     await expect(row).toContainText("Fewer than 5 juniors");

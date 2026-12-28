@@ -1,8 +1,11 @@
 /** Places in a piece of work that someone marks: a sentence, a cell, or a part where something
  * is missing. The same shape as a finding's place. Pure. */
+import { placesOf } from "@groundwork/core";
 import type { TFunction } from "i18next";
 import { listOf } from "@/dates";
-import type { EmailContent, WorkpaperContent } from "../work/work-items";
+import type { AnyWork } from "../work/work-items";
+
+export type { AnyWork };
 
 export type Words = { start: number; end: number };
 export type Place = {
@@ -14,10 +17,6 @@ export const CERTAINTIES = ["not_sure", "fairly_sure", "very_sure"] as const;
 /** What someone says about a place they marked. */
 export type About = { reason: string; certainty: (typeof CERTAINTIES)[number] };
 export type Mark = Place & About & { id: string };
-
-export type AnyWork =
-  | { type: "email"; content: EmailContent }
-  | { type: "workpaper"; content: WorkpaperContent };
 
 /** The parts where something can be missing. Always all of them, whatever the work holds. */
 export const PARTS = {
@@ -31,6 +30,13 @@ export const PARTS = {
     { location: "wp.legend", name: "legend" },
   ],
 } as const;
+
+/** Those that something can be missing in here: not every firm has a legend on its sheets. */
+export function partsOf(work: AnyWork) {
+  const parts = PARTS[work.type];
+  if (work.type !== "workpaper" || placesOf(work.content).has("legend")) return parts;
+  return parts.filter(({ location }) => location !== "wp.legend");
+}
 
 const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
 

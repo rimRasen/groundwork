@@ -2,11 +2,24 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { answer, api } from "@/api";
+import type { EmailContent, WorkpaperContent } from "@/components/work/work-items";
 
 export type ManagerView = InferResponseType<(typeof api.me)["manager-view"]["$get"], 200>;
 export type TeamOverview = InferResponseType<typeof api.team.overview.$get, 200>;
 export type HardRules = InferResponseType<(typeof api.playbook)["hard-for-everyone"]["$get"], 200>;
-export type SharedExample = ManagerView["sharedExamples"][number];
+export type SharedExample = { id: string; title: string | null; note: string } & (
+  | { type: "email"; content: EmailContent }
+  | { type: "workpaper"; content: WorkpaperContent }
+);
+/** All that is shared. The API has the workpapers that aren't in our template in a list of their
+ * own (M17.5). */
+export const sharedIn = ({
+  sharedExamples,
+  sharedSheets = [],
+}: Pick<ManagerView, "sharedExamples" | "sharedSheets">): SharedExample[] => [
+  ...sharedExamples,
+  ...sharedSheets.map(({ sheet, ...example }) => ({ ...example, content: sheet })),
+];
 /** Before it is shared it has no id. Each kind of work keeps its own content. */
 type WithoutId<T> = T extends unknown ? Omit<T, "id"> : never;
 export type NewExample = WithoutId<SharedExample>;

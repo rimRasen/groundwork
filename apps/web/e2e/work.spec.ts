@@ -79,7 +79,7 @@ test("text typed after the session ended is back after signing in", async ({ pag
   await startEmail(page);
   await context.clearCookies();
   await page.getByLabel("Message").fill("Typed after the session ended");
-  await page.getByRole("alert").getByText("Your session has ended").waitFor();
+  await page.getByRole("alert").getByText("Your session ended").waitFor();
   await page.getByRole("button", { name: "Sign in" }).click();
   await signIn(page);
   await expect(page.getByLabel("Message")).toHaveValue("Typed after the session ended");
@@ -101,7 +101,7 @@ test("the same email in two tabs: neither text is lost without a choice", async 
   await expect(saved(other)).toBeVisible();
 
   await page.getByLabel("Message").fill("From the first tab");
-  await expect(page.getByRole("alert")).toContainText("changed somewhere else");
+  await expect(page.getByRole("alert")).toContainText("changed elsewhere");
   await page.getByText("Show the other version").click();
   await expect(page.getByText("From the second tab")).toBeVisible();
   await page.getByRole("button", { name: "Keep what I have here" }).click();

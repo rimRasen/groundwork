@@ -48,7 +48,7 @@ export function NewReport({ juniors, junior }: Props) {
     <FormDialog
       trigger={<Button className="w-fit">{t("reports.create.open")}</Button>}
       title={t("reports.create.title")}
-      description={t("reports.create.about")}
+      description={t("reports.create.private", { name })}
       submit={t("reports.create.submit")}
       ready={months.length > 0}
       onOpen={() => {
@@ -118,8 +118,6 @@ export function NewReport({ juniors, junior }: Props) {
                     <p className="font-medium">{t("reports.create.noNumbers", { name })}</p>
                   )}
                   <p className="font-medium">{t("reports.create.forever", { name })}</p>
-                  <p>{t("reports.create.private", { name })}</p>
-                  <p>{t("reports.create.live")}</p>
                 </div>
               </>
             )}

@@ -1,0 +1,110 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ06.xlsx
+sheet: Testwork
+note: "Six problems: no W/P number, no result, reviewed by the preparer, a mark that isn't standard, and two that no rule can name today: materiality is blank, and the sample size isn't the number of lines."
+answer: read
+ask: []
+parts:
+  client: { label: A2, cell: B2, value: "Brindlecove Outfitters, Inc." }
+  title: { label: A3, cell: B3, value: Inventory }
+  reference: { label: F2, cell: G2, value: "" }
+  period_end: { label: F3, cell: G3, value: 12/31/2026, means: 2026-12-31 }
+  conclusion: { label: A5, cell: B5, value: "" }
+  objective: { label: A6, cell: B6, value: Inventory at 12/31/2026 exists (E). }
+  table:
+    header_row: 11
+    columns:
+      tick: A
+      description: B
+      source: C
+      per_audit: D
+      per_client: E
+      difference: F
+      follow_up: G
+  lines:
+    - row: 12
+      tick: { cell: A12, value: WP }
+      description: { cell: B12, value: Tents }
+      source: { cell: C12, value: "2300.2" }
+      per_audit: { cell: D12, value: 92500 }
+      per_client: { cell: E12, value: 92500 }
+      difference: { cell: F12, value: 0 }
+      follow_up: { cell: G12, value: "" }
+    - row: 13
+      tick: { cell: A13, value: ✓ }
+      description: { cell: B13, value: Backpacks }
+      source: { cell: C13, value: "2300.2" }
+      per_audit: { cell: D13, value: 61800 }
+      per_client: { cell: E13, value: 61800 }
+      difference: { cell: F13, value: 0 }
+      follow_up: { cell: G13, value: "" }
+    - row: 14
+      tick: { cell: A14, value: WP }
+      description: { cell: B14, value: Footwear }
+      source: { cell: C14, value: "2300.2" }
+      per_audit: { cell: D14, value: 32000 }
+      per_client: { cell: E14, value: 32000 }
+      difference: { cell: F14, value: 0 }
+      follow_up: { cell: G14, value: "" }
+  totals:
+    label: B15
+    row: 15
+    tick: { cell: A15, value: F }
+    per_audit: { cell: D15, value: 186300 }
+    per_client: { cell: E15, value: 186300 }
+    difference: { cell: F15, value: 0 }
+  preparer:
+    label: A19
+    initials: { cell: B19, value: NKR }
+    date: { cell: C19, value: 01/20/2027, means: 2027-01-20 }
+  reviewer:
+    label: A20
+    initials: { cell: B20, value: NKR }
+    date: { cell: C20, value: 01/20/2027, means: 2027-01-20 }
+  trial_balance:
+    label: B16
+    row: 16
+    tick: { cell: A16, value: GL }
+    reference: { cell: C16, value: "1000.1" }
+    amount: { cell: E16, value: 186300 }
+  no_part_today:
+    work_done: { label: A7, cell: B7, value: Counted the items at the warehouse on 12/31/2026 and compared them with the client's count sheets. }
+    population: { label: A8, cell: B8, value: "3 product groups, $186,300" }
+    sample_size: { label: F8, cell: G8, value: 5 }
+    performance_materiality: { label: A9, cell: B9, value: null }
+    posting_threshold: { label: F9, cell: G9, value: 4500 }
+    partner_review:
+      label: A21
+      initials: { cell: B21, value: "" }
+      date: { cell: C21, value: "" }
+not_found:
+  - legend
+  - unreconciled
+findings:
+  - rule: TW-ID-01
+    today: found
+    cells:
+      - G2
+  - rule: TW-RES-01
+    today: found
+    cells:
+      - B5
+  - rule: TW-REV-01
+    today: found
+    cells:
+      - B20
+  - rule: TW-MARK-01
+    today: needs_model
+    cells:
+      - A13
+  - rule: null
+    asks: "Testwork Manual 2.6: performance materiality is on every sheet"
+    today: no_rule
+    cells:
+      - B9
+  - rule: null
+    asks: "Testwork Manual 2.5: the sample size equals the number of lines"
+    today: no_rule
+    cells:
+      - G8

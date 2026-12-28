@@ -11,13 +11,14 @@ import { byArea, hasEvidence } from "@/components/progress/progress";
 import { monthAndYear } from "@/dates";
 import { Questions } from "../questions/questions";
 import { MonthField, type Shown } from "./month-of";
-import type { ManagerView as View } from "./queries";
+import { sharedIn, type ManagerView as View } from "./queries";
 import { SharedWork } from "./shared-work";
 
 export function ManagerView(shown: Shown<View>) {
   const { t } = useTranslation();
   const { view, waitingFor } = shown;
-  const { junior, months, skills, sharedExamples, questions } = view;
+  const { junior, months, skills, questions } = view;
+  const shared = sharedIn(view);
   const { name } = junior;
   const month = monthAndYear(view.month);
   return (
@@ -42,7 +43,6 @@ export function ManagerView(shown: Shown<View>) {
       ) : skills.some(hasEvidence) ? (
         <>
           <HowToRead>
-            <p>{t("managerView.window", { month })}</p>
             <p>{t("managerView.how.firstDraft")}</p>
             <p>{t("managerView.how.scored")}</p>
             <p>{t("progress.how.range")}</p>
@@ -61,12 +61,12 @@ export function ManagerView(shown: Shown<View>) {
       )}
       <Questions questions={questions} name={name} />
       <Note title={t("managerView.examples.title", { name })}>
-        {sharedExamples.length === 0 ? (
+        {shared.length === 0 ? (
           <p>{t("managerView.examples.none")}</p>
         ) : (
           <>
             <p className="text-muted-foreground">{t("managerView.examples.about")}</p>
-            {sharedExamples.map((example) => (
+            {shared.map((example) => (
               <SharedWork key={example.id} example={example} />
             ))}
           </>

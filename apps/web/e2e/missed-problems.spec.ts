@@ -86,7 +86,7 @@ test("a junior reports it, and an admin adds an example that the checker fails",
   await expect(card.locator("mark")).toHaveText(["C-12"]);
   await card.getByRole("button", { name: `Add an example: ${title}` }).click();
   const dialog = admin.getByRole("dialog");
-  const send = dialog.getByRole("button", { name: "Try the checker and add it" });
+  const send = dialog.getByRole("button", { name: "Check and add example" });
   await dialog.getByLabel("Client (made up").fill("Harbour Lights Hotels Ltd");
   await dialog.getByLabel("Recipient (made up)").fill("Ben Clarke");
   await dialog.getByLabel("Sender (made up)").fill("Tom Reed");
@@ -95,15 +95,15 @@ test("a junior reports it, and an admin adds an example that the checker fails",
 
   // A name from the work, then a mistake that the checker finds, then one that it doesn't.
   await send.click();
-  await expect(dialog.getByRole("alert")).toContainText("this repeats the work");
+  await expect(dialog.getByRole("alert")).toContainText("it repeats the real work");
   await expect(dialog.getByText("“Ben Clarke”")).toBeVisible();
   await dialog.getByLabel("Recipient (made up)").fill("Mia Stone");
   await send.click();
-  await expect(dialog.getByRole("alert")).toContainText("finds the problem in this example");
+  await expect(dialog.getByRole("alert")).toContainText("Groundwork already finds this");
   await dialog.getByLabel("Text", { exact: true }).fill("Dear Mia,\nWe compared it with D-14.");
   await dialog.getByLabel("Which words break the rule?").fill("D-14");
   await send.click();
-  await expect(admin.getByText(/The checker misses the problem in this example/)).toBeFocused();
+  await expect(admin.getByText(/Groundwork misses the problem in this example/)).toBeFocused();
   await expect(admin.getByText("Nothing to decide at the moment.")).toBeVisible();
 
   const all = await firm.owner.db.select().from(checkerExamples);
@@ -111,7 +111,7 @@ test("a junior reports it, and an admin adds an example that the checker fails",
   expect(stored).toMatchObject([{ expected: { quote: "D-14" }, ruleApplied: true }]);
 
   await page.reload();
-  await expect(mine.getByRole("listitem")).toContainText("Accepted: the check missed it");
+  await expect(mine.getByRole("listitem")).toContainText("Accepted as missed");
 });
 
 test("a manager reports it in shared work, and the junior reads who said what", async ({

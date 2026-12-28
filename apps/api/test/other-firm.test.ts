@@ -6,7 +6,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { lastFinishedMonth, parsePlaybookYaml, type Rule } from "@groundwork/core";
+import { lastFinishedMonth, OUR_SETTINGS, parsePlaybookYaml, type Rule } from "@groundwork/core";
 import { eq, getTableColumns, getTableName, inArray, is } from "drizzle-orm";
 import { PgTable } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -332,6 +332,10 @@ const own = (): Record<string, Omit<Call, "status">[]> => {
       "GET /admin/disputes": by("/admin/disputes", "admin"),
       "GET /admin/missed-problems": by("/admin/missed-problems", "admin"),
       "GET /admin/rules/health": by("/admin/rules/health", "admin"),
+      "GET /admin/sheet-words": by("/admin/sheet-words", "admin"),
+      "PUT /admin/sheet-words": by("/admin/sheet-words", "admin").map((call) => ({
+        ...{ ...call, body: { settings: OUR_SETTINGS, changedAt: null } },
+      })),
       "POST /admin/users": by("/admin/users", "admin").map((call) => ({
         ...{ ...call, body: { name: "New", email: "new@cross-firm-b.test", role: "junior" } },
       })),

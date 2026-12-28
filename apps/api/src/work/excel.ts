@@ -2,38 +2,74 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { promisify } from "node:util";
 import { inflateRaw } from "node:zlib";
-import { type Cell, COLUMNS, parseWorkpaper, type WorkpaperContent } from "@groundwork/core";
-import { AppError } from "../errors.js";
+import {
+  type Cell,
+  COLUMNS,
+  type ParsedWorkpaper,
+  parseWorkpaper,
+  type SheetCell,
+  type WorkpaperContent,
+} from "@groundwork/core";
+import { AppError, type FileIssue } from "../errors.js";
 
 export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 /** An .xlsx is a zip file, so a small one can unpack to something huge. */
 const MAX_UNPACKED_BYTES = 30 * 1024 * 1024;
 const MAX_ROWS = 1000;
+const MAX_COLUMNS = 100;
+const MAX_SHEETS = 50;
+/** In all sheets together. A workpaper of 300 lines has about 2,000. */
+const MAX_CELLS = 30_000;
 const SHEET = "WP";
 /** What reading one file may use (M10.2). An ordinary workpaper takes well under a second. */
 const READING_LIMIT_MS = 10_000;
 const READING_LIMIT_MB = 256;
 
+export type FileSheet = {
+  name: string;
+  isHidden: boolean;
+  /** Cells that hold something were left out, because the sheet is too large. */
+  isCut: boolean;
+  /** By row and column, up to the last ones that hold something. */
+  cells: SheetCell[][];
+};
+
+/** A workpaper in our template. Any other sheet is refused. */
 export async function readWorkpaper(bytes: Uint8Array): Promise<WorkpaperContent> {
+  const result = asTemplate(await readSheets(bytes));
+  if (!result.ok) throw notTheTemplate(result.issues);
+  return result.workpaper;
+}
+
+export const notTheTemplate = (issues: FileIssue[]) =>
+  new AppError("not_the_template", 422, undefined, { issues });
+
+/** The file's sheet in our template: the one with our name, and only its first six columns. */
+export function asTemplate(
+  sheets: FileSheet[],
+): Extract<ParsedWorkpaper, { ok: true }> | { ok: false; issues: FileIssue[] } {
+  const sheet = sheets.find(({ name }) => name === SHEET);
+  if (!sheet) return { ok: false, issues: [{ problem: "sheet_missing", expected: SHEET }] };
+  return parseWorkpaper(sheet.cells.map((row) => row.slice(0, COLUMNS.length).map(asWritten)));
+}
+
+/** Our template has dates as text, with the day first. */
+const asWritten = (cell: SheetCell): Cell =>
+  cell && typeof cell === "object" ? cell.date.split("-").reverse().join(".") : cell;
+
+export async function readSheets(bytes: Uint8Array): Promise<FileSheet[]> {
   if (bytes.length > MAX_FILE_BYTES) throw tooLarge();
   await checkUnpackedSize(Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength));
 
   const read = await readCells(bytes);
-  if ("problem" in read) {
-    if (read.problem === "unreadable") throw notAnXlsx();
-    throw new AppError("not_the_template", 422, undefined, {
-      issues: [{ problem: "sheet_missing", expected: SHEET }],
-    });
-  }
-  const result = parseWorkpaper(read.cells);
-  if (!result.ok) throw new AppError("not_the_template", 422, undefined, { issues: result.issues });
-  return result.workpaper;
+  if ("problem" in read) throw notAnXlsx();
+  return read.sheets;
 }
 
 const tooLarge = () => new AppError("file_too_large", 413);
 const notAnXlsx = () => new AppError("not_an_xlsx_file", 422);
 
-type Read = { cells: Cell[][] } | { problem: "unreadable" | "sheet_missing" };
+type Read = { sheets: FileSheet[] } | { problem: "unreadable" };
 
 /**
  * One process reads all files, one after the other, so their memory doesn't add up. It stays,
@@ -93,7 +129,11 @@ async function readNow(bytes: Uint8Array): Promise<Read> {
   const timer = setTimeout(() => reject(tooLarge()), READING_LIMIT_MS);
   child.once("message", resolve).once("error", reject).once("exit", stopped);
   try {
-    child.send({ bytes, sheetName: SHEET, maxRows: MAX_ROWS, columns: COLUMNS.length });
+    const limits = {
+      ...{ maxSheets: MAX_SHEETS, maxRows: MAX_ROWS, maxColumns: MAX_COLUMNS },
+      ...{ maxCells: MAX_CELLS, template: { name: SHEET, columns: COLUMNS.length } },
+    };
+    child.send({ bytes, ...limits });
     return await promise;
   } catch (error) {
     if (reader === child) reader = undefined;

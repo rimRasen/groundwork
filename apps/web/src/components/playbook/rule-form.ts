@@ -55,10 +55,13 @@ export const PARAMS: Record<ExactCheck["function"], Partial<Record<ParamName, Se
   preparer_signed: {},
   reviewer_signoff_valid: { preparer_may_not_fill: { kind: "flag", otherwise: true } },
   tick_marks_in_legend: {},
-  totals_foot: { columns: { kind: "choices", choices: ["C", "D", "E"] }, tolerance },
+  totals_foot: {
+    amounts: { kind: "choices", choices: ["per_client", "per_audit", "difference"] },
+    tolerance,
+  },
   lines_cross_foot: { tolerance },
   agrees_to_trial_balance: {
-    total_column: { kind: "choice", choices: ["C", "D"], otherwise: "D" },
+    total: { kind: "choice", choices: ["per_client", "per_audit"], otherwise: "per_audit" },
     tolerance,
   },
   conclusion_present: { min_words: { kind: "number", otherwise: 1 } },

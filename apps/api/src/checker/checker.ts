@@ -9,7 +9,9 @@
  */
 import {
   type EmailContent,
+  lacksItsPart,
   type Problem,
+  partsOfRule,
   type Rule,
   ruleApplies,
   runRule,
@@ -37,6 +39,7 @@ import { reasonOf } from "../errors.js";
 import { recordFirstDraft } from "../evidence/evidence.js";
 import { followCheck } from "../mentor/conversations.js";
 import { latestVersions } from "../playbook/playbook.js";
+import { storedSettings } from "../sheets/sheet-words.js";
 import { judge } from "./judge.js";
 
 /** `scored` as it was when the run began: later changes are for later checks (D-019). */
@@ -125,13 +128,17 @@ async function checkWithCode(
   const stored = await rulesWithResult(tx, checkId);
   const results: Result[] = [];
   const toJudge: ToJudge[] = [];
-  for (const { rule, enabled, scored, ruleId, versionId } of await latestVersions(
-    tx,
-    junior.organization.id,
-  )) {
-    if (!enabled || stored.has(ruleId)) continue;
+  const latest = await latestVersions(tx, junior.organization.id);
+  const inUse = latest.filter(({ enabled }) => enabled);
+  for (const { rule, scored, ruleId, versionId } of inUse) {
+    if (stored.has(ruleId)) continue;
     if (rule.check.type === "ai_judged") {
       if (ruleApplies(rule, work)) toJudge.push({ rule, scored, ruleId, versionId });
+      else if (lacksItsPart(rule, work) && !isFoundByCode(rule, inUse, work)) {
+        // Nobody has to judge that the part isn't there.
+        const findings = [{ kind: "problem" as const, location: rule.location }];
+        results.push({ ruleId, versionId, scored, findings });
+      }
       continue;
     }
     const outcome = runRule(rule, work);
@@ -144,6 +151,19 @@ async function checkWithCode(
   await followCheck(tx, junior, checkId, checked);
   if (toJudge.length === 0) return undefined;
   return { work, toJudge, startedAt: check.startedAt };
+}
+
+/** A part that is missing is one mistake, so only one rule speaks about it: the one that code
+ * checks, if there is one. */
+function isFoundByCode(rule: Rule, inUse: { rule: Rule }[], work: Work): boolean {
+  const { about } = partsOfRule(rule, work);
+  return inUse.some(
+    ({ rule: other }) =>
+      other.check.type === "deterministic" &&
+      other.applies_to === rule.applies_to &&
+      lacksItsPart(other, work) &&
+      partsOfRule(other, work).about.some((part) => about.includes(part)),
+  );
 }
 
 /** Asks about every rule at the same time. One that fails doesn't stop the others. */
@@ -281,12 +301,14 @@ async function withContext(tx: Transaction, junior: Person, open: OpenCheck): Pr
     .from(engagementWorkpapers)
     .where(eq(engagementWorkpapers.engagementId, open.engagementId));
   const staff = await tx.select({ initials: firmStaff.initials }).from(firmStaff);
+  const settings = await storedSettings(tx, junior.organization.id);
   return {
     type: "workpaper",
     content: open.content as WorkpaperContent,
     context: {
       engagementIndex: index.map((entry) => entry.reference),
       staffInitials: staff.map((person) => person.initials),
+      ...(settings ? { firm: { required: settings.required, marks: settings.marks } } : {}),
     },
   };
 }

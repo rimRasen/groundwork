@@ -24,6 +24,7 @@ import {
 import { AppError } from "../errors.js";
 import { correctFirstDraft } from "../evidence/evidence.js";
 import { followDecision } from "../mentor/conversations.js";
+import { sheetForOthers } from "../work/shown-sheet.js";
 
 /** `expired`: nobody decided before the text was deleted, so nobody can any more. */
 export const Queue = z.object({
@@ -40,7 +41,12 @@ type DisputedPlace = Pick<typeof findings.$inferSelect, "id" | "kind" | "span" |
 /** The checked text. Null once it has been deleted, 90 days after the work was closed. */
 type DisputedText =
   | { type: "email"; content: EmailContent | null }
-  | { type: "workpaper"; content: WorkpaperContent | null };
+  | ({ type: "workpaper" } & ReturnType<typeof sheetForOthers>);
+
+const disputedText = (type: DisputedText["type"], content: unknown): DisputedText =>
+  type === "email"
+    ? { type, content: content as EmailContent | null }
+    : { type, ...sheetForOthers(content as WorkpaperContent | null) };
 
 const work = sql<{ content: unknown; places: DisputedPlace[] }>`(
   select to_jsonb(w) from app_disputed_work(${disputes.id}) w)`;
@@ -98,7 +104,7 @@ export function listDisputes(
         rule: { id: key, version, newestVersion, rule },
         places: work.places,
         // Written by the work item service only, so it fits the kind of work the rule is for.
-        ...({ type: rule.applies_to, content: work.content } as DisputedText),
+        ...disputedText(rule.applies_to, work.content),
       }));
     return { items, next: rows.length > limit ? (items.at(-1)?.id ?? null) : null };
   });

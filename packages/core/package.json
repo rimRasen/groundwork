@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Pure TypeScript shared by every app: rule model, deterministic checks, skill maths, schemas. No I/O.",
   "exports": {
     ".": "./src/index.ts"

@@ -12,6 +12,8 @@ import { TextAreaField } from "@/components/text-area-field";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { atFileField, FileField, readFile } from "@/components/work/file-field";
+import { isAnswerable, SheetQuestion } from "@/components/work/sheet-question";
+import { useSheetQuestions } from "@/components/work/use-sheet-questions";
 import { type DecideProps, RuleField, unlessOver } from "./missed-card";
 import { Repeated } from "./repeated";
 
@@ -20,6 +22,12 @@ const missedApi = api.admin["missed-problems"][":id"];
 export function AddExample({ missed, title, rules, onDone }: DecideProps) {
   const { t } = useTranslation();
   const [file, setFile] = useState<File>();
+  const questions = useSheetQuestions();
+  const { unclear, number, problem, back } = questions;
+  const choose = (next: File | undefined) => {
+    setFile(next);
+    questions.forget();
+  };
   const isEmail = missed.type === "email";
   const param = { id: missed.id };
 
@@ -31,7 +39,9 @@ export function AddExample({ missed, title, rules, onDone }: DecideProps) {
         ...{ rule, file: await readFile(file), cells: text("cells") },
         ...{ references: text("references"), initials: text("initials") },
       };
-      return atFileField(answer(missedApi.workpaper.$put({ param, form: sheet })));
+      return questions.send(form, (how) =>
+        atFileField(answer(missedApi.workpaper.$put({ param, form: { ...sheet, ...how } }))),
+      );
     }
     const example = {
       ...{ client: text("client") || null, recipient: text("recipient"), sender: text("sender") },
@@ -53,10 +63,11 @@ export function AddExample({ missed, title, rules, onDone }: DecideProps) {
       }
       title={t("missed.example.title")}
       description={t("missed.example.about")}
-      submit={t("missed.example.submit")}
-      ready={isEmail || file !== undefined}
-      onOpen={() => setFile(undefined)}
-      fields={["file", "cells", "example.quote"]}
+      submit={t(unclear ? "sheet.ask.next" : "missed.example.submit")}
+      wide={unclear !== undefined}
+      ready={isEmail || (file !== undefined && (!unclear || isAnswerable(unclear)))}
+      onOpen={() => choose(undefined)}
+      fields={["file", "sheet", "cells", "example.quote"]}
       send={(form) =>
         unlessOver(
           t,
@@ -73,30 +84,44 @@ export function AddExample({ missed, title, rules, onDone }: DecideProps) {
     >
       {(wrong, error) => (
         <>
-          <p className="rounded-md border bg-muted px-3 py-2 text-sm">
-            {t("missed.example.fictional")}
-          </p>
-          <RuleField missed={missed} rules={rules} />
-          {isEmail ? (
-            <EmailFields quoteIsWrong={wrong("example.quote")} />
-          ) : (
-            <>
-              <p className="text-sm">{t("missed.example.sheet")}</p>
-              <FileField error={error} onChoose={(chosen) => setFile(chosen?.file)} />
-              <TextField
-                label={t("missed.example.cells")}
-                name="cells"
-                autoComplete="off"
-                error={wrong("cells") ? t("missed.report.wrongCells") : undefined}
-              />
-              <TextField
-                label={t("missed.example.references")}
-                name="references"
-                autoComplete="off"
-              />
-              <TextField label={t("missed.example.initials")} name="initials" autoComplete="off" />
-            </>
+          {unclear && (
+            <SheetQuestion
+              key={number}
+              {...{ unclear, number, problem }}
+              onBack={back}
+              onOtherFile={questions.forget}
+            />
           )}
+          <div className={unclear ? "hidden" : "grid gap-4"}>
+            <p className="rounded-md border bg-muted px-3 py-2 text-sm">
+              {t("missed.example.fictional")}
+            </p>
+            <RuleField missed={missed} rules={rules} />
+            {isEmail ? (
+              <EmailFields quoteIsWrong={wrong("example.quote")} />
+            ) : (
+              <>
+                <p className="text-sm">{t("missed.example.sheet")}</p>
+                <FileField error={error} onChoose={(chosen) => choose(chosen?.file)} />
+                <TextField
+                  label={t("missed.example.cells")}
+                  name="cells"
+                  autoComplete="off"
+                  error={wrong("cells") ? t("missed.report.wrongCells") : undefined}
+                />
+                <TextField
+                  label={t("missed.example.references")}
+                  name="references"
+                  autoComplete="off"
+                />
+                <TextField
+                  label={t("missed.example.initials")}
+                  name="initials"
+                  autoComplete="off"
+                />
+              </>
+            )}
+          </div>
           <Repeated error={error} />
         </>
       )}

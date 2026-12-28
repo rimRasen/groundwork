@@ -15,6 +15,7 @@ import { EmailText } from "@/components/work/email-text";
 import { markedCells } from "@/components/work/marked-cells";
 import { marksOf, startTraces } from "@/components/work/marks";
 import { Sheet } from "@/components/work/sheet";
+import { type AnyWork, workOf } from "@/components/work/work-items";
 import { utcDate } from "@/dates";
 import type { Dispute } from "./queries";
 
@@ -30,6 +31,7 @@ export function DisputeCard({ dispute, skills, onDone }: Props) {
   const id = useId();
   const { status, reason, rule, disputedOn, places } = dispute;
   const { title, statement } = rule.rule;
+  const work = workOf(dispute);
   return (
     <article
       aria-labelledby={id}
@@ -71,7 +73,7 @@ export function DisputeCard({ dispute, skills, onDone }: Props) {
           <RuleFacts rule={rule.rule} skills={skills} />
         </div>
       </details>
-      {dispute.content ? (
+      {work ? (
         <>
           <p className="wrap-anywhere whitespace-pre-wrap">
             <span className="font-medium">{t("disputes.reason")}</span>{" "}
@@ -83,7 +85,7 @@ export function DisputeCard({ dispute, skills, onDone }: Props) {
               {places.every(({ kind }) => kind === "question") && ` ${t("disputes.unsure")}`}
             </p>
             <div className="min-w-0 rounded-md border bg-background p-4 pl-6">
-              <Work dispute={dispute} />
+              <Work work={work} places={places} />
             </div>
           </div>
         </>
@@ -100,13 +102,18 @@ export function DisputeCard({ dispute, skills, onDone }: Props) {
   );
 }
 
-function Work({ dispute }: { dispute: Dispute }) {
-  const found = dispute.places.map((place) => ({ ...place, threadId: null }));
-  if (!dispute.content) return null;
-  return dispute.type === "email" ? (
-    <EmailText content={dispute.content} marks={marksOf(found, startTraces(dispute.content))} />
-  ) : (
-    <Sheet content={dispute.content} marks={markedCells(found, dispute.content)} />
+function Work({ work, places }: { work: AnyWork; places: Dispute["places"] }) {
+  const { t } = useTranslation();
+  const found = places.map((place) => ({ ...place, threadId: null }));
+  if (work.type === "email") {
+    return <EmailText content={work.content} marks={marksOf(found, startTraces(work.content))} />;
+  }
+  const marks = markedCells(found, work.content);
+  return (
+    <div className="grid min-w-0 gap-2">
+      {marks.every(({ cells }) => cells.length === 0) && <p>{t("disputes.notThere")}</p>}
+      <Sheet content={work.content} marks={marks} />
+    </div>
   );
 }
 

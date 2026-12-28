@@ -4,6 +4,7 @@
  */
 import { parse as parseYaml } from "yaml";
 import { CHECK_PARAMS } from "./params.js";
+import { withPartNames } from "./part-names.js";
 import { type PlaybookFile, PlaybookFileSchema, type Rule } from "./schema.js";
 import { CHECK_FUNCTIONS, CONDITIONS, LOCATIONS } from "./vocabulary.js";
 
@@ -38,7 +39,7 @@ export function parsePlaybook(raw: unknown): Playbook {
       })),
     );
   }
-  const playbook = shape.data;
+  const playbook = { ...shape.data, rules: shape.data.rules.map(withPartNames) };
   const issues = crossCheck(playbook);
   if (issues.length > 0) throw new PlaybookError(issues);
   const resolved = resolveConstants(playbook);

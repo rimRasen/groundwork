@@ -14,8 +14,8 @@ import {
   isSamePlace,
   type Mark,
   nameOf,
-  PARTS,
   type Place,
+  partsOf,
   wordsOf,
 } from "./places";
 
@@ -75,7 +75,7 @@ export function Marking({ work, marks, onSave, onRemove, editing, onEdit, fallba
           key={editing?.id ?? "new"}
           name={place && nameOf(t, place, work)}
           isMissing={isMissing}
-          parts={place ? [] : PARTS[work.type]}
+          parts={place ? [] : partsOf(work)}
           mark={editing}
           fallback={fallback}
           onClose={close}

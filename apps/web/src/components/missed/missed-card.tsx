@@ -15,6 +15,7 @@ import { EmailText } from "@/components/work/email-text";
 import { markedCells } from "@/components/work/marked-cells";
 import { marksOf, startTraces } from "@/components/work/marks";
 import { Sheet } from "@/components/work/sheet";
+import { type AnyWork, workOf } from "@/components/work/work-items";
 import { utcDate } from "@/dates";
 import { AddExample } from "./add-example";
 import type { Missed } from "./queries";
@@ -32,6 +33,7 @@ export function MissedCard({ missed, rules, onDone }: Props) {
   const id = useId();
   const { status, note, rule, decidedRule, neededRule, reportedOn } = missed;
   const titleOf = (key: string) => rules.find((one) => one.id === key)?.rule.title ?? key;
+  const work = workOf(missed);
   const title = rule ? titleOf(rule) : t("missed.card.noRule");
   return (
     <article
@@ -66,7 +68,7 @@ export function MissedCard({ missed, rules, onDone }: Props) {
           {t("missed.card.neededRule", { text: neededRule })}
         </p>
       )}
-      {missed.content ? (
+      {work ? (
         <>
           <p className="wrap-anywhere whitespace-pre-wrap">
             <span className="font-medium">{t("missed.card.note")}</span>{" "}
@@ -77,7 +79,7 @@ export function MissedCard({ missed, rules, onDone }: Props) {
               {t(missed.location ? "missed.card.place" : "missed.card.missing")}
             </p>
             <div className="min-w-0 rounded-md border bg-background p-4 pl-6">
-              <Work missed={missed} />
+              <Work missed={missed} work={work} />
             </div>
           </div>
         </>
@@ -96,15 +98,14 @@ export function MissedCard({ missed, rules, onDone }: Props) {
   );
 }
 
-function Work({ missed }: { missed: Missed }) {
+function Work({ missed, work }: { missed: Missed; work: AnyWork }) {
   const { id, location, span } = missed;
   const place = { id, kind: "problem" as const, span, quote: null, threadId: null };
   const places = location ? [{ ...place, location }] : [];
-  if (!missed.content) return null;
-  return missed.type === "email" ? (
-    <EmailText content={missed.content} marks={marksOf(places, startTraces(missed.content))} />
+  return work.type === "email" ? (
+    <EmailText content={work.content} marks={marksOf(places, startTraces(work.content))} />
   ) : (
-    <Sheet content={missed.content} marks={markedCells(places, missed.content)} />
+    <Sheet content={work.content} marks={markedCells(places, work.content)} />
   );
 }
 

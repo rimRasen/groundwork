@@ -1,5 +1,11 @@
 /** Where in a piece of work a missed problem is, as a person names it (M8.4). */
-import type { EmailContent, Problem, Work, WorkpaperContent } from "@groundwork/core";
+import {
+  type EmailContent,
+  type Problem,
+  placesOf,
+  type Work,
+  type WorkpaperContent,
+} from "@groundwork/core";
 import { z } from "zod";
 import { materialOf } from "../checker/material.js";
 
@@ -45,8 +51,21 @@ export function findPlace(
   return { location: `email.${field}`, span: { start, end }, quote };
 }
 
-/** Cells of the template's columns, in rows that this sheet has. An empty one counts too. */
+/** Cells of the sheet's parts and lines. An empty one counts too. */
 export function placeOfCells(content: WorkpaperContent, cells: string[]): Problem | undefined {
+  if (!content.layout) return placeInTemplate(content, cells);
+  const { at } = placesOf(content);
+  const found = cells.flatMap((cell) => at.get(cell) ?? []);
+  const filled = found.filter(({ value }) => value !== "");
+  const [first] = [...filled, ...found];
+  if (!first || found.length < cells.length) return undefined;
+  // A text over several rows is one text.
+  const quote = [...new Set(filled.map(({ value }) => value))].join(" | ");
+  return { location: first.location, span: { cells }, ...(quote ? { quote } : {}) };
+}
+
+/** Our template has six columns, in rows that this sheet has. */
+function placeInTemplate(content: WorkpaperContent, cells: string[]): Problem | undefined {
   const { pieces, original } = materialOf({
     type: "workpaper",
     content,

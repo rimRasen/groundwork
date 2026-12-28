@@ -1,6 +1,7 @@
 /** The skills of one area, for the junior's live page and for a finished month. */
 import { useId } from "react";
-import { byArea, hasNumbers } from "./progress";
+import { useTranslation } from "react-i18next";
+import { byArea, hasMonths, hasNumbers } from "./progress";
 import type { Estimate } from "./sentences";
 import { SkillCard } from "./skill-card";
 
@@ -13,16 +14,24 @@ type Props = {
 
 /** Skills with numbers first: beside their tall cards, the short ones would leave holes. */
 export function Area({ name, skills, recorded }: Props) {
+  const { t } = useTranslation();
   const id = useId();
   return (
     <section aria-labelledby={id} className="grid gap-3">
       <h2 id={id} className="text-lg font-semibold">
         {name}
       </h2>
+      {/* Said once for all charts below it. */}
+      {skills.some(hasMonths) && (
+        <p className="text-xs text-muted-foreground">{t("progress.chart.caption")}</p>
+      )}
       {[skills.filter(hasNumbers), skills.filter((one) => !hasNumbers(one))]
         .filter((some) => some.length > 0)
         .map((some) => (
-          <div key={some[0]?.skill.id} className="grid items-start gap-4 md:grid-cols-2">
+          <div
+            key={some[0]?.skill.id}
+            className="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
+          >
             {some.map((estimate) => (
               <SkillCard key={estimate.skill.id} estimate={estimate} recorded={recorded} />
             ))}

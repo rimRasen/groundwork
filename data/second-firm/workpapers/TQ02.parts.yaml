@@ -1,0 +1,92 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ02.xlsx
+sheet: Testwork
+note: Clean, with one small adjustment that is explained. The adjustment is Per support minus Per books, so it is negative here and positive in the first firm's layout.
+answer: read
+ask: []
+parts:
+  client: { label: A2, cell: B2, value: "Brindlecove Outfitters, Inc." }
+  title: { label: A3, cell: B3, value: "Accounts receivable, confirmations" }
+  reference: { label: F2, cell: G2, value: "2200.2" }
+  period_end: { label: F3, cell: G3, value: 12/31/2026, means: 2026-12-31 }
+  conclusion: { label: A5, cell: B5, value: "Accounts receivable of $96,600 at 12/31/2026 exist. One customer was billed twice for $450; that is below the posting threshold and was passed." }
+  objective: { label: A6, cell: B6, value: Accounts receivable at 12/31/2026 exist (E). }
+  table:
+    header_row: 11
+    columns:
+      tick: A
+      description: B
+      source: C
+      per_audit: D
+      per_client: E
+      difference: F
+      follow_up: G
+  lines:
+    - row: 12
+      tick: { cell: A12, value: CF }
+      description: { cell: B12, value: Customer 1042 }
+      source: { cell: C12, value: Reply 01/06/2027 }
+      per_audit: { cell: D12, value: 41300 }
+      per_client: { cell: E12, value: 41300 }
+      difference: { cell: F12, value: 0 }
+      follow_up: { cell: G12, value: "" }
+    - row: 13
+      tick: { cell: A13, value: CF N }
+      description: { cell: B13, value: Customer 1077 }
+      source: { cell: C13, value: Reply 01/11/2027 }
+      per_audit: { cell: D13, value: 18250 }
+      per_client: { cell: E13, value: 18700 }
+      difference: { cell: F13, value: -450 }
+      follow_up: { cell: G13, value: Invoice 5521 billed twice. Passed. }
+    - row: 14
+      tick: { cell: A14, value: CF }
+      description: { cell: B14, value: Customer 1103 }
+      source: { cell: C14, value: Reply 01/07/2027 }
+      per_audit: { cell: D14, value: 24600 }
+      per_client: { cell: E14, value: 24600 }
+      difference: { cell: F14, value: 0 }
+      follow_up: { cell: G14, value: "" }
+    - row: 15
+      tick: { cell: A15, value: CF }
+      description: { cell: B15, value: Customer 1118 }
+      source: { cell: C15, value: Reply 01/06/2027 }
+      per_audit: { cell: D15, value: 12000 }
+      per_client: { cell: E15, value: 12000 }
+      difference: { cell: F15, value: 0 }
+      follow_up: { cell: G15, value: "" }
+  totals:
+    label: B16
+    row: 16
+    tick: { cell: A16, value: F }
+    per_audit: { cell: D16, value: 96150 }
+    per_client: { cell: E16, value: 96600 }
+    difference: { cell: F16, value: -450 }
+  preparer:
+    label: A20
+    initials: { cell: B20, value: WES }
+    date: { cell: C20, value: 01/12/2027, means: 2027-01-12 }
+  reviewer:
+    label: A21
+    initials: { cell: B21, value: "" }
+    date: { cell: C21, value: "" }
+  trial_balance:
+    label: B17
+    row: 17
+    tick: { cell: A17, value: GL }
+    reference: { cell: C17, value: "1000.1" }
+    amount: { cell: E17, value: 96600 }
+  no_part_today:
+    work_done: { label: A7, cell: B7, value: Sent confirmations to all customers and received the replies directly. Followed up on the one reply that differed. }
+    population: { label: A8, cell: B8, value: "4 customers, $96,600" }
+    sample_size: { label: F8, cell: G8, value: 4 }
+    performance_materiality: { label: A9, cell: B9, value: 90000 }
+    posting_threshold: { label: F9, cell: G9, value: 4500 }
+    partner_review:
+      label: A22
+      initials: { cell: B22, value: "" }
+      date: { cell: C22, value: "" }
+not_found:
+  - legend
+  - unreconciled
+findings: []

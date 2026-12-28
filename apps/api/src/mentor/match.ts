@@ -3,7 +3,13 @@
  * text there change (M5.4)? Pure. An email is compared word by word, a workpaper row by row.
  * It is a best guess: after a full rewrite nobody can say which sentence became which.
  */
-import type { EmailContent, WorkpaperContent } from "@groundwork/core";
+import {
+  type EmailContent,
+  followCell,
+  type InSheet,
+  placesOf,
+  type WorkpaperContent,
+} from "@groundwork/core";
 import { type MentorWork, type Place, paragraphs } from "./place.js";
 
 /** Above this many pairs of words the changed part counts as one block. It is compared
@@ -16,8 +22,13 @@ export function samePlace(before: Place, now: Place, was: MentorWork, is: Mentor
   if (!before.span || !now.span) return before.location === now.location;
   if (was.type === "workpaper" && is.type === "workpaper") {
     const cells = cellsOf(now);
+    const [old, current] = [placesOf(was.content), placesOf(is.content)];
     const rows = alignRows(was.content, is.content);
-    return cellsOf(before).some((cell) => cells.includes(`${cell[0]}${rows.get(rowOf(cell))}`));
+    return cellsOf(before).some((cell) => {
+      const place = old.at.get(cell);
+      const next = place && followCell(place, current, rows);
+      return next !== undefined && cells.includes(next);
+    });
   }
   if (was.type !== "email" || is.type !== "email") return false;
   if (inSubject(before) !== inSubject(now)) return false;
@@ -40,9 +51,11 @@ export function samePlace(before: Place, now: Place, was: MentorWork, is: Mentor
 export function changedAt(place: Place, was: MentorWork, is: MentorWork): boolean {
   if (was.type === "workpaper" && is.type === "workpaper") {
     const rows = alignRows(was.content, is.content);
+    const [old, current] = [placesOf(was.content), placesOf(is.content)];
     return cellsOf(place).some((cell) => {
-      const row = rows.get(rowOf(cell));
-      return !row || rowText(was.content, rowOf(cell)) !== rowText(is.content, row);
+      const before = old.at.get(cell);
+      const now = current.at.get((before && followCell(before, current, rows)) ?? "");
+      return !before || !now || rowText(was.content, before) !== rowText(is.content, now);
     });
   }
   if (was.type !== "email" || is.type !== "email") return true;
@@ -126,17 +139,11 @@ function alignWords(old: string, current: string): (word: number) => number | un
 // --- Workpapers ----------------------------------------------------------------------------
 
 const cellsOf = ({ span }: Place) => (span && "cells" in span ? span.cells : []);
-const rowOf = (cell: string) => Number(cell.slice(1));
-/** Above the table every row has a fixed place (packages/core/src/work/workpaper.ts). */
-const HEADER_ROWS = [1, 2, 3, 4, 5, 6, 7];
 
-/** Which row of the new sheet each row of the old one became. */
-function alignRows(old: WorkpaperContent, current: WorkpaperContent): Map<number, number> {
-  const rows = new Map(HEADER_ROWS.map((row) => [row, row]));
-  for (const part of ["totals", "trial_balance", "unreconciled", "conclusion"] as const) {
-    rows.set(old[part].row, current[part].row);
-  }
+/** Which row of the new sheet each line and legend entry of the old one became. */
+function alignRows(old: WorkpaperContent, current: WorkpaperContent) {
   const named = (from: { row: number; name: string }[], to: { row: number; name: string }[]) => {
+    const rows = new Map<number, number>();
     const left = [...to];
     const take = (at: number) => left.splice(at, 1)[0]?.row;
     const renamed = from.filter(({ row, name }) => {
@@ -150,24 +157,30 @@ function alignRows(old: WorkpaperContent, current: WorkpaperContent): Map<number
       const next = take(0);
       if (next) rows.set(row, next);
     }
+    return rows;
   };
   const lines = ({ lines }: WorkpaperContent) =>
     lines.map(({ row, description }) => ({ row, name: description }));
   const legend = ({ legend }: WorkpaperContent) =>
     legend.map(({ row, symbol }) => ({ row, name: symbol }));
-  named(lines(old), lines(current));
-  named(legend(old), legend(current));
-  return rows;
+  return {
+    lines: named(lines(old), lines(current)),
+    legend: named(legend(old), legend(current)),
+  };
 }
 
-/** What a row says, without its number: that changes when a line is added above it. */
-function rowText(content: WorkpaperContent, row: number): string {
-  const { header, signoff, lines, totals, trial_balance, unreconciled, legend } = content;
-  const top = [
-    ...[header.client, header.period_end, header.reference, header.title, header.objective],
-    ...[signoff.preparer, signoff.reviewer],
-  ];
-  const below = [...lines, totals, trial_balance, unreconciled, ...legend, content.conclusion];
-  const found = row <= top.length ? top[row - 1] : below.find((one) => one.row === row);
+/** What a line, an entry or a part says, without its row: that changes when a line is added
+ * above it. */
+function rowText(content: WorkpaperContent, { part, row, value }: InSheet): string {
+  const { header, signoff, lines, legend, totals, trial_balance, unreconciled } = content;
+  const [name = ""] = part.split(".");
+  const own = (content.layout?.own.lines ?? []).filter((one) => one.row === row);
+  const parts: Record<string, unknown> = {
+    ...{ ...header, ...signoff, totals, trial_balance, unreconciled },
+    conclusion: content.conclusion,
+    lines: [lines.find((one) => one.row === row), own.map((one) => [one.column, one.value])],
+    legend: legend.find((one) => one.row === row),
+  };
+  const found = name in parts ? parts[name] : value;
   return JSON.stringify(found, (key, value) => (key === "row" ? undefined : value));
 }

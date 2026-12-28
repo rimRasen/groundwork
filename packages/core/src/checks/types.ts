@@ -1,5 +1,6 @@
 import type { Location } from "../playbook/index.js";
 import type { EmailContent } from "../work/email.js";
+import type { SheetSettings } from "../work/sheet/settings.js";
 import type { WorkpaperContent } from "../work/workpaper.js";
 
 /** What the checker knows about an email from the firm's register, not from the text. */
@@ -19,6 +20,8 @@ export type WorkpaperContext = {
   engagementIndex: string[];
   /** The initials of everyone at the firm. */
   staffInitials: string[];
+  /** What the firm's sheets always have to have, and its tick marks (M17.5). Left out: ours. */
+  firm?: Pick<SheetSettings, "required" | "marks">;
 };
 export type WorkpaperWork = {
   type: "workpaper";

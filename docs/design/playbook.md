@@ -50,7 +50,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 | `body_contains_amount` | email | the body contains a monetary amount |
 | `audit_report_unsigned` | email | the engagement's audit report has no signing date, or it is after the check (D-022) |
 | `body_mentions_attachment` | email | the body says something is attached or enclosed |
-| `has_workpaper_references` | workpaper | a source reference points to another workpaper; can't be told, so no opportunity, when the engagement has no workpaper index |
+| `has_workpaper_references` | workpaper | a source reference points to another workpaper: it has the `ref_pattern` of a `cross_references_exist` rule, for any other rule the form C-2; can't be told, so no opportunity, when the engagement has no workpaper index |
 | `has_tick_marks` | workpaper | any tick mark is used |
 | `has_legend_entries` | workpaper | the legend has at least one entry |
 | `has_conclusion` | workpaper | the conclusion isn't blank |
@@ -60,7 +60,7 @@ An **opportunity** is one time a rule applied, whether the junior got it right o
 
 ### How a rule is checked: `check`
 
-**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type. `params.ts` says which params each function takes; a playbook with missing, misspelled or unusable params is refused when it is loaded or edited. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
+**Deterministic.** `{ type: deterministic, function, params }`. `function` is one of the fixed list in `vocabulary.ts`, each tied to one work type. `params.ts` says which params each function takes. They name parts of a workpaper (`per_audit`), never columns, because firms' sheets differ (D-038); versions stored with our column letters are translated when they are read (`part-names.ts`); a playbook with missing, misspelled or unusable params is refused when it is loaded or edited. Some params name data the checker gets from the engagement rather than from the rule: `recipient_client` (which client the email goes to), `engagement_index` (existing workpaper references), `firm_staff` (staff initials). The condition `audit_report_unsigned` reads the engagement's signing date the same way.
 
 **AI-judged.** `{ type: ai_judged, criterion, hints }`. The model gets the rule's `statement`, `criterion`, `examples`, any `hints`, and the work item, and must return whether the rule is broken plus an exact quote from the work as evidence. The code is `apps/api/src/checker/judge.ts` (M4.4).
 

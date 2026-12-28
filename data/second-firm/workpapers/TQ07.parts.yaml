@@ -1,0 +1,86 @@
+# Written by scripts/second-firm-workpapers.ts from the spec. Don't edit.
+
+file: TQ07.xlsx
+sheet: Testwork
+variation_of: TQ01
+note: TQ01 with rows inserted above the table. Two of them begin with a word that is also a label.
+correct_reader: Reads the same parts as in TQ01, three rows further down from the table on. "Total accounts last year" and "Prepared by client" are not the labels Total and Prepared, so it leaves them alone, and says that it found two rows it doesn't use.
+answer: read
+ask: []
+parts:
+  client: { label: A2, cell: B2, value: "Brindlecove Outfitters, Inc." }
+  title: { label: A3, cell: B3, value: Cash }
+  reference: { label: F2, cell: G2, value: "2100.1" }
+  period_end: { label: F3, cell: G3, value: 12/31/2026, means: 2026-12-31 }
+  conclusion: { label: A5, cell: B5, value: "Cash of $412,380 at 12/31/2026 exists and is complete." }
+  objective: { label: A6, cell: B6, value: Cash at 12/31/2026 exists (E) and is complete (C). }
+  table:
+    header_row: 14
+    columns:
+      tick: A
+      description: B
+      source: C
+      per_audit: D
+      per_client: E
+      difference: F
+      follow_up: G
+  lines:
+    - row: 15
+      tick: { cell: A15, value: WP }
+      description: { cell: B15, value: Operating checking }
+      source: { cell: C15, value: "2100.2" }
+      per_audit: { cell: D15, value: 312400 }
+      per_client: { cell: E15, value: 312400 }
+      difference: { cell: F15, value: 0 }
+      follow_up: { cell: G15, value: "" }
+    - row: 16
+      tick: { cell: A16, value: WP }
+      description: { cell: B16, value: Payroll checking }
+      source: { cell: C16, value: "2100.2" }
+      per_audit: { cell: D16, value: 84980 }
+      per_client: { cell: E16, value: 84980 }
+      difference: { cell: F16, value: 0 }
+      follow_up: { cell: G16, value: "" }
+    - row: 17
+      tick: { cell: A17, value: BS }
+      description: { cell: B17, value: Savings }
+      source: { cell: C17, value: Statement 12/31/2026 }
+      per_audit: { cell: D17, value: 15000 }
+      per_client: { cell: E17, value: 15000 }
+      difference: { cell: F17, value: 0 }
+      follow_up: { cell: G17, value: "" }
+  totals:
+    label: B18
+    row: 18
+    tick: { cell: A18, value: F }
+    per_audit: { cell: D18, value: 412380 }
+    per_client: { cell: E18, value: 412380 }
+    difference: { cell: F18, value: 0 }
+  preparer:
+    label: A22
+    initials: { cell: B22, value: ITB }
+    date: { cell: C22, value: 01/08/2027, means: 2027-01-08 }
+  reviewer:
+    label: A23
+    initials: { cell: B23, value: "" }
+    date: { cell: C23, value: "" }
+  trial_balance:
+    label: B19
+    row: 19
+    tick: { cell: A19, value: GL }
+    reference: { cell: C19, value: "1000.1" }
+    amount: { cell: E19, value: 412380 }
+  no_part_today:
+    work_done: { label: A7, cell: B7, value: Agreed each balance to its reconciliation or statement. Compared the list of accounts with last year's and asked the bank for closed ones. }
+    population: { label: A8, cell: B8, value: "3 accounts, $412,380" }
+    sample_size: { label: F8, cell: G8, value: 3 }
+    performance_materiality: { label: A9, cell: B9, value: 90000 }
+    posting_threshold: { label: F9, cell: G9, value: 4500 }
+    partner_review:
+      label: A24
+      initials: { cell: B24, value: "" }
+      date: { cell: C24, value: "" }
+not_found:
+  - legend
+  - unreconciled
+findings: []

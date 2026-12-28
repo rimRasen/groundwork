@@ -20,9 +20,11 @@ type Props = {
   workItemId: string;
   /** The work as a manager would get it, without a note yet. */
   work: NewExample;
+  /** The sheet has cells that nobody could place, and a manager doesn't get those. */
+  isPart?: boolean;
 };
 
-export function Sharing({ workItemId, work }: Props) {
+export function Sharing({ workItemId, work, isPart }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const { data: examples, error, refetch } = useQuery(mySharedQuery);
@@ -38,7 +40,12 @@ export function Sharing({ workItemId, work }: Props) {
       {examples && !shared && (
         <>
           <p>{t("work.share.private")}</p>
-          <Share workItemId={workItemId} work={work} onDone={(done) => void onDone(done)} />
+          <Share
+            workItemId={workItemId}
+            work={work}
+            isPart={isPart}
+            onDone={(done) => void onDone(done)}
+          />
         </>
       )}
       {shared && (
@@ -63,9 +70,11 @@ export function Sharing({ workItemId, work }: Props) {
   );
 }
 
-type ShareProps = Props & { onDone: (message: string) => void };
+type ShareProps = Omit<Props, "isPart"> & { isPart: boolean | undefined } & {
+  onDone: (message: string) => void;
+};
 
-function Share({ workItemId, work, onDone }: ShareProps) {
+function Share({ workItemId, work, isPart, onDone }: ShareProps) {
   const { t } = useTranslation();
   const [note, setNote] = useState("");
   return (
@@ -86,7 +95,6 @@ function Share({ workItemId, work, onDone }: ShareProps) {
         <>
           <TextAreaField
             label={t("work.share.note")}
-            hint={t("work.share.noteAbout")}
             value={note}
             onChange={(event) => setNote(event.target.value)}
             error={wrong("note") ? t("work.share.noteTooLong") : undefined}
@@ -95,6 +103,7 @@ function Share({ workItemId, work, onDone }: ShareProps) {
             <h3 className="font-medium">{t("work.share.preview")}</h3>
             <p>{t("work.share.shown")}</p>
             <SharedWork example={{ ...work, note }} />
+            {isPart && <p>{t("work.share.leftOver")}</p>}
             <p>{t("work.share.notShown")}</p>
             <p>{t("work.share.reports")}</p>
             <p>{t("work.share.ends")}</p>
